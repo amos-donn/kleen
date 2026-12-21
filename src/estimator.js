@@ -160,7 +160,17 @@ export function createEngine(input) {
     return { entries: [...merged.values()], routeConfidence, notes };
   }
 
+  function figureNotes(area, key, fig, notes) {
+    if (!fig || typeof fig !== 'object') return;
+    if (fig.proxy) notes.push(`${area.id}: ${key} is a proxy (${fig.proxy}).`);
+    if (fig.note) notes.push(`${area.id}: ${key}: ${fig.note}`);
+  }
+
   function areaFactors(area, notes) {
+    figureNotes(area, 'pue', area.pue, notes);
+    figureNotes(area, 'wue', area.wue, notes);
+    figureNotes(area, 'gridCarbonIntensity', area.gridCarbonIntensity, notes);
+    figureNotes(area, 'gridWaterIntensity', area.gridWaterIntensity, notes);
     let pue, pueLow, pueHigh, pueSrc;
     const op = (fb.operator && fb.operator[area.operator]) || {};
     if (area.pue) {
@@ -323,6 +333,8 @@ export function createEngine(input) {
       state: p.area.state || null,
       lat: p.area.lat,
       lon: p.area.lon,
+      siteWater: p.area.siteWater || null,
+      siteEnergy: p.area.siteEnergy || null,
       share: p.route.share / shareSum,
       provider: p.route.provider,
       mode: p.route.mode,
@@ -343,6 +355,7 @@ export function createEngine(input) {
       model: usage.model ?? modelEntry.id,
       modelId: modelEntry.id,
       family: modelEntry.family,
+      routingRules: (routingMap.modelRouting.find((r) => r.family === modelEntry.family) || {}).routingRules || null,
       channel: usage.provider || 'auto',
       energyBasis: basis,
       confidence,
@@ -415,10 +428,210 @@ export function createEngine(input) {
     return { entries, totals, regions, confidence, notes };
   }
 
+  // ---- Location resolution (deterministic, no network) ----
+  const usStates = input && input.usStates && Array.isArray(input.usStates.states)
+    ? input.usStates.states
+    : (Array.isArray(input && input.usStates) ? input.usStates : null);
+
+  const providersByArea = new Map();
+  for (const [key, prov] of Object.entries(routingMap.providers)) {
+    for (const a of prov.areas || []) {
+      if (!providersByArea.has(a.areaId)) providersByArea.set(a.areaId, []);
+      providersByArea.get(a.areaId).push({
+        provider: key,
+        label: prov.label || key,
+        share: a.share,
+        confidence: prov.confidence || 'low',
+      });
+    }
+  }
+  for (const list of providersByArea.values()) list.sort((a, b) => b.share - a.share || a.provider.localeCompare(b.provider));
+
+  function checkCoord(lat, lon) {
+    const la = Number(lat), lo = Number(lon);
+    if (!Number.isFinite(la) || !Number.isFinite(lo) || la < -90 || la > 90 || lo < -180 || lo > 180) {
+      throw new TypeError('lat and lon must be valid coordinates (lat -90..90, lon -180..180)');
+    }
+    return { lat: la, lon: lo };
+  }
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371.0088;
+    const toRad = (d) => d * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+
+  function stateFromPolygons(lat, lon) {
+    if (!usStates) return null;
+    for (const entry of usStates) {
+      if (!Array.isArray(entry)) continue;
+      const [code, name, polys] = entry;
+      for (const poly of polys || []) {
+        let inside = false;
+        for (const ring of poly || []) {
+          for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+            const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+            const hit = ((yi > lat) !== (yj > lat)) && (lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi);
+            if (hit) inside = !inside;
+          }
+        }
+        if (inside) return { code, name };
+      }
+    }
+    return null;
+  }
+
+  function stateNameFromCode(code) {
+    if (!usStates) return null;
+    const hit = usStates.find((e) => Array.isArray(e) && e[0] === code);
+    return hit ? hit[1] : null;
+  }
+
+  function resolveLocation(query = {}) {
+    const { lat, lon } = checkCoord(query.lat, query.lon);
+    const limit = Number.isFinite(query.limit) && query.limit > 0 ? Math.floor(query.limit) : 5;
+    const located = [];
+    for (const a of areas.values()) {
+      if (a.kind === 'anchor' || typeof a.lat !== 'number' || typeof a.lon !== 'number') continue;
+      located.push({ area: a, distanceKm: haversineKm(lat, lon, a.lat, a.lon) });
+    }
+    located.sort((x, y) => x.distanceKm - y.distanceKm || x.area.id.localeCompare(y.area.id));
+    const nearest = located.slice(0, limit).map(({ area, distanceKm }) => ({
+      areaId: area.id,
+      site: area.site,
+      operator: area.operator,
+      region: area.cloudRegion || area.site,
+      cloudRegion: area.cloudRegion || null,
+      country: area.country,
+      countryCode: area.countryCode,
+      state: area.state || null,
+      lat: area.lat,
+      lon: area.lon,
+      distanceKm: Math.round(distanceKm * 10) / 10,
+      confidence: area.confidence,
+      providers: (providersByArea.get(area.id) || []).map((p) => ({ ...p })),
+      siteWater: area.siteWater || null,
+      siteEnergy: area.siteEnergy || null,
+    }));
+
+    const usState = stateFromPolygons(lat, lon);
+    let userRegion;
+    if (usState) {
+      userRegion = {
+        country: 'United States', countryCode: 'US', state: usState.name, stateCode: usState.code,
+        method: 'point-in-polygon (simplified US state outlines)', confidence: 'medium',
+      };
+    } else if (located.length) {
+      const a = located[0].area;
+      const isUS = a.countryCode === 'US';
+      userRegion = {
+        country: a.country, countryCode: a.countryCode,
+        state: isUS ? (stateNameFromCode(a.state) || a.state || null) : null,
+        stateCode: isUS ? (a.state || null) : null,
+        method: 'nearest data center country (no US state outline match)', confidence: 'low',
+      };
+    } else {
+      userRegion = null;
+    }
+    return { query: { lat, lon }, userRegion, nearest, nearestRegion: nearest[0] || null };
+  }
+
+  function resolveProviderLocation(query = {}) {
+    const { lat, lon } = checkCoord(query.lat, query.lon);
+    const requested = query.provider ? String(query.provider).toLowerCase() : null;
+    const modelName = query.model ? String(query.model) : null;
+    const modelEntry = modelName ? matchModel(modelName) : null;
+    const familyRoute = modelEntry ? routingMap.modelRouting.find((r) => r.family === modelEntry.family) : null;
+
+    const nearestForProvider = (key) => {
+      const prov = routingMap.providers[key];
+      if (!prov) throw new Error(`Unknown provider: ${key}`);
+      const cands = [];
+      for (const a of prov.areas || []) {
+        const area = areas.get(a.areaId);
+        if (!area || typeof area.lat !== 'number' || typeof area.lon !== 'number') continue;
+        cands.push({ area, share: a.share, distanceKm: haversineKm(lat, lon, area.lat, area.lon) });
+      }
+      if (!cands.length) throw new Error(`Provider ${key} has no located areas`);
+      cands.sort((x, y) => x.distanceKm - y.distanceKm || y.share - x.share || x.area.id.localeCompare(y.area.id));
+      const countries = new Set(prov.areas.map((a) => (areas.get(a.areaId) || {}).countryCode).filter(Boolean));
+      const sameCountry = countries.size === 1;
+      const first = cands[0];
+      const pack = (c) => ({
+        areaId: c.area.id, site: c.area.site, operator: c.area.operator,
+        region: c.area.cloudRegion || c.area.site, cloudRegion: c.area.cloudRegion || null,
+        country: c.area.country, countryCode: c.area.countryCode, state: c.area.state || null,
+        lat: c.area.lat, lon: c.area.lon, distanceKm: Math.round(c.distanceKm * 10) / 10,
+        share: c.share, confidence: lowestConfidence(prov.confidence || 'low', c.area.confidence),
+      });
+      const only = sameCountry ? [...countries][0] : null;
+      return {
+        provider: key, providerLabel: prov.label || key, providerConfidence: prov.confidence || 'low',
+        routingScope: sameCountry ? 'country' : 'multi-site',
+        onlyCountry: only ? { countryCode: only, country: first.area.country } : null,
+        likely: pack(first),
+        alternatives: cands.slice(1, 4).map(pack),
+        areaCount: prov.areas.length,
+      };
+    };
+
+    let effective = requested;
+    if (!effective || effective === 'auto') {
+      if (modelEntry && familyRoute) {
+        const directRoutes = familyRoute.routes.filter((r) => r.mode === 'direct');
+        effective = directRoutes.length ? directRoutes[0].provider : 'openrouter';
+      } else {
+        effective = 'openrouter';
+      }
+    }
+
+    let result;
+    if (effective === 'openrouter') {
+      const routes = familyRoute ? familyRoute.routes.filter((r) => r.mode === 'openrouter') : routingMap.defaultRoute;
+      const useRoutes = routes.length ? routes : routingMap.defaultRoute;
+      const hosts = useRoutes.map((r) => {
+        const base = nearestForProvider(r.provider);
+        return { ...base, provider: r.provider, providerLabel: base.providerLabel, routeShare: r.share, routeSource: r.source || null };
+      }).sort((x, y) => x.likely.distanceKm - y.likely.distanceKm || y.routeShare - x.routeShare || x.provider.localeCompare(y.provider));
+      result = {
+        provider: 'openrouter', providerLabel: 'OpenRouter', model: modelName, modelFamily: modelEntry ? modelEntry.family : null,
+        routingScope: 'multi-host',
+        rule: 'OpenRouter picks a host per request by price, speed, reliability and rate limits. Regional domains us.openrouter.ai and eu.openrouter.ai restrict hosts to that region and fail closed.',
+        likely: hosts[0] ? hosts[0].likely : null,
+        likelyHost: hosts[0] ? hosts[0].provider : null,
+        hosts,
+        confidence: 'low',
+        notes: ['Host list and shares are assumed proxies; the actual host can change each request.'],
+      };
+    } else {
+      const base = nearestForProvider(effective);
+      const countryOnly = base.routingScope === 'country';
+      result = {
+        ...base,
+        model: modelName,
+        modelFamily: modelEntry ? modelEntry.family : null,
+        rule: countryOnly
+          ? `This provider routes only within ${base.onlyCountry.country} (${base.onlyCountry.countryCode}); the nearest provider site is ${base.likely.site}.`
+          : `This provider uses ${base.areaCount} mapped sites or regions; the nearest to this point is ${base.likely.site}. The provider does not publish per-request region selection.`,
+        confidence: base.likely.confidence,
+        notes: countryOnly
+          ? ['All mapped areas for this provider are in one country.']
+          : ['Likely region is the nearest site this provider uses. It is deterministic and not a measured request route.'],
+      };
+    }
+    result.query = { lat, lon };
+    result.routingRules = familyRoute && familyRoute.routingRules ? familyRoute.routingRules : null;
+    return result;
+  }
+
   return {
     estimate,
     estimateOne,
     matchModel,
+    resolveLocation,
+    resolveProviderLocation,
     listAreas: () => [...areas.values()],
     getArea: (id) => areas.get(id),
     sources,
@@ -430,6 +643,17 @@ export function createEngine(input) {
       publishedTaskValues: modelEnergy.publishedTaskValues,
     },
   };
+}
+
+// Standalone exports. Pass the same data as createEngine, plus usStates:
+//   resolveLocation({ lat, lon }, { areaProfile, routingMap, modelEnergy, usStates })
+//   resolveProviderLocation({ lat, lon, provider, model }, { areaProfile, routingMap, modelEnergy, usStates })
+export function resolveLocation(query, data) {
+  return createEngine(data).resolveLocation(query);
+}
+
+export function resolveProviderLocation(query, data) {
+  return createEngine(data).resolveProviderLocation(query);
 }
 
 export default createEngine;
