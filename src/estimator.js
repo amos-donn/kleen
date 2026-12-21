@@ -46,7 +46,29 @@ function num(v, name) {
   return v;
 }
 
-export function createEngine({ areaProfile, routingMap, modelEnergy }) {
+// area-profile.json stores each area as a compact array; areaColumns lists the
+// field name for each position. Expand rows to objects before use. Object rows
+// are also accepted, so a pretty-printed profile works the same way.
+function normalizeProfile(profile) {
+  if (!profile || !Array.isArray(profile.areas) || !Array.isArray(profile.areaColumns)) return profile;
+  if (!profile.areas.some((r) => Array.isArray(r))) return profile;
+  const cols = profile.areaColumns;
+  return {
+    ...profile,
+    areas: profile.areas.map((row) => {
+      if (!Array.isArray(row)) return row;
+      const o = {};
+      for (let i = 0; i < cols.length; i++) {
+        if (row[i] !== null && row[i] !== undefined) o[cols[i]] = row[i];
+      }
+      return o;
+    }),
+  };
+}
+
+export function createEngine(input) {
+  const areaProfile = normalizeProfile(input && input.areaProfile);
+  const { routingMap, modelEnergy } = input || {};
   if (!areaProfile || !Array.isArray(areaProfile.areas)) throw new TypeError('areaProfile.areas is required');
   if (!routingMap || !routingMap.providers) throw new TypeError('routingMap.providers is required');
   if (!modelEnergy || !Array.isArray(modelEnergy.models)) throw new TypeError('modelEnergy.models is required');
