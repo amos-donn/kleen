@@ -1,0 +1,10 @@
+{
+  "name": "kleen-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Data and estimate engine for Kleen: energy, water and CO2 of AI use.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
