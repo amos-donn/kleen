@@ -10,11 +10,12 @@ const areaProfile = load('area-profile.json');
 const routingMap = load('routing-map.json');
 const modelEnergy = load('model-energy.json');
 const engine = createEngine({ areaProfile, routingMap, modelEnergy });
-const areaIds = new Set(areaProfile.areas.map((a) => a.id));
+const rows = engine.listAreas();
+const areaIds = new Set(rows.map((a) => a.id));
 
 test('area profile: every row has an id, operator, location and confidence', () => {
-  assert.ok(areaProfile.areas.length > 40);
-  for (const a of areaProfile.areas) {
+  assert.ok(rows.length > 40);
+  for (const a of rows) {
     assert.ok(a.id && a.operator && a.site, `row missing basics: ${JSON.stringify(a.id)}`);
     assert.ok(['high', 'medium', 'low'].includes(a.confidence), `${a.id}: bad confidence`);
     assert.ok(typeof a.country === 'string', `${a.id}: country`);
@@ -22,13 +23,13 @@ test('area profile: every row has an id, operator, location and confidence', () 
       assert.ok(typeof a.lat === 'number' && typeof a.lon === 'number', `${a.id}: coordinates`);
     }
   }
-  const ids = areaProfile.areas.map((a) => a.id);
+  const ids = rows.map((a) => a.id);
   assert.equal(new Set(ids).size, ids.length, 'duplicate area ids');
 });
 
 test('area profile: every numeric figure has a value, year and a known source URL', () => {
   const figs = ['pue', 'wue', 'gridCarbonIntensity', 'gridWaterIntensity'];
-  for (const a of areaProfile.areas) {
+  for (const a of rows) {
     for (const f of figs) {
       const v = a[f];
       if (v === undefined) continue; // missing is allowed and lowers confidence
