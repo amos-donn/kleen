@@ -6,7 +6,7 @@ This repository holds the data and estimate engine for Kleen. It has no web page
 
 | Path | What it is |
 | --- | --- |
-| `data/area-profile.json` | The area profile. One row per data center site or cloud region. Each figure has a value, a year and a source id that points into `sources` (title, publisher, URL). 82 rows: Microsoft Azure sites, AWS regions, Google campuses, Mistral/France, two undisclosed-host fallbacks, and two validation anchor rows. |
+| `data/area-profile.json` | The area profile. One row per data center site or cloud region. Each figure has a value, a year and a source id that points into `sources` (title, publisher, URL). 82 rows: Microsoft Azure sites, AWS regions, Google campuses, Mistral/France, two undisclosed-host fallbacks, and two validation anchor rows. Rows are stored as compact arrays: `areaColumns` gives the field name for each position. The engine expands them to objects, so use `engine.listAreas()` or `getArea()` in UI code. |
 | `data/model-energy.json` | Energy per token for each model family (input and output kept apart), model matching rules, published anchors, task values (TokWatt), fallbacks and uncertainty multipliers. |
 | `data/routing-map.json` | Model family to provider routes, provider to areas with assumed traffic shares, OpenRouter host shares and confidence labels. |
 | `src/estimator.js` | The engine. Plain ES module, no dependencies, no Node APIs. Runs in a browser and in Node. |
