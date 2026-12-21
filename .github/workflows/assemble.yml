@@ -11,7 +11,7 @@ jobs:
       - name: Assemble files
         run: |
           if [ ! -f .kleen-tmp/ready ]; then echo "not ready"; exit 0; fi
-          decode() { cat .kleen-tmp/$1/part* 2>/dev/null | base64 -d | gunzip > "$2"; }
+          decode() { cat .kleen-tmp/$1/p*.txt 2>/dev/null | base64 -d | gunzip > "$2"; }
           decode area-profile.json data/area-profile.json
           decode routing-map.json data/routing-map.json
           decode us-states.json data/us-states.json
