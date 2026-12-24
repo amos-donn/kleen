@@ -6,6 +6,7 @@ import { PLAN_PRICE_TEXT } from './prices.js';
 import { signinHref } from '../src/base.js';
 
 export const PLAN_ORDER = ['free', 'trial', 'personal', 'business', 'enterprise', 'government'];
+export const CHAT_PLAN_NAMES = ['Chat Plus', 'Chat Pro', 'Chat Team'];
 
 // Plan limits: free.historyDays = 30, free.maxSavedResults = 3, business.seats = 5.
 // Change them here and every page, meter, lock note and gate changes with them.
@@ -195,6 +196,7 @@ const DEFAULT_ACCOUNT = {
   accessEnds: null,
   exportGraceUntil: null,
   purchasedAt: null,
+  chatPlan: '',
   mockSeen: null,
 };
 
@@ -229,6 +231,7 @@ export function loadAccount() {
   for (const key of ['trialStart', 'trialEnd', 'renewalAt', 'accessEnds', 'exportGraceUntil', 'purchasedAt']) {
     if (typeof a[key] !== 'number' || !Number.isFinite(a[key])) a[key] = null;
   }
+  if (!CHAT_PLAN_NAMES.includes(a.chatPlan)) a.chatPlan = '';
   if (a.plan === 'trial') {
     if (!a.trialStart) a.trialStart = Date.now();
     if (!a.trialEnd) a.trialEnd = a.trialStart + (PLAN_RULES.trial.trialDays || 14) * DAY_MS;
@@ -250,6 +253,18 @@ export function loadAccount() {
       const mockEmail = typeof mock.email === 'string' ? mock.email : '';
       const sameEmail = !!(a.email && mockEmail && a.email.toLowerCase() === mockEmail.toLowerCase());
       const restore = mock.restore === true && sameEmail;
+      if (CHAT_PLAN_NAMES.includes(mock.plan)) {
+        // Kleen Chat is a separate subscription. Keep the app plan and remember the chat plan.
+        a.chatPlan = mock.plan;
+        a.signedIn = true;
+        if (typeof mock.name === 'string' && mock.name) a.name = mock.name;
+        a.email = mockEmail;
+        if (typeof mock.passHash === 'string' && mock.passHash) a.passHash = mock.passHash;
+        a.mockSeen = mockRaw;
+        signInEvent = { plan: a.plan, chatPlan: a.chatPlan, email: a.email || '', prevPlan: beforePlan, prevSignedIn: beforeSignedIn, restored: false, at: Date.now() };
+        return a;
+      }
+      a.chatPlan = '';
       if (restore) {
         // Same email and password restores the account, plan, email and data.
         a.signedIn = true;
@@ -300,7 +315,7 @@ export function saveAccount(account) {
       try { localStorage.removeItem(MOCK_ACCOUNT_KEY); } catch (e) { /* blocked */ }
       return;
     }
-    const planName = (PLAN_RULES[account.plan] && PLAN_RULES[account.plan].name) || 'Free';
+    const planName = CHAT_PLAN_NAMES.includes(account.chatPlan) ? account.chatPlan : ((PLAN_RULES[account.plan] && PLAN_RULES[account.plan].name) || 'Free');
     const email = account.email || '';
     const mock = {
       name: account.name || (email ? email.split('@')[0] : 'Account'),

@@ -499,3 +499,15 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Open Kleen Chat entry in the account menu */
+.acc-chat-link {
+  display: flex; align-items: center; gap: 8px; margin: 2px 0; padding: 9px 8px; border-radius: 9px;
+  color: var(--text); font-size: 13.5px; font-weight: 560; text-decoration: none;
+  transition: background-color 120ms linear, transform 70ms var(--ease);
+}
+.acc-chat-link[hidden] { display: none !important; }
+.acc-chat-link svg { width: 16px; height: 16px; flex: none; color: var(--accent); }
+@media (hover: hover) { .acc-chat-link:hover { background: var(--surface-2); } }
+.acc-chat-link:active { background: var(--surface-3); transform: translateY(1px); }
+.acc-chat-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

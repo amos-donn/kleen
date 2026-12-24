@@ -626,3 +626,14 @@ button.chat-menu-item:focus-visible { outline: 2px solid var(--accent); outline-
 .compare-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 16px; background: var(--surface); }
 .compare-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .compare-wrap .compare { min-width: 1040px; }
+
+/* ============================================================ chat account note and app-menu link */
+.chat-account-note-wrap { padding-top: 16px; }
+.chat-account-note {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  font-size: 13.5px; line-height: 1.5; color: var(--text-2);
+}
+.chat-account-note[hidden] { display: none !important; }
+.chat-account-note strong { color: var(--text); }
+.chat-account-note .btn { flex: none; }

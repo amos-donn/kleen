@@ -6,6 +6,7 @@ import { BASE_PATH, withBase, rememberFocusReturn, consumeFocusReturn } from '..
 
 const $ = (id) => document.getElementById(id);
 const PLANS = ['Free', 'Trial', 'Personal', 'Business', 'Enterprise', 'Government', 'Chat Plus', 'Chat Pro', 'Chat Team'];
+const CHAT_PLANS = ['Chat Plus', 'Chat Pro', 'Chat Team'];
 const STORE_KEY = 'kleen.mock.account.v1';
 
 /* ============================================================ live status (screen readers) */
@@ -337,6 +338,8 @@ function renderAccountMenu() {
   $('acc-avatar').textContent = initialFor(account);
   const planLabel = $('acc-plan-label');
   if (planLabel) planLabel.textContent = `Plan · ${account.plan}`;
+  const chatLink = $('acc-chat-link');
+  if (chatLink) chatLink.hidden = !CHAT_PLANS.includes(account.plan);
 }
 function renderMobileAccount() {
   const box = $('mobile-account');
@@ -357,12 +360,21 @@ function renderMobileAccount() {
     openBtn.textContent = 'Account';
     openBtn.addEventListener('click', () => { closeMobile(); openAccount(); });
     row.append(who, openBtn);
+    if (CHAT_PLANS.includes(account.plan)) {
+      const chat = document.createElement('a');
+      chat.className = 'btn btn-primary btn-block';
+      chat.href = withBase('/mockup/chat/');
+      chat.textContent = 'Open Kleen Chat';
+      box.append(row, chat);
+    } else {
+      box.append(row);
+    }
     const out = document.createElement('button');
     out.type = 'button';
     out.className = 'btn btn-quiet btn-block';
     out.textContent = 'Sign out';
     out.addEventListener('click', () => { closeMobile(); signOut(); });
-    box.append(row, out);
+    box.append(out);
   } else {
     const start = document.createElement('a');
     start.className = 'btn btn-primary btn-block';
@@ -378,6 +390,17 @@ function renderMobileAccount() {
 function applyAccount() {
   const start = $('cta-start');
   const signinLink = $('cta-signin');
+  if (!start || !signinLink || !accountBtn) return;
+  const chatNote = $('chat-account-note');
+  if (chatNote) {
+    if (account && !CHAT_PLANS.includes(account.plan)) {
+      const noteText = $('chat-account-note-text');
+      if (noteText) noteText.textContent = `Signed in as ${account.name} on ${account.plan}. Kleen Chat needs a Chat plan.`;
+      chatNote.hidden = false;
+    } else {
+      chatNote.hidden = true;
+    }
+  }
   if (account) {
     start.hidden = true;
     signinLink.hidden = true;

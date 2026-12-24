@@ -760,6 +760,23 @@ export function viewBilling(state, account) {
     </div>
   </div>` : (planId === 'trial' && downgradeTarget ? `<div class="row-actions mt12"><button type="button" class="btn btn-secondary btn-sm" data-action="downgrade-ask" data-plan="free">Downgrade to Free</button></div>` : '');
 
+  const chatSignin = (plan) => withBase(`/signin?plan=${encodeURIComponent(plan)}&return=${encodeURIComponent(withBase('/mockup/chat/'))}`);
+  const chatPlans = [
+    ['Chat Plus', '$12 per month', 'For one person. 60 messages a day.', 'Start Chat Plus', 'btn-primary'],
+    ['Chat Pro', '$29 per month', 'For heavy daily use. All 24 models.', 'Start Chat Pro', 'btn-primary'],
+    ['Chat Team', 'Custom', 'For teams. Shared projects and one bill.', 'Contact sales', 'btn-secondary'],
+  ];
+  const chatPlansHtml = `<section class="panel" aria-label="Kleen Chat plans">
+    <div class="panel-head"><h2 class="section-title">Kleen Chat plans</h2><span class="pill pill-optional">Chat</span></div>
+    <p class="hint">Kleen Chat is a separate subscription. Pick a Chat plan, sign in and land straight in the chat app.</p>
+    <div class="plan-grid mt12">${chatPlans.map(([name, price, sub, cta, cls]) => `<div class="plan-card" role="group" aria-label="${esc(name)} plan">
+      <span class="plan-top"><span class="plan-name">${esc(name)}</span></span>
+      <span class="plan-who">${esc(sub)}</span>
+      <span class="plan-price">${esc(price)}</span>
+      <a class="btn ${cls} btn-sm mt8" href="${chatSignin(name)}">${esc(cta)}</a>
+    </div>`).join('')}</div>
+  </section>`;
+
   return `<div class="stack">
     <div class="page-head">
       <h1>Billing</h1>
@@ -782,6 +799,7 @@ export function viewBilling(state, account) {
       <div class="plan-grid mt12">${planCards}</div>
     </section>
     ${usageHtml}
+    ${chatPlansHtml}
     ${matrixHtml}
   </div>`;
 }

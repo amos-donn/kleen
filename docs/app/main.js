@@ -14,7 +14,7 @@ import {
 import { PLAN_PRICES } from './prices.js';
 import { loadSaved, addSaved, daysWithUse, removeSaved } from './analytics.js';
 import { checkPair, TOKEN_MSG } from './tokens.js';
-import { signinHref, rememberFocusReturn, consumeFocusReturn } from '../src/base.js';
+import { withBase, signinHref, rememberFocusReturn, consumeFocusReturn } from '../src/base.js';
 import { buildExportJson, buildExportCsv, exportFileName, loadLastExport, saveLastExport } from './export.js';
 import { addReceipt, findReceipt, downloadReceiptFile, validateCard, cardDigits } from './receipts.js';
 import {
@@ -2291,15 +2291,26 @@ function setDrawer(open) {
   }
 }
 
+function hasChatPlanAccount() {
+  if (['Chat Plus', 'Chat Pro', 'Chat Team'].includes(account.chatPlan)) return true;
+  try {
+    const mock = JSON.parse(localStorage.getItem('kleen.mock.account.v1') || 'null');
+    return !!(mock && typeof mock === 'object' && ['Chat Plus', 'Chat Pro', 'Chat Team'].includes(mock.plan));
+  } catch (e) { return false; }
+}
+
 function accountMenuHtml() {
   const rules = planRules(account);
   const who = account.signedIn ? (account.email || 'Account') : (account.email ? `${account.email} · signed out` : 'Browser only');
   const signIn = account.signedIn
     ? `<button type="button" class="linkbtn menu-signout" data-action="sign-out">Sign out</button>`
     : `<a href="${SIGNIN_HREF}" data-action="menu-close">Sign in</a>`;
-  return `<div class="menu-head"><span class="menu-email">${esc(who)}</span><span class="pill pill-optional">${esc(planLabel(account))}</span></div>
+  const chatLink = hasChatPlanAccount() ? `<a href="${withBase('/mockup/chat/')}" data-action="menu-close">Open Kleen Chat</a>` : '';
+  const badge = account.chatPlan || planLabel(account);
+  return `<div class="menu-head"><span class="menu-email">${esc(who)}</span><span class="pill pill-optional">${esc(badge)}</span></div>
     <p class="menu-note">${esc(rules.workspace && account.signedIn ? 'Workspace: ' + workspaceLabel(account) : 'Account and plan stay in this browser.')}</p>
     <div class="menu-links">
+      ${chatLink}
       <a href="#/billing" data-action="menu-close">Billing</a>
       <a href="#/settings" data-action="menu-close">Settings</a>
       ${signIn}
