@@ -14,7 +14,7 @@ import {
 import { PLAN_PRICES } from './prices.js';
 import { loadSaved, addSaved, daysWithUse, removeSaved } from './analytics.js';
 import { checkPair, TOKEN_MSG } from './tokens.js';
-import { signinHref } from '../src/base.js';
+import { signinHref, rememberFocusReturn, consumeFocusReturn } from '../src/base.js';
 import { buildExportJson, buildExportCsv, exportFileName, loadLastExport, saveLastExport } from './export.js';
 import { addReceipt, findReceipt, downloadReceiptFile, validateCard, cardDigits } from './receipts.js';
 import {
@@ -78,6 +78,7 @@ const state = {
   confirmClear: false,
   confirmDeleteId: null,
   savedNote: '',
+  saveNote: '',
   checkout: null,
   checkoutError: '',
   downgrade: null,
@@ -743,7 +744,8 @@ function replaceKey(id) {
 
 // ------------------------------------------------------------------ manual rows
 function addManualRow() {
-  if (!canEdit(account)) { state.manualError = roleNote(account) || 'You can view only.'; render(); return; }
+  const keepAdd = { keepFocus: true, focusSel: '[data-action="add-manual"]' };
+  if (!canEdit(account)) { state.manualError = roleNote(account) || 'You can view only.'; render(keepAdd); return; }
   const f = state.fields;
   const provider = f['m-provider'] || 'auto';
   const modelId = (f['m-model'] || '').trim();
@@ -753,14 +755,14 @@ function addManualRow() {
   const to = f['m-to'] || todayISO();
   state.manualError = '';
   state.manualNote = '';
-  if (!modelId) { state.manualError = 'Choose a model from the list.'; render(); return; }
+  if (!modelId) { state.manualError = 'Choose a model from the list.'; render(keepAdd); return; }
   // One set of token rules for the app, the landing demo and the API preview.
   const pair = checkPair(inputRaw, outputRaw);
-  if (pair.error) { state.manualError = pair.error; render(); return; }
+  if (pair.error) { state.manualError = pair.error; render(keepAdd); return; }
   const inputTokens = pair.input;
   const outputTokens = pair.output;
-  if (!isValidISO(from) || !isValidISO(to)) { state.manualError = 'Pick a From and To date.'; render(); return; }
-  if (from > to) { state.manualError = 'From must be on or before To.'; render(); return; }
+  if (!isValidISO(from) || !isValidISO(to)) { state.manualError = 'Pick a From and To date.'; render(keepAdd); return; }
+  if (from > to) { state.manualError = 'From must be on or before To.'; render(keepAdd); return; }
   const isCustom = modelId === CUSTOM_MODEL.id;
   let customRate = null;
   if (isCustom) {
@@ -768,13 +770,13 @@ function addManualRow() {
       const rin = Number(f['m-rate-in']);
       const rout = Number(f['m-rate-out']);
       if (f['m-rate-in'] === undefined || f['m-rate-in'] === '' || f['m-rate-out'] === undefined || f['m-rate-out'] === '' || !Number.isFinite(rin) || !Number.isFinite(rout) || rin < 0 || rout < 0) {
-        state.manualError = 'Enter input and output rates in Wh per 1k tokens (0 or more).'; render(); return;
+        state.manualError = 'Enter input and output rates in Wh per 1k tokens (0 or more).'; render(keepAdd); return;
       }
       customRate = { inputWhPer1k: rin, outputWhPer1k: rout };
     } else {
       const r = Number(f['m-rate']);
       if (f['m-rate'] === undefined || f['m-rate'] === '' || !Number.isFinite(r) || r < 0) {
-        state.manualError = 'Enter a rate in Wh per 1k tokens (0 or more).'; render(); return;
+        state.manualError = 'Enter a rate in Wh per 1k tokens (0 or more).'; render(keepAdd); return;
       }
       customRate = { inputWhPer1k: r, outputWhPer1k: r };
     }
@@ -792,7 +794,7 @@ function addManualRow() {
   for (const k of ['m-model', 'm-in', 'm-out', 'm-rate', 'm-rate-in', 'm-rate-out']) delete state.fields[k];
   state.rateSplit = false;
   state.modelQuery = '';
-  render();
+  render(keepAdd);
 }
 
 function removeManualRow(id) {
@@ -1159,9 +1161,10 @@ function viewConnect() {
 
   const manualTable = state.manual.length === 0
     ? `<p class="hint mt12">No manual rows yet.</p>`
-    : `<div class="table-wrap responsive mt12">
+    : `    <div class="table-wrap responsive mt12">
         <table class="table">
-          <thead><tr><th>Provider</th><th>Model</th><th class="r">In</th><th class="r">Out</th><th>From</th><th>To</th><th></th></tr></thead>
+          <caption class="sr-only">Manual usage rows</caption>
+          <thead><tr><th scope="col">Provider</th><th scope="col">Model</th><th scope="col" class="r">In</th><th scope="col" class="r">Out</th><th scope="col">From</th><th scope="col">To</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
           <tbody>${state.manual.map((m) => {
             const mm = manualRowModel(m);
             return `<tr>
@@ -1290,7 +1293,8 @@ function breakdownPanel(result) {
     </div>
     ${items.length === 0 ? `<p class="hint">No breakdown for this period.</p>` : `<div class="table-wrap responsive">
       <table class="table">
-        <thead><tr><th>Name</th><th class="r">Tokens</th><th class="r">Energy</th><th class="r">Water</th><th class="r">CO2</th></tr></thead>
+        <caption class="sr-only">Usage breakdown by ${esc(mode)}</caption>
+        <thead><tr><th scope="col">Name</th><th scope="col" class="r">Tokens</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th></tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>
       <div class="cards-sm">${cards}</div>
@@ -1628,15 +1632,15 @@ function routingGridSection(result) {
   };
 
   const head = `<tr>
-    <th>${sortBtn('model', 'Model')}</th>
-    <th>${sortBtn('area', 'Area')}</th>
-    <th>${sortBtn('region', 'Region')}</th>
-    <th>${sortBtn('center', 'Data center')}</th>
-    <th class="r">${sortBtn('share', 'Share')}</th>
-    <th class="r">${sortBtn('energy', 'Energy')}</th>
-    <th class="r">${sortBtn('water', 'Water')}</th>
-    <th class="r">${sortBtn('co2', 'CO2')}</th>
-    <th>${sortBtn('confidence', 'Confidence')}</th>
+    <th scope="col">${sortBtn('model', 'Model')}</th>
+    <th scope="col">${sortBtn('area', 'Area')}</th>
+    <th scope="col">${sortBtn('region', 'Region')}</th>
+    <th scope="col">${sortBtn('center', 'Data center')}</th>
+    <th scope="col" class="r">${sortBtn('share', 'Share')}</th>
+    <th scope="col" class="r">${sortBtn('energy', 'Energy')}</th>
+    <th scope="col" class="r">${sortBtn('water', 'Water')}</th>
+    <th scope="col" class="r">${sortBtn('co2', 'CO2')}</th>
+    <th scope="col">${sortBtn('confidence', 'Confidence')}</th>
   </tr>`;
 
   let prevGroup = null;
@@ -1688,6 +1692,7 @@ function routingGridSection(result) {
     </div>
     <div class="table-wrap scroll" tabindex="0" role="region" aria-label="Every route table, scroll sideways if needed">
       <table class="rg-table">
+        <caption class="sr-only">Every route</caption>
         <thead>${head}</thead>
         <tbody>${bodyRows.join('')}</tbody>
       </table>
@@ -1714,7 +1719,7 @@ function doExport(kind) {
     state.exportStatus = exportGraceActive(account)
       ? `Exports are locked. Your last export is available on Billing until ${new Date(account.exportGraceUntil).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}.`
       : lockNote(account, 'exports').text;
-    render();
+    render({ keepFocus: true });
     return;
   }
   if (!currentResult) return;
@@ -1736,9 +1741,9 @@ function doExport(kind) {
   saveLastExport({ name, text, mime, at: new Date().toISOString() });
   state.exportStatus = `Saved ${name}.`;
   const store = loadInbox();
-  inboxAdd(store, { kind: 'export', title: 'Export ready', text: `Saved ${name} to your downloads.` });
+  inboxAdd(store, { kind: 'export', title: `Export ready · ${name}`, text: `Saved ${name} to your downloads.` });
   saveInbox(store);
-  render();
+  render({ keepFocus: true, focusSel: `[data-action="export"][data-kind="${kind}"]` });
 }
 
 function startTrialFlow() {
@@ -2022,28 +2027,6 @@ async function viewResults(seq) {
     }
     if (seq !== renderSeq) return null;
     currentResult = result;
-    // Key the result for the Dashboard and other pages. Same period replaces its snapshot.
-    const savedInfo = addSaved(account, result, range, rowCount, daysCovered);
-    if (savedInfo && savedInfo.added) {
-      const store = loadInbox();
-      let dirty = false;
-      if (inboxAdd(store, {
-        kind: 'saved',
-        title: 'Result saved',
-        text: 'Your calculation is saved in this browser.',
-        action: { label: 'Open Dashboard', href: '#/dashboard' },
-      })) dirty = true;
-      if (savedInfo.maxed && savedInfo.limit) {
-        if (inboxAdd(store, {
-          key: `saved-limit-${savedInfo.limit}`,
-          kind: 'limit',
-          title: 'Saved result limit reached',
-          text: `Free keeps ${savedInfo.limit} saved results. A new save replaces the oldest.`,
-          action: { label: 'See Personal plans', href: '#/billing' },
-        })) dirty = true;
-      }
-      if (dirty) saveInbox(store);
-    }
   }
   if (seq !== renderSeq) return null;
   currentResult = result;
@@ -2140,6 +2123,7 @@ async function viewResults(seq) {
     </div>`;
 
   const totalsHtml = `<section class="panel" aria-label="Totals">
+    <h2 class="sr-only">Totals</h2>
     <div class="totals">
       <div class="total">
         <div class="t-label"><span class="t-name">Tokens</span>${tokenPill(t)}</div>
@@ -2180,6 +2164,7 @@ async function viewResults(seq) {
   ev.push(kvRow('Energy', e.mid));
 
   const mveHtml = `<section class="panel" aria-label="Reported and estimated">
+    <div class="panel-head"><h2 class="section-title">Reported or estimated</h2></div>
     <div class="mve">
       <div>
         <h3>Reported or entered</h3>
@@ -2230,6 +2215,14 @@ async function viewResults(seq) {
   const keysLockedNote = !savedRec && !can(account, 'apiKeys') && hasStoredKeyData()
     ? `<section class="panel lock-box" aria-label="Plan provider key limit"><p class="hint">Provider keys connect on Personal. Your saved keys and synced usage are hidden on ${esc(planRules(account).name)}. <a href="#/billing">See plans</a></p></section>`
     : '';
+  const saveHtml = `<section class="panel" aria-label="Save result">
+    <div class="panel-head"><h2 class="section-title">Save result</h2><span class="pill pill-optional">${esc(range.from)} to ${esc(range.to)}</span></div>
+    <p class="hint">Viewing Results does not save anything. Save result adds one row for this period to Dashboard. Saving the same period again updates that row.</p>
+    <div class="row-actions mt12">
+      <button type="button" class="btn btn-primary" data-action="save-result">Save result</button>
+    </div>
+    <p class="hint mt8" role="status" data-save-note>${esc(state.saveNote || '')}</p>
+  </section>`;
   return `<div class="stack">
     <div class="page-head">
       <h1>Results</h1>
@@ -2239,6 +2232,7 @@ async function viewResults(seq) {
     ${keysLockedNote}
     <section aria-label="Period">${periodBar('r-')}${orNote}</section>
     ${clampInfo.limited ? `<section class="panel lock-box" aria-label="Plan history limit"><p class="hint">Free keeps ${planRules(account).historyDays} days of history. Showing ${esc(range.from)} to ${esc(range.to)}. Longer periods are on Personal. <a href="${signinHref('Personal')}">Upgrade to Personal</a> <a href="#/billing">See plans</a></p></section>` : ''}
+    ${saveHtml}
     ${totalsHtml}
     ${resultNotesHtml}
     ${mveHtml}
@@ -2266,6 +2260,8 @@ const SEARCH_PAGES = [
 
 let wrappedInstance = null;
 let activeNav = '';
+let lastRoutePath = '';
+let wrappedOpenerFocus = null;
 function setNav(active) {
   activeNav = active || '';
   document.querySelectorAll('.side-link').forEach((a) => {
@@ -2492,6 +2488,7 @@ function announce(text) {
 async function render(opts = {}) {
   const seq = ++renderSeq;
   const route = activeRoute();
+  lastRoutePath = route.path;
   const f = opts.keepFocus ? captureFocus() : null;
   syncInboxWithAccount();
   let html = '';
@@ -2590,11 +2587,13 @@ document.addEventListener('click', (e) => {
   state.inboxNote = '';
   state.integrationsNote = '';
   state.creditsNote = '';
+  if (action !== 'save-result') state.saveNote = '';
   if (action === 'pick-model') {
     pickModel(btn.dataset.modelId);
   } else if (action === 'set-period') {
     const v = btn.dataset.value;
     state.openResultId = null;
+    state.saveNote = '';
     state.period.preset = v;
     if (v === 'custom') {
       const today = todayISO();
@@ -2603,6 +2602,40 @@ document.addEventListener('click', (e) => {
     }
     savePeriod();
     render({ keepFocus: true });
+  } else if (action === 'save-result') {
+    if (!currentResult || !currentExport) {
+      state.saveNote = 'There is no result on screen to save.';
+    } else {
+      const rng = { from: currentExport.range.from, to: currentExport.range.to };
+      const info = addSaved(account, currentResult, rng, currentExport.rowCount || 0, currentExport.daysCovered);
+      if (!info || !info.added) {
+        state.saveNote = `This result is already saved for ${rng.from} to ${rng.to}.`;
+      } else {
+        state.saveNote = info.updated
+          ? `Updated the saved result for ${rng.from} to ${rng.to}.`
+          : `Saved the result for ${rng.from} to ${rng.to}.`;
+        currentExport.savedId = info.id;
+        const store = loadInbox();
+        let dirty = false;
+        if (inboxAdd(store, {
+          kind: 'saved',
+          title: `Result saved for ${rng.from} to ${rng.to}`,
+          text: `${info.updated ? 'Updated' : 'Saved'} one result for ${rng.from} to ${rng.to} in this browser.`,
+          action: { label: 'Open Dashboard', href: '#/dashboard' },
+        })) dirty = true;
+        if (info.maxed && info.limit) {
+          if (inboxAdd(store, {
+            key: `saved-limit-${info.limit}`,
+            kind: 'limit',
+            title: 'Saved result limit reached',
+            text: `Free keeps ${info.limit} saved results. A new save replaces the oldest.`,
+            action: { label: 'See Personal plans', href: '#/billing' },
+          })) dirty = true;
+        }
+        if (dirty) saveInbox(store);
+      }
+    }
+    render({ keepFocus: true, focusSel: '[data-action="save-result"]' });
   } else if (action === 'connect') {
     doConnect(btn.dataset.id);
   } else if (action === 'toggle-reveal') {
@@ -2721,6 +2754,7 @@ document.addEventListener('click', (e) => {
     else location.hash = '#/results';
   } else if (action === 'close-saved') {
     state.openResultId = null;
+    state.saveNote = '';
     render({ scrollTop: true, focusMain: true });
   } else if (action === 'dash-period') {
     const v = btn.dataset.value;
@@ -3085,6 +3119,9 @@ document.addEventListener('click', (e) => {
         download(name, text, mime);
         saveLastExport({ name, text, mime, at: new Date().toISOString() });
         state.savedNote = `Saved ${name}. Pick Delete to remove the result, or Cancel to keep it.`;
+        const store = loadInbox();
+        inboxAdd(store, { kind: 'export', title: `Export ready · ${name}`, text: `Saved ${name} to your downloads.` });
+        saveInbox(store);
       }
       render({ keepFocus: true });
     }
@@ -3160,7 +3197,7 @@ document.addEventListener('click', (e) => {
       download(name, allText, 'application/json');
       saveLastExport({ name, text: allText, mime: 'application/json', at: new Date().toISOString() });
       const store = loadInbox();
-      inboxAdd(store, { kind: 'export', title: 'Export ready', text: `Saved ${name} to your downloads. Saved keys are left out.` });
+      inboxAdd(store, { kind: 'export', title: `Export ready · ${name}`, text: `Saved ${name} to your downloads. Saved keys are left out.` });
       saveInbox(store);
       state.settingsNote = `Saved ${name}. Saved keys are left out.`;
       render({ keepFocus: true });
@@ -3359,7 +3396,7 @@ if (searchInput) {
   });
   searchInput.addEventListener('keydown', (e) => {
     const panel = document.getElementById('search-panel');
-    if (e.key === 'Escape') { closeSearch(); searchInput.blur(); }
+    if (e.key === 'Escape') { e.preventDefault(); closeSearch(); searchInput.focus(); }
     else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       if (panel && panel.hidden) { renderSearchPanel(); return; }
@@ -3467,6 +3504,8 @@ document.addEventListener('focusout', () => {
 });
 
 window.addEventListener('hashchange', () => {
+  const prevPath = lastRoutePath;
+  const leavingWrapped = prevPath === 'wrapped' || prevPath.startsWith('wrapped/');
   state.selectedCenter = null;
   state.pinListOpen = false;
   state.exportStatus = '';
@@ -3482,13 +3521,36 @@ window.addEventListener('hashchange', () => {
   state.teamMemberNote = '';
   state.inboxNote = '';
   delete state.fields['ws-name'];
-  if (activeRoute().path !== 'results') state.openResultId = null;
+  if (activeRoute().path !== 'results') { state.openResultId = null; state.saveNote = ''; }
   setDrawer(false);
   setAccountMenu(false);
   closeSearch();
   resetMapView(state);
-  render({ scrollTop: true, focusMain: true });
+  const focusSel = leavingWrapped ? (wrappedOpenerFocus || '[data-focus="open-wrapped"]') : null;
+  render({ scrollTop: true, focusMain: !leavingWrapped, ...(focusSel ? { focusSel } : {}) });
+  if (leavingWrapped) wrappedOpenerFocus = null;
 });
+
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) consumeFocusReturn();
+});
+
+// Remember the Wrapped opener so focus returns there when the dialog closes.
+document.addEventListener('click', (e) => {
+  const a = e.target && e.target.closest ? e.target.closest('a[href*="#/wrapped"]') : null;
+  if (!a) return;
+  if (a.dataset.focus) wrappedOpenerFocus = `[data-focus="${a.dataset.focus}"]`;
+  else if (a.id) wrappedOpenerFocus = `#${a.id}`;
+  else wrappedOpenerFocus = null;
+}, true);
+
+// Remember the sign-in control so focus returns to it after the sign-in page.
+document.addEventListener('click', (e) => {
+  const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+  if (!a) return;
+  const href = a.getAttribute('href') || '';
+  if (/(^|\/)signin(?:[/?#]|$)/.test(href)) rememberFocusReturn(a);
+}, true);
 
 const mq = window.matchMedia('(min-width: 640px)');
 const onMq = () => {
@@ -3559,6 +3621,7 @@ async function boot() {
       }
     }
     await render();
+    consumeFocusReturn();
   } catch (e) {
     console.error('Kleen boot failed', e);
     app.innerHTML = `<section class="panel"><p class="err" role="alert">Kleen could not load its data files. Check your connection and reload.</p></section>`;

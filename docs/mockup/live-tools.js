@@ -516,7 +516,19 @@ const contactForm = $('[data-tool="contact"]');
 if (contactForm) {
   const result = $('[data-contact-result]', contactForm);
   const submitBtn = $('button[type="submit"]', contactForm);
+  const msgEl = $('#c-msg', contactForm);
   const defaultLabel = 'Save message to Inbox';
+  // Grow the message box with its text instead of clipping to the shared input height.
+  const growMessage = () => {
+    if (!msgEl) return;
+    msgEl.style.height = 'auto';
+    msgEl.style.height = Math.max(132, msgEl.scrollHeight) + 'px';
+  };
+  if (msgEl) {
+    growMessage();
+    msgEl.addEventListener('input', growMessage);
+    window.addEventListener('resize', growMessage);
+  }
   contactForm.addEventListener('input', () => {
     if (submitBtn && submitBtn.textContent === INBOX_SENTENCE) submitBtn.textContent = defaultLabel;
     if (result && result.textContent === INBOX_SENTENCE) result.textContent = '';
@@ -526,7 +538,6 @@ if (contactForm) {
     const nameEl = $('#c-name', contactForm);
     const emailEl = $('#c-email', contactForm);
     const topicEl = $('#c-topic', contactForm);
-    const msgEl = $('#c-msg', contactForm);
     const name = nameEl ? nameEl.value.trim() : '';
     const email = emailEl ? emailEl.value.trim() : '';
     const msg = msgEl ? msgEl.value : '';
@@ -541,6 +552,7 @@ if (contactForm) {
     if (result) result.textContent = INBOX_SENTENCE;
     if (submitBtn) submitBtn.textContent = INBOX_SENTENCE;
     contactForm.reset();
+    growMessage();
   });
 }
 

@@ -3,7 +3,7 @@
 import { initPixelMap, NORTH_AMERICA_BOUNDS } from './pixel-map.js';
 import { hashPassword } from '../app/auth.js';
 import { ACCOUNT_KEY, savePendingCheckout } from '../app/plans.js';
-import { BASE_PATH, withBase } from '../src/base.js';
+import { BASE_PATH, withBase, markFocusReturnFallback } from '../src/base.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'kleen.mock.account.v1';
@@ -57,7 +57,10 @@ const fromThisSite = !!referrerPath();
 
 function goBack() {
   if (fromThisSite && history.length > 1) history.back();
-  else location.assign(safeReturnTo || referrerPath() || defaultTarget);
+  else {
+    markFocusReturnFallback();
+    location.assign(safeReturnTo || referrerPath() || defaultTarget);
+  }
 }
 
 const home = $('signin-home');
@@ -178,6 +181,7 @@ if (form) {
       }
       busy = false;
       const target = (plan === 'Personal' || plan === 'Business') ? withBase('/#/billing') : returnTo;
+      markFocusReturnFallback();
       location.assign(target);
     } catch (err) {
       fail('Sign-in could not complete in this browser. Try again.', emailInput);

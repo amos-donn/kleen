@@ -138,6 +138,15 @@ export function filterByDay(list, from, to) {
   });
 }
 
+// Period presets filter the Dashboard view only. A saved snapshot belongs to a
+// whole period, so include it only when that whole period sits inside the window.
+export function filterByPeriod(list, from, to) {
+  return (list || []).filter((r) => {
+    const rng = savedRange(r);
+    return rng.from >= from && rng.to <= to;
+  });
+}
+
 export function weekStart(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));

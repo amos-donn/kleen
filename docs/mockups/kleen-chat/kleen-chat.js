@@ -321,13 +321,13 @@ const OTHER_CHATS = {
     text: `There are three paths, and only the first one works today.
 
 ### 1. Kleen Chat plan (live now)
-Kleen Chat is a monthly subscription with no free plan, and the carbon cost of each reply is part of the plan price. Every reply shows that its carbon cost is included in your plan.
+Kleen Chat is a monthly subscription with no free plan, and the carbon cost of each reply is part of the plan price. Every reply shows that its carbon cost is shown on every reply.
 
 ### 2. Verified carbon credits for the rest of your AI use (coming)
 Verified carbon credits are planned and optional. Pricing is not set yet, and nothing is charged today.
 
 ### 3. For a budget line
-Until carbon credit pricing is published, write: "Kleen Chat carbon is included in the plan. Broader offsetting is planned." Do not put a number on it yet.`,
+Until carbon credit pricing is published, write: "Kleen Chat carbon is shown on every reply. Broader offsetting is planned." Do not put a number on it yet.`,
     tools: [], sources: ['credits', 'method'],
   },
   'water-notes': {
@@ -370,13 +370,13 @@ Each figure carries a low to high range in the full project file.`,
   },
   'pricing-faq': {
     title: 'Pricing FAQ pass', project: 'launch-week', model: 'claude-sonnet-5.5', effort: 'Medium', thought: 4, tokensIn: 1180, tokensOut: 226,
-    thoughtText: 'Two FAQ answers: how the Chat subscription works, and how carbon is included in the plan. Keep both short and avoid any promise about carbon credit pricing.',
+    thoughtText: 'Two FAQ answers: how the Chat subscription works, and how carbon is shown on every reply. Keep both short and avoid any promise about carbon credit pricing.',
     user: 'Draft two FAQ answers about how Kleen Chat billing works.',
     text: `**How does Kleen Chat billing work?**
 Kleen Chat is a monthly subscription. ${CHAT_PLAN.name} is $${CHAT_PLAN.price} per month and includes every model, skill, connector and project. There is no free plan.
 
 **Who pays for the carbon cost?**
-It is included in your plan. Every reply shows that its carbon cost is included, and the plan price covers it. Open Details under a reply to see the estimate and range.
+It is shown on every reply. Every reply shows that its carbon cost is included, and the plan price covers it. Open Details under a reply to see the estimate and range.
 
 Both answers use short sentences and avoid promises about carbon credit pricing.`,
     tools: [], sources: ['pricing'],
@@ -531,7 +531,7 @@ function md(src) {
       i += 2;
       const rows = [];
       while (i < lines.length && /^\|/.test(lines[i].trim())) { rows.push(cells(lines[i])); i++; }
-      out.push('<div class="tbl-wrap" tabindex="0" role="region" aria-label="Table"><table><thead><tr>' + head.map((c) => `<th>${mdInline(c)}</th>`).join('') + '</tr></thead><tbody>' + rows.map((r) => '<tr>' + r.map((c) => `<td>${mdInline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>');
+      out.push('<div class="tbl-wrap" tabindex="0" role="region" aria-label="Table"><table><caption class="sr-only">Chat table</caption><thead><tr>' + head.map((c) => `<th scope="col">${mdInline(c)}</th>`).join('') + '</tr></thead><tbody>' + rows.map((r) => '<tr>' + r.map((c) => `<td>${mdInline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>');
       continue;
     }
     if (/^###\s+/.test(line)) { out.push(`<h4>${mdInline(line.replace(/^###\s+/, ''))}</h4>`); i++; continue; }
@@ -725,7 +725,7 @@ const STARTERS = [
 function renderGreeting() {
   greetingEl.innerHTML = `<div class="greet-top"><span class="mark" aria-hidden="true"></span><span>Kleen Chat</span></div>
     <h1>What are we working on?</h1>
-    <p class="greet-sub">Ask anything. Bring in context with <kbd>@</kbd> and run a skill with <kbd>/</kbd>. Carbon cost is included in your plan.</p>`;
+    <p class="greet-sub">Ask anything. Bring in context with <kbd>@</kbd> and run a skill with <kbd>/</kbd>. Carbon cost is shown on every reply.</p>`;
   startersEl.innerHTML = STARTERS.map((s, i) => `<button type="button" class="starter" data-act="starter" data-idx="${i}">${ico(s.icon)}<span>${esc(s.label)}</span></button>`).join('');
   startersEl.hidden = false;
 }
@@ -775,7 +775,7 @@ function renderSources(msg) {
 }
 function renderCarbonLine(msg) {
   return `<div class="carbon-line">
-    <span class="carbon-lead">${ico('leaf', 'carbon-ico')}<span class="carbon-main">Carbon <strong>included in your plan</strong></span></span>
+    <span class="carbon-lead">${ico('leaf', 'carbon-ico')}<span class="carbon-main">Carbon <strong>shown on every reply</strong></span></span>
     <button type="button" class="link-btn" data-act="carbon-details" data-msg="${esc(msg.id)}" aria-haspopup="dialog" aria-expanded="false" aria-controls="carbon-pop">Details</button>
   </div>`;
 }
@@ -1174,7 +1174,7 @@ function modelListHtml() {
     </div>`).join('');
 }
 function modelFooterHtml() {
-  return `<div class="pop-foot note">All models are included in ${esc(CHAT_PLAN.name)}. Carbon cost is included in your plan.</div>`;
+  return `<div class="pop-foot note">All models are included in ${esc(CHAT_PLAN.name)}. Carbon cost is shown on every reply.</div>`;
 }
 function renderModelPop() {
   state.modelQuery = '';
@@ -1256,7 +1256,7 @@ function renderAccountPop() {
     <div class="acc-plan">
       <div class="acc-plan-txt"><span class="pop-label" style="padding:0">Chat plan</span><strong>${esc(CHAT_PLAN.name)}</strong><small>$${CHAT_PLAN.price} per month · billed monthly · carbon included</small></div>
     </div>
-    <div class="acc-carbon">${ico('leaf')}<span>Carbon cost is included in your plan on every reply.</span></div>
+    <div class="acc-carbon">${ico('leaf')}<span>Carbon cost is shown on every reply.</span></div>
     <hr class="hairline">
     <div class="acc-links">
       <a href="/kleen/mockup/">Kleen landing page</a>
@@ -1692,7 +1692,7 @@ function draftReply(prompt, opts) {
 | ${a.name} | ${sig(ca.energy, 3)} Wh | ${sig(ca.water, 3)} mL | ${sig(ca.co2, 3)} g |
 | ${b.name} | ${sig(cb.energy, 3)} Wh | ${sig(cb.water, 3)} mL | ${sig(cb.co2, 3)} g |
 
-**Read it this way:** ${light.m.name} is the lighter pick for everyday work. ${heavy.m.name} uses more energy and water per reply and is worth it when the task needs deeper reasoning. Both models are included in ${CHAT_PLAN.name}, and the carbon cost is included in your plan.`;
+**Read it this way:** ${light.m.name} is the lighter pick for everyday work. ${heavy.m.name} uses more energy and water per reply and is worth it when the task needs deeper reasoning. Both models are included in ${CHAT_PLAN.name}, and the carbon cost is shown on every reply.`;
     tools = [mk(toolModelTable())]; sources = ['model-data', 'method'];
   } else if (/(estimate|footprint|how much)/.test(p) || (/(energy|water|co2|carbon)/.test(p) && /(request|reply|token|prompt|footprint|estimate)/.test(p))) {
     thought = 5;
@@ -1707,7 +1707,7 @@ function draftReply(prompt, opts) {
 | Water | ${sig(c.water, 3)} mL (about ${sig(c.bottles, 2)} of a 500 mL bottle) |
 | CO2 | ${sig(c.co2, 3)} g CO2e (about ${sig(c.miles, 2)} mi in a 2026 Honda Pilot) |
 
-The carbon cost is **included in your plan**. The table shows mid values for the example request, not for this reply. Use Details under this reply to see this reply's own footprint and low to high range.`;
+The carbon cost is **shown on every reply**. The table shows mid values for the example request, not for this reply. Use Details under this reply to see this reply's own footprint and low to high range.`;
     tools = [mk(toolModelTable())]; sources = ['model-data', 'method'];
   } else if (/(q4|quarter)/.test(p) && /(summary|draft|brief|leadership)/.test(p)) {
     thought = 6;
@@ -1719,7 +1719,7 @@ The carbon cost is **included in your plan**. The table shows mid values for the
     text = OTHER_CHATS['offset-budget'].text; sources = ['credits', 'method'];
   } else if (/pricing|billing|\bplan\b|subscription|how.*pay|price/.test(p)) {
     thought = 4;
-    thoughtText = 'Two short FAQ answers: how the Chat subscription works, and how carbon is included in the plan. Use Kleen Chat plan details and do not promise carbon credit pricing.';
+    thoughtText = 'Two short FAQ answers: how the Chat subscription works, and how carbon is shown on every reply. Use Kleen Chat plan details and do not promise carbon credit pricing.';
     text = PRICING_REPLY; sources = ['pricing'];
   } else if (mentionWaterOrRegion) {
     thought = 5;

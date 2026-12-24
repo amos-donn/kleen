@@ -2,7 +2,7 @@
 // Top bar (scroll pill, Product / Developer / Carbon panels, each placed under its own button), mobile sheet,
 // fake account menu. Sign-in is a full page at /signin. Browser storage only, no server.
 
-import { BASE_PATH, withBase } from '../src/base.js';
+import { BASE_PATH, withBase, rememberFocusReturn, consumeFocusReturn } from '../src/base.js';
 
 const $ = (id) => document.getElementById(id);
 const PLANS = ['Free', 'Trial', 'Personal', 'Business', 'Enterprise', 'Government', 'Chat Plus', 'Chat Pro', 'Chat Team'];
@@ -427,9 +427,18 @@ for (const a of document.querySelectorAll(`a[href^="${BASE_PATH}/signin"]`)) {
   a.href = withReturn(a.getAttribute('href'));
 }
 
+// Remember the sign-in link that started the trip so focus can come back to it.
+document.addEventListener('click', (e) => {
+  const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+  if (!a) return;
+  const href = a.getAttribute('href') || '';
+  if (/(^|\/)signin(?:[/?#]|$)/.test(href)) rememberFocusReturn(a);
+}, true);
 account = loadAccount();
 applyAccount();
+consumeFocusReturn();
 window.addEventListener('pageshow', (e) => {
+  consumeFocusReturn();
   if (!e.persisted) return;
   account = loadAccount();
   applyAccount();

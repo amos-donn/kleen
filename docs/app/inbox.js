@@ -92,7 +92,14 @@ export function saveInbox(store) {
 
 export function inboxAdd(store, item) {
   if (!item || typeof item !== 'object') return null;
-  if (item.key && store.items.some((i) => i.key === item.key)) return null;
+  const kind = KINDS.includes(item.kind) ? item.kind : 'plan';
+  const title = String(item.title || '').slice(0, 200);
+  const text = String(item.text || '').slice(0, INBOX_TEXT_LIMIT);
+  const explicitKey = typeof item.key === 'string' && item.key ? item.key : null;
+  const key = explicitKey || `${kind}|${title}|${text}`;
+  // One item per real event. Repeated clicks with the same content do not add another row.
+  if (store.items.some((i) => i.key === key || (!i.key && i.kind === kind && i.title === title && i.text === text))) return null;
+  if (explicitKey && store.items.some((i) => i.key === explicitKey)) return null;
   let action = null;
   if (item.action && typeof item.action === 'object' && typeof item.action.label === 'string') {
     if (typeof item.action.href === 'string' && (item.action.href.startsWith('#') || item.action.href.startsWith(withBase('/#')) || item.action.href.startsWith(withBase('/signin')))) {
@@ -103,13 +110,13 @@ export function inboxAdd(store, item) {
   }
   const rec = {
     id: uid(),
-    kind: KINDS.includes(item.kind) ? item.kind : 'plan',
-    title: String(item.title || '').slice(0, 200),
-    text: String(item.text || '').slice(0, INBOX_TEXT_LIMIT),
+    kind,
+    title,
+    text,
     at: new Date().toISOString(),
     read: item.read === true,
     action,
-    key: typeof item.key === 'string' && item.key ? item.key : null,
+    key,
   };
   store.items.unshift(rec);
   if (store.items.length > INBOX_LIMIT) store.items.length = INBOX_LIMIT;

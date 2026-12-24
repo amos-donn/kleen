@@ -251,7 +251,7 @@ function initChat(rootEl) {
       main.textContent = `CO2 ${s.co2.range} · ${s.energy.range} · ${s.water.range}`;
       const inc = document.createElement('span');
       inc.className = 'chat-included';
-      inc.textContent = 'Included in plan';
+      inc.textContent = 'Engine estimate';
       line.append(ico, main, inc);
       row.append(line);
     }
@@ -260,7 +260,7 @@ function initChat(rootEl) {
   }
   function replyText(text) {
     if (/carbon|co2|footprint|energy|offset|water/i.test(text)) {
-      return 'Every reply carries a carbon line from Kleen\'s engine. Carbon is included in the plan, so there is no extra charge.';
+      return 'Every reply carries a carbon line from Kleen\'s engine, with a range and a source.';
     }
     if (/\?$/.test(text)) {
       return `Short answer: yes. Here is the detail for ${project}, with the next step first.`;
@@ -291,7 +291,7 @@ function initChat(rootEl) {
     }
     busy = false;
     if (sendBtn) sendBtn.disabled = false;
-    announce(s ? `Reply added. Carbon ${s.co2.range}, included in your plan.` : 'Reply added. Carbon line could not load here.');
+    announce(s ? `Reply added. Carbon ${s.co2.range}.` : 'Reply added. Carbon line could not load here.');
   }
 
   form.addEventListener('submit', (e) => {

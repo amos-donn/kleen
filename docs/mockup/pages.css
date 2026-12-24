@@ -215,7 +215,7 @@
   margin: 0; max-width: 23em; font-size: clamp(1.42rem, .92rem + 2.35vw, 2.75rem); line-height: 1.25;
   letter-spacing: -0.028em; font-weight: 600; text-wrap: pretty;
 }
-.reveal-text .rw { color: #666D75; transition: color 200ms linear; }
+.reveal-text .rw { color: var(--text-3); transition: color 200ms linear; }
 .reveal-text .rw.on { color: var(--accent); }
 
 /* ============================================================ homepage: sticky step demo */
@@ -610,7 +610,9 @@ button.chat-menu-item:focus-visible { outline: 2px solid var(--accent); outline-
 }
 .tool-pre-out { min-height: 190px; color: var(--text); }
 .tool-panel .input { width: 100%; }
-.tool-panel textarea.input { resize: vertical; min-height: 120px; }
+.tool-panel textarea.input, .tool-form textarea.input {
+  height: auto; min-height: 132px; padding: 10px 12px; line-height: 1.5; resize: vertical; overflow-y: hidden;
+}
 .receipt-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .receipt-row:last-child { border-bottom: 0; }
 .receipt-row strong { font-family: var(--mono); font-size: 15px; }

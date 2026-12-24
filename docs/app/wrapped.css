@@ -14,7 +14,7 @@ body.wr-open .app { max-width: none; margin: 0; padding: 0; }
   background: #08090A; color: #E8EAED; overflow: hidden; outline: none;
   font-family: var(--sans); -webkit-tap-highlight-color: transparent;
   --wr-bg: #08090A; --wr-surface: #0F1113; --wr-surface-2: #17191C; --wr-surface-3: #202428;
-  --wr-line: #1C2024; --wr-line-strong: #2B3036; --wr-text: #E8EAED; --wr-2: #9BA1A8; --wr-3: #6A7078;
+  --wr-line: #1C2024; --wr-line-strong: #2B3036; --wr-text: #E8EAED; --wr-2: #9BA1A8; --wr-3: #9198A1;
   --wr-green: #3AE374; --wr-green-hover: #5AF08F; --wr-green-pressed: #2CC963; --wr-mint: #A6FAC2;
   --wr-ink: #04140A; --wr-tint: #0E2417; --wr-danger: #FF6B6B; --wr-danger-bg: #2A1416;
 }

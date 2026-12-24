@@ -22,7 +22,8 @@
     for (var i = 0; i < buttons.length; i++) {
       buttons[i].setAttribute('aria-label', text);
       buttons[i].setAttribute('title', text);
-      buttons[i].setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+      // The name says which theme the button switches TO, so it is never a pressed/on state.
+      buttons[i].setAttribute('aria-pressed', 'false');
     }
   }
 

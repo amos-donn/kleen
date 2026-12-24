@@ -543,7 +543,13 @@ const WR_ICON = {
 export function initWrapped(root) {
   if (!root) return { destroy() {} };
   const slides = [...root.querySelectorAll('[data-wr-slide]')];
-  if (!slides.length) return { destroy() {} };
+  if (!slides.length) {
+    const onEmptyKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); location.hash = '#/dashboard'; }
+    };
+    document.addEventListener('keydown', onEmptyKey);
+    return { destroy() { document.removeEventListener('keydown', onEmptyKey); } };
+  }
 
   const deck = root;
   const stage = root.querySelector('[data-wr-stage]') || root;

@@ -284,7 +284,8 @@ function render() {
         '</tr>';
       }).join('');
       logEl.innerHTML = '<table class="ld-table ld-entries" data-total-co2-kg="' + filterCo2.toFixed(4) + '" data-total-paid-kg="' + filterPaid.toFixed(4) + '" data-total-pending-kg="' + filterPending.toFixed(4) + '" data-total-unretired-kg="' + filterUnretired.toFixed(4) + '">' +
-        '<thead><tr><th>Date</th><th>Entry</th><th>Account</th><th>Model</th><th class="r">Tokens</th><th class="r">CO2 kg</th><th class="r">Paid off kg</th><th class="r">Pending kg</th><th class="r">Unretired kg</th><th>Status</th><th>Counted</th><th>Confidence</th></tr></thead>' +
+        '<caption class="sr-only">Public ledger entries by account and model</caption>' +
+        '<thead><tr><th scope="col">Date</th><th scope="col">Entry</th><th scope="col">Account</th><th scope="col">Model</th><th scope="col" class="r">Tokens</th><th scope="col" class="r">CO2 kg</th><th scope="col" class="r">Paid off kg</th><th scope="col" class="r">Pending kg</th><th scope="col" class="r">Unretired kg</th><th scope="col">Status</th><th scope="col">Counted</th><th scope="col">Confidence</th></tr></thead>' +
         '<tbody>' + body + '</tbody>' +
         '<tfoot><tr class="ld-total"><td colspan="5">Total · ' + logRows.length + ' entries (' + countedRows + ' counted · ' + notCountedRows + ' not counted)</td>' +
           '<td class="num r">' + esc(fmtKgExact(filterCo2)) + '</td>' +
@@ -332,7 +333,8 @@ function render() {
         '<td class="ref-cell">' + esc(p.retirementDate || REFERENCE_PENDING) + '</td>' +
       '</tr>').join('');
       payEl.innerHTML = '<table class="ld-table ld-payments" data-total-co2-kg="' + pCo2.toFixed(4) + '" data-total-paid-kg="' + pPaid.toFixed(4) + '" data-total-pending-kg="' + pPending.toFixed(4) + '">' +
-        '<thead><tr><th>Date</th><th>Payment</th><th>Portfolio</th><th class="r">CO2 kg</th><th class="r">Paid off kg</th><th class="r">Pending kg</th><th class="r">Amount</th><th>Status</th><th>Counted</th><th>Reference</th><th>Project</th><th>Registry</th><th>Retirement date</th></tr></thead>' +
+        '<caption class="sr-only">Public ledger payments and retired batches</caption>' +
+        '<thead><tr><th scope="col">Date</th><th scope="col">Payment</th><th scope="col">Portfolio</th><th scope="col" class="r">CO2 kg</th><th scope="col" class="r">Paid off kg</th><th scope="col" class="r">Pending kg</th><th scope="col" class="r">Amount</th><th scope="col">Status</th><th scope="col">Counted</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th></tr></thead>' +
         '<tbody>' + body + '</tbody>' +
         '<tfoot><tr class="ld-total"><td colspan="3">Total · ' + payRows.length + ' payments (' + paidCount + ' paid · ' + procCount + ' processing · ' + failCount + ' failed)</td>' +
           '<td class="num r">' + esc(fmtKgExact(pCo2)) + '</td>' +

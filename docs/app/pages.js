@@ -11,7 +11,7 @@ import {
 } from './plans.js';
 import { PLAN_PRICES } from './prices.js';
 import {
-  loadSaved, filterByDay, aggregate, trendBuckets, nonOverlappingSaved,
+  loadSaved, filterByPeriod, aggregate, trendBuckets, nonOverlappingSaved,
 } from './analytics.js';
 import { loadInbox, inboxUnread, inboxIcon, inboxTime, INBOX_SENTENCE } from './inbox.js';
 import { loadReceipts, findReceipt, fmtReceiptUsd, receiptDateText } from './receipts.js';
@@ -85,7 +85,7 @@ export function viewDashboard(state, account) {
     const min = historyStartISO(account);
     if (from < min) { from = min; clamped = true; }
   }
-  const inRange = filterByDay(saved, from, to);
+  const inRange = filterByPeriod(saved, from, to);
   // Totals count the newest non-overlapping periods only. Each saved row below
   // still shows its own period totals.
   const countedSaved = nonOverlappingSaved(inRange);
@@ -131,7 +131,7 @@ export function viewDashboard(state, account) {
     ? `<section class="panel wrapped-card" aria-label="Wrapped">
         <div class="panel-head"><h2 class="section-title">Your ${new Date().getFullYear()} wrapped</h2><span class="pill pill-optional">December</span></div>
         <p class="hint">A tap-through story from your saved results: totals, tokens, energy, water, CO2, cost, top model, busiest day, streak and top region. Download the share card at the end.</p>
-        <p class="mt12"><a class="btn btn-primary" href="#/wrapped/${new Date().getFullYear()}">Open Wrapped ${new Date().getFullYear()}</a></p>
+        <p class="mt12"><a class="btn btn-primary" href="#/wrapped/${new Date().getFullYear()}" data-focus="open-wrapped">Open Wrapped ${new Date().getFullYear()}</a></p>
       </section>`
     : '';
 
@@ -139,7 +139,7 @@ export function viewDashboard(state, account) {
     const hiddenAll = allSaved.length > 0;
     const limitLine = hiddenAll
       ? `You have ${allSaved.length} saved ${allSaved.length === 1 ? 'result' : 'results'} outside your plan limits. ${rules.historyDays ? `Free keeps the newest ${rules.maxSavedResults} saved results from the last ${rules.historyDays} days.` : `Your plan keeps ${rules.maxSavedResults} saved results.`}`
-      : 'The Dashboard reads the results you calculate. Run a calculation and it will show up here with its ranges and source.';
+      : 'The Dashboard reads the results you save. Run a calculation, then choose Save result on Results.';
     return `<div class="stack">
       ${head}
       ${hiddenAll ? clipNote : ''}
@@ -206,7 +206,8 @@ export function viewDashboard(state, account) {
     <div class="bar-scroll" aria-hidden="true"><div class="bars">${bars}</div></div>
     <div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Trend by ${trendMode} table, scroll sideways if needed">
       <table class="table">
-        <thead><tr><th>${trendMode === 'week' ? 'Week starting' : 'Day'}</th><th class="r">Saved</th><th class="r">Energy</th><th class="r">Water</th><th class="r">CO2</th></tr></thead>
+        <caption class="sr-only">Saved results trend by ${trendMode}</caption>
+        <thead><tr><th scope="col">${trendMode === 'week' ? 'Week starting' : 'Day'}</th><th scope="col" class="r">Saved</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th></tr></thead>
         <tbody>${trendRows}</tbody>
       </table>
     </div>
@@ -229,7 +230,8 @@ export function viewDashboard(state, account) {
     <div class="panel-head"><h2 class="section-title">Top models</h2><span class="pill pill-estimated">Estimated</span></div>
     ${agg.models.length === 0 ? '<p class="hint">No model rows in these saved results.</p>' : `<div class="table-wrap scroll" tabindex="0" role="region" aria-label="Top models table, scroll sideways if needed">
       <table class="table">
-        <thead><tr><th>Model</th><th class="r">Tokens</th><th class="r">Energy</th><th class="r">Water</th><th class="r">CO2</th></tr></thead>
+        <caption class="sr-only">Top models by energy use</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col" class="r">Tokens</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th></tr></thead>
         <tbody>${modelRows}</tbody>
       </table>
     </div>`}
@@ -252,7 +254,8 @@ export function viewDashboard(state, account) {
     <div class="panel-head"><h2 class="section-title">Top regions</h2><span class="pill pill-estimated">Likely</span></div>
     ${agg.regions.length === 0 ? '<p class="hint">No region rows in these saved results.</p>' : `<div class="table-wrap scroll" tabindex="0" role="region" aria-label="Top regions table, scroll sideways if needed">
       <table class="table">
-        <thead><tr><th>Data center</th><th class="r">Token share</th><th class="r">Energy</th><th class="r">Water</th><th class="r">CO2</th></tr></thead>
+        <caption class="sr-only">Top data centers by energy use</caption>
+        <thead><tr><th scope="col">Data center</th><th scope="col" class="r">Token share</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th></tr></thead>
         <tbody>${regionRows}</tbody>
       </table>
     </div>`}
@@ -293,7 +296,8 @@ export function viewDashboard(state, account) {
     ${state.savedNote ? `<p class="hint mt8" role="status">${esc(state.savedNote)}</p>` : ''}
     <div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Saved results table, scroll sideways if needed">
       <table class="table saved-table">
-        <thead><tr><th>Saved</th><th>Model</th><th class="r">Tokens</th><th class="r">Energy</th><th class="r">Water</th><th class="r">CO2</th><th></th></tr></thead>
+        <caption class="sr-only">Saved results</caption>
+        <thead><tr><th scope="col">Saved</th><th scope="col">Model</th><th scope="col" class="r">Tokens</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
         <tbody>${savedRows}</tbody>
       </table>
     </div>
@@ -382,7 +386,7 @@ export function viewCarbon(state, account) {
   const savedHtml = t.count === 0
     ? `<section class="panel empty-state" aria-label="No saved usage">
         <h2 class="panel-title">No saved results yet.</h2>
-        <p class="hint mt8">Run a calculation and its CO2 shows here.</p>
+        <p class="hint mt8">Run a calculation, then choose Save result on Results, and its CO2 shows here.</p>
         <p class="mt16"><a class="btn btn-primary" href="#/">Open the calculator</a></p>
       </section>`
     : `<section class="panel" aria-label="Saved usage">
@@ -450,13 +454,13 @@ export function viewCarbon(state, account) {
         <p class="hint">Credits bought: <strong class="mono">${esc(sig(totalTonnes, 3))} t</strong>${receipts.length ? ` · ${esc(fmtUSD(totalUsd))}` : ''}.</p>
         ${receipts.length === 0
           ? '<p class="hint mt8">No purchases yet. Your receipts appear here and on <a href="#/billing">Billing</a>.</p>'
-          : `<div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><thead><tr><th>Date</th><th>Order</th><th class="r">CO2</th><th class="r">Amount</th><th>Reference</th><th>Project</th><th>Registry</th><th>Retirement date</th><th></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
+          : `<p class="hint table-scroll-hint">Scroll sideways to see all columns.</p><div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><caption class="sr-only">Carbon credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">CO2</th><th scope="col" class="r">Amount</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
       </section>
     </div>
     <section class="panel" aria-label="Carbon ledger">
       <div class="panel-head"><h2 class="section-title">Public ledger retired batches</h2><span class="pill pill-measured">${ledgerData.payments ? ledgerData.payments.filter((p) => p.status === 'paid').length : 0} paid</span></div>
       <p class="hint">Credit orders placed in this browser appear as payment rows in the <a href="${withBase('/ledger/')}">public ledger</a> when it is opened in this browser.</p>
-      ${retiredRows ? `<div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Public ledger retired batches, scroll sideways if needed"><table class="table"><thead><tr><th>Date</th><th>Batch</th><th class="r">CO2</th><th>Reference</th><th>Project</th><th>Registry</th><th>Retirement date</th></tr></thead><tbody>${retiredRows}</tbody></table></div>` : ''}
+      ${retiredRows ? `<p class="hint table-scroll-hint">Scroll sideways to see all columns.</p><div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Public ledger retired batches, scroll sideways if needed"><table class="table"><caption class="sr-only">Public ledger retired batches</caption><thead><tr><th scope="col">Date</th><th scope="col">Batch</th><th scope="col" class="r">CO2</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th></tr></thead><tbody>${retiredRows}</tbody></table></div>` : ''}
       <p class="mt12"><a class="btn btn-secondary btn-sm" href="${withBase('/ledger/')}">Open the public ledger</a></p>
     </section>
   </div>`;
@@ -553,7 +557,8 @@ export function viewTeam(state, account) {
       <div class="panel-head"><h2 class="section-title">Members</h2><span class="pill pill-measured">${members.length}</span></div>
       <div class="table-wrap scroll" tabindex="0" role="region" aria-label="Team members table, scroll sideways if needed">
         <table class="table">
-          <thead><tr><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
+          <caption class="sr-only">Team members</caption>
+          <thead><tr><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
           <tbody>${membersHtml}</tbody>
         </table>
       </div>
@@ -671,6 +676,7 @@ export function viewBilling(state, account) {
     <p class="hint scroll-hint">Scroll sideways to compare all plans.</p>
     <div class="table-wrap scroll matrix-wrap" tabindex="0" role="region" aria-label="Compare plans table, scroll sideways on small screens">
       <table class="table matrix-table">
+        <caption class="sr-only">Compare plans</caption>
         <thead><tr><th scope="col">Feature</th>${PLAN_ORDER.map((id) => `<th scope="col" class="${id === planId ? 'is-current' : ''}">${esc(PLAN_RULES[id].name)}${id === planId ? '<span class="sub">Current</span>' : ''}</th>`).join('')}</tr></thead>
         <tbody>
           ${matrixRows.map(([label, fn]) => `<tr><th scope="row">${esc(label)}</th>${PLAN_ORDER.map((id) => `<td class="${id === planId ? 'is-current' : ''}">${fn(PLAN_RULES[id])}</td>`).join('')}</tr>`).join('')}
@@ -707,7 +713,7 @@ export function viewBilling(state, account) {
       <div class="lock-head"><h2 class="section-title">Downgrade to ${esc(to.name)}?</h2><span class="pill pill-optional">Before you confirm</span></div>
       <p class="hint mt8">Your account, email, saved results, receipts and data stay in this browser. This is what changes:</p>
       <div class="table-wrap mt12" tabindex="0" role="region" aria-label="Downgrade changes">
-        <table class="table"><thead><tr><th>Feature</th><th>Now -> After</th></tr></thead><tbody>${downgradeRows(state.downgrade)}</tbody></table>
+        <table class="table"><caption class="sr-only">Plan changes after downgrade</caption><thead><tr><th scope="col">Feature</th><th scope="col">Now -> After</th></tr></thead><tbody>${downgradeRows(state.downgrade)}</tbody></table>
       </div>
       <p class="hint mt8">${explainsLock} Data that is older or over the new limits stays in this browser but is hidden by plan limits.</p>
       <div class="row-actions mt12">
@@ -729,7 +735,7 @@ export function viewBilling(state, account) {
     <p class="hint">Plan and credit orders confirmed with checkout. Receipts stay in this browser.</p>
     ${receipts.length === 0
       ? '<p class="hint mt8">No receipts yet.</p>'
-      : `<div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><thead><tr><th>Date</th><th>Order</th><th class="r">Amount</th><th></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
+      : `<div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><caption class="sr-only">Plan and credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">Amount</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
   </section>`;
   const lastExp = loadLastExport();
   const lastExportHtml = grace ? `<section class="panel" aria-label="Last export">
