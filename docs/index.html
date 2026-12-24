@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="kleen-base" content="/kleen">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<script>try{if(localStorage.getItem('kleen.theme.v1')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<meta name="description" content="Kleen shows the energy, water and CO2 behind your AI use. Your key stays in this browser.">
+<title>Kleen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2308090A'/%3E%3Crect x='5' y='5' width='6' height='6' rx='1' fill='%233AE374'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app/wrapped.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+<script type="module" src="app/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sr-only" id="live-status" role="status" aria-live="polite"></p>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <button type="button" class="btn btn-quiet btn-icon menu-btn" id="menu-btn" data-action="toggle-drawer" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+    </button>
+    <a class="wordmark" href="#/" aria-label="Kleen home"><span class="mark" aria-hidden="true"></span>Kleen</a>
+    <span class="ws-name" id="ws-name">Browser only</span>
+    <div class="top-search" role="search">
+      <input class="search-input" id="global-search" type="text" placeholder="Search pages and saved results" aria-label="Search pages and saved results" aria-controls="search-panel" aria-expanded="false" autocomplete="off" spellcheck="false">
+      <div class="search-panel" id="search-panel" role="region" hidden></div>
+    </div>
+    <a class="btn btn-primary btn-sm top-new" href="#/" data-focus="new-result">+ New result</a>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme" aria-pressed="false">
+      <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+      <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></svg>
+    </button>
+    <button type="button" class="avatar-btn" id="avatar-btn" data-action="toggle-account" aria-haspopup="true" aria-expanded="false" aria-controls="account-menu" aria-label="Account menu"><span id="avatar-initial">F</span></button>
+    <div class="account-menu" id="account-menu" hidden></div>
+  </div>
+</header>
+<div class="shell" id="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="drawer-backdrop" id="drawer-backdrop" data-action="close-drawer" aria-hidden="true" hidden></div>
+  <div class="shell-main">
+    <div id="plan-strip" class="plan-strip" role="status" hidden></div>
+    <main id="main" class="page" tabindex="-1">
+      <div id="app" class="app"><p class="muted pad">Loading…</p></div>
+    </main>
+    <footer class="footer">
+      <div class="footer-in">
+        <span>Kleen Analyze &middot; Your key stays in this browser.</span>
+        <span class="footer-links">
+          <a href="/kleen/mockup/analyze/#plans">Plans</a>
+          <a href="/kleen/mockup/">Site</a>
+          <a href="/kleen/ledger/">Ledger</a>
+          <a href="/kleen/contact/">Contact</a>
+          <a href="#/wrapped/2026">Wrapped 2026</a>
+          <a href="/kleen/terms/">Terms</a>
+          <a href="/kleen/privacy/">Privacy</a>
+          <a href="/kleen/cookies/">Cookies</a>
+          <a href="/kleen/dpa/">DPA</a>
+        </span>
+      </div>
+    </footer>
+  </div>
+</div>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"edd0c47c6a254954a191049eb4eb9b16","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

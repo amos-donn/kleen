@@ -1,0 +1,144 @@
+// Pure export builders for one result. The saved result's own period, totals,
+// models, providers and engine source ids go into both JSON and CSV.
+import { CONFIDENCE_LABEL } from '../src/constants.js';
+const uniq = (list) => [...new Set((list || []).filter(Boolean))];
+
+// The last export file stays available for 30 days after a downgrade that locks exports.
+export const LAST_EXPORT_KEY = 'kleen.lastexport.v1';
+export function loadLastExport() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LAST_EXPORT_KEY) || 'null');
+    if (!raw || typeof raw !== 'object') return null;
+    if (typeof raw.name !== 'string' || typeof raw.text !== 'string') return null;
+    return raw;
+  } catch (e) { return null; }
+}
+export function saveLastExport(file) {
+  if (!file || typeof file.name !== 'string' || typeof file.text !== 'string') return false;
+  if (file.text.length > 4000000) return false;
+  try {
+    localStorage.setItem(LAST_EXPORT_KEY, JSON.stringify({ ...file, at: file.at || new Date().toISOString() }));
+    return true;
+  } catch (e) { return false; }
+}
+
+function csvField(v) {
+  const s = v == null ? '' : String(v);
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+export function exportFileName(ctx, ext) {
+  const range = (ctx && ctx.range) || {};
+  const from = range.from || 'period';
+  const to = range.to || 'period';
+  return `kleen-export-${from}-to-${to}.${ext}`;
+}
+
+export function exportSources(result) {
+  if (result && Array.isArray(result.sources) && result.sources.length) return uniq(result.sources);
+  return uniq(((result && result.centers) || []).flatMap((c) => (c.sources || []).map((s) => (typeof s === 'string' ? s : s && s.id))));
+}
+
+export function buildExportJson(ctx) {
+  const r = ctx.result;
+  const range = ctx.range || (r.period || {});
+  const byModel = (r.byModel || []).map((m) => ({
+    model: m.model,
+    provider: m.provider,
+    confidence: CONFIDENCE_LABEL,
+    tokens: m.tokens,
+    energy: { ...m.energy, unit: 'kWh' },
+    water: { ...m.water, unit: 'L' },
+    co2: { ...m.co2, unit: 'g' },
+  }));
+  const providers = uniq(byModel.map((m) => m.provider));
+  const sources = exportSources(r);
+  const area = r.area && r.area.label ? { area: r.area.label } : null;
+  const rawTotals = r.totals || {};
+  const totalsOut = {
+    ...rawTotals,
+    ...(rawTotals.energy ? { energy: { ...rawTotals.energy, unit: 'kWh' } } : {}),
+    ...(rawTotals.water ? {
+      water: {
+        ...rawTotals.water,
+        ...(rawTotals.water.direct ? { direct: { ...rawTotals.water.direct, unit: 'L' } } : {}),
+        ...(rawTotals.water.indirect ? { indirect: { ...rawTotals.water.indirect, unit: 'L' } } : {}),
+        ...(rawTotals.water.total ? { total: { ...rawTotals.water.total, unit: 'L' } } : {}),
+      },
+    } : {}),
+    ...(rawTotals.co2 ? { co2: { ...rawTotals.co2, unit: 'g' } } : {}),
+  };
+  return {
+    generator: 'Kleen',
+    exportedAt: new Date().toISOString(),
+    savedResultId: ctx.savedId || null,
+    confidence: CONFIDENCE_LABEL,
+    confidenceBasis: 'factor-based estimate',
+    period: { from: range.from || null, to: range.to || null, daysCovered: ctx.daysCovered == null ? null : ctx.daysCovered },
+    location: area,
+    providerMode: (r.meta && r.meta.providerMode) || 'selected',
+    providers,
+    models: byModel,
+    sources,
+    totals: totalsOut,
+    byModel,
+    byProvider: r.byProvider || [],
+    byMonth: r.byMonth || [],
+    routingGrid: (r.grid || []).map((g) => {
+      const { confidenceGrade, ...row } = g;
+      return {
+        ...row,
+        confidence: CONFIDENCE_LABEL,
+        tokens: g.tokens == null ? null : g.tokens,
+        sourceIds: Array.isArray(g.sourceIds) ? g.sourceIds : [],
+        energy: { ...g.energy, unit: 'kWh' },
+        water: { ...g.water, unit: 'L' },
+        co2: { ...g.co2, unit: 'g' },
+      };
+    }),
+    centers: (r.centers || []).map((c) => {
+      const { confidenceGrade, paths, ...rest } = c;
+      return {
+        ...rest,
+        confidence: CONFIDENCE_LABEL,
+        paths: (paths || []).map((p) => {
+          const { confidenceGrade: pathGrade, ...path } = p;
+          return { ...path, confidence: CONFIDENCE_LABEL };
+        }),
+      };
+    }),
+    notes: r.notes || [],
+    meta: r.meta || null,
+  };
+}
+
+export function buildExportCsv(ctx) {
+  const r = ctx.result;
+  const t = r.totals || {};
+  const inTotal = (t.tokens && t.tokens.in) || 0;
+  const outTotal = (t.tokens && t.tokens.out) || 0;
+  const header = [
+    'model', 'provider', 'host', 'user_area', 'region', 'data_center', 'share', 'confidence',
+    'input_tokens', 'output_tokens', 'tokens', 'sources',
+    'energy_unit', 'energy_low_kwh', 'energy_mid_kwh', 'energy_high_kwh',
+    'water_unit', 'water_low_l', 'water_mid_l', 'water_high_l',
+    'co2_unit', 'co2_low_g', 'co2_mid_g', 'co2_high_g',
+  ];
+  const lines = [header.join(',')];
+  for (const g of (r.grid || [])) {
+    const share = Number(g.share) || 0;
+    const inTok = Math.round(inTotal * share);
+    const outTok = Math.round(outTotal * share);
+    const tokens = g.tokens == null ? inTok + outTok : Math.round(g.tokens);
+    const row = [
+      g.model, g.provider, g.host || '', g.area ? g.area.label : '', g.region ? g.region.name : '', g.center ? g.center.name : '',
+      Number(share.toFixed(6)), CONFIDENCE_LABEL,
+      inTok, outTok, tokens, (g.sourceIds || []).join(' '),
+      'kWh', Number((g.energy.low).toPrecision(8)), Number((g.energy.mid).toPrecision(8)), Number((g.energy.high).toPrecision(8)),
+      'L', Number((g.water.low).toPrecision(8)), Number((g.water.mid).toPrecision(8)), Number((g.water.high).toPrecision(8)),
+      'g', Number((g.co2.low).toPrecision(8)), Number((g.co2.mid).toPrecision(8)), Number((g.co2.high).toPrecision(8)),
+    ];
+    lines.push(row.map(csvField).join(','));
+  }
+  return lines.join('\r\n') + '\r\n';
+}

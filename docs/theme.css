@@ -1,0 +1,200 @@
+/* Kleen theme layer: light theme tokens + overrides, the theme toggle, and shared table/code layout.
+   Loaded last on every page (app, landing, chat, ledger, contact, legal, sign-in). Flat only, no gradients. */
+
+/* ============================================================ theme toggle (same control everywhere) */
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 36px; height: 36px; padding: 0; margin: 0; border: 0; border-radius: 9px;
+  background: transparent; color: var(--text-2); cursor: pointer;
+  transition: background-color 120ms linear, color 120ms linear, transform 70ms var(--ease, ease);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) { .theme-toggle:hover { background: var(--surface-2); color: var(--text); } }
+.theme-toggle:active { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-toggle svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .ico-sun { display: none; }
+html[data-theme="light"] .theme-toggle .ico-sun { display: block; }
+html[data-theme="light"] .theme-toggle .ico-moon { display: none; }
+.topbar .theme-toggle { margin: 0 2px; }
+.signin-theme { position: fixed; top: 16px; right: 16px; z-index: 6; background: var(--surface); }
+@media (hover: hover) { .signin-theme:hover { background: var(--surface-2); } }
+
+/* ============================================================ light theme tokens */
+html[data-theme="light"] {
+  --bg: #F5F5F1;
+  --surface: #FFFFFF;
+  --surface-2: #EDEDE7;
+  --surface-3: #E2E2DB;
+  --surface-4: #D4D4CC;
+  --field: #FFFFFF;
+  --line: #E1E1D9;
+  --line-strong: #C6C6BC;
+  --text: #0B0C0D;
+  --text-2: #474C51;
+  --text-3: #666B70;
+  --accent: #12813F;
+  --accent-hover: #0C6A33;
+  --accent-pressed: #0A5528;
+  --accent-ink: #FFFFFF;
+  --accent-tint: #E3F6EA;
+  --accent-low: #B45309;
+  --conf-high: #1D6FD8;
+  --conf-medium: #5F6B76;
+  --conf-low: #B45309;
+  --land: #C5CBC3;
+  --danger: #C0261F;
+  --danger-bg: #FDECEA;
+  --danger-hover: #FAD9D6;
+  --danger-pressed: #F6C2BE;
+  color-scheme: light;
+}
+
+html[data-theme="light"] ::selection { background: #CDEFD9; color: #0B0C0D; }
+html[data-theme="light"] .panel { border: 1px solid var(--line); }
+html[data-theme="light"] .card { border: 1px solid var(--line); }
+
+/* Bright green stays for fills and marks; text and focus use the darker green token. */
+html[data-theme="light"] .btn-primary { background: #3AE374; color: #04140A; }
+@media (hover: hover) { html[data-theme="light"] .btn-primary:hover { background: #5AF08F; color: #04140A; } }
+html[data-theme="light"] .btn-primary:active,
+html[data-theme="light"] .btn-primary.is-pressed,
+html[data-theme="light"] .signin-form .btn-primary:active { background: #2CC963; color: #04140A; }
+html[data-theme="light"] .btn-primary:disabled,
+html[data-theme="light"] .btn-primary[aria-disabled="true"] { opacity: 1; background: #C9F2D9; color: #33513F; }
+html[data-theme="light"] .skip { background: #3AE374; color: #04140A; }
+html[data-theme="light"] .mark,
+html[data-theme="light"] .sq { background: #3AE374; }
+html[data-theme="light"] .ledger-bar .paid,
+html[data-theme="light"] .ledger-legend i { background: #3AE374; }
+html[data-theme="light"] .wr-seg-fill { background: #3AE374; }
+html[data-theme="light"] .wr-btn-primary { background: #3AE374; color: #04140A; }
+@media (hover: hover) { html[data-theme="light"] .wr-deck a.wr-btn-primary:hover, html[data-theme="light"] .wr-btn-primary:hover { background: #5AF08F; color: #04140A; } }
+html[data-theme="light"] .wr-btn-primary:active, html[data-theme="light"] .wr-btn-primary.is-pressed { background: #2CC963; color: #04140A; }
+
+/* light surfaces and hairlines where dark rules were hardcoded */
+html[data-theme="light"] .app-mock,
+html[data-theme="light"] .chat-hero,
+html[data-theme="light"] .chat-app { background: var(--field); }
+html[data-theme="light"] .app-mock,
+html[data-theme="light"] .chat-hero { border-color: var(--line-strong); box-shadow: 0 10px 26px rgba(11, 12, 13, .10); }
+html[data-theme="light"] .chat-msg.is-bot .chat-bubble { background: var(--surface-2); }
+html[data-theme="light"] .chat-msg.is-user .chat-bubble { background: var(--surface-3); }
+html[data-theme="light"] .input:hover { border-color: #9A9F96; }
+html[data-theme="light"] .panel:focus-within { border-color: var(--line); }
+html[data-theme="light"] .reveal-text .rw { color: #8B918A; }
+html[data-theme="light"] .code { color: #1F2328; }
+html[data-theme="light"] .compare .col-pop { background: rgba(18, 129, 63, .06); }
+html[data-theme="light"] .compare thead th.col-pop { background: var(--accent-tint); }
+html[data-theme="light"] .compare .cmp-mark,
+html[data-theme="light"] .matrix-table .cmp-mark { color: #12813F; }
+html[data-theme="light"] .compare .cmp-mark.is-no,
+html[data-theme="light"] .matrix-table .cmp-mark.is-no { color: #C0261F; }
+html[data-theme="light"] .ld-pill.is-failed { background: #FDECEA; color: #B42318; }
+html[data-theme="light"] .review-dot,
+html[data-theme="light"] .ld-table tbody tr:first-child td { color: var(--text); }
+html[data-theme="light"] .ledger-bar { background: var(--surface-2); }
+html[data-theme="light"] .ledger-bar .pending,
+html[data-theme="light"] .ledger-legend i.is-mid { background: var(--surface-4); }
+html[data-theme="light"] .ledger-legend i.is-off { background: var(--line-strong); }
+
+/* app header + controls in light */
+html[data-theme="light"] .search-input { background: var(--surface); border: 1px solid var(--line); }
+html[data-theme="light"] .account-menu,
+html[data-theme="light"] .search-panel,
+html[data-theme="light"] .combo-list { box-shadow: 0 12px 28px rgba(11, 12, 13, .12); }
+html[data-theme="light"] .avatar-btn { background: var(--surface-2); border: 1px solid var(--line); }
+html[data-theme="light"] .pin-ico path { fill: var(--text-2); }
+html[data-theme="light"] .pin-ico circle { fill: var(--surface); }
+
+/* app map (ASCII land mask + SVG pins) in light */
+html[data-theme="light"] .map-viewport { background: var(--field); border: 1px solid var(--line); }
+html[data-theme="light"] .map-grid .m-i { color: #A9AFA7; }
+html[data-theme="light"] .map-grid .m-c { color: #D9DCD6; }
+html[data-theme="light"] .map-pin .pin-glyph { background: var(--surface); border: 1px solid var(--line); }
+
+/* Wrapped story in light */
+html[data-theme="light"] body.wr-open { background: var(--bg); }
+html[data-theme="light"] .wr-deck {
+  background: var(--bg); color: #0B0C0D;
+  --wr-bg: #F5F5F1; --wr-surface: #FFFFFF; --wr-surface-2: #EDEDE7; --wr-surface-3: #E2E2DB;
+  --wr-line: #E1E1D9; --wr-line-strong: #C6C6BC; --wr-text: #0B0C0D; --wr-2: #474C51; --wr-3: #666B70;
+  --wr-green: #12813F; --wr-green-hover: #0C6A33; --wr-green-pressed: #0A5528; --wr-mint: #0E7A3C;
+  --wr-ink: #FFFFFF; --wr-tint: #E3F6EA; --wr-danger: #C0261F; --wr-danger-bg: #FDECEA;
+}
+html[data-theme="light"] .wr-seg-track { background: var(--wr-surface-3); }
+html[data-theme="light"] .wr-seg.is-current .wr-seg-track { background: var(--wr-line-strong); }
+html[data-theme="light"] .wr-pixel { fill: rgba(18, 129, 63, .16); }
+html[data-theme="light"] .wr-ring-track { stroke: var(--wr-line); }
+@media (hover: hover) {
+  html[data-theme="light"] .wr-flip:hover .wr-flip-face { background: var(--wr-surface-2); }
+  html[data-theme="light"] .wr-flip:hover .wr-flip-back { background: var(--wr-surface-3); }
+}
+
+/* ============================================================ layout: plan compare tables */
+/* Sticky header row + pinned first column. Both tables scroll inside their wrapper on phones. */
+.compare-wrap,
+.matrix-wrap {
+  position: relative; overflow: auto; max-height: min(78vh, 640px);
+  -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+}
+.compare-wrap:focus-visible,
+.matrix-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.compare-wrap::-webkit-scrollbar, .matrix-wrap::-webkit-scrollbar { height: 10px; width: 10px; }
+.compare-wrap::-webkit-scrollbar-thumb, .matrix-wrap::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; }
+.compare-wrap::-webkit-scrollbar-track, .matrix-wrap::-webkit-scrollbar-track { background: transparent; }
+.compare-wrap .compare { min-width: 1040px; border-collapse: separate; border-spacing: 0; }
+.compare thead th { position: sticky; top: 0; z-index: 2; background: var(--surface); box-shadow: inset 0 -1px 0 var(--line-strong); }
+.compare thead th.col-pop { background: var(--accent-tint); }
+.compare tbody th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--line); min-width: 148px; }
+.compare thead th:first-child { left: 0; z-index: 3; box-shadow: inset 0 -1px 0 var(--line-strong), 1px 0 0 var(--line); }
+.compare tbody tr:last-child th[scope="row"] { box-shadow: 1px 0 0 var(--line); }
+
+/* app billing matrix */
+.matrix-wrap { border-radius: 8px; }
+.matrix-wrap table.matrix-table { border-collapse: separate; border-spacing: 0; }
+.matrix-wrap table.matrix-table thead th { position: sticky; top: 0; z-index: 2; background: var(--surface-2); box-shadow: inset 0 -1px 0 var(--line-strong); }
+.matrix-wrap table.matrix-table thead th.is-current { background: var(--accent-tint); }
+.matrix-wrap table.matrix-table thead th:first-child { z-index: 3; left: 0; background: var(--surface-2); box-shadow: inset 0 -1px 0 var(--line-strong), 1px 0 0 var(--line); }
+.matrix-wrap table.matrix-table tbody th[scope="row"] { box-shadow: 1px 0 0 var(--line); }
+
+.scroll-hint { display: none; margin: 0 0 8px; font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
+.scroll-hint::after { content: " \2192"; color: var(--accent); }
+@media (max-width: 1099.98px) { .scroll-hint { display: block; } }
+
+/* ============================================================ layout: code blocks and long strings */
+.code, .tool-pre, pre { max-width: 100%; }
+.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.tool-pre { white-space: pre; overflow-x: auto; overflow-wrap: normal; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.code-card, .code-grid > *, .code-block, .api-out, .tool-panel, .endpoint, .split > *, .grid-2 > *, .grid-3 > *, .grid-4 > * { min-width: 0; }
+.code-inline-wrap, .endpoint-path, .tool-key, .recipe-url, .api-url { overflow-wrap: anywhere; }
+.tool-pre code, .code code { white-space: inherit; }
+
+/* keep the code blocks from clipping on the narrowest screens */
+@media (max-width: 480px) {
+  .code { padding: 12px 12px 14px; font-size: 11.5px; }
+  .tool-pre { padding: 12px; font-size: 11.5px; }
+  .code-head { padding: 9px 12px; }
+}
+
+/* checkout step on public tool pages */
+.checkout-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.checkout-panel[hidden] { display: none; }
+.checkout-panel .field { display: grid; gap: 6px; }
+
+/* long button labels wrap instead of clipping (honest outcome text) */
+.btn-wrap { white-space: normal; height: auto; min-height: 30px; padding-top: 6px; padding-bottom: 6px; line-height: 1.35; text-align: center; }
+
+/* ============================================================ small screen safety */
+@media (max-width: 359.98px) {
+  #topbar .topbar-in { padding-left: 8px; padding-right: 8px; gap: 5px; }
+  #topbar .wordmark { gap: 6px; }
+  #topbar .top-new { padding: 0 8px; }
+  #topbar .theme-toggle { width: 34px; height: 34px; margin: 0; }
+}
+@media (max-width: 380px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .topbar-in { padding-left: 12px; padding-right: 12px; }
+  .plans-six { gap: 10px; }
+}

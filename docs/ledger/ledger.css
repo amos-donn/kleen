@@ -1,0 +1,57 @@
+/* Public carbon ledger at /ledger/. Flat dark style, same tokens as the landing pages. */
+.ledger-hero .wrap, .ledger-section .wrap { max-width: 1320px; }
+.ledger-hero h1 { max-width: 14em; font-size: clamp(2.5rem, 1.5rem + 5vw, 5.2rem); line-height: 1; letter-spacing: -0.035em; }
+.ledger-hero .lede { max-width: 62em; }
+.ledger-controls { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; max-width: 520px; }
+.ledger-controls .field { flex: 1 1 190px; min-width: 0; }
+.ledger-head { padding: 22px; margin-bottom: 12px; }
+.lh-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.lh-kicker { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.lh-big { margin-top: 8px; font-family: var(--mono); font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.4rem); line-height: 1.15; color: var(--text); letter-spacing: -0.02em; }
+.lh-sub { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--text-2); font-family: var(--mono); }
+.lh-side { text-align: right; }
+.lh-side-k { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.lh-side-v { margin-top: 4px; font-family: var(--mono); font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); color: var(--accent); }
+.ledger-bar { display: flex; height: 12px; margin-top: 18px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.ledger-bar .paid { background: var(--accent); }
+.ledger-bar .pending { background: var(--surface-4); }
+.ledger-bar .unretired { background: var(--line-strong); }
+.ledger-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 12.5px; color: var(--text-2); }
+.ledger-legend i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; background: var(--accent); vertical-align: 0; }
+.ledger-legend i.is-mid { background: var(--surface-4); }
+.ledger-legend i.is-off { background: var(--line-strong); }
+.ledger-stats { margin-top: 0; }
+.ledger-stats .stat-num { font-size: clamp(1.3rem, 1.05rem + 1.1vw, 2rem); }
+.ledger-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+.ledger-panel { padding: 20px; min-width: 0; }
+.ledger-panel .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
+.ledger-panel .panel-head h2 { font-size: 19px; letter-spacing: -0.01em; }
+.ld-table { width: 100%; min-width: 1060px; border-collapse: collapse; font-size: 12px; }
+.ld-payments { min-width: 1380px; }
+.ld-table th { padding: 8px 7px; text-align: left; font-family: var(--mono); font-size: 9.5px; line-height: 1.4; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ld-table th.r, .ld-table td.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.ld-table td { padding: 9px 7px; color: var(--text-2); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ld-table td.mono { font-family: var(--mono); font-size: 11.5px; color: var(--text); }
+.ld-table tbody tr:last-child td { border-bottom: 0; }
+.ld-table tbody tr:first-child td { color: var(--text); }
+.ld-table tfoot td { padding: 10px 7px; border-top: 1px solid var(--line-strong); border-bottom: 0; color: var(--text); font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.ld-table tfoot td:first-child { font-family: inherit; font-size: 12.5px; color: var(--text-2); }
+.ld-table .counted-cell { white-space: nowrap; }
+.ld-count { display: inline-block; padding: 3px 8px; border-radius: 999px; font-family: var(--mono); font-size: 10px; line-height: 1.3; letter-spacing: .03em; text-transform: uppercase; }
+.ld-count.is-counted { background: var(--accent-tint); color: var(--accent); }
+.ld-count.is-not { background: var(--surface-2); color: var(--text-3); }
+.ld-table .ref-cell { color: var(--text-3); font-size: 12px; }
+.ld-table .confidence-cell { color: var(--text-2); font-family: var(--mono); font-size: 11px; }
+.ld-pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-family: var(--mono); font-size: 10px; line-height: 1.3; letter-spacing: .04em; text-transform: uppercase; }
+.ld-pill.is-paid { background: var(--accent-tint); color: var(--accent); }
+.ld-pill.is-partial { background: var(--surface-3); color: var(--text); }
+.ld-pill.is-pending { background: var(--surface-3); color: var(--text); }
+.ld-pill.is-unpaid { background: var(--surface-2); color: var(--text-2); }
+.ld-pill.is-failed { background: rgba(255, 107, 107, .13); color: #FF8A8A; }
+.ld-empty { padding: 20px 0; font-size: 14px; color: var(--text-2); }
+.ledger-read { font-family: var(--mono); font-size: 12px; }
+.ledger-read.is-stale { color: var(--text); }
+@media (max-width: 640px) {
+  .ledger-head { padding: 18px; }
+  .lh-side { text-align: left; }
+}
