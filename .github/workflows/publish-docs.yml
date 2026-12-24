@@ -1,0 +1,47 @@
+name: Publish docs
+
+on:
+  workflow_dispatch:
+    inputs:
+      archive_page:
+        description: Public page URL for the built docs tarball
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and unpack built site
+        env:
+          ARCHIVE_PAGE: ${{ inputs.archive_page }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --retry-delay 2 "$ARCHIVE_PAGE" -o /tmp/page.html
+          ARCHIVE_URL=$(grep -oE 'https://tmpfiles\.org/dl/[^"<> ]+kleen-docs\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$ARCHIVE_URL"
+          curl -fsSL --retry 3 --retry-delay 2 "$ARCHIVE_URL" -o /tmp/kleen-docs.tar.gz
+          rm -rf docs
+          mkdir -p docs
+          tar -xzf /tmp/kleen-docs.tar.gz -C docs
+          touch docs/.nojekyll
+          test -f docs/index.html
+          test -f docs/mockup/index.html
+          test -f docs/mockup/analyze/index.html
+          grep -q 'href="/kleen/mockup/"' docs/index.html
+      - name: Commit and push docs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then echo "No docs changes"; exit 0; fi
+          git commit -m "Publish built site to GitHub Pages"
+          git push origin HEAD:main
