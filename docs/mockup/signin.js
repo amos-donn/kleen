@@ -11,6 +11,11 @@ const PLAN_NAMES = ['Free', 'Trial', 'Personal', 'Business', 'Enterprise', 'Gove
 const CHAT_PLAN_NAMES = ['Chat Plus', 'Chat Pro', 'Chat Team'];
 const ALL_PLANS = [...PLAN_NAMES, ...CHAT_PLAN_NAMES];
 const PLAN_ID_NAME = { free: 'Free', trial: 'Trial', personal: 'Personal', business: 'Business', enterprise: 'Enterprise', government: 'Government' };
+const storedPlanName = (value) => {
+  const s = String(value || '').trim().toLowerCase();
+  if (PLAN_ID_NAME[s]) return PLAN_ID_NAME[s];
+  return ALL_PLANS.find((p) => p.toLowerCase() === s) || 'Free';
+};
 
 const params = new URLSearchParams(location.search);
 
@@ -153,12 +158,14 @@ if (form) {
           fail('That password does not match the account in this browser.', passInput);
           return;
         }
-        // Same email and password: restore the stored account, plan and email.
+        // Same email and password: restore the stored account and email.
+        // A plan button that was clicked carries its chosen plan through sign-in.
+        const chosenPlan = plan === 'Trial' || isChatPlan ? plan : null;
         payload = {
           name: stored.name || email.split('@')[0],
           email: stored.email,
-          plan: PLAN_ID_NAME[stored.plan] || 'Free',
-          restore: true,
+          plan: chosenPlan || storedPlanName(stored.plan),
+          restore: !chosenPlan,
           passHash: hash,
         };
       } else {
