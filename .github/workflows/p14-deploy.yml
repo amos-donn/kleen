@@ -1,0 +1,28 @@
+name: p14-deploy
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch docs archive
+        run: |
+          curl -fsSL -m 180 -o /tmp/p14.tar.gz "https://tmpfiles.org/dl/1798230498.7cf2ec119301d271/wVAKqwusg5TT/kleen-docs-p14.tar.gz"
+          echo "b62ae5602e7cee72ad90fbcc3a51ccaf886e3db090c198793cd9b387c2a00d4d  /tmp/p14.tar.gz" | sha256sum -c -
+          rm -rf /tmp/p14docs && mkdir -p /tmp/p14docs
+          tar -xzf /tmp/p14.tar.gz -C /tmp/p14docs
+      - name: Update docs
+        run: |
+          rsync -a --delete --exclude '/mockups' --exclude '/mockups/**' /tmp/p14docs/ docs/
+          test -d docs/mockups
+          rm -f .github/workflows/p14-deploy.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs .github/workflows/p14-deploy.yml
+          git status --short
+          git commit -m "Pass 14: selected estimate region"
+          git push origin HEAD:main
