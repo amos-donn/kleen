@@ -1,0 +1,30 @@
+name: p15-deploy
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch docs archive
+        run: |
+          curl -fsSL -m 180 -o /tmp/p15.tar.gz "https://tmpfiles.org/dl/1798234091.462aa73ac6bbec6f/wdASqCzKq9FO/kleen-docs-p15.tar.gz"
+          echo "defad3b2906985b4c079e856bfabf42424e3cabc7dd8336fe4b06f2394618542  /tmp/p15.tar.gz" | sha256sum -c -
+          rm -rf /tmp/p15docs && mkdir -p /tmp/p15docs
+          tar -xzf /tmp/p15.tar.gz -C /tmp/p15docs
+          test -f /tmp/p15docs/docs/index.html
+          test -f /tmp/p15docs/docs/app/model-routing.js
+      - name: Update docs
+        run: |
+          cp -a /tmp/p15docs/docs/. docs/
+          test -d docs/mockups
+          rm -f .github/workflows/p15-deploy.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs .github/workflows/p15-deploy.yml
+          git status --short
+          git commit -m "Pass 15: model routing"
+          git push origin HEAD:main
