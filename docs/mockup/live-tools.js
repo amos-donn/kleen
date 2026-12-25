@@ -14,7 +14,7 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtSig = (n) => Number(n).toLocaleString('en-US', { maximumSignificantDigits: 3 });
 const fmtUsd = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
 const readLS = (key, fallback) => {
   try { const raw = localStorage.getItem(key); const val = raw ? JSON.parse(raw) : null; return val == null ? fallback : val; } catch (e) { return fallback; }
 };
@@ -190,8 +190,8 @@ for (const panel of sdkPanels) {
       lang = btn.dataset.lang === 'py' ? 'py' : 'js';
       for (const b of $$('[data-sdk-lang] button', panel)) b.setAttribute('aria-pressed', String(b === btn));
       if (codeEl) codeEl.textContent = lang === 'py' ? pyCode : jsCode;
-      if (installEl) installEl.textContent = lang === 'py' ? 'kleen (not published)' : '@kleen/sdk (not published)';
-      if (statusEl) statusEl.textContent = lang === 'py' ? 'Python example ready. The package is not published.' : 'JavaScript example ready. The package is not published.';
+      if (installEl) installEl.textContent = lang === 'py' ? 'kleen (preview)' : '@kleen/sdk (preview)';
+      if (statusEl) statusEl.textContent = lang === 'py' ? 'Python example ready. Packages are not published in this release.' : 'JavaScript example ready. Packages are not published in this release.';
       if (outEl) outEl.textContent = 'Run the preview to see the result.';
     });
   }
@@ -273,7 +273,7 @@ if (intRoot) {
       if (connect) connect.hidden = !!st.connected;
       if (test) {
         test.hidden = !st.connected;
-        test.textContent = intTestSaved[id] ? 'Saved to Inbox (no email)' : 'Save test to Inbox';
+        test.textContent = intTestSaved[id] ? 'Saved to Inbox' : 'Save test to Inbox';
         test.classList.toggle('btn-wrap', !!intTestSaved[id]);
       }
       if (disc) disc.hidden = !st.connected;
@@ -307,10 +307,10 @@ if (intRoot) {
       writeLS(INT_STORE, { apps: state });
       delete intTestSaved[id];
       render();
-      if (result) result.textContent = 'Saved in this browser and added an Inbox note. Kleen sends nothing.';
+      if (result) result.textContent = 'Saved in this browser and added a test note to your Inbox.';
       const store = loadInbox();
       const count = savedResultsCount();
-      inboxAdd(store, { kind: 'integration', title: `${INT_LABEL[id] || 'App'} saved in this browser`, text: `Saved in this browser and added to your Inbox. Kleen sends nothing. ${INT_LABEL[id] || 'App'} target: ${val}${whenVal ? ` (${whenVal})` : ''}. ${count} saved ${count === 1 ? 'result' : 'results'} in this browser.` });
+      inboxAdd(store, { kind: 'integration', title: `${INT_LABEL[id] || 'App'} saved in this browser`, text: `Saved in this browser and added to your Inbox. Live delivery is not available in this release. ${INT_LABEL[id] || 'App'} target: ${val}${whenVal ? ` (${whenVal})` : ''}. ${count} saved ${count === 1 ? 'result' : 'results'} in this browser.` });
       saveInbox(store);
     } else if (act === 'test') {
       const st = state[id] || {};
@@ -351,12 +351,12 @@ function renderCreditAccount() {
   if (count) count.textContent = `${receipts.length} ${receipts.length === 1 ? 'test receipt' : 'test receipts'}`;
   if (!list) return;
   if (!receipts.length) {
-    list.innerHTML = '<p class="hint">No test orders yet. Test receipts appear here and on Billing in this browser.</p>';
+    list.innerHTML = '<p class="hint">No test orders yet. Test receipts appear here and under Billing in this browser.</p>';
     return;
   }
   list.innerHTML = receipts.map((r) => `<div class="receipt-row">
       <div><strong>${esc(fmtSig(r.tonnes))} t</strong> <span class="receipt-port">${esc(r.portfolioName || r.portfolio)}</span> <span class="receipt-port">Test order</span></div>
-      <div class="receipt-meta mono">${esc(r.id)} · ${esc(fmtDate(r.ts))} · ${esc(fmtUsd(r.amountUsd))} · no money moved</div>
+      <div class="receipt-meta mono">${esc(r.id)} · ${esc(fmtDate(r.ts))} · ${esc(fmtUsd(r.amountUsd))} · test order</div>
     </div>`).join('');
 }
 const crCalc = $('[data-cr-calc]');
@@ -549,10 +549,10 @@ if (crBuy) {
     if (checkoutEl) checkoutEl.hidden = true;
     clearCardErr();
     if (receiptEl) receiptEl.hidden = false;
-    if (receiptLineEl) receiptLineEl.textContent = `Test receipt ${receipt.id} · ${fmtReceiptUsd(receipt.amountUsd)} · ${receiptDateText(receipt)}. Saved in this browser only. No money moved, no credits were retired, and nothing was added to the public ledger.`;
-    if (resultEl) resultEl.textContent = `Test receipt ${receipt.id} saved to your Inbox and Billing in this browser. No money moved and no credits were retired.`;
+    if (receiptLineEl) receiptLineEl.textContent = `Test receipt ${receipt.id} · ${fmtReceiptUsd(receipt.amountUsd)} · ${receiptDateText(receipt)}. Saved in this browser. No card was charged, no credits were retired, and nothing was added to the public ledger.`;
+    if (resultEl) resultEl.textContent = `Test receipt ${receipt.id} saved to your Inbox and Billing in this browser. No card was charged and no credits were retired.`;
     const store = loadInbox();
-    inboxAdd(store, { kind: 'receipt', title: 'Credit test receipt saved', text: `Test order ${receipt.id}: ${fmtSig(receipt.tonnes)} t CO2 for ${fmtReceiptUsd(receipt.amountUsd)}. Receipt saved in this browser. No money moved, no credits were retired, and no row was added to the public ledger.`, action: { label: 'Open Billing', href: withBase('/#/billing') } });
+    inboxAdd(store, { kind: 'receipt', title: 'Credit test receipt saved', text: `Test order ${receipt.id}: ${fmtSig(receipt.tonnes)} t CO2 for ${fmtReceiptUsd(receipt.amountUsd)}. Receipt saved in this browser. No card was charged, no credits were retired, and no row was added to the public ledger.`, action: { label: 'Open Billing', href: withBase('/#/billing') } });
     saveInbox(store);
     renderCreditAccount();
   });
@@ -611,7 +611,7 @@ if (contactForm) {
   contactForm.addEventListener('input', (e) => {
     const item = fields.find((f) => f.input === e.target);
     if (item) clearFieldError(item);
-    if (submitBtn && submitBtn.textContent === INBOX_SENTENCE) submitBtn.textContent = defaultLabel;
+    if (submitBtn && submitBtn.textContent === 'Saved to Inbox') submitBtn.textContent = defaultLabel;
     if (result && result.textContent === INBOX_SENTENCE) result.textContent = '';
   });
   contactForm.addEventListener('submit', (e) => {
@@ -629,7 +629,7 @@ if (contactForm) {
     inboxAdd(store, { kind: 'contact', title: `Contact · ${topic} · ${name} <${email}>`, text: msg });
     saveInbox(store);
     if (result) result.textContent = INBOX_SENTENCE;
-    if (submitBtn) submitBtn.textContent = INBOX_SENTENCE;
+    if (submitBtn) submitBtn.textContent = 'Saved to Inbox';
     contactForm.reset();
     growMessage();
   });

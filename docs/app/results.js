@@ -300,7 +300,7 @@ function routingGridSection(result) {
 function doExport(kind) {
   if (!can(getAccount(), 'exports')) {
     state.exportStatus = exportGraceActive(getAccount())
-      ? `Exports are locked. Your last export is available on Billing until ${new Date(getAccount().exportGraceUntil).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}.`
+      ? `Exports are locked. Your last export is available on Billing until ${new Date(getAccount().exportGraceUntil).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}.`
       : lockNote(getAccount(), 'exports').text;
     ctx.render({ keepFocus: true });
     return;
@@ -422,7 +422,7 @@ function resultsEmpty() {
         <section class="panel empty-state" aria-label="${hiddenKeys ? 'Provider keys locked' : 'No source yet'}">
           <h2 class="panel-title">${hiddenKeys ? 'Your provider keys are locked on Free.' : 'Nothing to show yet.'}</h2>
           <p class="hint mt8">${hiddenKeys ? `Provider keys connect on Trial and above. Free keeps 30 days of history. Your saved keys and synced usage stay in this browser and come back when you upgrade. On ${esc(name)}, enter tokens by hand.` : `On ${esc(name)}, enter tokens by hand. Provider keys and exports are on Trial and above.`}</p>
-          <p class="mt16 row-actions"><button type="button" class="btn btn-primary" data-action="goto-manual">Enter tokens by hand</button>${hiddenKeys ? `<a class="btn btn-secondary" href="${signinHref('Personal')}">Upgrade to Personal</a>` : `<a class="btn btn-secondary" href="#/billing">See Personal plans</a>`}</p>
+          <p class="mt16 row-actions"><button type="button" class="btn btn-primary" data-action="goto-manual">Enter tokens by hand</button>${hiddenKeys ? `<a class="btn btn-secondary" href="${signinHref('Personal')}">Upgrade to Personal</a>` : `<a class="btn btn-secondary" href="#/billing">See plans</a>`}</p>
         </section>
       </div>`;
     }

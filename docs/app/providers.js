@@ -16,7 +16,7 @@ async function request(url, options) {
   try {
     res = await fetch(url, { ...options, signal: ctrl.signal, mode: 'cors', credentials: 'omit' });
   } catch (e) {
-    throw new ProviderError('network', 'Could not reach the provider from this browser. Kleen has no server, so the request goes straight from this browser, and some providers block browser calls. Use manual entry instead.');
+    throw new ProviderError('network', 'Could not reach the provider from this browser. The request goes straight from this browser to the provider, and some providers block browser calls. Use manual entry instead.');
   } finally {
     clearTimeout(timer);
   }
@@ -30,7 +30,7 @@ async function request(url, options) {
     throw new ProviderError('auth', 'The provider rejected this key or its admin endpoint. It may be invalid, or it may need admin access with usage read.');
   }
   if (!res.ok) {
-    throw new ProviderError('network', 'The provider answered with an error. Kleen has no server, so the request comes straight from this browser. Use manual entry instead.');
+    throw new ProviderError('network', 'The provider answered with an error. The request went straight from this browser to the provider. Use manual entry instead.');
   }
   try {
     return await res.json();

@@ -108,7 +108,7 @@ export function findReceipt(id) {
 export function receiptDateText(r) {
   const d = new Date(r && r.ts ? r.ts : Date.now());
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 export function fmtReceiptUsd(n) {
@@ -126,7 +126,7 @@ export function receiptText(r) {
   if (r.detail) lines.push(`Detail: ${r.detail}`);
   lines.push(`Amount: ${fmtReceiptUsd(r.amountUsd)}`);
   if (r.cardLast4) lines.push(`Card: test card ending ${r.cardLast4}`);
-  lines.push('Status: Test order in this browser. No money moved.');
+  lines.push('Status: Test order in this browser. No card was charged.');
   if (r.kind === 'credit') {
     lines.push(`Reference: ${r.referenceId || TEST_FIELD}`);
     lines.push(`Project: ${r.projectName || TEST_FIELD}`);

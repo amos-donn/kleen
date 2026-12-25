@@ -320,3 +320,82 @@ Date: 2026-12-25. Scope: the live site at https://amos-donn.github.io/kleen/. Pa
 - Cloudflare Worker features were not verified or deployed and stay unclaimed.
 - Credit test orders stay in the browser and cannot add a public ledger row.
 - The footer legal/contact placeholders remain until a registered entity, postal address and real contact email are supplied.
+
+
+---
+
+# Kleen buyer first-impression pass 11
+
+Date: 2026-12-25. Scope: the live site at https://amos-donn.github.io/kleen/. Pass 11 is a copy, trust and first-impression pass. No pages, sections, features, numbers or design-language changes were added. Cold-load bytes and timings were not re-measured in this pass and no speedup is claimed.
+
+## Copy length before and after
+
+Method: fresh Chromium page, clean localStorage and sessionStorage, dark theme, 1440 x 900, `main.innerText` with whitespace normalized to single spaces, length in characters. The same method was used for before (pass 10 build) and after (pass 11 build). Public pages measured 800 ms after load (ledger 1300 ms). App routes measured 1100–1800 ms after load on a clean signed-out browser. `wrapped` before was captured while still showing `Loading Kleen...`; after is the real empty Wrapped page. `results` before was a 14-character early load; after is the full empty Results page.
+
+### Public pages
+
+| Page | Path | Before | After | Change |
+|---|---|---:|---:|---:|
+| 404 | `/404.html` | 119 | 119 | 0 (0.0%) |
+| landing | `/mockup/` | 2,720 | 2,382 | -338 (-12.4%) |
+| analyze | `/mockup/analyze/` | 5,452 | 4,396 | -1056 (-19.4%) |
+| free | `/mockup/free/` | 1,241 | 1,241 | 0 (0.0%) |
+| trial | `/mockup/trial/` | 783 | 756 | -27 (-3.4%) |
+| personal | `/mockup/personal/` | 714 | 651 | -63 (-8.8%) |
+| business | `/mockup/business/` | 1,020 | 883 | -137 (-13.4%) |
+| enterprise | `/mockup/enterprise/` | 1,240 | 1,242 | +2 (+0.2%) |
+| government | `/mockup/government/` | 1,205 | 1,164 | -41 (-3.4%) |
+| integrations | `/mockup/integrations/` | 1,228 | 1,000 | -228 (-18.6%) |
+| developers | `/mockup/developers/` | 780 | 780 | 0 (0.0%) |
+| api | `/mockup/developers/api/` | 2,030 | 1,842 | -188 (-9.3%) |
+| sdk | `/mockup/developers/sdk/` | 1,559 | 1,381 | -178 (-11.4%) |
+| credits | `/mockup/carbon/credits/` | 1,903 | 1,865 | -38 (-2.0%) |
+| centers | `/mockup/carbon/data-centers/` | 889 | 888 | -1 (-0.1%) |
+| sources | `/mockup/carbon/sources/` | 15,749 | 15,901 | +152 (+1.0%) |
+| changelog | `/mockup/carbon/changelog/` | 924 | 796 | -128 (-13.9%) |
+| method | `/mockup/method/` | 1,237 | 1,235 | -2 (-0.2%) |
+| about | `/mockup/about/` | 1,199 | 1,189 | -10 (-0.8%) |
+| chat | `/mockup/chat/` | 3,777 | 3,105 | -672 (-17.8%) |
+| ledger | `/ledger/` | 10,651 | 10,011 | -640 (-6.0%) |
+| contact | `/contact/` | 868 | 843 | -25 (-2.9%) |
+| terms | `/terms/` | 3,565 | 3,449 | -116 (-3.3%) |
+| privacy | `/privacy/` | 2,711 | 2,545 | -166 (-6.1%) |
+| cookies | `/cookies/` | 1,199 | 1,199 | 0 (0.0%) |
+| dpa | `/dpa/` | 1,497 | 1,474 | -23 (-1.5%) |
+| signin | `/signin?plan=Free` | 328 | 327 | -1 (-0.3%) |
+| **Public total** | | **66,588** | **62,664** | **-3,924 (-5.9%)** |
+
+### App screens
+
+| Screen | Before | After | Change |
+|---|---:|---:|---:|
+| connect | 3,275 | 3,041 | -234 (-7.1%) |
+| results | 14 | 192 | +178 (+1271.4%) |
+| dashboard | 425 | 425 | 0 (0.0%) |
+| integrations | 902 | 762 | -140 (-15.5%) |
+| carbon | 1,694 | 1,502 | -192 (-11.3%) |
+| team | 465 | 274 | -191 (-41.1%) |
+| billing | 3,356 | 2,295 | -1061 (-31.6%) |
+| settings | 1,782 | 1,378 | -404 (-22.7%) |
+| inbox | 205 | 200 | -5 (-2.4%) |
+| checkout | 43 | 43 | 0 (0.0%) |
+| wrapped | 236 | 232 | -4 (-1.7%) |
+| **App total** | **12,397** | **10,344** | **-2,053 (-16.6%)** |
+
+Notes:
+- Landing, Analyze, Chat, plan pages, developers, API, SDK and legal pages all went down. Total public copy fell 5.9%; total app copy fell 16.6%, with Billing down 31.6%, Team down 41.1% and Settings down 22.7%.
+- Sources rose 152 chars (+1.0%) only because every source date now uses the long date format (`23 December 2026` or `November to December 2026`). Enterprise rose 2 chars after wording cleanup. 404, Cookies, Free, Dashboard and Checkout held the same length.
+- App `connect` fell from 3,275 to 3,041 chars after the repeated no-key-reader lines and long helper paragraphs were cut. `results` and `wrapped` grew from capture artifacts, not from added page copy: the before run caught a loading stub.
+- Full findings table, ten-second test measurements and table checks: [FIRST_IMPRESSION.md](https://amos-donn.github.io/kleen/FIRST_IMPRESSION.md).
+
+## Verification
+- Ten-second test at 1440, 1024, 768, 390 and 360, dark and light, clean storage: what Kleen is, who it is for and `1,150.0001 kg CO2 paid off in the public ledger` all show above the fold. No horizontal overflow. Fold shots and measurements in `perf/shots11-fold/`.
+- Compare table at 360, 390, 768, 1024 and 1440 and app Billing matrix at 390, 768, 1024 and 1440: no sideways scroll, no wrapper clipping; phone widths stack each feature row as a card with `data-plan` labels and green checks or red crosses.
+- Local checks: `check-product` 8 passed / 0 failed; `check-sources` OK (78 source rows, 78 ids resolved, 648 API payloads, 2 export payloads); `check-ledger` 41 checks passed; `check-crawl` 0 issues (90 URLs checked, 88 crawled, 0 outside references).
+- 48 screenshots in `perf/shots11/`: 12 pages (landing, analyze, app, chat, ledger, sources, centers, credits, api, sdk, contact, terms) at 360 x 800 and 1440 x 900, dark and light, `reducedMotion: 'reduce'`, all reveal elements visible. Summaries in `perf/shots11-meta/summary-a.json` and `summary-b.json`.
+
+## Limits
+- No Cloudflare Worker token: hosted API, SDK packages, live integrations, real credit purchase, email, SSO, audit logs, invoicing and signed DPA stay unshipped and are worded `not in this release` or `not hosted`.
+- No registered legal entity, postal address or real contact email: footer keeps `Kleen is a project by amos-donn.` and the contact form saves to Inbox only.
+- No physical phone, virtual keyboard or screen reader pass in pass 11.
+- Chat replies, connectors, files, web search, voice, projects and skills remain scripted or simulated previews, stated in the Chat page, Chat app and Claims.

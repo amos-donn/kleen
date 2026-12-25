@@ -14,7 +14,7 @@ const MAP_URL = new URL('../assets/map-wide-50m.txt', import.meta.url).href;
 const TEAM_OPTIONS = [
   { value: '1', label: 'Just me', hint: 'Estimates cover your own use.' },
   { value: '2-10', label: '2 to 10', hint: 'A small team. You can invite people later on Business.' },
-  { value: '11-50', label: '11 to 50', hint: 'A growing team. Team seats are on Business. Billing is a local test checkout.' },
+  { value: '11-50', label: '11 to 50', hint: 'A growing team. Team seats are on Business.' },
   { value: '51-200', label: '51 to 200', hint: 'A larger team. Use roles and shared views on Business.' },
   { value: '201+', label: '201+', hint: 'A large group. Enterprise and Government add custom seats.' },
 ];
@@ -358,7 +358,7 @@ function step4Html() {
           <h2 class="ob-card-title" id="ob-int-title">Save an integration target</h2>
           <span class="pill pill-optional">Optional</span>
         </div>
-        <p class="ob-hint">Saves a Slack, Sheets or webhook target in this browser. Kleen sends nothing yet.</p>
+        <p class="ob-hint">Saves a Slack, Sheets or webhook target in this browser. Live delivery is not available in this release.</p>
         <div class="ob-form-grid ob-form-grid-1">
           <label class="ob-field" for="ob-int-app">
             <span class="ob-label">App</span>

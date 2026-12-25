@@ -18,7 +18,7 @@ const TOL = 0.0001;
 const fmtDate = (iso) => {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return 'Date missing';
-  return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 };
 const sum = (list, fn) => r4(list.reduce((a, x) => a + num(fn(x)), 0));
 const plural = (n, one, many) => `${fmtInt(n)} ${n === 1 ? one : (many || one + 's')}`;
@@ -172,7 +172,7 @@ function renderReadLine() {
   const iso = newestRowISO();
   if (!iso) { el.textContent = 'No rows.'; return; }
   const read = fmtDate(iso);
-  el.textContent = `This is a fixed data set, last updated ${read} from the newest row. Kleen does not refresh this public ledger on its own.`;
+  el.textContent = `Fixed data set, last updated ${read} from the newest row. Kleen does not refresh this public ledger on its own.`;
   el.dataset.newest = iso;
   el.dataset.stale = 'false';
   el.dataset.fixed = 'true';
@@ -378,7 +378,11 @@ function render() {
         const entryLinks = p.covers.length
           ? p.covers.map((c) => '<a class="ref-link" href="#entry-' + esc(c.id) + '" data-goto-entry="' + esc(c.id) + '" aria-label="Show entry ' + esc(c.id) + ', ' + esc(fmtKgExact(c.kg)) + '">' + esc(c.id) + '</a>').join(' ')
           : '<span class="muted">' + (p.status === 'failed' ? 'No entries: payment failed' : 'No entries linked') + '</span>';
-        const refCell = (value, cls) => '<td class="ref-cell ' + (isMissing(value) ? 'is-missing ' : '') + (cls || '') + '">' + esc(value) + '</td>';
+        const refCell = (value, cls) => {
+          const missing = isMissing(value);
+          const shown = missing ? 'Not published' : (value || 'Not published');
+          return '<td class="ref-cell ' + (missing ? 'is-missing ' : '') + (cls || '') + '" data-raw="' + esc(missing ? value : '') + '">' + esc(shown) + '</td>';
+        };
         return '<tr id="pay-' + esc(p.id) + '" tabindex="-1" data-payment-id="' + esc(p.id) + '" data-status="' + esc(p.status) + '">' +
           '<td>' + esc(fmtDate(p.ts)) + '</td>' +
           '<td class="mono id-cell">' + esc(p.id) + '</td>' +

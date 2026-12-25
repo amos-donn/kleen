@@ -10,6 +10,7 @@ initTouchPress();
 const $ = (id) => document.getElementById(id);
 const PLANS = ['Free', 'Trial', 'Personal', 'Business', 'Enterprise', 'Government', 'Chat Plus', 'Chat Pro', 'Chat Team'];
 const CHAT_PLANS = ['Chat Plus', 'Chat Pro', 'Chat Team'];
+const planDisplay = (plan) => (CHAT_PLANS.includes(plan) ? 'Chat preview' : plan);
 const STORE_KEY = 'kleen.mock.account.v1';
 
 /* ============================================================ live status (screen readers) */
@@ -340,7 +341,7 @@ function renderAccountMenu() {
   $('acc-email').textContent = account.email;
   $('acc-avatar').textContent = initialFor(account);
   const planLabel = $('acc-plan-label');
-  if (planLabel) planLabel.textContent = `Plan · ${account.plan}`;
+  if (planLabel) planLabel.textContent = `Plan · ${planDisplay(account.plan)}`;
   const chatLink = $('acc-chat-link');
   if (chatLink) chatLink.hidden = !CHAT_PLANS.includes(account.plan);
 }
@@ -355,7 +356,7 @@ function renderMobileAccount() {
     const nm = document.createElement('strong');
     nm.textContent = account.name;
     const pl = document.createElement('small');
-    pl.textContent = `Signed in · ${account.plan}`;
+    pl.textContent = `Signed in · ${planDisplay(account.plan)}`;
     who.append(nm, pl);
     const openBtn = document.createElement('button');
     openBtn.type = 'button';
@@ -398,7 +399,7 @@ function applyAccount() {
   if (chatNote) {
     if (account && !CHAT_PLANS.includes(account.plan)) {
       const noteText = $('chat-account-note-text');
-      if (noteText) noteText.textContent = `Signed in as ${account.name} on ${account.plan}. Kleen Chat needs a Chat plan.`;
+      if (noteText) noteText.textContent = `Signed in as ${account.name} on ${account.plan}. Kleen Chat is a preview; open it below.`;
       chatNote.hidden = false;
     } else {
       chatNote.hidden = true;
@@ -409,7 +410,7 @@ function applyAccount() {
     signinLink.hidden = true;
     accountBtn.hidden = false;
     $('account-label').textContent = account.name;
-    $('account-chip').textContent = account.plan;
+    $('account-chip').textContent = planDisplay(account.plan);
     $('account-avatar').textContent = initialFor(account);
     renderAccountMenu();
   } else {

@@ -8,7 +8,7 @@ export const INBOX_LIMIT = 30;
 const KINDS = ['welcome', 'trial', 'trial-ended', 'plan', 'saved', 'limit', 'invite', 'export', 'contact', 'integration', 'receipt'];
 
 // One honest line for saved contact messages and integration notes.
-export const INBOX_SENTENCE = 'Saved to your Inbox. Kleen has no mail server yet.';
+export const INBOX_SENTENCE = 'Saved to your Inbox in this browser. Kleen does not send email.';
 export const INBOX_TEXT_LIMIT = 4000;
 
 const ICONS = {
@@ -163,7 +163,5 @@ export function inboxTime(iso) {
   const yest = new Date(now);
   yest.setDate(now.getDate() - 1);
   if (d.toDateString() === yest.toDateString()) return `Yesterday, ${hm}`;
-  const opts = { month: 'short', day: 'numeric' };
-  if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
-  return d.toLocaleDateString('en-US', opts);
+  return d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
 }

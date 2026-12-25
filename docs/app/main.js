@@ -334,7 +334,7 @@ function planNotice(targetId, acc) {
       kind: 'trial',
       title: 'Trial started',
       text: `You are on Trial with ${days} ${days === 1 ? 'day' : 'days'} left. Personal features are unlocked.`,
-      action: { label: 'See Billing', href: '#/billing' },
+      action: { label: 'View Billing', href: '#/billing' },
     };
   }
   const rules = PLAN_RULES[targetId] || PLAN_RULES.free;
@@ -342,7 +342,7 @@ function planNotice(targetId, acc) {
     kind: 'plan',
     title: `Plan changed to ${rules.name}`,
     text: `You are on ${rules.name}. ${rules.price}.`,
-    action: { label: 'See Billing', href: '#/billing' },
+          action: { label: 'View Billing', href: '#/billing' },
   };
 }
 
@@ -363,7 +363,7 @@ function noteSignInEvent(ev) {
       kind: 'welcome',
       title: 'Welcome to Kleen',
       text: welcomeText,
-      action: ev.plan === 'free' ? { label: 'Open the calculator', href: '#/' } : { label: 'See Billing', href: '#/billing' },
+      action: ev.plan === 'free' ? { label: 'Open Dashboard', href: '#/' } : { label: 'View Billing', href: '#/billing' },
     })) dirty = true;
   }
   if (ev.plan === 'free') {
@@ -1232,12 +1232,12 @@ function viewConnect() {
     const pillCls = connected ? 'pill-connected' : manual ? 'pill-medium' : 'pill-off';
     const pillLbl = connected ? 'Connected' : manual ? 'Manual' : 'Not connected';
     let keyPath;
-    if (!keySupport) keyPath = `<span class="hint">No key reader for ${esc(pname)}. Enter tokens by hand.</span>`;
+    if (!keySupport) keyPath = `<span class="hint">No key reader for ${esc(pname)}.</span>`;
     else if (!apiAllowed) keyPath = `<a class="btn btn-secondary btn-sm" href="#/billing">See Personal plans</a>`;
     else keyPath = `<button type="button" class="btn btn-secondary btn-sm" data-action="goto-key" data-id="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Paste a key</button>`;
     return `<section class="panel prov-card" aria-label="${esc(pname)}" data-status="${status}">
       <div class="title-row"><h2 class="panel-title">${esc(pname)}</h2><span class="pill ${pillCls}">${pillLbl}</span></div>
-      <p class="hint">${keySupport ? (apiAllowed ? 'Paste a provider key that stays in this browser, or enter tokens by hand.' : 'Provider key input unlocks on Trial and above. Enter tokens by hand on Free.') : 'Enter tokens by hand. Kleen has no key reader for this provider.'}</p>
+      <p class="hint">${keySupport ? (apiAllowed ? 'Paste a key here, or enter tokens by hand.' : 'Provider key input unlocks on Trial and above. Enter tokens by hand on Free.') : 'Enter tokens by hand.'}</p>
       <div class="prov-actions mt12">
         <button type="button" class="btn btn-secondary btn-sm" data-action="manual-for-provider" data-provider="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Enter tokens by hand</button>
         ${keyPath}
@@ -1380,15 +1380,15 @@ function viewConnect() {
   return `<div class="stack">
     <div class="page-head">
       <h1>Connect your AI use</h1>
-      <p class="lead">See the energy, water and CO2 behind your AI use, with a range for each number.</p>
-      <p class="fine">Your key stays in this browser. It goes only to the provider it belongs to, not to Kleen.</p>
+      <p class="lead">See energy, water and CO2 for your AI use, with a range for each number.</p>
+      <p class="fine">Keys stay in this browser and go only to their provider, not to Kleen.</p>
     </div>
     ${roleNote(account) ? `<section class="panel role-banner" aria-label="Role limits"><p class="hint">${esc(roleNote(account))}</p></section>` : ''}
 
     <section aria-label="Providers">
       <div class="panel-head"><h2 class="section-title">Providers</h2><span class="pill pill-optional">${esc(planRules(account).name)}</span></div>
-      <p class="hint">Two paths per provider: paste a key that stays in this browser, or enter tokens by hand. Status shows connected, manual or not connected.</p>
-      <p class="hint mt8">Key reading works only with admin or management keys from OpenAI, Anthropic and OpenRouter. The key stays in this browser, and the browser calls the provider directly, so a provider may block the call. Manual entry works for every provider.</p>
+      <p class="hint">Paste a key in this browser, or enter tokens by hand. Status shows connected, manual or not connected.</p>
+      <p class="hint mt8">Key reading uses admin or management keys from OpenAI, Anthropic and OpenRouter. The browser calls the provider directly, so a provider may block it. Manual entry works for every provider.</p>
       <div class="card-grid mt12">${providerCards}</div>
     </section>
 
@@ -1403,21 +1403,21 @@ function viewConnect() {
 
     <section class="panel" id="manual" aria-label="Manual entry">
       <div class="panel-head"><h2 class="section-title">Manual entry</h2></div>
-      <p class="hint">No key? Enter tokens you already know. A row that overlaps the period only in part is scaled by days.</p>
+      <p class="hint">No key? Enter tokens you already know. Rows that partly overlap the period are scaled by days.</p>
       <div class="mt12">${manualForm}</div>
       ${manualTable}
     </section>
 
     <section class="panel" aria-label="Location">
       <div class="panel-head"><h2 class="section-title">Where are you?</h2><span class="pill pill-optional">Optional</span></div>
-      <p class="hint">Used only to choose the nearest region on the map. Kept in this browser. Use the browser location, drop a pin on the map, or pick a country and area.</p>
+      <p class="hint">Chooses the nearest region on the map. Kept in this browser. Use your location, drop a pin, or pick a country and area.</p>
       <div class="mt12">${locationControls()}</div>
       <div class="mt12">${locationFields()}</div>
     </section>
 
     ${see}
 
-    <p class="hint">Keys are stored unencrypted in this browser on this device. Use Delete saved key on a shared device.</p>
+    <p class="hint">Keys are stored unencrypted on this device. Delete saved key on a shared device.</p>
   </div>`;
 }
 
@@ -1695,7 +1695,7 @@ function renderSidebar(active) {
     <nav class="side-nav" id="side-nav" aria-label="App pages">${links}</nav>
     <div class="side-foot">
       <div class="side-plan"><span class="side-plan-k">Plan</span><span class="side-plan-v">${esc(planLine)}</span></div>
-      <a class="side-plan-link" href="#/billing">${canChangePlan(account) ? 'Change plan' : 'View plans'}</a>
+      <a class="side-plan-link" href="#/billing">${canChangePlan(account) ? 'Change plan' : 'See plans'}</a>
       <p class="side-note">Account and plan stay in this browser.</p>
     </div>`;
   setNav(active);
@@ -2160,7 +2160,7 @@ document.addEventListener('click', async (e) => {
     if (!id) return;
     const list = visibleResults(account, loadSaved());
     if (!list.some((r) => r.id === id)) {
-      state.flash = 'That saved result is outside your plan limits. See Billing.';
+      state.flash = 'That saved result is outside your plan limits. Open Billing to see plans.';
       render({ keepFocus: true });
       return;
     }
@@ -2246,13 +2246,13 @@ document.addEventListener('click', async (e) => {
         }
         if (state.intTestSaved) delete state.intTestSaved[appId];
         state.integrationSaved = { app: appId, action: 'connect' };
-        state.integrationsNote = 'Saved in this browser and added an Inbox note. Kleen sends nothing.';
+        state.integrationsNote = 'Saved in this browser and added a test note to your Inbox.';
         const store = loadInbox();
         const count = loadSaved().length;
         inboxAdd(store, {
           kind: 'integration',
           title: `${INT_NAMES[appId] || 'App'} saved in this browser`,
-          text: `Saved in this browser and added to your Inbox. Kleen sends nothing. ${INT_NAMES[appId] || 'App'} target: ${val}${whenVal ? ` (${whenVal})` : ''}. ${count} saved ${count === 1 ? 'result' : 'results'} in this browser.`,
+          text: `Saved in this browser and added to your Inbox. Live delivery is not available in this release. ${INT_NAMES[appId] || 'App'} target: ${val}${whenVal ? ` (${whenVal})` : ''}. ${count} saved ${count === 1 ? 'result' : 'results'} in this browser.`,
         });
         saveInbox(store);
       }
@@ -2374,7 +2374,7 @@ document.addEventListener('click', async (e) => {
         kind: 'plan',
         plan,
         title: `Kleen ${PLAN_RULES[plan].name} plan test order`,
-        detail: `Test plan · $${amount} per month in this browser. No money moved.`,
+        detail: `Test plan · $${amount} per month in this browser. No card was charged.`,
         amountUsd: amount,
         cardLast4: cardDigits(card.number).slice(-4),
       });
@@ -2388,8 +2388,8 @@ document.addEventListener('click', async (e) => {
       inboxAdd(store, {
         kind: 'plan',
         title: `Plan changed to ${PLAN_RULES[plan].name}`,
-        text: `You are on ${PLAN_RULES[plan].name} in this browser. Test order ${receipt.id}: ${fmtReceiptUsd(amount)} on ${receiptDateText(receipt)} (${PLAN_RULES[plan].price}). No money moved.`,
-        action: { label: 'See Billing', href: '#/billing' },
+        text: `You are on ${PLAN_RULES[plan].name} in this browser. Test order ${receipt.id}: ${fmtReceiptUsd(amount)} on ${receiptDateText(receipt)} (${PLAN_RULES[plan].price}). No card was charged.`,
+        action: { label: 'View Billing', href: '#/billing' },
       });
       saveInbox(store);
       clearPendingCheckout();
@@ -2397,7 +2397,7 @@ document.addEventListener('click', async (e) => {
       state.checkout = { ...co, receiptId: receipt.id };
       state.checkoutError = '';
       saveCheckoutDraft(state.checkout);
-      state.flash = `Test order ${receipt.id} saved in this browser. No money moved.`;
+      state.flash = `Test order ${receipt.id} saved in this browser. No card was charged.`;
       render({ scrollTop: true, focusMain: true });
     } else if (co.kind === 'credit') {
       const tonnes = Number(co.tonnes);
@@ -2411,7 +2411,7 @@ document.addEventListener('click', async (e) => {
       const receipt = addReceipt({
         kind: 'credit',
         title: `${co.portfolioName || 'Carbon'} carbon credits test order`,
-        detail: `Test order: ${sig(tonnes, 3)} ${Math.abs(tonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 · $${price} per tonne. No credits retired.`,
+        detail: `Test order: ${sig(tonnes, 3)} ${Math.abs(tonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 · $${price} per tonne. No card was charged and no credits were retired.`,
         amountUsd: amount,
         tonnes: Math.round(tonnes * 10000) / 10000,
         portfolio: co.portfolio,
@@ -2428,8 +2428,8 @@ document.addEventListener('click', async (e) => {
       inboxAdd(store, {
         kind: 'receipt',
         title: 'Credit test receipt saved',
-        text: `Test order ${receipt.id} on ${receiptDateText(receipt)}: ${sig(tonnes, 3)} t CO2 for ${fmtUSD(receipt.amountUsd)}. Receipt saved in this browser. No money moved, no credits were retired, and no row was added to the public ledger.`,
-        action: { label: 'See Billing', href: '#/billing' },
+        text: `Test order ${receipt.id} on ${receiptDateText(receipt)}: ${sig(tonnes, 3)} t CO2 for ${fmtUSD(receipt.amountUsd)}. Receipt saved in this browser. No card was charged, no credits were retired, and no row was added to the public ledger.`,
+        action: { label: 'View Billing', href: '#/billing' },
       });
       saveInbox(store);
       clearPendingCheckout();
@@ -2437,7 +2437,7 @@ document.addEventListener('click', async (e) => {
       state.checkout = { ...co, receiptId: receipt.id };
       state.checkoutError = '';
       saveCheckoutDraft(state.checkout);
-      state.flash = `Credit test receipt ${receipt.id} saved in this browser. No money moved. No credits retired.`;
+      state.flash = `Credit test receipt ${receipt.id} saved in this browser. No card was charged and no credits were retired.`;
       render({ scrollTop: true, focusMain: true });
     }
   } else if (action === 'download-receipt') {
@@ -2473,16 +2473,16 @@ document.addEventListener('click', async (e) => {
       const prevA = account;
       account = { ...account, canceled: true, accessEnds: end, renewalAt: account.renewalAt || end, exportGraceUntil: end + 30 * 86400000 };
       if (!saveAccount(account)) { account = prevA; state.flash = 'Kleen could not save the renewal change because browser storage is full or blocked. Nothing changed.'; render({ keepFocus: true }); return; }
-      const endText = new Date(end).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+      const endText = new Date(end).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
       const store = loadInbox();
       inboxAdd(store, {
         kind: 'plan',
-        title: 'Test renewal canceled',
+        title: 'Renewal canceled',
         text: `Your ${planRules(account).name} plan stays active in this browser until ${endText}. Then it moves to Free and your data stays. No billing runs.`,
-        action: { label: 'See Billing', href: '#/billing' },
+        action: { label: 'View Billing', href: '#/billing' },
       });
       saveInbox(store);
-      state.flash = `Test renewal canceled. Your plan stays active in this browser until ${endText}.`;
+      state.flash = `Renewal canceled. Your plan stays active in this browser until ${endText}.`;
     }
     render({ keepFocus: true });
   } else if (action === 'resume-renewal') {
@@ -2493,14 +2493,14 @@ document.addEventListener('click', async (e) => {
       const prevA = account;
       account = { ...account, canceled: false, accessEnds: null, exportGraceUntil: null, renewalAt: account.renewalAt && account.renewalAt > now ? account.renewalAt : now + 30 * 86400000 };
       if (!saveAccount(account)) { account = prevA; state.flash = 'Kleen could not save the renewal change because browser storage is full or blocked. Nothing changed.'; render({ keepFocus: true }); return; }
-      state.flash = 'Test renewal resumed. This changes only the preview in this browser. No billing runs.';
+      state.flash = 'Renewal resumed. This test plan stays in this browser; no card is charged.';
     }
     render({ keepFocus: true });
   } else if (action === 'downgrade-ask') {
     const target = btn.dataset.plan;
     const from = effectivePlanId(account);
     if (!PLAN_RULES[target] || target === from || PLAN_ORDER.indexOf(target) >= PLAN_ORDER.indexOf(from)) {
-      state.flash = 'Pick a lower plan to preview a downgrade.';
+      state.flash = 'Pick a lower plan to see what changes.';
     } else if (!canChangePlan(account)) {
       state.flash = roleNote(account) || 'Only an owner can change the plan.';
     } else {
@@ -2524,7 +2524,7 @@ document.addEventListener('click', async (e) => {
       let lockText = '';
       if (fromRules.exports && !toRules.exports) {
         next.exportGraceUntil = now + 30 * 86400000;
-        lockText = ` Exports lock now, but your last export stays available to download on Billing until ${new Date(next.exportGraceUntil).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}.`;
+        lockText = ` Exports lock now, but your last export stays available to download on Billing until ${new Date(next.exportGraceUntil).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
       }
       const prevA = account;
       account = next;
@@ -2535,7 +2535,7 @@ document.addEventListener('click', async (e) => {
         kind: 'plan',
         title: `Plan changed to ${toRules.name}`,
         text: `You are on ${toRules.name}. Your account, email and data stay in this browser.${lockText}`,
-        action: { label: 'See Billing', href: '#/billing' },
+        action: { label: 'View Billing', href: '#/billing' },
       });
       saveInbox(store);
       state.flash = `You downgraded to ${toRules.name}. Your account and data stay.${lockText}`;
@@ -2629,11 +2629,11 @@ document.addEventListener('click', async (e) => {
           return;
         }
         const store = loadInbox();
-        inboxAdd(store, { kind: 'invite', title: 'Team member added', text: `Added ${email} as ${roleLabel(role)} to the team list in this browser. No email was sent.` });
+        inboxAdd(store, { kind: 'invite', title: 'Team member added', text: `Added ${email} as ${roleLabel(role)} to the team list in this browser. Kleen does not send email.` });
         saveInbox(store);
         delete state.fields['team-email'];
         delete state.fields['team-role-select'];
-        state.teamInviteNote = `Added ${email} as ${roleLabel(role)} to the team list in this browser. No email was sent.`;
+        state.teamInviteNote = `Added ${email} as ${roleLabel(role)} to the team list in this browser. Kleen does not send email.`;
         render({ keepFocus: true });
       }
     }

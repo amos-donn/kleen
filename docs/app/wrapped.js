@@ -5,7 +5,7 @@ import { providerName, modelDisplayName } from './models.js';
 import { planRules, visibleResults } from './plans.js';
 import { loadSaved, aggregate, yearResults, equivalents, EQ, nonOverlappingSaved } from './analytics.js';
 
-const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MAP_ROWS = [
   '..##...####...###...',
   '.####.######.#####..',
@@ -38,13 +38,13 @@ function dayOf(r) {
 function fmtDay(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
   if (!m) return 'n/a';
-  return `${MONTHS_SHORT[Number(m[2]) - 1] || m[2]} ${Number(m[3])}`;
+  return `${Number(m[3])} ${MONTHS_LONG[Number(m[2]) - 1] || m[2]}`;
 }
 
 function fmtDayYear(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
   if (!m) return 'n/a';
-  return `${MONTHS_SHORT[Number(m[2]) - 1] || m[2]} ${Number(m[3])}, ${m[1]}`;
+  return `${Number(m[3])} ${MONTHS_LONG[Number(m[2]) - 1] || m[2]} ${m[1]}`;
 }
 
 function dayDiff(a, b) {

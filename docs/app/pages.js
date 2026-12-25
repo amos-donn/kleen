@@ -24,7 +24,18 @@ function fmtDay(ms) {
   if (!ms) return '';
   const d = new Date(ms);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function fmtISODay(value) {
+  const raw = String(value || '');
+  if (!raw) return '';
+  const d = new Date(raw.length === 10 ? raw + 'T00:00:00Z' : raw);
+  if (Number.isNaN(d.getTime())) return raw.slice(0, 10);
+  return d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+function displayField(value, fallback = 'Not published') {
+  const raw = String(value == null ? '' : value).trim();
+  return !raw || /^Missing:/i.test(raw) ? fallback : raw;
 }
 function kvLine(label, value) {
   return `<div class="kv"><span class="k">${esc(label)}</span><span class="v">${value}</span></div>`;
@@ -323,9 +334,9 @@ export async function viewIntegrations(state, account) {
   const apps = (state.integrations && state.integrations.apps) || {};
   const f = state.fields || {};
   const defs = [
-    { id: 'slack', name: 'Slack', desc: 'Stores a channel and a summary setting in this browser. Kleen sends nothing yet.', label: 'Channel', def: '#ai-footprint', opts: [['daily', 'Daily summary'], ['weekly', 'Weekly summary']] },
-    { id: 'sheets', name: 'Google Sheets', desc: 'Stores a spreadsheet name in this browser. Kleen sends nothing yet.', label: 'Spreadsheet', def: 'AI footprint', opts: [['save', 'On save'], ['daily', 'Daily']] },
-    { id: 'webhook', name: 'Webhook', desc: 'Stores an endpoint URL in this browser. Kleen sends nothing yet.', label: 'Endpoint URL', def: 'https://hooks.myteam.dev/kleen', opts: [['save', 'On save'], ['daily', 'Daily']] },
+    { id: 'slack', name: 'Slack', desc: 'Saves a channel and summary setting in this browser.', label: 'Channel', def: '#ai-footprint', opts: [['daily', 'Daily summary'], ['weekly', 'Weekly summary']] },
+    { id: 'sheets', name: 'Google Sheets', desc: 'Saves a spreadsheet name in this browser.', label: 'Spreadsheet', def: 'AI footprint', opts: [['save', 'On save'], ['daily', 'Daily']] },
+    { id: 'webhook', name: 'Webhook', desc: 'Saves an endpoint URL in this browser.', label: 'Endpoint URL', def: 'https://hooks.myteam.dev/kleen', opts: [['save', 'On save'], ['daily', 'Daily']] },
   ];
   const testSaved = state.intTestSaved || {};
   const cardsHtml = defs.map((d) => {
@@ -343,7 +354,7 @@ export async function viewIntegrations(state, account) {
           <label><span class="field-label">When</span><select class="input" id="int-${d.id}-when"${on ? ' disabled' : ''}>${d.opts.map(([v, l]) => `<option value="${v}"${when === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         </div>
         <p class="mt12 row-actions">${on
-          ? `<button type="button" class="btn btn-secondary btn-sm${testSaved[d.id] ? ' btn-wrap' : ''}" data-action="int-test" data-id="${d.id}">${testSaved[d.id] ? 'Saved to Inbox (no email)' : 'Save test to Inbox'}</button><button type="button" class="btn btn-quiet btn-sm" data-action="int-disconnect" data-id="${d.id}">Remove</button>`
+          ? `<button type="button" class="btn btn-secondary btn-sm${testSaved[d.id] ? ' btn-wrap' : ''}" data-action="int-test" data-id="${d.id}">${testSaved[d.id] ? 'Saved to Inbox' : 'Save test to Inbox'}</button><button type="button" class="btn btn-quiet btn-sm" data-action="int-disconnect" data-id="${d.id}">Remove</button>`
           : `<button type="button" class="btn btn-primary btn-sm" data-action="int-connect" data-id="${d.id}">Save in browser</button>`}</p>
         ${noteHere ? `<p class="hint mt8" data-int-result role="status">${esc(noteHere)}</p>` : ''}
       </section>`;
@@ -351,13 +362,13 @@ export async function viewIntegrations(state, account) {
   return `<div class="stack">
     <div class="page-head">
       <h1>Integrations</h1>
-      <p class="lead">Integration settings for Slack, Google Sheets and webhooks. Save a target in this browser and put a test note in your Inbox. Kleen sends nothing yet.</p>
+      <p class="lead">Save Slack, Google Sheets and webhook targets in this browser and add a test note to your Inbox. Live delivery is not available in this release.</p>
     </div>
     <div class="card-grid">${cardsHtml}</div>
     <section class="panel" aria-label="Integration rules">
       <h2 class="section-title">Rules</h2>
-      <p class="hint mt8">Provider keys stay in this browser. Prompt text is never sent. Every total keeps its range and source ids. Kleen has no server or mail server yet, so Save in browser and Save test to Inbox only save settings and Inbox notes here. No app is linked and no message leaves this browser.</p>
-      <p class="mt12"><a class="btn btn-secondary btn-sm" href="${withBase('/mockup/integrations/')}">Open integration settings</a></p>
+      <p class="hint mt8">Provider keys stay in this browser. Prompt text is never sent. Every total keeps its range and source ids. Save in browser and Save test to Inbox store settings and Inbox notes here; no app is linked and no message leaves this browser.</p>
+      <p class="mt12"><a class="btn btn-secondary btn-sm" href="${withBase('/mockup/integrations/')}">View integrations</a></p>
     </section>
   </div>`;
 }
@@ -372,7 +383,7 @@ export async function viewCarbon(state, account) {
   const { default: ledgerPayments } = await import('../ledger/ledger-payments.js');
   const head = `<div class="page-head">
     <h1>Carbon</h1>
-    <p class="lead">Estimate credits for the CO2 from your saved results and keep test receipts. Credit test orders stay in this browser. Real credit purchases are not hosted yet.</p>
+    <p class="lead">Estimate credits from your saved results and try a test order in this browser. Kleen does not sell or retire credits in this release.</p>
   </div>`;
   const allSaved = visibleResults(account, loadSaved());
   const countedSaved = nonOverlappingSaved(allSaved);
@@ -426,13 +437,13 @@ export async function viewCarbon(state, account) {
       <td class="r"><button type="button" class="btn btn-secondary btn-sm" data-action="download-receipt" data-id="${esc(r.id)}">Download receipt</button></td>
     </tr>`).join('');
   const retiredRows = ledgerPayments.filter((p) => p.status === 'paid').map((p) => `<tr>
-      <td class="num">${esc(String(p.ts || '').slice(0, 10))}</td>
+      <td class="num">${esc(fmtISODay(p.ts))}</td>
       <td><span class="model-name">${esc(p.id)}</span><span class="sub">${esc(p.portfolioName || p.portfolio)}</span></td>
       <td class="r num">${esc(Number(p.paidOffKg || p.kg || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }))} kg</td>
-      <td>${esc(p.referenceId || 'Not published')}</td>
-      <td>${esc(p.projectName || 'Not published')}</td>
-      <td>${esc(p.registryName || 'Not published')}</td>
-      <td>${esc(p.retirementDate || 'Not published')}</td>
+      <td>${esc(displayField(p.referenceId))}</td>
+      <td>${esc(displayField(p.projectName))}</td>
+      <td>${esc(displayField(p.registryName))}</td>
+      <td>${esc(displayField(p.retirementDate, 'Not published'))}</td>
     </tr>`).join('');
   return `<div class="stack">
     ${head}
@@ -445,23 +456,23 @@ export async function viewCarbon(state, account) {
           <label><span class="field-label">Tonnes of CO2</span><input class="input mono" id="cr-tonnes" data-field="cr-tonnes" type="number" inputmode="decimal" enterkeyhint="done" autocomplete="off" min="0.01" step="0.01" value="${esc(tonnesDraft)}"></label>
         </div>
         <p class="hint mt8">Test total: <strong class="mono" id="cr-total">${esc(fmtUSD(liveUsd))}</strong></p>
-        <p class="hint mt8">Start test order opens a test checkout. No money moves, no credits are retired, and no row is added to the public ledger.</p>
+        <p class="hint mt8">Test checkout only. No card is charged, no credits are retired, and no row is added to the public ledger.</p>
         <p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="credits-buy">Start test order</button></p>
         ${state.creditsNote ? `<p class="hint mt8" role="status">${esc(state.creditsNote)}</p>` : ''}
       </section>
       <section class="panel" aria-label="Test receipts">
         <div class="panel-head"><h2 class="section-title">Test receipts</h2><span class="pill pill-measured">${receipts.length}</span></div>
-        <p class="hint">Test tonnes in this browser: <strong class="mono">${esc(sig(totalTonnes, 3))} t</strong>${receipts.length ? ` · ${esc(fmtUSD(totalUsd))}` : ''}.</p>
+        <p class="hint">Test tonnes: <strong class="mono">${esc(sig(totalTonnes, 3))} t</strong>${receipts.length ? ` · ${esc(fmtUSD(totalUsd))}` : ''}.</p>
         ${receipts.length === 0
-          ? '<p class="hint mt8">No test orders yet. Test receipts appear here and on <a href="#/billing">Billing</a> in this browser.</p>'
+          ? '<p class="hint mt8">No test orders yet. Test receipts appear here and under <a href="#/billing">Billing</a> in this browser.</p>'
           : `<p class="hint table-scroll-hint">Scroll sideways to see all columns.</p><div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><caption class="sr-only">Carbon credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">CO2</th><th scope="col" class="r">Amount</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
       </section>
     </div>
     <section class="panel" aria-label="Carbon ledger">
       <div class="panel-head"><h2 class="section-title">Public ledger retired batches</h2><span class="pill pill-measured">${ledgerPayments.filter((p) => p.status === 'paid').length} paid</span></div>
-      <p class="hint">Public ledger retired batches are a separate read-only data set. Test orders in this browser do not add rows to the <a href="${withBase('/ledger/')}">public ledger</a>.</p>
+      <p class="hint">Retired batches from the <a href="${withBase('/ledger/')}">public ledger</a>, a separate read-only data set. Test orders never add rows to the public ledger.</p>
       ${retiredRows ? `<p class="hint table-scroll-hint">Scroll sideways to see all columns.</p><div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Public ledger retired batches, scroll sideways if needed"><table class="table"><caption class="sr-only">Public ledger retired batches</caption><thead><tr><th scope="col">Date</th><th scope="col">Batch</th><th scope="col" class="r">CO2</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th></tr></thead><tbody>${retiredRows}</tbody></table></div>` : ''}
-      <p class="mt12"><a class="btn btn-secondary btn-sm" href="${withBase('/ledger/')}">Open the public ledger</a></p>
+      <p class="mt12"><a class="btn btn-secondary btn-sm" href="${withBase('/ledger/')}">View the public ledger</a></p>
     </section>
   </div>`;
 }
@@ -482,8 +493,8 @@ export function viewTeam(state, account) {
     return `<div class="stack">${head}
       <section class="panel lock-box" aria-label="Team is on Business">
         <div class="lock-head"><h2 class="section-title">Team is on Business</h2><span class="pill pill-optional">Locked</span></div>
-        <p class="lock-line mt8">Business includes a team workspace in this browser: a team list, roles and ${PLAN_RULES.business.seats} included seats. No email is sent and no data leaves this browser.</p>
-        <p class="hint mt8">You are on ${esc(planRules(account).name)}. Team list, roles and seats unlock on Business in this browser.</p>
+        <p class="lock-line mt8">Business includes a team workspace in this browser: team list, roles and ${PLAN_RULES.business.seats} seats included. Data stays in this browser.</p>
+        <p class="hint mt8">You are on ${esc(planRules(account).name)}. Team list, roles and seats are on Business.</p>
         <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">See Business plans</a></p>
       </section>
     </div>`;
@@ -545,7 +556,7 @@ export function viewTeam(state, account) {
     </section>
     <section class="panel" aria-label="View as role">
       <div class="panel-head"><h2 class="section-title">Your role</h2></div>
-      <p class="hint">Switch your role to check what each role can change. Viewer is read only.</p>
+      <p class="hint">Your role sets what you can change. Viewer is read only.</p>
       <div class="period-row mt12">
         <div class="seg" role="group" aria-label="View as role">
           ${['owner', 'member', 'viewer'].map((r) => `<button type="button" data-action="set-role" data-role="${r}" aria-pressed="${account.role === r}">${roleLabel(r)}</button>`).join('')}
@@ -566,7 +577,7 @@ export function viewTeam(state, account) {
     </section>
     <section class="panel" aria-label="Invite">
       <div class="panel-head"><h2 class="section-title">Add to team list</h2><span class="pill pill-optional">Team list</span></div>
-      <p class="hint">A person added here joins the team list in this browser and counts toward seats. No email is sent.</p>
+      <p class="hint">Add a person by email. They join the team list in this browser and count toward seats. Kleen does not send email.</p>
       <div class="mt12">${inviteHtml}</div>
       ${state.teamInviteNote ? `<p class="hint mt8" role="status">${esc(state.teamInviteNote)}</p>` : ''}
     </section>
@@ -615,7 +626,7 @@ export function viewBilling(state, account) {
     else if (id === 'free') foot = account.signedIn && currentRank > PLAN_ORDER.indexOf('free')
       ? `<button type="button" class="btn btn-secondary btn-sm mt8" data-action="downgrade-ask" data-plan="free">Switch to Free</button>`
       : '';
-    else foot = `<a class="btn btn-secondary btn-sm mt8" href="${withBase('/contact/')}">Open contact form</a>`;
+    else foot = `<a class="btn btn-secondary btn-sm mt8" href="${withBase('/contact/')}">Contact Kleen</a>`;
     return `<div class="plan-card" role="group" aria-label="${esc(p.name)} plan${on ? ', current plan' : ''}">
       <span class="plan-top"><span class="plan-name">${esc(p.name)}</span>${on ? '<span class="pill pill-measured">Current</span>' : ''}</span>
       <span class="plan-who">${esc(p.who)}</span>
@@ -625,7 +636,7 @@ export function viewBilling(state, account) {
   }).join('');
   const planNote = account.signedIn && account.role !== 'owner'
     ? (roleNote(account) || 'Only an owner can change the plan.')
-    : 'Choose a plan. A paid plan opens a local test checkout. No money moves and the plan changes only in this browser after you confirm.';
+    : 'Choose a plan. A paid plan opens a test checkout; the plan changes after you confirm and no card is charged.';
 
   function meter(label, used, limit, note = '', unlimitedLabel = 'No limit', override = '') {
     const numeric = typeof limit === 'number';
@@ -645,10 +656,10 @@ export function viewBilling(state, account) {
   const exportMeterVal = rules.exports ? 'On' : (grace ? 'Last export only' : 'Locked');
   const usageHtml = `<section class="panel" aria-label="Usage against plan limits">
     <div class="panel-head"><h2 class="section-title">Usage against plan limits</h2></div>
-    ${meter('Saved results', savedUsed, savedLimit, savedLimit ? `Free keeps ${rules.maxSavedResults} saved results.${allSaved.length > savedUsed ? ` You have ${allSaved.length} saved results in this browser.` : ''}` : 'Your plan keeps unlimited saved results.', 'Unlimited')}
-    ${meter('History kept', 1, 1, rules.historyDays ? `${rules.historyDays} days on Free.` : 'Full history on this plan.', 'Full', rules.historyDays ? `${rules.historyDays} days` : 'Full history')}
+    ${meter('Saved results', savedUsed, savedLimit, savedLimit ? `Free keeps ${rules.maxSavedResults} saved results.${allSaved.length > savedUsed ? ` You have ${allSaved.length} saved results in this browser.` : ''}` : '', 'Unlimited')}
+    ${meter('History kept', 1, 1, rules.historyDays ? `${rules.historyDays} days on Free.` : '', 'Full', rules.historyDays ? `${rules.historyDays} days` : 'Full history')}
     ${rules.teamDashboard
-      ? meter('Seats', usedSeats, rules.seats, typeof rules.seats === 'number' ? `${rules.seatsNote ? esc(rules.seatsNote) + '. ' : ''}Seats apply to the team list in this browser.` : 'Seats follow your custom terms in the team list in this browser.', 'Custom terms')
+      ? meter('Seats in team list', usedSeats, rules.seats, typeof rules.seats === 'number' ? `${esc(rules.seatsNote || `${rules.seats} seats included`)} in this browser.` : 'Seats follow your custom terms in this browser.', 'Custom seats')
       : meter('Seats in team list', 0, false, `No team list on ${esc(rules.name)}. Team workspace is on Business and above.`, '', 'Locked')}
     ${meter('Provider keys kept in this browser', keysUsed, rules.apiKeys ? true : false, apiNote, 'Unlimited', rules.apiKeys ? `${keysUsed} connected` : 'Locked')}
     ${meter('Exports', rules.exports ? 1 : 0, rules.exports ? true : false, exportNote, 'On', exportMeterVal)}
@@ -659,33 +670,31 @@ export function viewBilling(state, account) {
   const yes = (b) => (b ? markYes : markNo);
   const matrixRows = [
     ['Who it is for', (p) => esc(p.who)],
-    ['Price', (p) => esc(p.id === 'personal' || p.id === 'business' ? `${p.price} in local test checkout` : p.price)],
+    ['Price', (p) => esc(p.price)],
     ['Account', (p) => esc(p.account)],
     ['Enter tokens by hand', () => yes(true)],
     ['Provider keys in this browser', (p) => yes(p.apiKeys)],
     ['History kept', (p) => esc(p.historyDays ? `${p.historyDays} days` : 'Full')],
     ['Saved results', (p) => esc(p.maxSavedResults ? String(p.maxSavedResults) : 'Unlimited')],
     ['Exports (JSON and CSV)', (p) => yes(p.exports)],
-    ['API and SDK', () => 'Not hosted yet'],
-    ['Carbon credits', () => 'Not hosted yet'],
-    ['Seats in team list (this browser)', (p) => esc(!p.teamDashboard ? 'No team list' : (typeof p.seats === 'number' ? (p.id === 'business' ? `${p.seats} included` : String(p.seats)) : 'Custom'))],
+    ['API and SDK', () => markNo],
+    ['Integrations', () => markNo],
+    ['Carbon credit purchase', () => markNo],
+    ['Seats in team list (this browser)', (p) => esc(!p.teamDashboard ? 'No team list' : (typeof p.seats === 'number' ? (p.id === 'business' ? `${p.seats} seats included` : String(p.seats)) : 'Custom seats'))],
     ['Team workspace and dashboard (this browser)', (p) => yes(p.teamDashboard)],
-    ['Integrations', () => 'Not hosted yet'],
-    ['Support', (p) => esc(p.support)],
   ];
   const matrixHtml = `<section class="panel" aria-label="Plan matrix">
     <div class="panel-head"><h2 class="section-title">Compare plans</h2><span class="pill pill-optional">Prices</span></div>
-    <p class="hint scroll-hint">Scroll sideways to compare all plans.</p>
-    <div class="table-wrap scroll matrix-wrap" tabindex="0" role="region" aria-label="Compare plans table, scroll sideways on small screens">
+    <div class="table-wrap matrix-wrap">
       <table class="table matrix-table">
         <caption class="sr-only">Compare plans</caption>
         <thead><tr><th scope="col">Feature</th>${PLAN_ORDER.map((id) => `<th scope="col" class="${id === planId ? 'is-current' : ''}">${esc(PLAN_RULES[id].name)}${id === planId ? '<span class="sub">Current</span>' : ''}</th>`).join('')}</tr></thead>
         <tbody>
-          ${matrixRows.map(([label, fn]) => `<tr><th scope="row">${esc(label)}</th>${PLAN_ORDER.map((id) => `<td class="${id === planId ? 'is-current' : ''}">${fn(PLAN_RULES[id])}</td>`).join('')}</tr>`).join('')}
+          ${matrixRows.map(([label, fn]) => `<tr><th scope="row">${esc(label)}</th>${PLAN_ORDER.map((id) => `<td class="${id === planId ? 'is-current' : ''}" data-plan="${esc(PLAN_RULES[id].name)}">${fn(PLAN_RULES[id])}</td>`).join('')}</tr>`).join('')}
         </tbody>
       </table>
     </div>
-    <p class="hint mt12">Test prices and limits match the <a href="${withBase('/mockup/analyze/')}">Analyze plans</a>. No money moves. Trial is 14 days of Personal.</p>
+    <p class="hint mt12">Prices and limits match the <a href="${withBase('/mockup/analyze/')}">Analyze plans</a>. Green check: included. Red cross: not in this release. Paid plans use a test checkout; no card is charged. Trial is 14 days of Personal.</p>
   </section>`;
 
   const downgradeRows = (targetId) => {
@@ -733,7 +742,7 @@ export function viewBilling(state, account) {
     </tr>`).join('');
   const receiptsHtml = `<section class="panel" aria-label="Receipts">
     <div class="panel-head"><h2 class="section-title">Receipts</h2><span class="pill pill-measured">${receipts.length}</span></div>
-    <p class="hint">Test receipts from local checkout. No money moves. Receipts stay in this browser and are not added to the public ledger.</p>
+    <p class="hint">Test receipts stay in this browser. They are not added to the public ledger.</p>
     ${receipts.length === 0
       ? '<p class="hint mt8">No receipts yet.</p>'
       : `<div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><caption class="sr-only">Plan and credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">Amount</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
@@ -752,43 +761,33 @@ export function viewBilling(state, account) {
       : '<p class="hint mt8">No account. Data stays in this browser.</p>');
   const renewalHtml = isPaid ? `<div class="mt12">
     ${canceled
-      ? `<p class="hint"><strong class="k-inline">Test renewal canceled.</strong> Your ${esc(rules.name)} plan stays active in this browser until ${esc(accessText)}. Then it moves to Free and your data stays. No billing runs.</p>
-         <p class="mt8"><button type="button" class="btn btn-secondary btn-sm" data-action="resume-renewal">Resume test renewal</button></p>`
-      : `<p class="hint"><strong class="k-inline">Test renewal date:</strong> ${renewalText ? `next renewal ${esc(renewalText)}.` : 'not set for this test plan.'} No money moves in this preview. Cancel the test renewal any time; access in this browser ends at the end of the current test month.</p>`}
+      ? `<p class="hint"><strong class="k-inline">Renewal canceled.</strong> Your ${esc(rules.name)} plan stays active in this browser until ${esc(accessText)}. Then it moves to Free and your data stays. No billing runs.</p>
+         <p class="mt8"><button type="button" class="btn btn-secondary btn-sm" data-action="resume-renewal">Resume renewal</button></p>`
+      : `<p class="hint"><strong class="k-inline">Renewal date:</strong> ${renewalText ? `next renewal ${esc(renewalText)}.` : 'not set for this test plan.'} Test plan; no card is charged. Cancel any time; access in this browser ends at the end of the current test month.</p>`}
     <div class="row-actions mt12">
-      ${!canceled ? '<button type="button" class="btn btn-secondary btn-sm" data-action="cancel-renewal">Cancel test renewal</button>' : ''}
+      ${!canceled ? '<button type="button" class="btn btn-secondary btn-sm" data-action="cancel-renewal">Cancel renewal</button>' : ''}
       ${downgradeTarget ? `<button type="button" class="btn btn-secondary btn-sm" data-action="downgrade-ask" data-plan="${esc(downgradeTarget)}">Downgrade to ${esc(PLAN_RULES[downgradeTarget].name)}</button>` : ''}
     </div>
   </div>` : (planId === 'trial' && downgradeTarget ? `<div class="row-actions mt12"><button type="button" class="btn btn-secondary btn-sm" data-action="downgrade-ask" data-plan="free">Downgrade to Free</button></div>` : '');
 
   const chatSignin = (plan) => withBase(`/signin?plan=${encodeURIComponent(plan)}&return=${encodeURIComponent(withBase('/mockup/chat/'))}`);
-  const chatPlans = [
-    ['Chat Plus', 'Preview label', 'No billing. Scripted replies with real engine carbon.', 'Open Chat Plus', 'btn-primary'],
-    ['Chat Pro', 'Preview label', 'No billing. Same Chat preview as Chat Plus.', 'Open Chat Pro', 'btn-primary'],
-    ['Chat Team', 'Preview label', 'No billing. Team sharing and admin are not built yet.', 'Open Chat Team', 'btn-secondary'],
-  ];
-  const chatPlansHtml = `<section class="panel" aria-label="Kleen Chat preview plans">
-    <div class="panel-head"><h2 class="section-title">Kleen Chat preview plans</h2><span class="pill pill-optional">Preview</span></div>
-    <p class="hint">Chat plan names are preview labels in this browser. Pick one, sign in and land in the Chat preview. No Chat subscription is charged and no message limits are enforced yet.</p>
-    <div class="plan-grid mt12">${chatPlans.map(([name, price, sub, cta, cls]) => `<div class="plan-card" role="group" aria-label="${esc(name)} plan">
-      <span class="plan-top"><span class="plan-name">${esc(name)}</span></span>
-      <span class="plan-who">${esc(sub)}</span>
-      <span class="plan-price">${esc(price)}</span>
-      <a class="btn ${cls} btn-sm mt8" href="${chatSignin(name)}">${esc(cta)}</a>
-    </div>`).join('')}</div>
+  const chatHtml = `<section class="panel" aria-label="Kleen Chat preview">
+    <div class="panel-head"><h2 class="section-title">Kleen Chat</h2><span class="pill pill-optional">Preview</span></div>
+    <p class="hint">Kleen Chat is a preview in this browser. Replies are scripted, connectors and files are simulated, and no Chat subscription is charged.</p>
+    <p class="mt12"><a class="btn btn-secondary btn-sm" href="${chatSignin('Chat Plus')}">Open Kleen Chat</a></p>
   </section>`;
 
-  const priceText = (planId === 'personal' || planId === 'business') ? `${rules.price} in local test checkout` : rules.price;
+  const priceText = isPaid ? `${rules.price}. Test checkout; no card is charged.` : `${rules.price}.`;
   return `<div class="stack">
     <div class="page-head">
       <h1>Billing</h1>
       <p class="lead">Current plan, usage against plan limits, and how the plans differ.</p>
-      <p class="hint mt8">Your account and plan stay in this browser. No money moves in this preview build.</p>
+      <p class="hint mt8">Your account and plan stay in this browser. Test checkout; no card is charged.</p>
     </div>
     ${trialNote}
     <section class="panel" aria-label="Current plan">
       <div class="panel-head"><h2 class="section-title">Current plan</h2><span class="pill pill-measured">${esc(rules.name)}</span></div>
-      <p class="hint"><strong class="k-inline">${esc(rules.name)}:</strong> ${esc(rules.who)}. ${esc(rules.account)}. Price: ${esc(priceText)}. Support: ${esc(rules.support)}.</p>
+      <p class="hint"><strong class="k-inline">${esc(rules.name)}:</strong> ${esc(rules.who)}. ${esc(rules.account)}. Price: ${esc(priceText)}</p>
       ${accountLine}
       ${renewalHtml}
       ${downgradeHtml}
@@ -801,7 +800,7 @@ export function viewBilling(state, account) {
       <div class="plan-grid mt12">${planCards}</div>
     </section>
     ${usageHtml}
-    ${chatPlansHtml}
+    ${chatHtml}
     ${matrixHtml}
   </div>`;
 }
@@ -820,7 +819,7 @@ export function viewCheckout(state, account) {
         ? `${sig(creditTonnes, 3)} ${Math.abs(creditTonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 test order (not retired)`
         : `${PLAN_RULES[r.plan || 'personal'] ? PLAN_RULES[r.plan || 'personal'].name : 'Kleen'} plan test order (this browser only)`;
       return `<div class="stack">
-        <div class="page-head"><h1>Test receipt</h1><p class="lead">Test receipt ${esc(r.id)} is saved in this browser. No money moved and no credits were retired.</p></div>
+        <div class="page-head"><h1>Test receipt</h1><p class="lead">Test receipt ${esc(r.id)} is saved in this browser. No card was charged.</p></div>
         <section class="panel" aria-label="Test receipt" data-receipt="${esc(r.id)}">
           <div class="panel-head"><h2 class="section-title">${esc(r.title)}</h2><span class="pill pill-measured">${esc(r.id)}</span></div>
           <div class="mt12">
@@ -828,7 +827,7 @@ export function viewCheckout(state, account) {
             ${kvLine('Test amount', esc(fmtReceiptUsd(r.amountUsd)))}
             ${kvLine('Date', esc(receiptDateText(r)))}
             ${kvLine('Item', esc(item))}
-            ${kvLine('Status', 'Test order. No money moved.')}
+            ${kvLine('Status', 'Test order. No card was charged.')}
             ${r.kind === 'credit' ? `${kvLine('Reference', esc(r.referenceId || TEST_FIELD))}${kvLine('Project', esc(r.projectName || TEST_FIELD))}${kvLine('Registry', esc(r.registryName || TEST_FIELD))}${kvLine('Retirement date', esc(r.retirementDate || TEST_FIELD))}` : ''}
             ${r.cardLast4 ? kvLine('Card', `test card ending ${esc(r.cardLast4)}`) : ''}
           </div>
@@ -847,8 +846,8 @@ export function viewCheckout(state, account) {
   const title = isCredit ? `${sig(Number(co.tonnes) || 0, 3)} t CO2 test order` : `${plan.name} test order`;
   const orderTonnes = Number(co.tonnes) || 0;
   const detail = isCredit
-    ? `Test order · ${co.portfolioName || 'Carbon'} portfolio · ${sig(orderTonnes, 3)} ${Math.abs(orderTonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 at $${co.pricePerTonne} per tonne. No money moves and no credits are retired.`
-    : `Test checkout · $${amount} per month for the ${plan.name} plan in this browser only. No money moves and no billing runs.`;
+    ? `Test order · ${co.portfolioName || 'Carbon'} portfolio · ${sig(orderTonnes, 3)} ${Math.abs(orderTonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 at $${co.pricePerTonne} per tonne. Test checkout; no card is charged and no credits are retired.`
+    : `Test checkout · $${amount} per month for the ${plan.name} plan. No card is charged.`;
   const f = state.fields || {};
   const err = state.checkoutError ? `<p class="key-status error mt8" role="alert">${esc(state.checkoutError)}${state.checkoutOffline ? ' <button type="button" class="btn btn-secondary btn-sm" data-action="checkout-confirm">Retry</button>' : ''}</p>` : '';
   const backHref = isCredit ? '#/carbon' : '#/billing';
@@ -859,7 +858,6 @@ export function viewCheckout(state, account) {
     </div>
     <section class="panel" aria-label="Test order summary">
       <div class="panel-head"><h2 class="section-title">Test order</h2><span class="pill pill-measured">${esc(title)}</span></div>
-      <p class="hint">${esc(detail)}</p>
       <p class="hint mt8">Test total <strong class="mono">${esc(fmtUSD(amount))}</strong></p>
     </section>
     <section class="panel" aria-label="Card details">
@@ -875,7 +873,7 @@ export function viewCheckout(state, account) {
         <button type="button" class="btn btn-primary" data-action="checkout-confirm">Confirm test order · ${esc(fmtUSD(amount))}</button>
         <button type="button" class="btn btn-secondary" data-action="checkout-cancel">Cancel</button>
       </div>
-      ${state.checkoutError ? err : `<p class="hint mt8">No card is charged. Nothing changes outside this browser. A test receipt is saved in this browser only.</p>`}
+      ${state.checkoutError ? err : `<p class="hint mt8">No card is charged. A test receipt is saved in this browser.</p>`}
     </section>
   </div>`;
 }
@@ -959,7 +957,7 @@ export function viewSettings(state, account) {
       <div class="setting-row">
         <label class="grow"><span class="field-label">Units</span><select class="input" id="set-units" disabled aria-disabled="true"><option value="metric">Metric: kWh, L, kg CO2</option></select></label>
       </div>
-      <p class="hint mt8">Kleen shows metric units only for now. Energy shows in Wh or kWh, water in mL or L, CO2 in g or kg, picked by size.</p>
+      <p class="hint mt8">Kleen uses metric units: energy in Wh or kWh, water in mL or L, CO2 in g or kg, picked by size.</p>
     </section>
     <section class="panel" aria-label="Export all data">
       <div class="panel-head"><h2 class="section-title">Export all data</h2><span class="pill ${canExportAll ? 'pill-measured' : 'pill-optional'}">${canExportAll ? 'Included' : 'Locked'}</span></div>
@@ -969,7 +967,7 @@ export function viewSettings(state, account) {
     </section>
     <section class="panel" aria-label="Clear browser data">
       <div class="panel-head"><h2 class="section-title">Clear browser data</h2><span class="pill pill-rejected">Cannot be undone</span></div>
-      <p class="hint">Removes saved results, provider keys, manual rows, sign-in and plan, receipts, Inbox items and settings from this browser. The app then opens with a clean Free state. Nothing is sent anywhere. To remove one saved result only, use Delete on the Dashboard.</p>
+      <p class="hint">Removes saved results, provider keys, manual rows, sign-in, plan, receipts, Inbox items and settings from this browser. The app then opens in a clean Free state. To remove one saved result, use Delete on the Dashboard.</p>
       ${clearAllowed && state.confirmClear
         ? `<div class="confirm-row mt12"><p class="hint grow">Clear everything stored by Kleen in this browser?</p>${canExportAll ? '<button type="button" class="btn btn-secondary" data-action="export-all">Export all data first (JSON)</button>' : ''}<button type="button" class="btn btn-danger" data-action="clear-confirm">Clear everything</button><button type="button" class="btn btn-secondary" data-action="clear-cancel">Cancel</button></div>`
         : `<p class="mt12"><button type="button" class="btn btn-danger" data-action="clear-ask"${clearAllowed ? '' : ' disabled aria-disabled="true"'}>Clear browser data</button></p>`}
@@ -979,7 +977,7 @@ export function viewSettings(state, account) {
       <div class="panel-head"><h2 class="section-title">Delete account</h2>${hasAccount ? '<span class="pill pill-rejected">Cannot be undone</span>' : '<span class="pill pill-optional">None</span>'}</div>
       ${!hasAccount
         ? '<p class="hint">No account is stored in this browser.</p>'
-        : `<p class="hint">Deletes the account for ${esc(account.email || 'this browser')} and every Kleen account key kept in this browser: plan, saved results, manual rows, provider keys, receipts, Inbox items, team list, onboarding, settings and Kleen Chat preview history. Your light or dark theme choice stays. Nothing is sent anywhere.</p>
+        : `<p class="hint">Deletes the account for ${esc(account.email || 'this browser')} and every Kleen account key in this browser: plan, saved results, manual rows, provider keys, receipts, Inbox items, team list, onboarding, settings and Kleen Chat preview history. Your light or dark theme choice stays.</p>
           ${deleteAllowed
             ? (state.confirmDelete
               ? `<div class="confirm-row mt12"><p class="hint grow">Delete this account and all Kleen account data in this browser? This cannot be undone.</p><button type="button" class="btn btn-danger" data-action="delete-account-confirm">Delete account and data</button><button type="button" class="btn btn-secondary" data-action="delete-account-cancel">Cancel</button></div>`
@@ -996,7 +994,7 @@ export function viewInbox(state) {
   const unread = inboxUnread(store);
   const head = `<div class="page-head">
     <h1>Inbox</h1>
-    <p class="lead">Notifications from real events in this app, newest first. Stored in this browser only.</p>
+    <p class="lead">Notifications from real events in this app, newest first. Stored in this browser.</p>
   </div>`;
   if (!items.length) {
     return `<div class="stack">

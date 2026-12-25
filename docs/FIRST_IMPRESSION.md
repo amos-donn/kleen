@@ -1,0 +1,84 @@
+# Kleen buyer first-impression pass 11
+
+Date: 25 December 2026. Scope: all public pages, the landing page at `/mockup/`, the Analyze app, and the Kleen Chat preview. No pages, sections, features or numbers were added. Design language is unchanged: flat black with bright green, no gradients. The `/mockups/` folder was not touched.
+
+## Ten-second test
+
+Landing page `/mockup/` checked at 1440 x 900, 1024 x 768, 768 x 1024, 390 x 844 and 360 x 800, dark and light, with clean storage. Above the fold in all ten states:
+
+- What Kleen is: **Measure the footprint of every AI request.**
+- Who it is for: **Built for finance, sustainability and engineering teams.**
+- The one number: **1,150.0001 kg CO2 paid off in the public ledger**, linked to `/ledger/`.
+- Supporting proof: **backed by 78 public sources**, and the public ledger reconciliation band starts at 649 px on 1440, 606 px on 1024, 819 px on 768, 738 px on 390 and 725 px on 360.
+
+The hero uses flat black, bright green for the one number and the primary button, no gradients, and one primary action. The first proof block is the reconciliation, `2,502.6667 kg CO2 entered = 1,150.0001 kg paid off + 250.0000 kg pending + 1,102.6666 kg unretired`, with links to the ledger and the sources. The reader gets the claim, the audience and the audited number before any scroll. The old scroll-revealed text block and the duplicate ledger band were removed.
+
+Hero, primary button and first proof block against the owner's bar (Nebius AI, Stripe, Linear, Notion):
+
+| Element | Change | Why |
+| --- | --- | --- |
+| Hero | Eyebrow `Kleen`; H1 `Measure the footprint of every AI request.`; lede names the audience and 78 public sources | A stranger learns the product, audience and evidence in one glance; no hedge or jargon. |
+| Primary button | `Start free` primary; `Read the method` secondary; proof link `View the public ledger` | One clear action, one trust path. Calm flat green button matches the bar. |
+| First proof block | `.hero-proof` number above the fold plus `proof-band` equation and two links | The strongest true proof is visible first, not hidden behind reveal motion. Every term is traceable. |
+
+## Findings and changes
+
+| Page | Line / element | Why it read unfinished | What changed |
+| --- | --- | --- | --- |
+| `/mockup/` | Hero eyebrow, H1, lede, buttons, proof link | Hero did not name the audience or one number above the fold at all five widths; proof sat lower on the page. | New hero copy: what, who for, 78 sources, `1,150.0001 kg CO2 paid off` link. Tested 5 widths x dark/light with clean storage; proof bottom at or above 607 px on every size. |
+| `/mockup/` | Scroll-reveal text section and duplicate ledger band | Two slow proof blocks repeated the ledger and started hidden. | Replaced with one `proof-band` equation and two links; old section removed. |
+| `/mockup/` | Products, calculator, plans teaser, Chat preview, closing | Copy explained the obvious and repeated plan and Chat details. | Cut to one idea per block; single `Kleen Chat preview` card; all CTAs use one label per action. |
+| `/mockup/analyze/` | Compare table wrapper | `.compare-wrap .compare { min-width: 1040px }` in `theme.css` forced sideways scroll on phones and hid answers. | Fixed-width desktop table at 901 px and up; at 900 px and below each feature row is a card with `data-plan` labels, green checks and red crosses. No horizontal scroll at 360, 390, 768 or 1024. |
+| `/mockup/analyze/` + plan pages | Plan cards, price lines, feature rows | Price had two formats; plans with a free trial used a second price style; Chat Plus/Pro/Team cards advertised unshipped plans; ticks implied API, SDK, integrations and credit purchase work. | Cards show plan price once (`$0`, `Free for 14 days`, `$5 per month`, `$100 per month`, `Custom`); footnote says `Test checkout; no card is charged.`; API/SDK, integrations and credit purchase are red crosses on every plan; support row removed; seats use one wording. |
+| `/mockup/free/`, `trial`, `personal`, `business`, `enterprise`, `government` | Hero and feature copy | Long explanations and hedged limits; inconsistent account labels. | Cut to short sentences; account wording is `No account needed` or `Sign in`; limits say `in this release`. |
+| `/mockup/chat/` | Hero, preview panel, plans section, closing | Three fake plan cards and preview labels read as unshipped products; `sample` wording appeared throughout. | One `Kleen Chat preview` panel with `No charge`; hero says replies are scripted and connectors/files are simulated; `sample` replaced with `preview`; CTA keeps the Chat Plus gate link. |
+| Chat preview app | Plan chip, account popover, pricing reply, FAQ reply, greeting, composer note | `Preview build`, `no billing`, `preview label`, `not hosted yet` and `sample` read like a development build. | Display name `Kleen Chat preview`, price label `No charge`, `Kleen Chat preview` chip, `Kleen Chat preview: replies are scripted...` note, release wording for credits, scripted reply wording cleaned. |
+| `/signin` | Plan heading, plan value, note | Choosing Chat Plus showed a product that looked purchasable with no explanation. | Heading `Sign in to Kleen Chat`; plan value `Kleen Chat preview`; note says paid plans open a test checkout and no card is charged. |
+| `/mockup/integrations/` | Hero, cards, tool messages | `Not hosted yet` and `Sending is not hosted yet` read accidental. | `Live delivery is not in this release`; buttons say `Save test to Inbox`; saved message says nothing was sent; real links unchanged. |
+| `/mockup/developers/` | Hero, cards, stats | `Not hosted yet` repeated; endpoint and packages conflated. | `The hosted endpoint is not in this release`; `Response shape` and `Preview keys` copy cut; all three cards one line of truth each. |
+| `/mockup/developers/api/` | Hero, endpoint pre block, preview keys, response fields | `Not hosted yet` labels; plain endpoint notice clipped at 360. | `Not in this release` wording; endpoint notice uses `.tool-note` wrap (0 horizontal scroll at 360); preview key and local runner wording kept honest. |
+| `/mockup/developers/sdk/` | Hero, install lines, code examples | `Not published` read unfinished; package claims risked overreach. | `No package is published in this release`; install and preview copy aligned; examples run locally in the browser. |
+| `/mockup/carbon/credits/` | Hero, test order, how credits work | `Real purchases are not hosted yet` read like a bug; test checkout and test receipt wording varied. | `Kleen does not sell or retire credits in this release`; one test checkout and one test receipt wording; ledger separation stated once. |
+| `/mockup/carbon/data-centers/` | Hero, details list | Labels mixed cases and `Data read` date used a short form. | Long date `21 December 2026`; `Area centers, not building addresses` kept; copy cut. |
+| `/mockup/carbon/sources/` | Source rows, meta, headings | Source dates used ISO and abbreviated months; table quoted inconsistent date forms. | Every source date uses long form (`23 December 2026` or `November to December 2026`); `Factor:`, `Unit:` and `Range:` labels kept so the check can resolve all 78 rows. |
+| `/mockup/carbon/changelog/` | Entries | Informal wording and stale labels. | Short plain entries; dates in long form; release wording matches the rest of the site. |
+| `/mockup/method/` | Formula labels | `Open the calculator` and mixed labels duplicated the CTA elsewhere. | `Open Kleen Analyze`, `See the sources`; formula and range copy unchanged. |
+| `/mockup/about/` | Products and principles | Mixed `not hosted yet`, `Open the ledger`, `View integration settings`. | Short product lines, deliberate release limits, consistent action labels `Open Kleen Chat`, `Read the API preview`, `View carbon credits`, `View the public ledger`, `View integrations`. |
+| `/ledger/` | Date cells, retired-batch table, note rows | Dates mixed formats; missing values rendered `Missing:` like debug output. | Long dates everywhere; `Missing:` shown as `Not published` while raw data and reconciliation checks stay unchanged; totals unchanged. |
+| `/contact/` | Hero, form result, Inbox rows | `Kleen has no mail server yet`, `no email reply yet`, and a long success sentence on the submit button read broken. | Hero says messages save to Inbox; replies row says `Kleen sends no email in this release.`; result sentence stays in the status line; submit button changes to `Saved to Inbox`. |
+| `/terms/`, `/privacy/`, `/cookies/`, `/dpa/` | Payment, API, Chat, cancellation lines | Mixed local preview wording, `not hosted yet`, `not on sale yet`, and two renewal date formats. | `in this release` wording, `test checkout`, `Kleen Chat is a preview`, long dates, `no billing runs`; all four pages share one voice. |
+| Shared footer and app shell footer | Contact line | Raw URL `amos-donn.github.io/kleen/contact/` appeared as link text; app shell footer differed from public footer. | Both show `Contact: Contact Kleen` linking to `/contact/`; footer markup matches across public pages and `/kleen/`; `check-crawl.mjs` updated to verify the link. |
+| Site topbar and labels | Navigation and buttons | Same action had several labels (`Open the calculator`, `Open the ledger`, `Open contact form`). | One label per action: `Start free`, `Read the method`, `View the public ledger`, `View the sources`, `Read the API preview`, `Read the SDK examples`, `Open Kleen Chat`, `Contact Kleen`, `View carbon credits`, `See plans`, `Compare plans`, `View integrations`, `Open Kleen Analyze`. |
+| `/kleen/` app: Connect | Hero, provider cards, helper text | Long helper paragraphs repeated for six providers without key readers; `Kleen has no key reader` said twice per card. | Cut provider card copy; one no-key-reader line per card; short hints for period, manual entry, location and unencrypted keys. Text cut 3275 to 3041 chars. |
+| App: Billing | Plan matrix, plan cards, usage notes | Matrix had `min-width: 840px` and a sidebar scroll hint; cards omitted plan names for screen readers on phones. | Fixed-width matrix at 1100 px and up; stacked cards with `data-plan` labels at 1099.98 px and below; no scroll hint; red crosses for API/SDK, integrations, credit purchase; Chat preview card replaces three Chat cards. Copy cut 3356 to 2295 chars. |
+| App: Carbon | Retired batches, missing fields | `Missing:` appeared in public-field cells. | `Not published` with original value kept in `data-raw` and `.is-missing`; copy cut 1694 to 1502 chars. |
+| App: Team | Locked and invite copy | Read like an unfinished admin tool; seat limit wording differed. | `Team is on Business`, `5 seats included`, `Custom seats`; copy cut 465 to 274 chars. |
+| App: Integrations | Cards and saved status | `Not hosted yet` and `Kleen sends nothing` mixed tenses. | Saved targets stay in this browser; test note says `Nothing was sent`; copy cut 902 to 762 chars. |
+| App: Settings | Units, tour, clear data | Long explanations; date formats and delete wording mixed. | Cut copy; long dates; `Delete account` and `Clear browser data` describe the clean Free state; copy cut 1782 to 1378 chars. |
+| App: Inbox | Lead, timestamps, contact/sign-in notes | `No email sent` wording varied; older dates used short numeric form. | `Saved to your Inbox in this browser. Kleen does not send email.`; dates use long form; copy 205 to 200 chars. |
+| App: Checkout and receipts | Test checkout, receipt line, download | `No card was charged` and test wording differed; dates mixed. | Consistent test checkout and test receipt wording; `No card was charged.`; long dates. |
+| App: Wrapped | Empty state | Empty state date used abbreviated month; copy read like marketing filler. | Empty state `No saved results in 2026 yet.` with long date format on saved-result views. |
+| App: Results and Dashboard | Empty states, export grace | Export grace date short; empty copy repeated plan details. | Long grace date `23 January 2027`; `See plans`; empty state stays short. |
+| All pages | Dates, prices, spelling, capitals | Dates mixed ISO, short and long; prices mixed `$5` and `$5 per month`; `US` vs `US` variant and title casing differed. | One long date (`23 December 2026`), one price format per plan (`$5 per month`), US English, one product name per thing (`Kleen Analyze`, `Kleen Chat`, `Kleen Chat preview`, `Public ledger`, `Carbon credits`, `API preview`, `SDK examples`). |
+| All public pages + app | Proof placement | Strongest proof (ledger reconciliation, 78 sources, check counts) sat below marketing copy on landing and nav. | Landing hero proof link, proof band with equation and two links, `78 public sources` in hero lede; sources and ledger links kept in footer and cards. |
+| Public API/SDK/integrations/credits pages | Check counts and honest limits | No false ticks; release wording was inconsistent across pages. | All pages say what works in the browser and what is not in this release; green checks only for shipped plan features, red crosses for unshipped ones. |
+
+## Verification
+
+- Ten-second test: landing at 1440, 1024, 768, 390 and 360, dark and light. Above the fold shows what, who for and `1,150.0001 kg CO2 paid off`. No horizontal overflow; no overflowing visible element. Fold screenshots and measurements: `perf/shots11-fold/`.
+- Tables: landing compare table at 360, 390, 768, 1024 and 1440; app Billing matrix at 390, 768, 1024 and 1440. At phone widths every feature row is a card with plan labels, green checks and red crosses; wrapper `overflow-x: visible`, `scrollWidth === clientWidth`, no document horizontal overflow. Prices match plan cards: `$0`, `Free for 14 days`, `$5 per month`, `$100 per month`, `Custom`.
+- Local checks on the final build:
+  - `node check-product.mjs http://127.0.0.1:3000/kleen`: 8 passed, 0 failed.
+  - `node check-sources.mjs http://127.0.0.1:3000/kleen`: OK, 78 source rows, 78 ids resolved (648 API payloads, 2 export payloads).
+  - `node check-ledger.mjs http://127.0.0.1:3000/kleen`: OK, 41 checks passed, all sums reconcile within 0.0001 kg.
+  - `node check-crawl.mjs http://127.0.0.1:3000/kleen`: 0 issues, 90 URLs checked, 88 crawled, 0 outside references, 27 sitemap URLs, 30 metadata pages.
+- Screenshots: 48 full-page shots in `perf/shots11/`: landing, analyze, app, chat, ledger, sources, centers, credits, api, sdk, contact, terms at 360 x 800 and 1440 x 900, dark and light, reduced motion on, so every reveal element is visible. Summary: `perf/shots11-meta/summary-a.json` and `summary-b.json`.
+- Copy length: before and after per page in `docs/PERFORMANCE.md` (pass 11 section). Total public main copy 66,588 -> 62,664 chars (−5.9%); total app main copy 12,397 -> 10,344 chars (−16.6%). Sources rose 152 chars only because every source date became long form; Enterprise rose 2 chars after wording cleanup.
+- Claims updated in `docs/CLAIMS.md`.
+
+## Still blocked
+
+- No Cloudflare Worker token: hosted API, SDK packages, live integrations, real credit purchase, email, SSO, audit logs, invoicing and signed DPA cannot be deployed or claimed. They stay deliberate: `not in this release` or `not hosted`.
+- No registered legal entity, postal address or real contact email: footer keeps `Kleen is a project by amos-donn.` and the contact form saves to Inbox only. Do not invent these.
+- No physical phone, virtual keyboard or screen reader pass in this pass.
+- Chat replies, connectors, files, web search, voice, projects and skills remain scripted or simulated previews; this is stated in the Chat page, Chat app and Claims.

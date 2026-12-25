@@ -87,7 +87,7 @@ const submitBtn = $('signin-submit');
 const cancelBtn = $('signin-cancel');
 const modeBtns = [...document.querySelectorAll('[data-mode]')];
 
-if (planValue) planValue.textContent = plan;
+if (planValue) planValue.textContent = isChatPlan ? 'Kleen Chat preview' : plan;
 
 function clearError() {
   if (!errEl) return;
@@ -113,7 +113,7 @@ function submitLabel() {
 function syncMode() {
   const signup = mode === 'signup';
   for (const b of modeBtns) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
-  heading.textContent = signup ? 'Create your account' : (plan === 'Trial' ? 'Start your 14 day trial' : isChatPlan ? `Start ${plan}` : 'Sign in to Kleen');
+  heading.textContent = signup ? 'Create your account' : (plan === 'Trial' ? 'Start your 14 day trial' : isChatPlan ? 'Sign in to Kleen Chat' : 'Sign in to Kleen');
   submitBtn.textContent = submitLabel();
   if (emailInput) emailInput.setAttribute('autocomplete', signup ? 'email' : 'username');
   if (passInput) {
