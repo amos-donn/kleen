@@ -1,5 +1,5 @@
-// Shared loader for the real Kleen engine in the browser (landing demos only).
-// Fetches the read-only data files once and returns the same createEngine the app uses.
+// Shared loader for the real Kleen engine in the browser (landing demos and previews).
+// Fetches each read-only data file on demand and returns the same createEngine the app uses.
 import { createEngine } from '../src/estimator.js';
 import { fmtRange } from '../app/format.js';
 import { MODEL_CATALOG, providerForModel } from '../app/models.js';
@@ -14,23 +14,39 @@ export function modelOptionsHtml() {
   return MODEL_CATALOG.map((m) => `<option value="${m.id}">${m.name} (${m.groupLabel})</option>`).join('');
 }
 
+const filePromises = new Map();
+
+// Each engine JSON file is fetched once, and only when a caller needs it.
+export function loadEngineFile(name) {
+  if (!filePromises.has(name)) {
+    filePromises.set(name, (async () => {
+      const path = `../data/${name}`;
+      const res = await fetch(new URL(path, import.meta.url));
+      if (!res.ok) throw new Error(`Could not load ${path}`);
+      return res.json();
+    })());
+  }
+  return filePromises.get(name);
+}
+
+// us-states.json is only needed for geolocation lookups, not for estimates.
+export function loadUsStates() {
+  return loadEngineFile('us-states.json');
+}
+
 let enginePromise = null;
 
+// An estimate needs only the area profile, routing map and model energy table.
+// us-states.json is left out and fetched on demand by location callers.
 export function loadEngine() {
   if (!enginePromise) {
     enginePromise = (async () => {
-      const load = async (path) => {
-        const res = await fetch(new URL(path, import.meta.url));
-        if (!res.ok) throw new Error(`Could not load ${path}`);
-        return res.json();
-      };
-      const [areaProfile, routingMap, modelEnergy, usStates] = await Promise.all([
-        load('../data/area-profile.json'),
-        load('../data/routing-map.json'),
-        load('../data/model-energy.json'),
-        load('../data/us-states.json'),
+      const [areaProfile, routingMap, modelEnergy] = await Promise.all([
+        loadEngineFile('area-profile.json'),
+        loadEngineFile('routing-map.json'),
+        loadEngineFile('model-energy.json'),
       ]);
-      return createEngine({ areaProfile, routingMap, modelEnergy, usStates });
+      return createEngine({ areaProfile, routingMap, modelEnergy });
     })();
   }
   return enginePromise;

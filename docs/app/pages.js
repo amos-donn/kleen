@@ -319,7 +319,6 @@ export function viewDashboard(state, account) {
 
 // ------------------------------------------------------------------ Integrations
 export async function viewIntegrations(state, account) {
-  const { default: ledgerPayments } = await import('../ledger/ledger-payments.js');
   const apps = (state.integrations && state.integrations.apps) || {};
   const f = state.fields || {};
   const defs = [
@@ -334,6 +333,7 @@ export async function viewIntegrations(state, account) {
     const draft = f[`int-${d.id}-target`];
     const val = on ? st.target : (draft !== undefined ? draft : d.def);
     const when = on ? (st.when || d.opts[0][0]) : (f[`int-${d.id}-when`] || d.opts[0][0]);
+    const noteHere = state.integrationSaved && state.integrationSaved.app === d.id ? state.integrationsNote : '';
     return `<section class="panel int-card" aria-label="${esc(d.name)}">
         <div class="lock-head"><h2 class="panel-title">${esc(d.name)}</h2><span class="pill ${on ? 'pill-connected' : 'pill-off'}">${on ? 'Saved in this browser' : 'Not saved'}</span></div>
         <p class="hint mt8">${esc(d.desc)}</p>
@@ -344,7 +344,7 @@ export async function viewIntegrations(state, account) {
         <p class="mt12 row-actions">${on
           ? `<button type="button" class="btn btn-secondary btn-sm${testSaved[d.id] ? ' btn-wrap' : ''}" data-action="int-test" data-id="${d.id}">${testSaved[d.id] ? 'Saved to Inbox (no email)' : 'Save test to Inbox'}</button><button type="button" class="btn btn-quiet btn-sm" data-action="int-disconnect" data-id="${d.id}">Remove</button>`
           : `<button type="button" class="btn btn-primary btn-sm" data-action="int-connect" data-id="${d.id}">Save in browser</button>`}</p>
-        <p class="tool-result" data-int-result role="status"></p>
+        ${noteHere ? `<p class="hint mt8" data-int-result role="status">${esc(noteHere)}</p>` : ''}
       </section>`;
   }).join('');
   return `<div class="stack">
@@ -352,7 +352,6 @@ export async function viewIntegrations(state, account) {
       <h1>Integrations</h1>
       <p class="lead">Integration settings for Slack, Google Sheets and webhooks. Save a target in this browser and put a test note in your Inbox. Kleen sends nothing yet.</p>
     </div>
-    ${state.integrationsNote ? `<section class="panel" role="status"><p class="hint">${esc(state.integrationsNote)}</p></section>` : ''}
     <div class="card-grid">${cardsHtml}</div>
     <section class="panel" aria-label="Integration rules">
       <h2 class="section-title">Rules</h2>
@@ -368,7 +367,8 @@ export const CARBON_PORTFOLIOS = [
   ['impactLite', 'Impact Lite', 16],
   ['impact', 'Impact', 20],
 ];
-export function viewCarbon(state, account) {
+export async function viewCarbon(state, account) {
+  const { default: ledgerPayments } = await import('../ledger/ledger-payments.js');
   const head = `<div class="page-head">
     <h1>Carbon</h1>
     <p class="lead">Estimate credits for the CO2 from your saved results and keep test receipts. Credit test orders stay in this browser. Real credit purchases are not hosted yet.</p>
@@ -814,8 +814,9 @@ export function viewCheckout(state, account) {
   if (co.receiptId) {
     const r = findReceipt(co.receiptId);
     if (r) {
+      const creditTonnes = Number(r.tonnes) || 0;
       const item = r.kind === 'credit'
-        ? `${sig(Number(r.tonnes) || 0, 3)} tonnes of CO2 test order (not retired)`
+        ? `${sig(creditTonnes, 3)} ${Math.abs(creditTonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 test order (not retired)`
         : `${PLAN_RULES[r.plan || 'personal'] ? PLAN_RULES[r.plan || 'personal'].name : 'Kleen'} plan test order (this browser only)`;
       return `<div class="stack">
         <div class="page-head"><h1>Test receipt</h1><p class="lead">Test receipt ${esc(r.id)} is saved in this browser. No money moved and no credits were retired.</p></div>
@@ -843,8 +844,9 @@ export function viewCheckout(state, account) {
   const plan = isCredit ? null : (PLAN_RULES[co.plan] || PLAN_RULES.personal);
   const amount = isCredit ? Number(co.amountUsd) || 0 : PLAN_PRICES[co.plan] || 0;
   const title = isCredit ? `${sig(Number(co.tonnes) || 0, 3)} t CO2 test order` : `${plan.name} test order`;
+  const orderTonnes = Number(co.tonnes) || 0;
   const detail = isCredit
-    ? `Test order · ${co.portfolioName || 'Carbon'} portfolio · ${sig(Number(co.tonnes) || 0, 3)} tonnes of CO2 at $${co.pricePerTonne} per tonne. No money moves and no credits are retired.`
+    ? `Test order · ${co.portfolioName || 'Carbon'} portfolio · ${sig(orderTonnes, 3)} ${Math.abs(orderTonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 at $${co.pricePerTonne} per tonne. No money moves and no credits are retired.`
     : `Test checkout · $${amount} per month for the ${plan.name} plan in this browser only. No money moves and no billing runs.`;
   const f = state.fields || {};
   const err = state.checkoutError ? `<p class="key-status error mt8" role="alert">${esc(state.checkoutError)}</p>` : '';

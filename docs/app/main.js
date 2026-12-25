@@ -1485,6 +1485,25 @@ function initSideTips() {
   if (sb) sb.addEventListener('scroll', hideSideTip, true);
   window.addEventListener('resize', hideSideTip);
 }
+function syncTableScrollHints() {
+  const app = document.getElementById('app');
+  if (!app) return;
+  for (const wrap of app.querySelectorAll('.table-wrap')) {
+    let hint = wrap.previousElementSibling;
+    if (!wrap.classList.contains('scroll') || wrap.classList.contains('matrix-wrap')) {
+      if (hint && hint.classList && hint.classList.contains('table-scroll-hint')) hint.hidden = true;
+      continue;
+    }
+    if (!hint || !hint.classList || !hint.classList.contains('table-scroll-hint')) {
+      hint = document.createElement('p');
+      hint.className = 'hint table-scroll-hint';
+      hint.textContent = 'Scroll sideways to see all columns.';
+      wrap.parentNode.insertBefore(hint, wrap);
+    }
+    hint.hidden = wrap.scrollWidth <= wrap.clientWidth + 1;
+  }
+}
+
 function applySidebarState() {
   const collapsed = !!state.sideCollapsed;
   document.body.classList.toggle('side-collapsed', collapsed);
@@ -1503,6 +1522,7 @@ function applySidebarState() {
     menu.setAttribute('aria-expanded', String(state.drawerOpen));
   }
   hideSideTip();
+  syncTableScrollHints();
 }
 function setSideCollapsed(collapsed) {
   state.sideCollapsed = !!collapsed;
@@ -1796,7 +1816,8 @@ async function render(opts = {}) {
     } else if (p === 'carbon') {
       nav = 'carbon';
       document.title = 'Carbon · Kleen';
-      html = pages.viewCarbon(state, account);
+      html = await pages.viewCarbon(state, account);
+      if (seq !== renderSeq) return;
     } else if (p === 'team') {
       nav = 'team';
       document.title = 'Team · Kleen';
@@ -1832,6 +1853,7 @@ async function render(opts = {}) {
   }
   app.innerHTML = html;
   renderShell(nav);
+  syncTableScrollHints();
   if (mapMod) mapMod.layoutMap(mapUi);
   let restored = false;
   if (f) restored = restoreFocus(f);
@@ -2103,12 +2125,18 @@ document.addEventListener('click', (e) => {
       const tE = document.getElementById(`int-${appId}-target`);
       const wE = document.getElementById(`int-${appId}-when`);
       const val = String(tE ? tE.value : '').trim();
+      state.fields[`int-${appId}-target`] = val;
+      state.fields[`int-${appId}-when`] = wE ? wE.value : '';
       if (!val) {
+        state.integrationSaved = { app: appId, action: 'connect' };
         state.integrationsNote = appId === 'slack' ? 'Enter a channel first.' : appId === 'sheets' ? 'Enter a spreadsheet name first.' : 'Enter an endpoint URL first.';
       } else if (appId === 'webhook' && !/^https?:\/\//i.test(val)) {
+        state.integrationSaved = { app: appId, action: 'connect' };
         state.integrationsNote = 'Enter a URL that starts with https://.';
       } else {
         const whenVal = wE ? wE.value : '';
+        delete state.fields[`int-${appId}-target`];
+        delete state.fields[`int-${appId}-when`];
         state.integrations.apps[appId] = { connected: true, target: val, when: whenVal, at: new Date().toISOString() };
         saveIntegrations();
         if (state.intTestSaved) delete state.intTestSaved[appId];
@@ -2141,7 +2169,7 @@ document.addEventListener('click', (e) => {
       delete state.integrations.apps[appId];
       saveIntegrations();
       if (state.intTestSaved) delete state.intTestSaved[appId];
-      state.integrationSaved = null;
+      state.integrationSaved = { app: appId, action: 'disconnect' };
       state.integrationsNote = `${INT_NAMES[appId] || 'App'} removed from this browser.`;
     }
     render({ keepFocus: true });
@@ -2193,7 +2221,8 @@ document.addEventListener('click', (e) => {
     const cardErr = validateCard(card);
     if (cardErr) {
       state.checkoutError = cardErr;
-      render({ keepFocus: true });
+      const fieldId = /name/i.test(cardErr) ? 'co-name' : /card number/i.test(cardErr) ? 'co-card' : /expiry/i.test(cardErr) ? 'co-exp' : 'co-cvc';
+      render({ focusSel: `#${fieldId}` });
     } else if (co.kind === 'plan') {
       const plan = co.plan;
       if (!['personal', 'business'].includes(plan)) return;
@@ -2240,7 +2269,7 @@ document.addEventListener('click', (e) => {
       const receipt = addReceipt({
         kind: 'credit',
         title: `${co.portfolioName || 'Carbon'} carbon credits test order`,
-        detail: `Test order: ${sig(tonnes, 3)} tonnes of CO2 · $${price} per tonne. No credits retired.`,
+        detail: `Test order: ${sig(tonnes, 3)} ${Math.abs(tonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 · $${price} per tonne. No credits retired.`,
         amountUsd: amount,
         tonnes: Math.round(tonnes * 10000) / 10000,
         portfolio: co.portfolio,
@@ -2765,6 +2794,20 @@ document.addEventListener('keydown', (e) => {
   }
   const sp = document.getElementById('search-panel');
   if (sp && !sp.hidden) closeSearchPanel();
+});
+
+// account button: ArrowDown or ArrowUp opens the menu and focuses an item
+document.addEventListener('keydown', (e) => {
+  const ab = document.getElementById('avatar-btn');
+  if (!ab || document.activeElement !== ab || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const open = document.getElementById('account-menu');
+  if (!open || !open.hidden) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  setAccountMenu(true);
+  const items = [...open.querySelectorAll('button:not([disabled]), a[href]')];
+  if (items.length) items[e.key === 'ArrowDown' ? 0 : items.length - 1].focus();
 });
 
 // account menu: arrow keys, Home and End move through items; Tab out closes it

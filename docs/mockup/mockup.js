@@ -143,14 +143,15 @@ if (dModel && dIn && dOut) {
   const calcForm = $('calc-form');
   if (calcForm) calcForm.addEventListener('submit', (e) => { e.preventDefault(); queueCalc(0); });
 
-  // Keep the landing page light: load the engine files when the calc comes near the screen.
+  // Keep the page light: load engine files only when the calc is well inside the
+  // viewport. Input events start it immediately if the user gets there first.
   let calcStarted = false;
   const startCalc = () => { if (calcStarted) return; calcStarted = true; updateCalc(); };
   const calcSection = $('calc');
   if (calcSection && 'IntersectionObserver' in window) {
     const calcIo = new IntersectionObserver((entries) => {
       if (entries.some((en) => en.isIntersecting)) { calcIo.disconnect(); startCalc(); }
-    });
+    }, { rootMargin: '0px 0px -40% 0px' });
     calcIo.observe(calcSection);
   } else {
     startCalc();

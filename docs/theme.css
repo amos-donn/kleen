@@ -103,7 +103,7 @@ html[data-theme="light"] .search-input { background: var(--surface); border: 1px
 html[data-theme="light"] .account-menu,
 html[data-theme="light"] .search-panel,
 html[data-theme="light"] .combo-list { box-shadow: 0 12px 28px rgba(11, 12, 13, .12); }
-html[data-theme="light"] .avatar-btn { background: var(--surface-2); border: 1px solid var(--line); }
+html[data-theme="light"] .avatar-btn { background: var(--surface-2); }
 html[data-theme="light"] .pin-ico path { fill: var(--text-2); }
 html[data-theme="light"] .pin-ico circle { fill: var(--surface); }
 
@@ -163,6 +163,7 @@ html[data-theme="light"] .wr-ring-track { stroke: var(--wr-line); }
 .scroll-hint::after { content: " \2192"; color: var(--accent); }
 @media (max-width: 1099.98px) { .scroll-hint { display: block; } }
 .table-scroll-hint { margin: 6px 0 8px; font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
+.table-scroll-hint[hidden] { display: none; }
 
 /* ============================================================ layout: code blocks and long strings */
 .code, .tool-pre, pre { max-width: 100%; }

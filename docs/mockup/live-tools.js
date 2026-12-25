@@ -412,8 +412,20 @@ if (crCalc) {
       updateCalc();
     });
   }
-  if (crCalc) crCalc.addEventListener('submit', (e) => { e.preventDefault(); updateCalc(); });
-  updateCalc();
+  if (crCalc) crCalc.addEventListener('submit', (e) => { e.preventDefault(); startCrCalc(); updateCalc(); });
+  // Wait until the calculator is well inside the viewport; input events still
+  // start it immediately. Only the engine files an estimate needs are fetched.
+  let crStarted = false;
+  const startCrCalc = () => { if (crStarted) return; crStarted = true; updateCalc(); };
+  const crSection = crCalc.closest('.calc-grid') || crCalc;
+  if ('IntersectionObserver' in window) {
+    const crIo = new IntersectionObserver((entries) => {
+      if (entries.some((en) => en.isIntersecting)) { crIo.disconnect(); startCrCalc(); }
+    }, { rootMargin: '0px 0px -40% 0px' });
+    crIo.observe(crSection);
+  } else {
+    startCrCalc();
+  }
 }
 const crBuy = $('[data-cr-buy]');
 if (crBuy) {
