@@ -201,7 +201,7 @@ html[data-theme="light"] .wr-ring-track { stroke: var(--wr-line); }
 .site-footer .footer-line { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-2); }
 .site-footer .footer-nav { display: flex; gap: clamp(28px, 5vw, 64px); flex-wrap: wrap; }
 .site-footer .footer-col { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 118px; }
-.site-footer .footer-col h3 { margin: 0 0 8px; font-family: var(--mono); font-size: 10.5px; line-height: 1.4; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+.site-footer .footer-col h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 10.5px; line-height: 1.4; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
 .site-footer .footer-col a, .site-footer .footer-col .linkbtn {
   appearance: none; border: 0; background: none; padding: 5px 0; border-radius: 4px;
   color: var(--text-2); font-family: var(--sans); font-size: 14px; line-height: 1.4; text-align: left;

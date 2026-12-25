@@ -72,7 +72,8 @@ Hero, primary button and first proof block against the owner's bar (Nebius AI, S
   - `node check-sources.mjs http://127.0.0.1:3000/kleen`: OK, 78 source rows, 78 ids resolved (648 API payloads, 2 export payloads).
   - `node check-ledger.mjs http://127.0.0.1:3000/kleen`: OK, 41 checks passed, all sums reconcile within 0.0001 kg.
   - `node check-crawl.mjs http://127.0.0.1:3000/kleen`: 0 issues, 90 URLs checked, 88 crawled, 0 outside references, 27 sitemap URLs, 30 metadata pages.
-- Screenshots: 48 full-page shots in `perf/shots11/`: landing, analyze, app, chat, ledger, sources, centers, credits, api, sdk, contact, terms at 360 x 800 and 1440 x 900, dark and light, reduced motion on, so every reveal element is visible. Summary: `perf/shots11-meta/summary-a.json` and `summary-b.json`.
+- Screenshots: 48 full-page shots in `perf/shots11/`, taken live from https://amos-donn.github.io/kleen/: landing, analyze, app, chat, ledger, sources, centers, credits, api, sdk, contact, terms at 360 x 800 and 1440 x 900, dark and light, reduced motion on, so every reveal element is visible. Summary: `perf/shots11-meta/summary-a.json` and `summary-b.json`.
+- Live checks after deploy: `check-product` 8 passed / 0 failed; `check-sources` OK, 78 source rows, 78 ids resolved; `check-ledger` 41 checks passed; `check-crawl` 0 issues, 90 URLs checked, 88 crawled, 0 outside references. Live footer, hero, proof band, API notice and docs checked. The 19-entry `/mockups/` tree stayed byte-identical.
 - Copy length: before and after per page in `docs/PERFORMANCE.md` (pass 11 section). Total public main copy 66,588 -> 62,664 chars (−5.9%); total app main copy 12,397 -> 10,344 chars (−16.6%). Sources rose 152 chars only because every source date became long form; Enterprise rose 2 chars after wording cleanup.
 - Claims updated in `docs/CLAIMS.md`.
 

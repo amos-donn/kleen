@@ -231,7 +231,6 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
   #chat-app-root .side-group, #chat-app-root .side-list { gap: 8px; }
   #chat-app-root .group-head, #chat-app-root .chat-row, #chat-app-root .side-row { min-height: 44px; }
   #chat-app-root .side-close, #chat-app-root .side-toggle { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
-  #chat-app-root .user-btn { min-height: 44px; }
   #chat-app-root .composer-dock, #chat-app-root .chat-view.is-new .composer-dock {
     padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
   }
@@ -264,10 +263,6 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
   #chat-app-root .chat-plan-label { display: none; }
   #chat-app-root .chat-account-chip { width: 44px; padding: 0; justify-content: center; }
   #chat-app-root .topbar { padding-left: 6px; padding-right: 6px; }
-}
-
-@media (max-width: 402px) {
-  #chat-app-root .topbar .top-brand { display: none; }
 }
 
 @media (max-width: 639.98px) {

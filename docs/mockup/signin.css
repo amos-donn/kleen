@@ -63,7 +63,7 @@ body.signin-body { min-height: 100dvh; overflow-x: clip; background: var(--bg); 
   font-weight: 600;
 }
 .signin-plan-label {
-  font-family: var(--mono);
+  font-family: var(--serif);
   font-size: 10.5px;
   line-height: 1.2;
   font-weight: 500;

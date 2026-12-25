@@ -60,13 +60,17 @@
                 <button type="button" class="send-btn" id="send-btn" data-act="send" aria-label="Send message" disabled><span class="ico" data-ico="arrow-up"></span></button>
               </div>
             </div>
-            <p class="composer-note"><span class="ico note-leaf" data-ico="leaf" aria-hidden="true"></span><span>Kleen Chat preview: replies are scripted, connectors and files are simulated, and no subscription is charged. Carbon figures come from the real Kleen engine.</span></p>
+            <p class="composer-note"><span class="ico note-leaf" data-ico="leaf" aria-hidden="true"></span><span>Kleen Chat preview: replies are scripted, connectors and files are simulated, and no subscription is charged. Carbon figures come from the real Kleen engine.</span><span class="composer-style" id="composer-style">Style: Custom</span></p>
           </div>
           <div class="starters" id="starters" aria-label="Starter prompts"></div>
         </div>
       </section>
 
       <section class="panel-view" id="panel-view" tabindex="-1" aria-label="Workspace panel" hidden></section>
+    </main>
+  </div>
+</div>
+
 <div id="pop-layer">
   <div class="pop pop-plus" id="plus-pop" role="dialog" aria-label="Add to message" hidden></div>
   <div class="pop pop-mention" id="mention-pop" role="listbox" aria-label="Mentions and commands" tabindex="0" hidden></div>
@@ -76,11 +80,22 @@
   <div class="pop pop-account" id="account-pop" role="dialog" aria-label="Account and plan" hidden></div>
   <div class="pop pop-carbon" id="carbon-pop" role="dialog" aria-label="Carbon cost details" hidden></div>
   <div class="pop pop-source" id="source-pop" role="dialog" aria-label="Source details" hidden></div>
-    </main>
-  </div>
+  <div class="pop pop-convo" id="convo-pop" role="menu" aria-label="Conversation options" hidden></div>
+</div>
+
+<div class="settings-layer" id="settings-layer" hidden>
+  <button type="button" class="settings-backdrop" id="settings-backdrop" data-act="settings-backdrop" tabindex="-1" aria-label="Close settings"></button>
+  <section class="settings-modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
+    <header class="settings-head">
+      <h2 id="settings-title">Settings</h2>
+      <button type="button" class="icon-btn settings-close" id="settings-close" data-act="settings-close" aria-label="Close settings"><span class="ico" data-ico="x"></span></button>
+    </header>
+    <div class="settings-body">
+      <div class="settings-tabs" id="settings-tabs" role="tablist" aria-label="Settings sections" aria-orientation="vertical"></div>
+      <div class="settings-pane" id="settings-pane" role="tabpanel" tabindex="0"></div>
+    </div>
+  </section>
 </div>
 
 <input type="file" id="file-input" multiple hidden>
 
-
-</div>

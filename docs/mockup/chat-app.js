@@ -33,6 +33,31 @@ const CHAT_PLANS = {
 };
 const CHAT_STORE_KEY = 'kleen.chat.app.v1';
 const CHAT_SIDEBAR_KEY = 'kleen.chat.sidebar.v1';
+const CHAT_SETTINGS_KEY = 'kleen.chat.settings.v1';
+const CHAT_STYLES = [
+  { id: 'custom', name: 'Custom', desc: 'Balanced replies with no set style.' },
+  { id: 'concise', name: 'Concise', desc: 'Short answers that get to the point.' },
+  { id: 'formal', name: 'Formal', desc: 'Polished wording for shared or external work.' },
+  { id: 'comprehensive', name: 'Comprehensive', desc: 'Full explanations with more context and detail.' },
+];
+const styleById = (id) => CHAT_STYLES.find((s) => s.id === id) || CHAT_STYLES[0];
+function loadChatSettings() {
+  let baseTheme = 'dark';
+  try { baseTheme = localStorage.getItem('kleen.theme.v1') === 'light' ? 'light' : 'dark'; } catch (err) { /* blocked */ }
+  const raw = (() => { try { return JSON.parse(localStorage.getItem(CHAT_SETTINGS_KEY) || 'null'); } catch (err) { return null; } })();
+  const out = { v: 1, theme: baseTheme, enterToSend: true, showTimestamps: false, startInProject: false, style: 'custom' };
+  if (raw && typeof raw === 'object') {
+    if (['dark', 'light', 'system'].includes(raw.theme)) out.theme = raw.theme;
+    if (typeof raw.enterToSend === 'boolean') out.enterToSend = raw.enterToSend;
+    if (typeof raw.showTimestamps === 'boolean') out.showTimestamps = raw.showTimestamps;
+    if (typeof raw.startInProject === 'boolean') out.startInProject = raw.startInProject;
+    if (CHAT_STYLES.some((s) => s.id === raw.style)) out.style = raw.style;
+  }
+  return out;
+}
+function saveChatSettings() {
+  safeSet('local', CHAT_SETTINGS_KEY, JSON.stringify(state.settings));
+}
 function readJsonKey(key) {
   try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (err) { return null; }
 }
@@ -126,6 +151,15 @@ const ICONS = {
   wallet: svg('<rect x="3.5" y="6" width="17" height="13" rx="2.5"/><path d="M3.5 10h17"/><path d="M15.5 14.5h2"/>'),
   info: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 7.8h.01" stroke-width="2.4"/>'),
   lock: svg('<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>'),
+  more: svg('<circle cx="5.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor" stroke="none"/>', 1.7),
+  archive: svg('<rect x="4" y="4.5" width="16" height="4.5" rx="1.5"/><path d="M5.5 9v8.5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9"/><path d="M9.5 13.5h5"/>'),
+  trash: svg('<path d="M4.5 7h15"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.8 12a1.8 1.8 0 0 0 1.8 1.5h5.8a1.8 1.8 0 0 0 1.8-1.5L17.5 7"/><path d="M10 11v5.5M14 11v5.5"/>'),
+  'folder-plus': svg('<path d="M3.5 7.5a2 2 0 0 1 2-2h3.6l2 2.2h7.4a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7.5Z"/><path d="M12 11v5M9.5 13.5h5"/>'),
+  user: svg('<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>'),
+  sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/>'),
+  moon: svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>'),
+  monitor: svg('<rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M8.5 20h7M12 16v4"/>'),
+  download: svg('<path d="M12 4v10"/><path d="m8 10.5 4 4 4-4"/><path d="M5 19.5h14"/>'),
   spinner: '<span class="spinner"></span>',
 };
 const ico = (name, cls = '') => `<span class="ico${cls ? ' ' + cls : ''}">${ICONS[name] || ICONS.chat}</span>`;
@@ -308,7 +342,7 @@ const SOURCES = {
   web: { label: 'Web results (preview)', icon: 'globe', kind: 'Preview connector · Web search', title: 'Web results preview', body: '<p>Preview results. No live web search runs and no pages were fetched. A live reply would show each link with its quote and date.</p>', actions: [{ label: 'How Kleen checks sources', href: '/kleen/mockup/method/' }] },
   credits: { label: 'Carbon credits', icon: 'leaf', kind: 'Kleen page · Offsets', title: 'Kleen carbon credits', body: '<p>Kleen does not sell or retire credits in this release. A test order in this browser saves a test receipt only.</p>', actions: [{ label: 'Read about carbon credits', href: '/kleen/mockup/carbon/credits/' }] },
   pricing: { label: 'Chat preview', icon: 'wallet', kind: 'Kleen Chat preview', title: 'Kleen Chat preview', body: `<p>Kleen Chat is a preview in this browser. Replies are scripted and connectors and files are simulated. No subscription is charged, and every reply shows carbon from the real Kleen engine.</p>`, actions: [] },
-  brand: { label: 'Kleen look', icon: 'book', kind: 'Kleen design', title: 'Kleen look and tokens', body: '<p>Flat black #08090A, bright green #3AE374, mint #A6FAC2, hairline dividers. Inter for text and JetBrains Mono for numbers.</p>', actions: [{ label: 'See the Kleen site', href: '/kleen/mockup/' }] },
+  brand: { label: 'Kleen look', icon: 'book', kind: 'Kleen design', title: 'Kleen look and tokens', body: '<p>Flat black #08090A, bright green #3AE374, mint #A6FAC2, hairline dividers. Inter for text and the Kleen serif for labels and numbers.</p>', actions: [{ label: 'See the Kleen site', href: '/kleen/mockup/' }] },
 };
 
 /* ============================================================ tool, reply and chat seeds */
@@ -436,7 +470,7 @@ Each figure carries a low to high range in the full project file.`,
 - **Background:** \`#08090A\`. No gradients, and no grid lines heavier than \`#1C2024\`.
 - **Main series:** bright green \`#3AE374\`. Use mint \`#A6FAC2\` for a second series or a covered slice.
 - **Ranges:** draw low to high as a thin hairline in \`#2B3036\` with a mid tick in \`#9BA1A8\`.
-- **Labels:** Inter for titles, JetBrains Mono for numbers so figures line up.
+- **Labels:** Inter for titles, the Kleen serif for numbers so figures line up.
 - **Avoid:** more than three colors in one chart. If a fourth category exists, group it as "Other".`,
     tools: [], sources: ['brand'],
   },
@@ -482,13 +516,13 @@ The choice that matters most is the model: a smaller model for quick questions c
 
 let chatSeq = 0;
 function makeMsg(role, text, meta = {}) {
-  return { id: 'm' + (++msgSeq), role, text, ...(role === 'user' ? { attachments: meta.attachments || [] } : { meta }) };
+  return { id: 'm' + (++msgSeq), role, text, at: Date.now(), ...(role === 'user' ? { attachments: meta.attachments || [] } : { meta }) };
 }
 let msgSeq = 0;
 function assistantMeta(model, effort, opts = {}) {
   return {
     model, effort: effort || 'High', thought: opts.thought || 4, thoughtText: opts.thoughtText || '', tools: opts.tools || [], sources: opts.sources || [],
-    tokensIn: opts.tokensIn || 600, tokensOut: opts.tokensOut || 120, status: opts.status || 'complete', streaming: opts.streaming || null, canonical: opts.canonical || '', feedback: null, reasoningOpen: false, copied: false, stopped: false,
+    tokensIn: opts.tokensIn || 600, tokensOut: opts.tokensOut || 120, status: opts.status || 'complete', streaming: opts.streaming || null, canonical: opts.canonical || '', feedback: null, reasoningOpen: false, copied: false, stopped: false, style: opts.style || null,
   };
 }
 
@@ -522,36 +556,49 @@ function seedChats() {
       ],
     });
   }
+  const seededAt = Date.now();
+  chats.forEach((c) => c.messages.forEach((m) => { if (typeof m.at !== 'number') m.at = seededAt; }));
   return chats;
 }
 
 /* ============================================================ saved history */
+function parseSavedProjects(saved) {
+  if (!saved || !Array.isArray(saved.projects)) return null;
+  const list = saved.projects.filter((p) => p && typeof p === 'object' && typeof p.id === 'string' && typeof p.name === 'string').map((p) => ({
+    id: p.id, name: p.name.slice(0, 80), desc: typeof p.desc === 'string' ? p.desc.slice(0, 240) : '',
+    updated: typeof p.updated === 'string' ? p.updated.slice(0, 80) : 'Saved in this browser', instructions: typeof p.instructions === 'string' ? p.instructions.slice(0, 600) : '',
+    files: Array.isArray(p.files) ? p.files.filter((f) => f && typeof f.id === 'string' && typeof f.name === 'string').map((f) => ({ id: f.id, name: f.name.slice(0, 160), size: typeof f.size === 'string' ? f.size.slice(0, 24) : '' })) : [],
+  }));
+  return list.length ? list : null;
+}
 function loadSavedChats() {
   const saved = readJsonKey(CHAT_STORE_KEY);
-  if (!saved || !Array.isArray(saved.chats) || !saved.chats.length) return null;
+  if (!saved || !Array.isArray(saved.chats)) return null;
+  if (!saved.chats.length) return { chats: [], projects: parseSavedProjects(saved), activeChat: null };
   const chats = [];
   for (const c of saved.chats) {
     if (!c || typeof c !== 'object' || typeof c.id !== 'string' || !Array.isArray(c.messages)) continue;
     const messages = [];
     for (const m of c.messages) {
       if (!m || typeof m !== 'object' || (m.role !== 'user' && m.role !== 'assistant') || typeof m.text !== 'string') continue;
+      const at = typeof m.at === 'number' && isFinite(m.at) ? m.at : Date.now();
       if (m.role === 'assistant' && m.meta && typeof m.meta === 'object') {
         const meta = { ...m.meta, status: 'complete', streaming: null, tools: Array.isArray(m.meta.tools) ? m.meta.tools.map((t) => ({ ...t, status: t.failed ? 'failed' : 'done' })) : [] };
-        messages.push({ ...m, meta });
+        messages.push({ ...m, at, meta });
       } else {
-        messages.push({ ...m, attachments: Array.isArray(m.attachments) ? m.attachments : [] });
+        messages.push({ ...m, at, attachments: Array.isArray(m.attachments) ? m.attachments : [] });
       }
     }
-    chats.push({ ...c, title: typeof c.title === 'string' && c.title ? c.title : 'Chat', pinned: !!c.pinned, project: c.project || null, messages });
+    chats.push({ ...c, title: typeof c.title === 'string' && c.title ? c.title : 'Chat', pinned: !!c.pinned, archived: !!c.archived, project: typeof c.project === 'string' && c.project ? c.project : null, messages });
   }
   if (!chats.length) return null;
-  return { chats, activeChat: chats.some((c) => c.id === saved.activeChat) ? saved.activeChat : chats[0].id };
+  return { chats, projects: parseSavedProjects(saved), activeChat: chats.some((c) => c.id === saved.activeChat && !c.archived) ? saved.activeChat : (chats.find((c) => !c.archived) || {}).id || null };
 }
 const savedHistory = loadSavedChats();
 let persistTimer = 0;
 function persistNow() {
   if (persistTimer) { clearTimeout(persistTimer); persistTimer = 0; }
-  safeSet('local', CHAT_STORE_KEY, JSON.stringify({ v: 1, activeChat: state.activeChat, chats: state.chats, savedAt: Date.now() }));
+  safeSet('local', CHAT_STORE_KEY, JSON.stringify({ v: 1, activeChat: state.activeChat, chats: state.chats, projects: state.projects, savedAt: Date.now() }));
 }
 function schedulePersist() {
   if (persistTimer) return;
@@ -563,7 +610,15 @@ const state = {
   view: 'chat',
   activeChat: savedHistory ? savedHistory.activeChat : 'q4-review',
   chats: savedHistory ? savedHistory.chats : seedChats(),
-  projects: PROJECTS.map((p) => ({ ...p, files: p.files.slice() })),
+  projects: savedHistory && savedHistory.projects ? savedHistory.projects : PROJECTS.map((p) => ({ ...p, files: p.files.slice() })),
+  settings: loadChatSettings(),
+  settingsOpen: false,
+  settingsTab: 'account',
+  settingsOpener: null,
+  settingsClearConfirm: false,
+  exportNote: '',
+  clearNote: '',
+  convo: { chatId: null, view: 'root' },
   skills: SKILLS.map((s) => ({ ...s, enabled: true })),
   connectors: CONNECTORS_SEED.map((c) => ({ ...c, pending: false })),
   uploads: [],
@@ -798,6 +853,7 @@ function hydrateCarbon() {
   schedulePersist();
 }
 const fmtClock = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmtMsgTime = (ms) => { try { return new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); } catch (err) { return ''; } };
 
 /* ============================================================ tiny markdown renderer */
 function mdInline(s) {
@@ -912,18 +968,25 @@ const modelName = (id) => (MODEL_BY_ID[id] || MODEL_BY_ID['claude-sonnet-5.5']).
 /* ============================================================ sidebar render */
 function chatRow(c, icon, indent) {
   const cur = state.view === 'chat' && state.activeChat === c.id;
-  return `<button type="button" class="chat-row" data-act="chat" data-id="${esc(c.id)}"${indent ? ' data-indent="1"' : ''}${cur ? ' aria-current="page"' : ''} aria-label="${esc(c.title)}" data-tip="${esc(c.title)}">${ico(icon)}<span class="chat-title">${esc(c.title)}</span></button>`;
+  const proj = c.project ? projectById(c.project) : null;
+  const open = state.pop && state.pop.name === 'convo' && state.convo.chatId === c.id;
+  const label = esc(c.title) + (proj ? ', project ' + esc(proj.name) : '');
+  return `<div class="chat-row-wrap${cur ? ' is-current' : ''}" data-chat-row="${esc(c.id)}">
+    <button type="button" class="chat-row" data-act="chat" data-id="${esc(c.id)}"${indent ? ' data-indent="1"' : ''}${cur ? ' aria-current="page"' : ''} aria-label="${label}" data-tip="${esc(c.title)}">${ico(icon)}<span class="chat-row-txt"><span class="chat-title">${esc(c.title)}</span>${proj ? `<span class="chat-proj">${ico('folder')}<span>${esc(proj.name)}</span></span>` : ''}</span></button>
+    <button type="button" class="convo-btn" data-act="convo-menu" data-id="${esc(c.id)}" aria-label="Conversation options" aria-haspopup="menu" aria-expanded="${open}" aria-controls="convo-pop" data-tip="Conversation options">${ico('more')}</button>
+  </div>`;
 }
 function groupHead(id, name, count, icon = 'folder') {
   const open = !state.collapsed[id];
   return `<button type="button" class="group-head" data-act="toggle-group" data-group="${esc(id)}" aria-expanded="${open}" aria-controls="grp-${esc(id)}" aria-label="${esc(name)}" data-tip="${esc(name)}">${ico(icon, 'g-ico')}<span class="group-name">${esc(name)}</span><span class="side-count">${count}</span>${ico('chevron-down', 'chev')}</button>`;
 }
 function renderSidebar() {
-  const pinned = state.chats.filter((c) => c.pinned);
-  const recents = state.chats.filter((c) => !c.pinned && !c.project);
-  const projGroups = state.projects.map((p) => ({ p, chats: state.chats.filter((c) => c.project === p.id && !c.pinned) })).filter((g) => g.chats.length > 0 || state.focusProject === g.p.id);
+  const liveChats = state.chats.filter((c) => !c.archived);
+  const pinned = liveChats.filter((c) => c.pinned);
+  const recents = liveChats.filter((c) => !c.pinned && !c.project);
+  const projGroups = state.projects.map((p) => ({ p, chats: liveChats.filter((c) => c.project === p.id && !c.pinned) })).filter((g) => g.chats.length > 0 || state.focusProject === g.p.id);
+  const archivedCount = state.chats.filter((c) => c.archived).length;
   const connectedCount = state.connectors.filter((c) => c.connected).length;
-  const chatCount = (p) => state.chats.filter((c) => c.project === p.id).length;
   const fileCount = (p) => p.files.length;
 
   const pinnedHtml = pinned.length ? `<div class="side-group">
@@ -943,11 +1006,11 @@ function renderSidebar() {
       <p class="side-label">Recents <span class="count">${recents.length}</span></p>
       <div class="side-list">${recents.map((c) => chatRow(c, 'chat')).join('')}</div>
     </div>` : '';
+  const noChatsHtml = !pinned.length && !projGroups.length && !recents.length ? '<p class="side-empty side-empty-chats">No chats yet. Start one with New chat.</p>' : '';
 
   const wsActive = state.view !== 'chat';
   sidebarEl.innerHTML = `
     <div class="side-head">
-      <a class="brand" href="./" aria-label="Kleen Chat home"><span class="mark" aria-hidden="true"></span><span>Kleen</span><span class="brand-chip">Chat</span></a>
       <button type="button" class="icon-btn side-toggle" id="side-toggle" data-act="toggle-sidebar" aria-controls="sidebar" aria-label="${state.rail ? 'Expand sidebar' : 'Collapse sidebar'}" aria-expanded="${state.rail ? 'false' : 'true'}">${ico('panel')}</button>
     </div>
     <div class="side-scroll" id="side-scroll">
@@ -960,6 +1023,7 @@ function renderSidebar() {
         ${pinnedHtml}
         ${projGroups.map(groupHtml).join('')}
         ${recentsHtml}
+        ${noChatsHtml}
       </nav>
       <div class="side-sep"></div>
       <nav aria-label="Workspace" class="side-group">
@@ -967,6 +1031,7 @@ function renderSidebar() {
         <button type="button" class="side-row" data-act="panel" data-panel="projects" aria-label="Projects" data-tip="Projects"${state.view === 'projects' ? ' aria-current="page"' : ''}>${ico('folder')}<span class="row-label">Projects</span><span class="side-count">${state.projects.length}</span></button>
         <button type="button" class="side-row" data-act="panel" data-panel="skills" aria-label="Skills" data-tip="Skills"${state.view === 'skills' ? ' aria-current="page"' : ''}>${ico('spark')}<span class="row-label">Skills</span><span class="side-count">${state.skills.length}</span></button>
         <button type="button" class="side-row" data-act="panel" data-panel="integrations" aria-label="Integrations" data-tip="Integrations"${state.view === 'integrations' ? ' aria-current="page"' : ''}>${ico('plug')}<span class="row-label">Integrations</span><span class="side-count">${connectedCount}</span></button>
+        <button type="button" class="side-row" data-act="panel" data-panel="archived" aria-label="Archived" data-tip="Archived"${state.view === 'archived' ? ' aria-current="page"' : ''}>${ico('archive')}<span class="row-label">Archived</span><span class="side-count">${archivedCount}</span></button>
       </nav>
       <div class="side-sep"></div>
       <nav aria-label="Kleen app" class="side-group">
@@ -975,13 +1040,6 @@ function renderSidebar() {
         <a class="side-row" href="/kleen/#/dashboard" aria-label="Dashboard" data-tip="Dashboard">${ico('layers')}<span class="row-label">Dashboard</span>${ico('external', 'ext')}</a>
         <a class="side-row" href="/kleen/#/wrapped/2026" aria-label="Wrapped 2026" data-tip="Wrapped 2026">${ico('calendar')}<span class="row-label">Wrapped 2026</span>${ico('external', 'ext')}</a>
       </nav>
-    </div>
-    <div class="side-user">
-      <button type="button" class="user-btn" id="user-btn" data-act="user-menu" aria-haspopup="dialog" aria-expanded="${state.pop && state.pop.name === 'account' ? 'true' : 'false'}" aria-controls="account-pop" aria-label="Account menu, ${esc(CHAT_IDENTITY.name)}, ${esc(CHAT_PLAN.name)}" data-tip="${esc(CHAT_IDENTITY.name)} · ${esc(CHAT_PLAN.name)}">
-        <span class="avatar" aria-hidden="true">${esc(IDENTITY_INITIAL)}</span>
-        <span class="user-txt"><span class="user-name">${esc(CHAT_IDENTITY.name)}</span><span class="user-sub">${esc(CHAT_PLAN.name)} · ${esc(CHAT_PLAN.priceLabel)}</span></span>
-        ${ico('chevron-down', 'chev')}
-      </button>
     </div>`;
 }
 
@@ -996,7 +1054,7 @@ function renderCrumbs() {
       html = (p ? `<button type="button" class="crumb-proj" data-act="panel" data-panel="projects" data-focus="${esc(p.id)}" title="Open project ${esc(p.name)}">${ico('folder')}<span>${esc(p.name)}</span></button><span class="crumb-sep" aria-hidden="true">/</span>` : '') + `<span class="crumb-cur">${esc(c.title)}</span>`;
     }
   } else {
-    const label = state.view === 'projects' ? 'Projects' : state.view === 'skills' ? 'Skills' : 'Integrations';
+    const label = state.view === 'projects' ? 'Projects' : state.view === 'skills' ? 'Skills' : state.view === 'archived' ? 'Archived' : 'Integrations';
     html = `<span class="crumb-sec">Workspace</span><span class="crumb-sep" aria-hidden="true">/</span><span class="crumb-cur">${label}</span>`;
   }
   crumbsEl.innerHTML = html;
@@ -1083,7 +1141,8 @@ function renderActions(msg) {
 function renderUserMessage(msg) {
   const chips = (msg.attachments && msg.attachments.length)
     ? `<div class="msg-chips">${msg.attachments.map((a) => `<span class="msg-chip">${ico(a.icon || 'file')}<span>${esc(a.label)}</span></span>`).join('')}</div>` : '';
-  return `<article class="msg msg-user" data-msg="${esc(msg.id)}"><div class="bubble">${chips}<p class="user-text">${esc(msg.text)}</p></div></article>`;
+  const time = state.settings.showTimestamps && typeof msg.at === 'number' ? `<time class="msg-time msg-time-user" datetime="${new Date(msg.at).toISOString()}">${esc(fmtMsgTime(msg.at))}</time>` : '';
+  return `<article class="msg msg-user" data-msg="${esc(msg.id)}"><div class="bubble">${chips}<p class="user-text">${esc(msg.text)}</p>${time}</div></article>`;
 }
 function renderAssistantMessage(msg) {
   const m = msg.meta;
@@ -1106,11 +1165,13 @@ function renderAssistantMessage(msg) {
   } else {
     bodyHtml = `<div class="md">${md(msg.text)}</div>`;
   }
+  const time = state.settings.showTimestamps && typeof msg.at === 'number' ? `<time class="msg-time" datetime="${new Date(msg.at).toISOString()}">${esc(fmtMsgTime(msg.at))}</time>` : '';
   return `<article class="msg msg-assistant" data-msg="${esc(msg.id)}" aria-label="Kleen Chat reply">
     <div class="msg-head">
       <span class="msg-ava" aria-hidden="true"><span class="mark"></span></span>
       <span class="msg-who">Kleen Chat</span>
-      <span class="msg-model">${esc(modelName(m.model))}${p ? ' · ' + esc(p.providerLabel) : ''} · ${esc(m.effort)} effort</span>
+      <span class="msg-model">${esc(modelName(m.model))}${p ? ' · ' + esc(p.providerLabel) : ''} · ${esc(m.effort)} effort${m.style ? ' · ' + esc(styleById(m.style).name) + ' style' : ''}</span>
+      ${time}
     </div>
     ${renderReason(msg, streaming)}
     ${toolsHtml}
@@ -1252,6 +1313,7 @@ function renderAll() {
   closePick();
   renderSidebar();
   renderTopbar();
+  updateStyleLabel();
   if (state.view === 'chat') {
     panelViewEl.hidden = true;
     panelViewEl.innerHTML = '';
@@ -1268,6 +1330,7 @@ function renderAll() {
 function renderPanel() {
   if (state.view === 'projects') renderProjects();
   else if (state.view === 'skills') renderSkills();
+  else if (state.view === 'archived') renderArchived();
   else if (state.view === 'integrations') renderIntegrations();
   if (state.focusProject) {
     const id = state.focusProject;
@@ -1287,7 +1350,7 @@ function panelHeader(eyebrow, title, lede, actions = '') {
 }
 function renderProjects() {
   const cards = state.projects.map((p) => {
-    const chats = state.chats.filter((c) => c.project === p.id);
+    const chats = state.chats.filter((c) => c.project === p.id && !c.archived);
     const target = state.focusProject === p.id ? ' is-target' : '';
     const chatsHtml = chats.length ? chats.map((c) => `<button type="button" class="chat-row" data-act="chat" data-id="${esc(c.id)}" title="${esc(c.title)}">${ico(c.pinned ? 'pin' : 'chat')}<span class="chat-title">${esc(c.title)}</span>${c.pinned ? '<span class="side-count">Pinned</span>' : ''}</button>`).join('') : '<p class="proj-empty">No chats yet. Start one from the button above.</p>';
     const filesHtml = p.files.length ? p.files.map((f) => `<button type="button" class="file-row" data-act="use-file" data-id="${esc(f.id)}" data-label="${esc(f.name)}" aria-label="Attach ${esc(f.name)} to a chat" title="Attach to a chat">${ico('file')}<span class="file-name">${esc(f.name)}</span><span class="file-size">${esc(f.size)}</span>${ico('plus', 'file-add')}</button>`).join('') : '<p class="proj-empty">No files yet.</p>';
@@ -1335,7 +1398,7 @@ function renderSkills() {
       <button type="button" class="btn btn-secondary btn-sm" data-act="use-skill" data-id="${esc(s.id)}" aria-label="Use skill ${esc(s.name)} in a chat">${ico('plus')}<span>Use skill</span></button>
     </div>`).join('');
   panelViewEl.innerHTML = `<div class="panel-wrap">
-    ${panelHeader('Workspace', 'Skills', 'Reusable playbooks Kleen Chat can run. Turn one on from the + menu, with / in the composer, or add it here.', `<button type="button" class="btn btn-secondary" data-act="back-chat">${ico('chat')}<span>Back to chat</span></button>`)}
+    ${panelHeader('Workspace', 'Skills', 'Reusable playbooks Kleen Chat can run. Turn one on from the + menu, with / in the composer, or add it here.', `<button type="button" class="btn btn-plain" data-act="back-chat">${ico('chat')}<span>Back to chat</span></button>`)}
     <div class="skill-list">${rows}</div>
     <p class="panel-note">${ico('info')}<span>Skill chips show in the composer before you send. Remove a chip with its x, or type / in the composer to pick a skill by name.</span></p>
   </div>`;
@@ -1365,6 +1428,22 @@ function renderIntegrations() {
     <h2 class="conn-group-label">Available previews <span class="side-count">${available.length}</span></h2>
     <div class="conn-list">${available.length ? available.map(row).join('') : '<div class="conn-row"><p class="conn-desc">Every preview in this preview is on.</p></div>'}</div>
     <p class="panel-note">${ico('info')}<span>Preview: integrations are simulated in this browser. No accounts are linked and no data leaves this page.</span></p>
+  </div>`;
+}
+function renderArchived() {
+  const rows = state.chats.filter((c) => c.archived);
+  const list = rows.length ? rows.map((c) => {
+    const p = c.project ? projectById(c.project) : null;
+    return `<div class="arch-row">
+      <span class="tile" aria-hidden="true">${ico('chat')}</span>
+      <div class="arch-txt"><span class="arch-title">${esc(c.title)}</span><span class="arch-meta">${p ? esc(p.name) + ' · ' : ''}Archived in this browser</span></div>
+      <button type="button" class="btn btn-plain btn-sm" data-act="convo-unarchive" data-id="${esc(c.id)}">${ico('archive')}<span>Unarchive</span></button>
+    </div>`;
+  }).join('') : '<div class="arch-empty"><p>No archived chats.</p><p>Archive a chat from its Conversation options menu and it will wait here.</p></div>';
+  panelViewEl.innerHTML = `<div class="panel-wrap">
+    ${panelHeader('Workspace', 'Archived', 'Archived chats stay in this browser and out of the sidebar. Unarchive a chat to put it back.', `<button type="button" class="btn btn-plain" data-act="back-chat">${ico('chat')}<span>Back to chat</span></button>`)}
+    <div class="arch-list">${list}</div>
+    <p class="panel-note">${ico('info')}<span>Archived chats are stored in this browser only, like the rest of Kleen Chat.</span></p>
   </div>`;
 }
 
@@ -1434,12 +1513,18 @@ function backToChat() {
   scrollChatToEnd();
 }
 function newChat(opts = {}) {
+  const prev = currentChat();
+  const keepProject = state.settings.startInProject && prev && prev.project ? prev.project : null;
   hidePop(false); closePick();
   closeDrawer(false);
   state.view = 'chat';
   state.activeChat = null;
   state.focusProject = null;
   clearComposer();
+  if (keepProject) {
+    const chip = projectChip(keepProject);
+    if (chip) state.composer.chips = [chip];
+  }
   renderAll();
   if (!opts.noFocus) inputEl.focus();
 }
@@ -1452,7 +1537,7 @@ function renderPlusMenu() {
   const skillsHtml = state.skills.map((s) => `<button type="button" class="sub-row" data-act="plus-skill" data-id="${esc(s.id)}">${ico(s.icon)}<span class="sub-txt"><span class="sub-name">${esc(s.name)}</span><span class="sub-desc">${esc(s.desc)}</span></span><span class="sub-right mono">${esc(s.cmd)}</span></button>`).join('') + `<button type="button" class="sub-row more" data-act="plus-manage" data-panel="skills">${ico('chevron-right')}<span>See all skills</span></button>`;
   const connHtml = connected.length ? connected.map((c) => `<button type="button" class="sub-row" role="checkbox" aria-checked="${activeConnectors.has(c.id)}" data-act="plus-connector" data-id="${esc(c.id)}">${ico(c.icon)}<span class="sub-txt"><span class="sub-name">${esc(c.name)}</span><span class="sub-desc">On</span></span><span class="sub-right">${activeConnectors.has(c.id) ? ico('check') : ''}</span></button>`).join('') + `<button type="button" class="sub-row more" data-act="plus-manage" data-panel="integrations">${ico('chevron-right')}<span>Open preview connectors</span></button>` : `<p class="side-empty">No preview connectors on.</p><button type="button" class="sub-row more" data-act="plus-manage" data-panel="integrations">${ico('chevron-right')}<span>Open preview connectors</span></button>`;
   const projHtml = state.projects.map((p) => {
-    const cnt = state.chats.filter((c) => c.project === p.id).length;
+    const cnt = state.chats.filter((c) => c.project === p.id && !c.archived).length;
     return `<button type="button" class="sub-row" role="checkbox" aria-checked="${!!proj && proj.id === p.id}" data-act="plus-project" data-id="${esc(p.id)}">${ico('folder')}<span class="sub-txt"><span class="sub-name">${esc(p.name)}</span><span class="sub-desc">${cnt} ${cnt === 1 ? 'chat' : 'chats'} · ${p.files.length} ${p.files.length === 1 ? 'file' : 'files'}</span></span><span class="sub-right">${proj && proj.id === p.id ? ico('check') : ''}</span></button>`;
   }).join('') + `<button type="button" class="sub-row more" data-act="plus-manage" data-panel="projects">${ico('chevron-right')}<span>See all projects</span></button>`;
   const op = state.plusOpen;
@@ -1570,6 +1655,7 @@ function renderAccountPop() {
       <a href="/kleen/mockup/">Kleen landing page</a>
       <a href="/kleen/mockup/method/">Method</a>
     </div>
+    <button type="button" class="acc-settings" data-act="open-settings">${ico('sliders')}<span>Settings</span></button>
     <button type="button" class="chat-signout" data-act="chat-signout">Sign out</button>`;
 }
 
@@ -1622,12 +1708,12 @@ function buildMentionItems(trigger, query) {
   const items = [];
   state.uploads.forEach((u) => items.push({ group: 'Files', type: 'file', id: u.id, label: u.label, sub: 'Uploaded in this browser', icon: 'file', keywords: u.label.toLowerCase() }));
   state.projects.forEach((p) => p.files.forEach((f) => items.push({ group: 'Files', type: 'file', id: f.id, label: f.name, sub: p.name + ' · ' + f.size, icon: 'file', keywords: (f.name + ' ' + p.name + ' file').toLowerCase() })));
-  state.chats.forEach((c) => {
+  state.chats.filter((c) => !c.archived).forEach((c) => {
     const proj = projectById(c.project);
     items.push({ group: 'Chats', type: 'chat', id: c.id, label: c.title, sub: proj ? proj.name : (c.pinned ? 'Pinned' : 'Recent'), icon: 'chat', keywords: (c.title + ' chat').toLowerCase() });
   });
   state.projects.forEach((p) => {
-    const chats = state.chats.filter((c) => c.project === p.id).length;
+    const chats = state.chats.filter((c) => c.project === p.id && !c.archived).length;
     const files = p.files.length;
     items.push({ group: 'Projects', type: 'project', id: p.id, label: p.name, sub: `${chats} ${chats === 1 ? 'chat' : 'chats'} · ${files} ${files === 1 ? 'file' : 'files'}`, icon: 'folder', keywords: (p.name + ' project ' + p.desc).toLowerCase() });
   });
@@ -1763,7 +1849,7 @@ function searchEverything(q) {
   if (!need) return [];
   const hit = (s) => String(s || '').toLowerCase().includes(need);
   const out = [];
-  state.chats.filter((c) => hit(c.title) || hit(projectById(c.project)?.name)).slice(0, 4).forEach((c) => out.push({ kind: 'chat', id: c.id, icon: c.pinned ? 'pin' : 'chat', group: 'Chats', name: c.title, sub: c.project ? projectById(c.project).name : 'No project' }));
+  state.chats.filter((c) => !c.archived && (hit(c.title) || hit(projectById(c.project)?.name))).slice(0, 4).forEach((c) => out.push({ kind: 'chat', id: c.id, icon: c.pinned ? 'pin' : 'chat', group: 'Chats', name: c.title, sub: c.project ? projectById(c.project).name : 'No project' }));
   state.projects.filter((p) => hit(p.name) || hit(p.desc)).slice(0, 3).forEach((p) => out.push({ kind: 'panel', id: 'projects', icon: 'folder', group: 'Projects', name: p.name, sub: p.desc }));
   state.skills.filter((s) => hit(s.name) || hit(s.cmd) || hit(s.desc)).slice(0, 3).forEach((s) => out.push({ kind: 'panel', id: 'skills', icon: s.icon, group: 'Skills', name: s.cmd + ' ' + s.name, sub: s.desc }));
   state.connectors.filter((c) => hit(c.name) || hit(c.desc)).slice(0, 3).forEach((c) => out.push({ kind: 'panel', id: 'integrations', icon: c.icon, group: 'Integration previews', name: c.name, sub: c.connected ? 'Preview on' : 'Preview off' }));
@@ -2054,17 +2140,20 @@ Preview only: no subscription is charged. The table shows mid values for a previ
     thoughtText = 'This is a preview, so there is no live model to call. Reply with a short note that explains what a live reply would use: the chosen model, reasoning effort, preview web results and any context chips.';
     const chips = state.composer.chips.filter((c) => c.type !== 'web');
     const ctx = chips.length ? 'the context you added (' + chips.map((c) => c.label).join(', ') + ')' : 'your prompt and the chat history';
-    text = `**Preview reply.** No live model runs here, so this reply is scripted.
-
-If this were live, **${sel.name}** would answer with ${ctx} at **${effort}** reasoning effort${web ? ' and preview web results on' : ''}.
-
-- Try a starter prompt to see a fuller scripted reply.
-- Use **@** to add preview files, chats, projects and records.
-- Use **/** to run a skill like /forecast.`;
+    const style = (opts && opts.style) || state.settings.style;
+    if (style === 'concise') {
+      text = `**Preview reply.** No live model runs here, so this reply is scripted. If live, **${sel.name}** would answer with ${ctx} at **${effort}** reasoning effort${web ? ' and preview web results on' : ''}.`;
+    } else if (style === 'formal') {
+      text = `**Preview reply.** No live model is available in this browser, so the following reply is scripted.\n\nWere Kleen Chat live, **${sel.name}** would respond using ${ctx} at **${effort}** reasoning effort${web ? ', with preview web results enabled' : ''}.\n\nYou may add preview files, chats, projects and records with **@**, or run a skill such as /forecast with **/**.`;
+    } else if (style === 'comprehensive') {
+      text = `**Preview reply.** No live model runs here, so this reply is scripted.\n\nIf this were live, **${sel.name}** would answer with ${ctx} at **${effort}** reasoning effort${web ? ' and preview web results on' : ''}.\n\n- Try a starter prompt to see a fuller scripted reply.\n- Use **@** to add preview files, chats, projects and records.\n- Use **/** to run a skill like /forecast.\n\n**More detail.** The scripted reply keeps the same preview rules: no subscription is charged, connectors and files are simulated, and every carbon figure comes from the real Kleen engine.\n\n- **Model:** ${sel.name}.\n- **Effort:** ${effort}.\n- **Context:** ${ctx}.`;
+    } else {
+      text = `**Preview reply.** No live model runs here, so this reply is scripted.\n\nIf this were live, **${sel.name}** would answer with ${ctx} at **${effort}** reasoning effort${web ? ' and preview web results on' : ''}.\n\n- Try a starter prompt to see a fuller scripted reply.\n- Use **@** to add preview files, chats, projects and records.\n- Use **/** to run a skill like /forecast.`;
+    }
     tools = []; sources = [];
   }
   if (web) { tools = [mk(toolWeb()), ...tools]; sources = [...sources, 'web']; }
-  return { text, tools, sources, thoughtText, thought, model: sel.id, effort };
+  return { text, tools, sources, thoughtText, thought, model: sel.id, effort, style: (opts && opts.style) || state.settings.style };
 }
 function estimateTokens(chat, prompt, replyText) {
   const history = chat ? chat.messages.reduce((n, m) => n + Math.ceil((m.text || '').length / 4), 0) : 0;
@@ -2099,12 +2188,13 @@ function sendMessage(rawText) {
   }
   chat.model = snap.model; chat.effort = snap.effort;
   const attachments = snap.chips.map((x) => ({ type: x.type, label: x.label, icon: x.icon }));
-  chat.messages.push({ id: 'm' + Date.now().toString(36) + '-' + (++msgSeq), role: 'user', text, attachments });
+  const sentAt = Date.now();
+  chat.messages.push({ id: 'm' + sentAt.toString(36) + '-' + (++msgSeq), role: 'user', text, attachments, at: sentAt });
   // Build the mock reply.
-  const draft = draftReply(text, {});
+  const draft = draftReply(text, { style: state.settings.style });
   const tok = estimateTokens(chat, text, draft.text);
-  const amsg = { id: 'm' + Date.now().toString(36) + '-' + (++msgSeq), role: 'assistant', text: draft.text, meta: assistantMeta(snap.model, snap.effort, {
-    thought: draft.thought, thoughtText: draft.thoughtText, tools: draft.tools, sources: draft.sources, tokensIn: tok.tokensIn, tokensOut: tok.tokensOut, canonical: draft.text,
+  const amsg = { id: 'm' + sentAt.toString(36) + '-' + (++msgSeq), role: 'assistant', text: draft.text, at: sentAt, meta: assistantMeta(snap.model, snap.effort, {
+    thought: draft.thought, thoughtText: draft.thoughtText, tools: draft.tools, sources: draft.sources, tokensIn: tok.tokensIn, tokensOut: tok.tokensOut, canonical: draft.text, style: state.settings.style,
   }) };
   amsg.meta.status = 'generating';
   amsg.meta.streaming = { active: true, elapsed: 0, shown: 0, toolDone: false };
@@ -2262,17 +2352,15 @@ function toggleConnector(id) {
 
 /* ============================================================ project actions */
 function createProject(name) {
-  const clean = name.trim();
-  if (!clean) return;
-  const id = 'proj-' + (++chatSeq) + '-' + Date.now().toString(36);
-  state.projects.push({ id, name: clean, desc: '', updated: 'Created in this browser', instructions: '', files: [] });
+  const p = createProjectRecord(name);
+  if (!p) return;
+  const id = p.id;
   state.showNewProject = false;
   state.focusProject = id;
-  state.collapsed[id] = false;
   renderAll();
   const card = panelViewEl.querySelector(`[data-project="${id}"]`);
   if (card) card.scrollIntoView({ block: 'nearest' });
-  announce('Project created: ' + clean);
+  announce('Project created: ' + p.name);
 }
 function useFile(fileName) {
   addChip({ type: 'file', id: 'pf-' + fileName, icon: 'file', label: fileName });
@@ -2311,6 +2399,297 @@ function trapDrawer(e) {
 }
 function closeDrawerAndMaybeFocus() { closeDrawer(false); navOpenBtn.focus(); }
 
+/* ============================================================ project records */
+function createProjectRecord(name) {
+  const clean = String(name || '').trim().slice(0, 80);
+  if (!clean) return null;
+  const id = 'proj-' + (++chatSeq) + '-' + Date.now().toString(36);
+  const p = { id, name: clean, desc: '', updated: 'Created in this browser', instructions: '', files: [] };
+  state.projects.push(p);
+  state.collapsed[id] = false;
+  return p;
+}
+
+/* ============================================================ conversation menu */
+function focusConvoPop() {
+  const panel = $('convo-pop');
+  if (!panel || panel.hidden) return;
+  const target = panel.querySelector('input, [role="menuitem"], [role="menuitemradio"]');
+  if (target) target.focus();
+}
+function renderConvoMenu() {
+  const panel = $('convo-pop');
+  const c = chatById(state.convo.chatId);
+  if (!panel || !c) { hidePop(false); return; }
+  const id = esc(c.id);
+  const view = state.convo.view || 'root';
+  let html = '';
+  if (view === 'delete') {
+    html = `<p class="convo-confirm">Delete "${esc(c.title)}"?<span>This removes it from this browser.</span></p>
+      <button type="button" class="menu-row convo-item convo-danger" role="menuitem" data-act="convo-delete-confirm" data-id="${id}">${ico('trash')}<span>Delete chat</span></button>
+      <button type="button" class="menu-row convo-item" role="menuitem" data-act="convo-back" data-id="${id}" data-view="root">${ico('x')}<span>Cancel</span></button>`;
+  } else if (view === 'project') {
+    const cur = c.project ? projectById(c.project) : null;
+    const rows = state.projects.map((p) => `<button type="button" class="menu-row convo-item" role="menuitemradio" aria-checked="${c.project === p.id}" data-act="convo-set-project" data-id="${id}" data-pid="${esc(p.id)}">${ico('folder')}<span>${esc(p.name)}</span>${c.project === p.id ? ico('check') : ''}</button>`).join('');
+    html = `<p class="pop-label">Add to project</p>${rows || '<p class="side-empty">No projects yet.</p>'}
+      ${cur ? `<button type="button" class="menu-row convo-item convo-danger" role="menuitem" data-act="convo-remove-project" data-id="${id}">${ico('x')}<span>Remove from project</span></button>` : ''}
+      <div class="menu-sep"></div>
+      <button type="button" class="menu-row convo-item" role="menuitem" data-act="convo-new-project" data-id="${id}">${ico('folder-plus')}<span>New project</span></button>
+      <button type="button" class="menu-row convo-item convo-back" role="menuitem" data-act="convo-back" data-id="${id}" data-view="root"><span>Back</span></button>
+      <p class="pop-foot convo-foot">Projects and filings stay in this browser only.</p>`;
+  } else if (view === 'newproject') {
+    html = `<form class="convo-newproj" id="convo-newproj-form" data-id="${id}">
+        <label class="sr-only" for="convo-newproj-name">Project name</label>
+        <input id="convo-newproj-name" type="text" maxlength="60" placeholder="Project name" autocomplete="off" required>
+        <div class="convo-form-actions"><button type="submit" class="btn btn-primary btn-sm">Create and add</button><button type="button" class="btn btn-quiet btn-sm" data-act="convo-back" data-id="${id}" data-view="project">Cancel</button></div>
+      </form>`;
+  } else {
+    html = `<button type="button" class="menu-row convo-item" role="menuitem" data-act="convo-archive" data-id="${id}">${ico('archive')}<span>${c.archived ? 'Unarchive' : 'Archive'}</span></button>
+      <button type="button" class="menu-row convo-item convo-danger" role="menuitem" data-act="convo-delete-start" data-id="${id}">${ico('trash')}<span>Delete</span></button>
+      <button type="button" class="menu-row convo-item" role="menuitem" data-act="convo-project-start" data-id="${id}">${ico('folder')}<span>Add to project</span><span class="row-hint">${c.project && projectById(c.project) ? esc(projectById(c.project).name) : ''}</span></button>
+      <p class="pop-foot convo-foot">Saved in this browser only.</p>`;
+  }
+  panel.innerHTML = html;
+  if (state.pop && state.pop.name === 'convo') placePop(panel, state.pop.trigger, state.pop.side);
+}
+function setConvoView(view) {
+  state.convo.view = view;
+  renderConvoMenu();
+  focusConvoPop();
+}
+function openConvoMenu(chatId, btn) {
+  if (!chatById(chatId) || !btn) return;
+  if (state.pop && state.pop.name === 'convo') hidePop(false);
+  state.convo = { chatId, view: 'root' };
+  showPop('convo', btn, 'bottom');
+  renderConvoMenu();
+  focusConvoPop();
+}
+function focusConvoTrigger(chatId) {
+  let btn = null;
+  try {
+    const safe = window.CSS && CSS.escape ? CSS.escape(chatId) : String(chatId).replace(/["\\]/g, '\\$&');
+    btn = document.querySelector(`#sidebar .convo-btn[data-id="${safe}"]`) || document.querySelector(`#sidebar .chat-row[data-id="${safe}"]`);
+  } catch (err) { btn = null; }
+  if (btn && btn.getClientRects().length) btn.focus({ preventScroll: true });
+  else { const n = $('new-chat'); if (n) n.focus({ preventScroll: true }); }
+}
+function archiveChat(chatId, archived) {
+  const c = chatById(chatId);
+  if (!c) return;
+  const wasActive = state.view === 'chat' && state.activeChat === chatId;
+  hidePop(false);
+  c.archived = !!archived;
+  if (archived && wasActive) state.activeChat = null;
+  if (!archived) {
+    if (c.project) state.collapsed[c.project] = false;
+    state.view = state.view === 'archived' ? 'archived' : state.view;
+  }
+  persistNow();
+  renderAll();
+  if (state.view === 'archived') {
+    const next = panelViewEl.querySelector('[data-act="convo-unarchive"]');
+    if (next) next.focus({ preventScroll: true });
+    else panelViewEl.focus({ preventScroll: true });
+  } else if (archived && wasActive) {
+    inputEl.focus();
+  } else {
+    focusConvoTrigger(chatId);
+  }
+  announce(archived ? 'Chat archived. Find it under Archived in the sidebar.' : 'Chat unarchived');
+}
+function deleteChatConfirmed(chatId) {
+  const c = chatById(chatId);
+  if (!c) return;
+  hidePop(false);
+  if (running.has(chatId)) stopGenerating(chatId);
+  state.chats = state.chats.filter((x) => x.id !== chatId);
+  if (state.activeChat === chatId) state.activeChat = null;
+  if (!state.chats.filter((x) => !x.archived).length) { state.view = 'chat'; state.activeChat = null; }
+  persistNow();
+  renderAll();
+  if (state.view === 'chat' && !state.activeChat) inputEl.focus();
+  else if (state.view === 'chat') { focusConvoTrigger(chatId); }
+  else panelViewEl.focus({ preventScroll: true });
+  announce('Chat deleted from this browser');
+}
+function setChatProject(chatId, pid) {
+  const c = chatById(chatId);
+  if (!c) return;
+  const p = pid ? projectById(pid) : null;
+  if (pid && !p) return;
+  hidePop(false);
+  c.project = p ? p.id : null;
+  if (p) state.collapsed[p.id] = false;
+  persistNow();
+  renderAll();
+  if (state.view === 'archived') panelViewEl.focus({ preventScroll: true });
+  else focusConvoTrigger(chatId);
+  announce(p ? 'Added to project ' + p.name : 'Removed from project');
+}
+
+/* ============================================================ settings modal */
+const SETTINGS_TABS = [
+  { id: 'account', label: 'Account', icon: 'user' },
+  { id: 'appearance', label: 'Appearance', icon: 'sun' },
+  { id: 'behavior', label: 'Behavior', icon: 'sliders' },
+  { id: 'customize', label: 'Customize', icon: 'spark' },
+  { id: 'data', label: 'Data Controls', icon: 'database' },
+];
+let applyingThemePref = false;
+function applyThemePref(pref, opts = {}) {
+  const mode = ['dark', 'light', 'system'].includes(pref) ? pref : 'dark';
+  state.settings.theme = mode;
+  if (opts.persist !== false) saveChatSettings();
+  const systemLight = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+  const resolved = mode === 'system' ? (systemLight ? 'light' : 'dark') : mode;
+  applyingThemePref = true;
+  try {
+    if (window.kleenTheme && typeof window.kleenTheme.set === 'function') window.kleenTheme.set(resolved);
+    else {
+      if (resolved === 'light') document.documentElement.dataset.theme = 'light'; else document.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem('kleen.theme.v1', resolved); } catch (err) { /* blocked */ }
+    }
+  } finally { applyingThemePref = false; }
+}
+function updateComposerHelp() {
+  const el = $('composer-help');
+  if (el) el.textContent = state.settings.enterToSend
+    ? 'Type at sign for context and slash for skills. Press Enter to send. Press Shift and Enter for a new line.'
+    : 'Type at sign for context and slash for skills. Press Enter for a new line. Press Control or Command and Enter to send.';
+  const inp = $('input');
+  if (inp) inp.setAttribute('enterkeyhint', state.settings.enterToSend ? 'send' : 'enter');
+}
+function updateStyleLabel() {
+  const el = $('composer-style');
+  if (el) el.textContent = 'Style: ' + styleById(state.settings.style).name;
+}
+function renderSettingsPane() {
+  const tab = state.settingsTab;
+  if (tab === 'appearance') {
+    const theme = state.settings.theme;
+    const choices = [['dark', 'Dark', 'moon'], ['light', 'Light', 'sun'], ['system', 'System', 'monitor']];
+    return `<h3>Appearance</h3>
+      <p class="settings-sub">Choose how Kleen Chat looks on this browser.</p>
+      <div class="theme-choices" role="group" aria-label="Theme">${choices.map(([id, label, icon]) => `<button type="button" class="theme-choice" data-act="settings-theme" data-theme="${id}" aria-pressed="${theme === id}">${ico(icon)}<span>${label}</span></button>`).join('')}</div>
+      <p class="settings-note">System follows your device setting. The choice is saved in this browser.</p>`;
+  }
+  if (tab === 'behavior') {
+    const row = (key, label, desc) => `<button type="button" class="behavior-row" role="switch" aria-checked="${!!state.settings[key]}" data-act="settings-toggle" data-key="${key}"><span class="behavior-txt"><span class="behavior-name">${label}</span><span class="behavior-desc">${desc}</span></span><span class="switch" aria-hidden="true"></span></button>`;
+    return `<h3>Behavior</h3>
+      <p class="settings-sub">Small changes to how the composer and chat list work.</p>
+      <div class="behavior-list">
+        ${row('enterToSend', 'Enter to send', 'Press Enter to send a message. When off, Enter adds a new line and Ctrl or Cmd + Enter sends.')}
+        ${row('showTimestamps', 'Show timestamps', 'Show the local time each message was added in this browser.')}
+        ${row('startInProject', 'Start new chats in the current project', 'New chats keep the project of the chat you are in.')}
+      </div>`;
+  }
+  if (tab === 'customize') {
+    const active = styleById(state.settings.style);
+    return `<div class="settings-custom-head"><h3>Customize</h3><span class="settings-active-style">Active style: <strong>${esc(active.name)}</strong></span></div>
+      <p class="settings-sub">Choose the tone for new replies.</p>
+      <div class="style-grid" role="group" aria-label="Reply style">${CHAT_STYLES.map((st) => `<button type="button" class="style-card" data-act="settings-style" data-style="${st.id}" aria-pressed="${active.id === st.id}"><span class="style-card-top"><span class="style-name">${st.name}</span>${active.id === st.id ? ico('check') : ''}</span><span class="style-desc">${st.desc}</span></button>`).join('')}</div>
+      <p class="settings-note">Style shapes new replies. Scripted examples stay as written. Saved in this browser.</p>`;
+  }
+  if (tab === 'data') {
+    const total = state.chats.length;
+    const archived = state.chats.filter((c) => c.archived).length;
+    return `<h3>Data Controls</h3>
+      <p class="settings-sub">Chats, projects and settings stay in this browser only.</p>
+      <div class="data-row"><div class="data-txt"><strong>Export chats</strong><span class="data-desc">Download ${total} ${total === 1 ? 'chat' : 'chats'} and ${state.projects.length} ${state.projects.length === 1 ? 'project' : 'projects'} as a JSON file.</span></div><button type="button" class="btn btn-plain btn-sm" data-act="settings-export">${ico('download')}<span>Export chats</span></button></div>
+      ${state.exportNote ? `<p class="settings-note settings-status" role="status">${esc(state.exportNote)}</p>` : ''}
+      <div class="data-row"><div class="data-txt"><strong>Clear all chats</strong><span class="data-desc">Remove every chat from this browser, including ${archived} archived ${archived === 1 ? 'chat' : 'chats'}.</span></div><button type="button" class="btn btn-danger-quiet btn-sm" data-act="settings-clear-start"${total ? '' : ' disabled'}>Clear all chats</button></div>
+      ${state.settingsClearConfirm ? `<div class="clear-confirm"><p>Clear all ${total} ${total === 1 ? 'chat' : 'chats'}? This cannot be undone.</p><div class="clear-actions"><button type="button" class="btn btn-danger-quiet btn-sm" data-act="settings-clear-confirm">Clear all chats</button><button type="button" class="btn btn-quiet btn-sm" data-act="settings-clear-cancel">Cancel</button></div></div>` : ''}
+      ${state.clearNote ? `<p class="settings-note settings-status" role="status">${esc(state.clearNote)}</p>` : ''}`;
+  }
+  return `<h3>Account</h3>
+    <p class="settings-sub">Signed in to Kleen Chat preview on this browser.</p>
+    <div class="settings-account"><span class="avatar avatar-lg" aria-hidden="true">${esc(IDENTITY_INITIAL)}</span><div class="settings-account-txt"><strong>${esc(CHAT_IDENTITY.name)}</strong><span>${esc(CHAT_IDENTITY.email || 'No email in this browser preview')}</span></div></div>
+    <div class="settings-plan-row"><span class="settings-plan-k">Plan</span><span class="plan-chip">${esc(CHAT_IDENTITY.plan)}</span></div>
+    <p class="settings-note">${esc(CHAT_PLAN.name)} · ${esc(CHAT_PLAN.priceLabel)}. No subscription is charged.</p>
+    <div class="settings-actions"><button type="button" class="btn btn-plain btn-sm" data-act="chat-signout">Sign out</button></div>`;
+}
+function renderSettings() {
+  const tabsEl = $('settings-tabs'), paneEl = $('settings-pane');
+  if (!tabsEl || !paneEl) return;
+  tabsEl.innerHTML = SETTINGS_TABS.map((t) => `<button type="button" class="settings-tab" id="settings-tab-${t.id}" role="tab" aria-selected="${state.settingsTab === t.id}" aria-controls="settings-pane" tabindex="${state.settingsTab === t.id ? '0' : '-1'}" data-act="settings-tab" data-tab="${t.id}">${ico(t.icon)}<span>${t.label}</span></button>`).join('');
+  paneEl.innerHTML = renderSettingsPane();
+  paneEl.setAttribute('aria-labelledby', 'settings-tab-' + state.settingsTab);
+}
+function focusSettings(sel) {
+  const el = sel ? document.querySelector(sel) : null;
+  if (el && el.getClientRects().length) el.focus({ preventScroll: true });
+  else { const tab = $('settings-tabs') && $('settings-tabs').querySelector('[aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); }
+}
+function openSettings(tab = 'account', opener = null) {
+  hidePop(false); closePick();
+  state.settingsTab = SETTINGS_TABS.some((t) => t.id === tab) ? tab : 'account';
+  state.settingsClearConfirm = false; state.exportNote = ''; state.clearNote = '';
+  state.settingsOpener = opener || document.activeElement;
+  state.settingsOpen = true;
+  const layer = $('settings-layer');
+  if (!layer) return;
+  layer.hidden = false;
+  const sb = $('sidebar'), mw = $('main-wrap');
+  if (sb) sb.inert = true;
+  if (mw) mw.inert = true;
+  renderSettings();
+  focusSettings('#settings-tabs [aria-selected="true"]');
+  announce('Settings opened');
+}
+function closeSettings() {
+  if (!state.settingsOpen) return;
+  state.settingsOpen = false;
+  state.settingsClearConfirm = false;
+  const layer = $('settings-layer');
+  if (layer) layer.hidden = true;
+  const sb = $('sidebar'), mw = $('main-wrap');
+  if (sb) sb.inert = false;
+  if (mw) mw.inert = false;
+  const op = state.settingsOpener;
+  state.settingsOpener = null;
+  if (op && op.isConnected && !op.closest('[hidden]')) op.focus({ preventScroll: true });
+  else { const chip = $('chat-account-chip'); if (chip) chip.focus({ preventScroll: true }); }
+  announce('Settings closed');
+}
+function settingsFocusables() {
+  const modal = $('settings-modal');
+  if (!modal) return [];
+  return [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')].filter((el) => {
+    if (el.closest('[hidden]')) return false;
+    const cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0;
+  });
+}
+function trapSettings(e) {
+  if (e.key !== 'Tab' || !state.settingsOpen) return;
+  const items = settingsFocusables();
+  if (!items.length) { e.preventDefault(); $('settings-modal').focus(); return; }
+  const first = items[0], last = items[items.length - 1];
+  const active = document.activeElement;
+  if (!items.includes(active)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+}
+function exportChats() {
+  const payload = { exportedAt: new Date().toISOString(), browserOnly: true, chats: state.chats, projects: state.projects };
+  try {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'kleen-chat-export.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+    state.exportNote = `Exported ${state.chats.length} ${state.chats.length === 1 ? 'chat' : 'chats'} as JSON.`;
+    announce('Chats exported as JSON');
+  } catch (err) {
+    state.exportNote = 'Could not create the export in this browser.';
+    announce('Could not export chats');
+  }
+  renderSettings();
+  focusSettings('[data-act="settings-export"]');
+}
+
 /* ============================================================ events: click */
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
@@ -2340,12 +2719,75 @@ document.addEventListener('click', (e) => {
       return;
     }
     case 'toggle-group': toggleGroup(el); return;
-    case 'user-menu': {
-      const btn = $('user-btn');
-      const opened = togglePop('account', btn, 'top', renderAccountPop);
-      if (opened) { const first = $('account-pop').querySelector('a, button'); if (first) first.focus(); }
+    case 'open-settings': {
+      const fromPop = !!(el.closest && el.closest('#account-pop'));
+      openSettings(el.dataset.tab || 'account', fromPop ? $('chat-account-chip') : el);
       return;
     }
+    case 'convo-menu': openConvoMenu(el.dataset.id, el); return;
+    case 'convo-archive': archiveChat(el.dataset.id, true); return;
+    case 'convo-delete-start': setConvoView('delete'); return;
+    case 'convo-delete-confirm': deleteChatConfirmed(el.dataset.id); return;
+    case 'convo-project-start': setConvoView('project'); return;
+    case 'convo-set-project': setChatProject(el.dataset.id, el.dataset.pid); return;
+    case 'convo-remove-project': setChatProject(el.dataset.id, null); return;
+    case 'convo-new-project': setConvoView('newproject'); return;
+    case 'convo-back': setConvoView(el.dataset.view || 'root'); return;
+    case 'convo-unarchive': archiveChat(el.dataset.id, false); return;
+    case 'settings-close': case 'settings-backdrop': closeSettings(); return;
+    case 'settings-tab':
+      state.settingsTab = SETTINGS_TABS.some((t) => t.id === el.dataset.tab) ? el.dataset.tab : 'account';
+      state.settingsClearConfirm = false; state.exportNote = ''; state.clearNote = '';
+      renderSettings(); focusSettings('#settings-tabs [aria-selected="true"]');
+      announce((SETTINGS_TABS.find((t) => t.id === state.settingsTab) || SETTINGS_TABS[0]).label + ' settings');
+      return;
+    case 'settings-theme':
+      applyThemePref(el.dataset.theme);
+      renderSettings(); focusSettings(`.theme-choice[data-theme="${el.dataset.theme}"]`);
+      announce('Theme set to ' + el.dataset.theme);
+      return;
+    case 'settings-toggle': {
+      const key = el.dataset.key;
+      if (!['enterToSend', 'showTimestamps', 'startInProject'].includes(key)) return;
+      state.settings[key] = !state.settings[key];
+      saveChatSettings();
+      el.setAttribute('aria-checked', String(!!state.settings[key]));
+      if (key === 'enterToSend') updateComposerHelp();
+      if (key === 'showTimestamps' && state.view === 'chat' && currentChat()) renderThread({ scroll: false });
+      announce((key === 'enterToSend' ? 'Enter to send ' : key === 'showTimestamps' ? 'Timestamps ' : 'Start new chats in the current project ') + (state.settings[key] ? 'on' : 'off'));
+      return;
+    }
+    case 'settings-style': {
+      const styleId = el.dataset.style;
+      if (!CHAT_STYLES.some((s) => s.id === styleId)) return;
+      state.settings.style = styleId;
+      saveChatSettings();
+      updateStyleLabel();
+      renderSettings(); focusSettings(`.style-card[data-style="${styleId}"]`);
+      announce('Reply style set to ' + styleById(styleId).name);
+      return;
+    }
+    case 'settings-export': exportChats(); return;
+    case 'settings-clear-start':
+      state.settingsClearConfirm = true; state.clearNote = '';
+      renderSettings(); focusSettings('[data-act="settings-clear-confirm"]');
+      return;
+    case 'settings-clear-cancel':
+      state.settingsClearConfirm = false;
+      renderSettings(); focusSettings('[data-act="settings-clear-start"]');
+      return;
+    case 'settings-clear-confirm':
+      state.chats = [];
+      state.activeChat = null;
+      state.view = 'chat';
+      state.settingsClearConfirm = false;
+      state.exportNote = '';
+      state.clearNote = 'All chats cleared from this browser.';
+      persistNow();
+      renderAll();
+      renderSettings(); focusSettings('#settings-tabs [aria-selected="true"]');
+      announce('All chats cleared from this browser');
+      return;
     case 'account-chip': {
       const btn = $('chat-account-chip');
       const opened = togglePop('account', btn, 'bottom', renderAccountPop);
@@ -2587,6 +3029,23 @@ document.addEventListener('submit', (e) => {
     const inp = $('newproj-name');
     if (inp && inp.value.trim()) createProject(inp.value);
     else if (inp) inp.focus();
+    return;
+  }
+  if (e.target && e.target.id === 'convo-newproj-form') {
+    e.preventDefault();
+    const inp = $('convo-newproj-name');
+    const name = inp ? inp.value.trim() : '';
+    if (!name) { if (inp) inp.focus(); return; }
+    const chatId = e.target.dataset.id;
+    const p = createProjectRecord(name);
+    const c = chatById(chatId);
+    if (!p || !c) return;
+    c.project = p.id;
+    hidePop(false);
+    persistNow();
+    renderAll();
+    focusConvoTrigger(chatId);
+    announce('New project created and chat added: ' + p.name);
   }
 });
 fileInput.addEventListener('change', () => {
@@ -2606,6 +3065,39 @@ fileInput.addEventListener('change', () => {
 /* ============================================================ events: keyboard */
 document.addEventListener('keydown', (e) => {
   const t = e.target;
+  if (state.settingsOpen) {
+    if (e.key === 'Escape') { e.preventDefault(); closeSettings(); return; }
+    if (e.key === 'Tab') { trapSettings(e); return; }
+    if (t.closest && t.closest('.settings-tab') && ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const idx = Math.max(0, SETTINGS_TABS.findIndex((x) => x.id === state.settingsTab));
+      let next = idx;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (idx + 1) % SETTINGS_TABS.length;
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (idx - 1 + SETTINGS_TABS.length) % SETTINGS_TABS.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = SETTINGS_TABS.length - 1;
+      state.settingsTab = SETTINGS_TABS[next].id;
+      state.settingsClearConfirm = false; state.exportNote = ''; state.clearNote = '';
+      renderSettings(); focusSettings('#settings-tabs [aria-selected="true"]');
+      return;
+    }
+    return;
+  }
+  if (t.closest && t.closest('#convo-pop') && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+    const items = [...$('convo-pop').querySelectorAll('[role="menuitem"], [role="menuitemradio"]')];
+    const active = t.closest('[role]');
+    const i = items.indexOf(active);
+    if (items.length) {
+      e.preventDefault();
+      let n = 0;
+      if (e.key === 'ArrowDown') n = i < 0 ? 0 : (i + 1) % items.length;
+      else if (e.key === 'ArrowUp') n = i <= 0 ? items.length - 1 : i - 1;
+      else if (e.key === 'End') n = items.length - 1;
+      items[n].focus();
+    }
+    return;
+  }
+  if (t.closest && t.closest('#convo-pop') && e.key === 'Tab') { hidePop(false); return; }
   if (e.key === 'Escape') {
     if (state.pick) { e.preventDefault(); closePick(); state.mentionOff = true; return; }
     if (state.pop) {
@@ -2624,6 +3116,7 @@ document.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === 'Tab') { if (state.pick.items.length) { e.preventDefault(); acceptPick(state.pick.active); return; } }
     }
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      if (!state.settings.enterToSend && !(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
       if (e.repeat) return;
       sendOrStop();
@@ -2673,6 +3166,24 @@ document.addEventListener('scroll', (e) => {
 }, true);
 
 /* ============================================================ boot */
+applyThemePref(state.settings.theme, { persist: false });
+updateComposerHelp();
+updateStyleLabel();
+window.addEventListener('kleentheme', (e) => {
+  if (applyingThemePref) return;
+  const t = e.detail && e.detail.theme === 'light' ? 'light' : 'dark';
+  if (state.settings && state.settings.theme !== t) {
+    state.settings.theme = t;
+    saveChatSettings();
+    if (state.settingsOpen) renderSettings();
+  }
+});
+if (window.matchMedia) {
+  const mq = window.matchMedia('(prefers-color-scheme: light)');
+  const onSystemTheme = () => { if (state.settings && state.settings.theme === 'system') applyThemePref('system', { persist: false }); };
+  if (mq.addEventListener) mq.addEventListener('change', onSystemTheme);
+  else if (mq.addListener) mq.addListener(onSystemTheme);
+}
 hydrateIcons();
 initRailTips();
 (() => {

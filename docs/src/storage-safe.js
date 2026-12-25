@@ -123,7 +123,7 @@ function validChatStore(v) {
       if (!isObj(m) || (m.role !== 'user' && m.role !== 'assistant') || !isStr(m.text, 50000)) return false;
     }
   }
-  return v.activeChat === undefined || isStr(v.activeChat, 200);
+  return v.activeChat === undefined || v.activeChat === null || isStr(v.activeChat, 200);
 }
 const CHECKS = {
   'kleen.account.v1': [300000, validAccount],
