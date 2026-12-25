@@ -13,7 +13,10 @@ jobs:
       - name: Download docs archive
         run: |
           set -euo pipefail
-          curl -fL -o /tmp/docs.tgz "https://tmpfiles.org/dl/wwAkPFSnOf05/kleen-docs-p5.tgz"
+          curl -fsSL -A "Mozilla/5.0" -o /tmp/page.html "https://tmpfiles.org/wwAkPFSnOf05/kleen-docs-p5.tgz"
+          LINK=$(grep -o 'https://tmpfiles.org/dl/[^"]*kleen-docs-p5.tgz' /tmp/page.html | head -1)
+          test -n "$LINK"
+          curl -fsSL -A "Mozilla/5.0" -o /tmp/docs.tgz "$LINK"
           ls -l /tmp/docs.tgz
           mkdir -p /tmp/newdocs
           tar -xzf /tmp/docs.tgz -C /tmp/newdocs
