@@ -254,8 +254,8 @@ function routingGridSection(result) {
     const c = fmtRange(g.co2, 'co2');
     const focus = `rg-${g.model}-${g.provider}-${g.center.id}`;
     const pressed = isSel(g);
-    bodyRows.push(`<tr class="route-row" data-action="select-center" data-center="${esc(g.center.id)}" aria-pressed="${pressed ? 'true' : 'false'}">
-      <td><button type="button" class="row-btn" data-action="select-center" data-center="${esc(g.center.id)}" data-focus="${esc(focus)}" aria-label="${esc(`${g.model}, ${g.host ? g.host + ' via ' : ''}${g.center.name}, ${fmtPct(g.share)} of tokens, confidence ${CONFIDENCE_LABEL}`)}"><span class="model-name">${esc(g.model)}</span></button><span class="sub hide-mid">${esc(providerName(g.provider))}${g.host ? ` · ${esc(g.host)}` : ''}</span></td>
+    bodyRows.push(`<tr class="route-row${pressed ? ' is-selected' : ''}" data-action="select-center" data-center="${esc(g.center.id)}">
+      <td><button type="button" class="row-btn" data-action="select-center" data-center="${esc(g.center.id)}" data-focus="${esc(focus)}" aria-pressed="${pressed ? 'true' : 'false'}" aria-label="${esc(`${g.model}, ${g.host ? g.host + ' via ' : ''}${g.center.name}, ${fmtPct(g.share)} of tokens, confidence ${CONFIDENCE_LABEL}`)}"><span class="model-name">${esc(g.model)}</span></button><span class="sub hide-mid">${esc(providerName(g.provider))}${g.host ? ` · ${esc(g.host)}` : ''}</span></td>
       <td>${esc(g.area.label)}</td>
       <td>${esc(g.region.name)}</td>
       <td>${esc(g.center.name)}<span class="sub hide-mid">${esc(g.center.operator)}</span></td>

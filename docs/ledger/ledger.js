@@ -249,8 +249,8 @@ function renderHead(t, label) {
     '<div class="recon-fig recon-' + key + '" data-fig="' + key + '">' +
       '<dt>' + esc(labelText) + '</dt>' +
       '<dd><span class="recon-kg" data-figure="' + key + '">' + esc(fmtKgExact(kg)) + '</span>' +
-      '<span class="recon-t" title="Exact value: ' + esc(fmtKgExact(kg)) + ' = ' + esc(fmtTExact(kg)) + '">' + esc(fmtTExact(kg)) + '</span></dd>' +
-      '<span class="recon-rule">' + esc(rule) + '</span>' +
+      '<span class="recon-t" title="Exact value: ' + esc(fmtKgExact(kg)) + ' = ' + esc(fmtTExact(kg)) + '">' + esc(fmtTExact(kg)) + '</span>' +
+      '<span class="recon-rule">' + esc(rule) + '</span></dd>' +
     '</div>'
   );
   const bucketParts = t.buckets.map((b) => (

@@ -164,11 +164,11 @@ function regionFromLocation(loc, areas) {
 }
 
 function stepHead(kicker, title, lead) {
-  return `<header class="ob-head">
+  return `<div class="ob-head">
     <p class="ob-kicker">${esc(kicker)}</p>
-    <h1 class="ob-title" id="ob-step-title" tabindex="-1">${esc(title)}</h1>
+    <h2 class="ob-title" id="ob-step-title" tabindex="-1">${esc(title)}</h2>
     <p class="ob-lead" id="ob-step-lead">${esc(lead)}</p>
-  </header>`;
+  </div>`;
 }
 
 function errorHtml(text) {
@@ -1019,7 +1019,7 @@ function buildOverlay() {
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-labelledby', 'ob-step-title');
   root.setAttribute('aria-describedby', 'ob-step-lead');
-  root.innerHTML = `<header class="ob-top">
+  root.innerHTML = `<div class="ob-top">
       <div class="ob-brand"><span class="ob-mark" aria-hidden="true"></span><span>Kleen</span><span class="ob-brand-sub">Setup</span></div>
       <div class="ob-progress" id="ob-progress" role="progressbar" aria-label="Setup progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="Step 1 of 4">
         <div class="ob-bars" aria-hidden="true"><span class="ob-bar is-current"></span><span class="ob-bar"></span><span class="ob-bar"></span><span class="ob-bar"></span></div>
@@ -1031,7 +1031,7 @@ function buildOverlay() {
           <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></svg>
         </button>
       </div>
-    </header>
+    </div>
     <div class="ob-scroll" id="ob-scroll"><div class="ob-stage" id="ob-stage"></div></div>
     <footer class="ob-foot">
       <div class="ob-foot-in">
@@ -1110,10 +1110,10 @@ export function openOnboarding(options = {}) {
   document.body.classList.add('ob-open');
   ['topbar', 'shell'].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) { el.setAttribute('inert', ''); el.setAttribute('aria-hidden', 'true'); }
+    if (el) el.setAttribute('inert', '');
   });
   const skip = document.querySelector('body > .skip');
-  if (skip) { skip.setAttribute('inert', ''); skip.setAttribute('aria-hidden', 'true'); }
+  if (skip) skip.setAttribute('inert', '');
   globalKeyHandler = onGlobalKeyDown;
   document.addEventListener('keydown', globalKeyHandler, true);
   setStep(0, { initial: true });
@@ -1131,7 +1131,7 @@ function closeOverlay() {
   document.body.classList.remove('ob-open');
   ['topbar', 'shell'].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) { el.removeAttribute('inert'); el.removeAttribute('aria-hidden'); }
+    if (el) el.removeAttribute('inert');
   });
   const skip = document.querySelector('body > .skip');
   if (skip) { skip.removeAttribute('inert'); skip.removeAttribute('aria-hidden'); }

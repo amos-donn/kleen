@@ -161,7 +161,7 @@ html[data-theme="light"] .ob-panel { border: 1px solid var(--line); }
   width: 100%;
   min-height: 46px;
   padding: 0 14px;
-  border: 0;
+  border: 1px solid var(--edge);
   border-radius: 9px;
   background: var(--surface-2);
   color: var(--text);
@@ -176,7 +176,7 @@ html[data-theme="light"] .ob-panel { border: 1px solid var(--line); }
 .ob-input.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .ob-input::placeholder { color: var(--text-3); }
 .ob-input:hover { background: var(--surface-3); }
-.ob-input:focus { background: var(--surface-2); outline: 2px solid var(--accent); outline-offset: 2px; }
+.ob-input:focus { background: var(--surface-2); border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
 .ob-select {
   -webkit-appearance: menulist;
   appearance: auto;

@@ -85,8 +85,8 @@ function clearError() {
   if (!errEl) return;
   errEl.textContent = '';
   errEl.hidden = true;
-  if (emailInput) emailInput.removeAttribute('aria-invalid');
-  if (passInput) passInput.removeAttribute('aria-invalid');
+  if (emailInput) { emailInput.removeAttribute('aria-invalid'); if (emailInput.getAttribute('aria-describedby') === 'signin-err') emailInput.removeAttribute('aria-describedby'); }
+  if (passInput) { passInput.removeAttribute('aria-invalid'); if (passInput.getAttribute('aria-describedby') === 'signin-err') passInput.removeAttribute('aria-describedby'); }
 }
 function showError(text, focusEl) {
   if (errEl) {
@@ -95,6 +95,7 @@ function showError(text, focusEl) {
   }
   if (focusEl) {
     focusEl.setAttribute('aria-invalid', 'true');
+    if (errEl) focusEl.setAttribute('aria-describedby', 'signin-err');
     focusEl.focus();
   }
 }

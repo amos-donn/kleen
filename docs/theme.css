@@ -30,6 +30,7 @@ html[data-theme="light"] {
   --field: #FFFFFF;
   --line: #E1E1D9;
   --line-strong: #C6C6BC;
+  --edge: #80847E;
   --text: #0B0C0D;
   --text-2: #474C51;
   --text-3: #53585D;
@@ -55,7 +56,7 @@ html[data-theme="light"] .panel { border: 1px solid var(--line); }
 html[data-theme="light"] .card { border: 1px solid var(--line); }
 
 /* Bright green stays for fills and marks; text and focus use the darker green token. */
-html[data-theme="light"] .btn-primary { background: #3AE374; color: #04140A; }
+html[data-theme="light"] .btn-primary { background: #3AE374; color: #04140A; box-shadow: inset 0 0 0 1px #0E7337; }
 @media (hover: hover) { html[data-theme="light"] .btn-primary:hover { background: #5AF08F; color: #04140A; } }
 html[data-theme="light"] .btn-primary:active,
 html[data-theme="light"] .btn-primary.is-pressed,
@@ -68,7 +69,7 @@ html[data-theme="light"] .sq { background: #3AE374; }
 html[data-theme="light"] .ledger-bar .paid,
 html[data-theme="light"] .ledger-legend i { background: #3AE374; }
 html[data-theme="light"] .wr-seg-fill { background: #3AE374; }
-html[data-theme="light"] .wr-btn-primary { background: #3AE374; color: #04140A; }
+html[data-theme="light"] .wr-btn-primary { background: #3AE374; color: #04140A; box-shadow: inset 0 0 0 1px #0E7337; }
 @media (hover: hover) { html[data-theme="light"] .wr-deck a.wr-btn-primary:hover, html[data-theme="light"] .wr-btn-primary:hover { background: #5AF08F; color: #04140A; } }
 html[data-theme="light"] .wr-btn-primary:active, html[data-theme="light"] .wr-btn-primary.is-pressed { background: #2CC963; color: #04140A; }
 
@@ -80,7 +81,7 @@ html[data-theme="light"] .app-mock,
 html[data-theme="light"] .chat-hero { border-color: var(--line-strong); box-shadow: 0 10px 26px rgba(11, 12, 13, .10); }
 html[data-theme="light"] .chat-msg.is-bot .chat-bubble { background: var(--surface-2); }
 html[data-theme="light"] .chat-msg.is-user .chat-bubble { background: var(--surface-3); }
-html[data-theme="light"] .input:hover { border-color: #9A9F96; }
+html[data-theme="light"] .input:hover { border-color: #666A63; }
 html[data-theme="light"] .panel:focus-within { border-color: var(--line); }
 html[data-theme="light"] .reveal-text .rw { color: var(--text-3); }
 html[data-theme="light"] .code { color: #1F2328; }
@@ -99,7 +100,7 @@ html[data-theme="light"] .ledger-legend i.is-mid { background: var(--surface-4);
 html[data-theme="light"] .ledger-legend i.is-off { background: var(--line-strong); }
 
 /* app header + controls in light */
-html[data-theme="light"] .search-input { background: var(--surface); border: 1px solid var(--line); }
+html[data-theme="light"] .search-input { background: var(--surface); border: 1px solid var(--edge); }
 html[data-theme="light"] .account-menu,
 html[data-theme="light"] .search-panel,
 html[data-theme="light"] .combo-list { box-shadow: 0 12px 28px rgba(11, 12, 13, .12); }
@@ -118,7 +119,7 @@ html[data-theme="light"] body.wr-open { background: var(--bg); }
 html[data-theme="light"] .wr-deck {
   background: var(--bg); color: #0B0C0D;
   --wr-bg: #F5F5F1; --wr-surface: #FFFFFF; --wr-surface-2: #EDEDE7; --wr-surface-3: #E2E2DB;
-  --wr-line: #E1E1D9; --wr-line-strong: #C6C6BC; --wr-text: #0B0C0D; --wr-2: #474C51; --wr-3: #666B70;
+  --wr-line: #E1E1D9; --wr-line-strong: #C6C6BC; --wr-edge: #80847E; --wr-text: #0B0C0D; --wr-2: #474C51; --wr-3: #666B70;
   --wr-green: #0E7337; --wr-green-hover: #0C6A33; --wr-green-pressed: #0A5528; --wr-mint: #0E7337;
   --wr-ink: #FFFFFF; --wr-tint: #E3F6EA; --wr-danger: #C0261F; --wr-danger-bg: #FDECEA;
 }

@@ -1,4 +1,4 @@
-<a class="skip" href="#main">Skip to chat</a>
+<a class="skip" href="#main">Skip to content</a>
 <p class="sr-only" id="live" role="status" aria-live="polite"></p>
 
 <div class="app" id="app">
@@ -9,7 +9,7 @@
     <header class="topbar" id="chat-topbar">
       <button type="button" class="icon-btn top-menu" id="nav-open" data-act="nav-open" aria-label="Expand sidebar" aria-controls="sidebar" aria-expanded="false"><span class="ico" data-ico="menu"></span></button>
       <a class="top-brand" href="./" aria-label="Kleen Chat home"><span class="mark" aria-hidden="true"></span><span class="top-brand-word">Kleen</span><span class="brand-chip">Chat</span></a>
-      <div class="crumbs" id="crumbs"></div>
+      <nav class="crumbs" id="crumbs" aria-label="Current location"></nav>
       <div class="top-right">
         <button type="button" class="icon-btn top-new" data-act="new-chat" aria-label="New chat"><span class="ico" data-ico="edit"></span></button>
         <button type="button" class="theme-toggle chat-theme" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme" aria-pressed="false">
@@ -24,6 +24,7 @@
     </header>
 
     <main class="content" id="main" tabindex="-1">
+      <h1 class="sr-only">Kleen Chat</h1>
       <section class="chat-view is-new" id="chat-view" aria-label="Chat">
         <div class="chat-scroll" id="chat-scroll">
           <div class="chat-center" id="chat-center">
@@ -37,7 +38,8 @@
             <div class="composer" id="composer">
               <div class="chips" id="chips" hidden></div>
               <label class="sr-only" for="input">Message Kleen Chat</label>
-              <textarea id="input" class="composer-input" rows="1" placeholder="Ask anything, or type @ for context" autocomplete="off" spellcheck="false" enterkeyhint="send" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="mention-pop"></textarea>
+              <textarea id="input" class="composer-input" rows="1" placeholder="Ask anything, or type @ for context" autocomplete="off" spellcheck="false" enterkeyhint="send" aria-controls="mention-pop" aria-describedby="composer-help"></textarea>
+              <p class="sr-only" id="composer-help">Type at sign for context and slash for skills. Press Enter to send. Press Shift and Enter for a new line.</p>
               <div class="listen-bar" id="listen-bar" hidden>
                 <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
                 <span class="listen-txt">Voice input preview</span>
@@ -65,19 +67,20 @@
       </section>
 
       <section class="panel-view" id="panel-view" tabindex="-1" aria-label="Workspace panel" hidden></section>
-    </main>
-  </div>
-</div>
-
-<input type="file" id="file-input" multiple hidden>
-
 <div id="pop-layer">
   <div class="pop pop-plus" id="plus-pop" role="dialog" aria-label="Add to message" hidden></div>
-  <div class="pop pop-mention" id="mention-pop" role="listbox" aria-label="Mentions and commands" hidden></div>
+  <div class="pop pop-mention" id="mention-pop" role="listbox" aria-label="Mentions and commands" tabindex="0" hidden></div>
   <div class="pop pop-model" id="model-pop" role="dialog" aria-label="Choose a model" hidden></div>
   <div class="pop pop-effort" id="effort-pop" role="dialog" aria-label="Reasoning effort" hidden></div>
   <div class="pop pop-search" id="search-pop" role="dialog" aria-label="Search results" hidden></div>
   <div class="pop pop-account" id="account-pop" role="dialog" aria-label="Account and plan" hidden></div>
   <div class="pop pop-carbon" id="carbon-pop" role="dialog" aria-label="Carbon cost details" hidden></div>
   <div class="pop pop-source" id="source-pop" role="dialog" aria-label="Source details" hidden></div>
+    </main>
+  </div>
+</div>
+
+<input type="file" id="file-input" multiple hidden>
+
+
 </div>

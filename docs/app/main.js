@@ -1541,8 +1541,6 @@ function setDrawer(open) {
   [topbar, shellMain].forEach((el) => {
     if (!el) return;
     el.inert = state.drawerOpen;
-    if (state.drawerOpen) el.setAttribute('aria-hidden', 'true');
-    else el.removeAttribute('aria-hidden');
   });
   const btn = document.getElementById('menu-btn');
   if (btn) {
@@ -1709,14 +1707,11 @@ function renderSearchPanel() {
   if (!html) html = '<div class="search-empty">No pages or saved results match.</div>';
   panel.innerHTML = html;
   panel.hidden = false;
-  input.setAttribute('aria-expanded', 'true');
 }
 
 function closeSearchPanel() {
   const panel = document.getElementById('search-panel');
   if (panel) { panel.hidden = true; panel.innerHTML = ''; }
-  const input = document.getElementById('global-search');
-  if (input) input.setAttribute('aria-expanded', 'false');
 }
 function closeSearch() {
   const input = document.getElementById('global-search');

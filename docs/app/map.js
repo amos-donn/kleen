@@ -462,7 +462,56 @@ export function applyView(ui) {
   const toScr = (lat, lon) => toScreen(g, lat, lon);
   vp._toScreen = toScr;
 
-  vp.querySelectorAll('#map-overlay [data-map-lat]').forEach((el) => {
+  const mapPins = [...vp.querySelectorAll('#map-overlay .map-pin')];
+  const placedBoxes = [];
+  const vw = vp.clientWidth, vh = vp.clientHeight;
+  // Keep pin hit targets (44px square incl. the expanded pseudo-element) clear of
+  // each other and inside the viewport. Near-neighbour pins get a small offset so
+  // pointer and touch targets meet the 24px minimum without changing pin size.
+  const pinOffsets = [];
+  for (let ring = 0; ring <= 10; ring++) {
+    const ringItems = [];
+    for (let ix = -ring; ix <= ring; ix++) for (let iy = -ring; iy <= ring; iy++) {
+      if (Math.max(Math.abs(ix), Math.abs(iy)) !== ring) continue;
+      ringItems.push([ix * 14, iy * 19]);
+    }
+    ringItems.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+    pinOffsets.push(...ringItems);
+  }
+  mapPins.forEach((el) => {
+    const base = toScr(Number(el.dataset.mapLat), Number(el.dataset.mapLon));
+    const w = 26, h = 35;
+    let chosen = null;
+    for (const [dx, dy] of pinOffsets) {
+      const x = base.x + dx, y = base.y + dy;
+      const box = { l: x - w / 2, r: x + w / 2, t: y - h, b: y };
+      if (box.l < 1 || box.r > vw - 1 || box.t < 1 || box.b > vh - 1) continue;
+      if (placedBoxes.some((b) => !(box.r + 2 <= b.l || box.l - 2 >= b.r || box.b + 2 <= b.t || box.t - 2 >= b.b))) continue;
+      chosen = { x, y, box };
+      break;
+    }
+    if (!chosen) {
+      // Fine grid fallback: nearest free slot that keeps the full pin in view.
+      let best = null;
+      for (let y = h + 1; y <= vh - 1; y += 4) {
+        for (let x = w / 2 + 1; x <= vw - w / 2 - 1; x += 4) {
+          const box = { l: x - w / 2, r: x + w / 2, t: y - h, b: y };
+          if (placedBoxes.some((b) => !(box.r + 2 <= b.l || box.l - 2 >= b.r || box.b + 2 <= b.t || box.t - 2 >= b.b))) continue;
+          const d = Math.hypot(x - base.x, y - base.y);
+          if (!best || d < best.d) best = { x, y, box, d };
+        }
+      }
+      if (best) chosen = best;
+    }
+    if (!chosen) {
+      const x = clamp(base.x, w / 2 + 1, Math.max(w / 2 + 1, vw - w / 2 - 1));
+      const y = clamp(base.y, h + 1, Math.max(h + 1, vh - 1));
+      chosen = { x, y, box: { l: x - w / 2, r: x + w / 2, t: y - h, b: y } };
+    }
+    placedBoxes.push(chosen.box);
+    el.style.transform = `translate(${chosen.x.toFixed(1)}px, ${chosen.y.toFixed(1)}px) translate(-50%, -100%)`;
+  });
+  vp.querySelectorAll('#map-overlay .map-you, #map-overlay .map-me').forEach((el) => {
     const p = toScr(Number(el.dataset.mapLat), Number(el.dataset.mapLon));
     el.style.transform = el.classList.contains('map-you')
       ? `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -50%)`

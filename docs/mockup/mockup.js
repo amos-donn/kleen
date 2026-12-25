@@ -29,15 +29,22 @@ function initReveal() {
   const el = $('reveal-text');
   if (!el) return;
   const sentence = el.textContent.replace(/\s+/g, ' ').trim();
-  el.setAttribute('aria-label', sentence);
+  el.removeAttribute('aria-label');
   el.textContent = '';
+  const sr = document.createElement('span');
+  sr.className = 'sr-only';
+  sr.textContent = sentence;
+  el.append(sr);
+  const visual = document.createElement('span');
+  visual.setAttribute('aria-hidden', 'true');
+  el.append(visual);
   const words = [];
   for (const word of sentence.split(' ')) {
     const span = document.createElement('span');
     span.className = 'rw';
     span.textContent = word;
     span.setAttribute('aria-hidden', 'true');
-    el.append(span, document.createTextNode(' '));
+    visual.append(span, document.createTextNode(' '));
     words.push(span);
   }
   let tick = false;

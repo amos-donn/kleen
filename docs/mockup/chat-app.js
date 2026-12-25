@@ -778,11 +778,11 @@ function md(src) {
       i += 2;
       const rows = [];
       while (i < lines.length && /^\|/.test(lines[i].trim())) { rows.push(cells(lines[i])); i++; }
-      out.push('<div class="tbl-wrap" tabindex="0" role="region" aria-label="Table"><table><thead><tr>' + head.map((c) => `<th>${mdInline(c)}</th>`).join('') + '</tr></thead><tbody>' + rows.map((r) => '<tr>' + r.map((c) => `<td>${mdInline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>');
+      out.push('<div class="tbl-wrap" tabindex="0" role="group" aria-label="Reply table"><table><caption class="sr-only">Table in reply</caption><thead><tr>' + head.map((c) => `<th scope="col">${mdInline(c)}</th>`).join('') + '</tr></thead><tbody>' + rows.map((r) => '<tr>' + r.map((c) => `<td>${mdInline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>');
       continue;
     }
     if (/^\|/.test(line.trim())) { out.push(`<p>${mdInline(line.trim())}</p>`); i++; continue; }
-    if (/^###\s+/.test(line)) { out.push(`<h4>${mdInline(line.replace(/^###\s+/, ''))}</h4>`); i++; continue; }
+    if (/^###\s+/.test(line)) { out.push(`<h2>${mdInline(line.replace(/^###\s+/, ''))}</h2>`); i++; continue; }
     if (/^-\s+/.test(line)) {
       const items = [];
       while (i < lines.length && /^-\s+/.test(lines[i])) { items.push(`<li>${mdInline(lines[i].replace(/^-\s+/, ''))}</li>`); i++; }
@@ -798,7 +798,7 @@ function md(src) {
 function mdStream(src) {
   let html = md(src);
   if (!html) return '';
-  const re = /<\/(p|li|h4|td|th)>/g;
+  const re = /<\/(p|li|h2|td|th)>/g;
   let m, last = null;
   while ((m = re.exec(html))) last = m;
   if (!last) return html + '<span class="caret" aria-hidden="true"></span>';
@@ -914,7 +914,7 @@ function renderSidebar() {
       <button type="button" class="btn btn-primary new-chat" id="new-chat" data-act="new-chat" aria-label="New chat" data-tip="New chat">${ico('plus')}<span class="new-chat-label">New chat</span></button>
       <div class="side-search">
         <span class="search-ico" aria-hidden="true">${ico('search')}</span>
-        <input id="side-search" type="text" placeholder="Search" aria-label="Search chats, projects, skills and apps" data-tip="Search" autocomplete="off" spellcheck="false" value="${esc(state.search)}" aria-expanded="${state.pop && state.pop.name === 'search' ? 'true' : 'false'}" aria-controls="search-pop">
+        <input id="side-search" type="text" placeholder="Search" aria-label="Search chats, projects, skills and apps" data-tip="Search" autocomplete="off" spellcheck="false" value="${esc(state.search)}" aria-controls="search-pop">
       </div>
       <nav aria-label="Chats">
         ${pinnedHtml}
@@ -972,7 +972,7 @@ const STARTERS = [
 ];
 function renderGreeting() {
   greetingEl.innerHTML = `<div class="greet-top"><span class="mark" aria-hidden="true"></span><span>Kleen Chat</span></div>
-    <h1>What are we working on?</h1>
+    <h2>What are we working on?</h2>
     <p class="greet-sub">Preview build: replies are scripted, connectors and files are simulated, and history stays in this browser. Bring in sample context with <kbd>@</kbd> and run a skill with <kbd>/</kbd>.</p>`;
   startersEl.innerHTML = STARTERS.map((s, i) => `<button type="button" class="starter" data-act="starter" data-idx="${i}">${ico(s.icon)}<span>${esc(s.label)}</span></button>`).join('');
   startersEl.hidden = false;
@@ -1239,7 +1239,7 @@ function panelHeader(eyebrow, title, lede, actions = '') {
   return `<div class="panel-head">
     <div class="panel-head-txt">
       <p class="eyebrow"><span class="mark" aria-hidden="true"></span>${eyebrow}</p>
-      <h1>${title}</h1>
+      <h2>${title}</h2>
       <p class="panel-lede">${lede}</p>
     </div>
     ${actions ? `<div class="panel-actions">${actions}</div>` : ''}
@@ -1338,6 +1338,24 @@ function closeDrawer(focus = false) {
   if (focus) navOpenBtn.focus();
   applyRailUi();
 }
+function drawerFocusables() {
+  return [...sidebarEl.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])')].filter((el) => {
+    if (el.closest('[hidden]')) return false;
+    const cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0;
+  });
+}
+function focusDrawerStart() {
+  if (!state.drawerOpen) return;
+  const active = document.activeElement;
+  if (active && active !== document.body && active !== sidebarEl && sidebarEl.contains(active)) return;
+  const items = drawerFocusables();
+  if (items.length) items[0].focus();
+  else {
+    sidebarEl.setAttribute('tabindex', '-1');
+    sidebarEl.focus({ preventScroll: true });
+  }
+}
 function openDrawer() {
   if (window.innerWidth >= 980) return;
   state.drawerOpen = true;
@@ -1345,8 +1363,8 @@ function openDrawer() {
   backdropEl.hidden = false;
   $('main-wrap').inert = true;
   applyRailUi();
-  const toggle = $('side-toggle');
-  if (toggle) toggle.focus();
+  focusDrawerStart();
+  requestAnimationFrame(focusDrawerStart);
 }
 function openChat(id) {
   const c = chatById(id);
@@ -1482,9 +1500,9 @@ function openModelPop() {
 
 /* ============================================================ effort popover */
 function renderEffortPop() {
-  $('effort-pop').innerHTML = `<p class="pop-label">Reasoning effort</p>${EFFORTS.map((e) => `<button type="button" class="effort-opt" role="option" data-act="effort" data-effort="${e.id}" data-from-pop="1" aria-selected="${state.composer.effort === e.id}">
+  $('effort-pop').innerHTML = `<p class="pop-label" id="effort-pop-label">Reasoning effort</p><div role="listbox" aria-labelledby="effort-pop-label">${EFFORTS.map((e) => `<button type="button" class="effort-opt" role="option" data-act="effort" data-effort="${e.id}" data-from-pop="1" aria-selected="${state.composer.effort === e.id}">
       <span class="eo-txt"><span class="eo-name">${e.id}</span><span class="eo-desc">${e.desc}</span></span>${ico('check', 'mo-check')}
-    </button>`).join('')}`;
+    </button>`).join('')}</div>`;
 }
 function setEffort(effort) {
   if (!EFFORT_ORDER.includes(effort)) return;
@@ -1596,6 +1614,7 @@ function renderPick() {
     </button>`).join('')}`).join('') : `<p class="pick-empty">No matches. Keep typing, or press Esc to close.</p>`;
   panel.innerHTML = body + (groups.length ? `<div class="pick-foot"><span><span class="mono">↑↓</span> move</span><span><span class="mono">Enter</span> add</span><span><span class="mono">Esc</span> close</span></div>` : '');
   panel.setAttribute('aria-label', pick.trigger === '/' ? 'Skills and commands' : 'Mentions');
+  panel.setAttribute('aria-activedescendant', pick.items.length ? 'pick-' + pick.active : '');
 }
 function openPick(pick) {
   hidePop(false);
@@ -1604,9 +1623,8 @@ function openPick(pick) {
   renderPick();
   panel.hidden = false;
   placePop(panel, composerEl, 'top');
-  inputEl.setAttribute('aria-expanded', 'true');
   inputEl.setAttribute('aria-controls', 'mention-pop');
-  inputEl.setAttribute('aria-activedescendant', pick.items.length ? 'pick-' + pick.active : '');
+  if (pick.items.length) announce('Suggestions: ' + pick.items.length + '. ' + pick.items[0].label + '. Use arrow keys to move, Enter to add, Escape to close.');
   const activeEl = panel.querySelector('.pick-row.is-active');
   if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
 }
@@ -1614,8 +1632,6 @@ function closePick() {
   state.pick = null;
   const panel = $('mention-pop');
   if (panel) panel.hidden = true;
-  inputEl.setAttribute('aria-expanded', 'false');
-  inputEl.removeAttribute('aria-activedescendant');
 }
 function refreshPick(items) {
   const pick = state.pick;
@@ -1625,7 +1641,8 @@ function refreshPick(items) {
   renderPick();
   const panel = $('mention-pop');
   placePop(panel, composerEl, 'top');
-  inputEl.setAttribute('aria-activedescendant', items.length ? 'pick-0' : '');
+  if (items.length) announce(items.length + ' suggestions. ' + items[0].label + '. Use arrow keys to move, Enter to add, Escape to close.');
+  else announce('No suggestions.');
 }
 function setPickActive(idx) {
   const pick = state.pick;
@@ -1638,7 +1655,9 @@ function setPickActive(idx) {
     r.setAttribute('aria-selected', String(on));
     if (on) r.scrollIntoView({ block: 'nearest' });
   });
-  inputEl.setAttribute('aria-activedescendant', 'pick-' + pick.active);
+  panel.setAttribute('aria-activedescendant', 'pick-' + pick.active);
+  const active = pick.items[pick.active];
+  if (active) announce((pick.active + 1) + ' of ' + pick.items.length + ': ' + active.label + '. ' + active.sub);
 }
 function detectTrigger() {
   if (state.mentionOff) return null;
@@ -1731,13 +1750,14 @@ function onSearchInput(val) {
   renderSearchPop();
   if (!state.pop || state.pop.name !== 'search') showPop('search', input, 'bottom');
   else placePop(panel, input, 'bottom');
-  panel.setAttribute('aria-activedescendant', '');
 }
 function moveSearchActive(dir) {
   const res = state.searchResults;
   if (!res.length) return;
   state.searchActive = (state.searchActive + dir + res.length) % res.length;
   renderSearchPop();
+  const r = state.searchResults[state.searchActive];
+  if (r) announce((state.searchActive + 1) + ' of ' + state.searchResults.length + ': ' + r.name + '. ' + (r.sub || ''));
   const el = $('search-pop').querySelector('.search-row.is-active');
   if (el) el.scrollIntoView({ block: 'nearest' });
 }
@@ -2198,10 +2218,11 @@ function startProjectChat(pid) {
 /* ============================================================ drawer */
 function trapDrawer(e) {
   if (e.key !== 'Tab' || !state.drawerOpen) return;
-  const items = [...sidebarEl.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])')].filter((el) => el.offsetParent !== null);
+  const items = drawerFocusables();
   if (!items.length) return;
   const first = items[0], last = items[items.length - 1];
-  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  if (!sidebarEl.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 function closeDrawerAndMaybeFocus() { closeDrawer(false); navOpenBtn.focus(); }
@@ -2458,6 +2479,12 @@ document.addEventListener('input', (e) => {
     updateComposerControls();
     syncPickFromInput();
     return;
+  }
+  if (t.id === 'mention-pop' && state.pick) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setPickActive(state.pick.active + 1); return; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); setPickActive(state.pick.active - 1); return; }
+    if (e.key === 'Enter') { e.preventDefault(); if (state.pick.items.length) acceptPick(state.pick.active); return; }
+    if (e.key === 'Tab') { closePick(); return; }
   }
   if (t.id === 'side-search') { onSearchInput(t.value); return; }
   if (t.id === 'model-search') { filterModels(t.value); return; }

@@ -590,7 +590,10 @@ if (contactForm) {
   ];
   const clearFieldError = (item) => {
     if (item.err) { item.err.textContent = ''; item.err.hidden = true; }
-    if (item.input) item.input.removeAttribute('aria-invalid');
+    if (item.input) {
+      item.input.removeAttribute('aria-invalid');
+      if (item.err && item.input.getAttribute('aria-describedby') === item.err.id) item.input.removeAttribute('aria-describedby');
+    }
   };
   const clearErrors = () => fields.forEach(clearFieldError);
   const showError = (key, text) => {
@@ -601,6 +604,7 @@ if (contactForm) {
     if (item.err) { item.err.textContent = text; item.err.hidden = false; }
     if (item.input) {
       item.input.setAttribute('aria-invalid', 'true');
+      if (item.err && item.err.id) item.input.setAttribute('aria-describedby', item.err.id);
       item.input.focus();
     }
   };

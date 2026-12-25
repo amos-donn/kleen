@@ -337,6 +337,7 @@ function initChat(rootEl) {
     row.innerHTML = '<div class="chat-bubble chat-typing" aria-label="Kleen Chat is replying"><i></i><i></i><i></i></div>';
     thread.append(row);
     thread.scrollTop = thread.scrollHeight;
+    announce('Kleen Chat is replying.');
     window.setTimeout(() => finishReply(row, text), 420);
   });
 

@@ -12,6 +12,7 @@
   --surface-3: #202428;
   --line: #1C2024;
   --line-strong: #2B3036;
+  --edge: #646A71;
   --text: #E8EAED;
   --text-2: #9BA1A8;
   --text-3: #9198A1;
@@ -109,7 +110,7 @@ button, input, select { font: inherit; color: inherit; }
 .btn-primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 @media (hover: hover) { .btn-primary:hover { background: var(--accent-hover); color: var(--accent-ink); } }
 .btn-primary:active, .btn-primary.is-pressed { background: var(--accent-pressed); color: var(--accent-ink); transform: translateY(1px); }
-.btn-secondary { background: var(--surface-2); color: var(--text); }
+.btn-secondary { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge); }
 @media (hover: hover) { .btn-secondary:hover { background: var(--surface-3); color: var(--text); } }
 .btn-secondary:active, .btn-secondary.is-pressed { background: var(--accent-tint); color: var(--accent); transform: translateY(1px); }
 .btn-quiet { background: transparent; color: var(--text-2); padding: 0 8px; }
@@ -139,7 +140,7 @@ button, input, select { font: inherit; color: inherit; }
 @media (hover: hover) { .seg button:hover { color: var(--text); } }
 .seg button:active { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
 .seg button.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
-.seg button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent); font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent); }
 .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (pointer: coarse) { .seg button { min-height: 44px; } }
 
@@ -163,7 +164,7 @@ button, input, select { font: inherit; color: inherit; }
 label { display: block; }
 .field-label { display: block; font-size: 12px; line-height: 16px; color: var(--text-2); margin-bottom: 4px; }
 .input, select.input {
-  width: 100%; min-height: 36px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 6px;
+  width: 100%; min-height: 36px; background: var(--surface); border: 1px solid var(--edge); border-radius: 6px;
   padding: 0 10px; font-size: 13px; color: var(--text); outline: none; -webkit-appearance: none; appearance: none;
 }
 .input::placeholder { color: var(--text-3); }
@@ -196,17 +197,17 @@ select.input { padding-right: 30px; background-image: url("data:image/svg+xml,%3
 .combo-field { position: relative; min-width: 0; }
 .combo-control { position: relative; display: flex; align-items: center; }
 .combo-input {
-  width: 100%; min-height: 36px; background: var(--surface-2); border: 0; border-radius: 6px;
+  width: 100%; min-height: 36px; background: var(--surface-2); border: 1px solid var(--edge); border-radius: 6px;
   padding: 0 32px 0 10px; font: inherit; font-size: 13px; color: var(--text); outline: none;
   -webkit-appearance: none; appearance: none;
 }
 .combo-input::placeholder { color: var(--text-3); }
-.combo-input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.combo-input:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
 .combo-chev { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-2); pointer-events: none; display: inline-flex; }
 .combo-chev svg { width: 16px; height: 16px; }
 .combo-list {
   position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; max-height: 260px; overflow-y: auto;
-  overscroll-behavior: contain; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 6px;
+  overscroll-behavior: contain; background: var(--surface-2); border: 1px solid var(--edge); border-radius: 6px;
   padding: 4px;
 }
 .combo-list[hidden] { display: none; }
@@ -453,8 +454,8 @@ table.table .range { display: block; font-family: var(--mono); font-variant-nume
 @media (max-width: 639.98px) { .hide-sm { display: none; } .card-sm .c-pair { align-items: baseline; } .card-sm .c-pair > span:first-child { flex: none; } .card-sm .c-pair .v { text-align: right; overflow-wrap: anywhere; } }
 @media (hover: hover) { .rg-table tr.route-row:hover { background: var(--surface-2); } }
 .rg-table tr.route-row:active, .rg-table tr.route-row.is-pressed { background: var(--surface-3); }
-.rg-table tr.route-row[aria-pressed="true"] { background: var(--accent-tint); }
-.rg-table tr.route-row[aria-pressed="true"] .model-name { color: var(--accent); }
+.rg-table tr.route-row.is-selected { background: var(--accent-tint); }
+.rg-table tr.route-row.is-selected .model-name { color: var(--accent); }
 .rg-table tr.route-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .sortbtn { appearance: none; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; padding: 2px 4px; margin: -2px -4px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
 .sortbtn svg { width: 12px; height: 12px; }
@@ -524,6 +525,7 @@ details > summary:focus-visible { outline: 2px solid var(--accent); outline-offs
 .map-overlay { position: absolute; inset: 0; pointer-events: none; }
 .map-pin, .map-me { position: absolute; left: 0; top: 0; display: block; padding: 0; margin: 0; border: 0; outline: 0; background: transparent; cursor: pointer; pointer-events: auto; line-height: 0; border-radius: 4px; -webkit-tap-highlight-color: transparent; }
 .map-pin::before, .map-me::before { content: ""; position: absolute; inset: -9px; }
+.map-viewport .map-pin, .map-viewport .map-me { width: 26px; height: 35px; }
 .map-pin:focus-visible, .map-me:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pin-ico { display: block; overflow: visible; transform-origin: 50% 100%; transition: transform 90ms ease; }
 .pin-ico path { fill: var(--text); }
@@ -626,10 +628,10 @@ details > summary:focus-visible { outline: 2px solid var(--accent); outline-offs
 @media (min-width: 640px) { .topbar-in { padding-left: 24px; padding-right: 24px; } }
 .ws-name { color: var(--text-2); font-size: 12px; line-height: 16px; padding-left: 10px; border-left: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
 .top-search { position: relative; margin-left: auto; flex: 1 1 200px; max-width: 300px; min-width: 0; }
-.search-input { width: 100%; min-height: 34px; background: var(--surface); border: 0; border-radius: 6px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--text); outline: none; -webkit-appearance: none; appearance: none; }
+.search-input { width: 100%; min-height: 34px; background: var(--surface); border: 1px solid var(--edge); border-radius: 6px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--text); outline: none; -webkit-appearance: none; appearance: none; }
 .search-input::placeholder { color: var(--text-3); }
 .search-input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
-.search-panel { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 70; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 6px; padding: 4px; max-height: 360px; overflow-y: auto; }
+.search-panel { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 70; background: var(--surface-2); border: 1px solid var(--edge); border-radius: 6px; padding: 4px; max-height: 360px; overflow-y: auto; }
 .search-panel[hidden] { display: none; }
 .search-group-label { font-size: 11px; line-height: 14px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); padding: 6px 8px 2px; font-weight: 500; }
 .search-item { appearance: none; display: flex; flex-direction: column; gap: 1px; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 4px; padding: 7px 8px; cursor: pointer; color: var(--text); -webkit-tap-highlight-color: transparent; }
@@ -645,7 +647,7 @@ details > summary:focus-visible { outline: 2px solid var(--accent); outline-offs
 @media (hover: hover) { .avatar-btn:hover { background: var(--surface-3); } }
 .avatar-btn:active, .avatar-btn.is-pressed { background: var(--accent); color: var(--accent-ink); transform: translateY(1px); }
 .avatar-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.account-menu { position: absolute; right: 12px; top: 46px; z-index: 70; width: 280px; max-width: calc(100vw - 24px); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 6px; padding: 10px; }
+.account-menu { position: absolute; right: 12px; top: 46px; z-index: 70; width: 280px; max-width: calc(100vw - 24px); background: var(--surface-2); border: 1px solid var(--edge); border-radius: 6px; padding: 10px; }
 .account-menu[hidden] { display: none; }
 .menu-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .menu-email { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
@@ -654,7 +656,7 @@ details > summary:focus-visible { outline: 2px solid var(--accent); outline-offs
 .menu-plan { appearance: none; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 1px; min-height: 40px; padding: 5px 8px; border: 0; border-radius: 5px; background: var(--surface); color: var(--text-2); font-size: 12px; line-height: 16px; font-weight: 500; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
 .menu-plan-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .menu-plan-price { font-size: 11px; line-height: 14px; font-weight: 400; color: var(--text-3); }
-.menu-plan.is-on { background: var(--accent-tint); color: var(--accent); font-weight: 600; }
+.menu-plan.is-on { background: var(--accent-tint); color: var(--accent); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent); }
 .menu-plan.is-on .menu-plan-price { color: var(--accent); }
 .menu-plan-on { font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; }
 @media (hover: hover) { .menu-plan:hover { background: var(--surface-3); color: var(--text); } .menu-plan.is-on:hover { background: var(--accent-tint); color: var(--accent); } }
@@ -912,3 +914,5 @@ html[data-theme="light"] .side-tip { background: var(--surface); box-shadow: 0 8
 .int-form label { display: block; min-width: 0; }
 .int-form .input { width: 100%; }
 @media (max-width: 640px) { .int-form { grid-template-columns: 1fr; } }
+
+.topbar-nav { display: flex; align-items: center; min-width: 0; }

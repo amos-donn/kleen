@@ -16,9 +16,10 @@
   --field: #0B0D0F;
   --line: #1C2024;
   --line-strong: #2B3036;
+  --edge: #646A71;
   --text: #E8EAED;
   --text-2: #9BA1A8;
-  --text-3: #6A7078;
+  --text-3: #9198A1;
   --accent: #3AE374;
   --accent-hover: #5AF08F;
   --accent-pressed: #2CC963;
@@ -94,7 +95,7 @@ kbd {
 .btn-primary { background: var(--accent); color: var(--accent-ink); font-weight: 640; }
 @media (hover: hover) { .btn-primary:hover { background: var(--accent-hover); color: var(--accent-ink); } }
 .btn-primary:active { background: var(--accent-pressed); color: var(--accent-ink); transform: translateY(1px); }
-.btn-secondary { background: var(--surface-2); color: var(--text); }
+.btn-secondary { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge); }
 @media (hover: hover) { .btn-secondary:hover { background: var(--surface-3); color: var(--text); } }
 .btn-secondary:active { background: var(--surface-4); color: var(--text); transform: translateY(1px); }
 .btn-quiet { background: transparent; color: var(--text-2); }
@@ -134,7 +135,7 @@ kbd {
 }
 @media (hover: hover) { .seg button:hover { color: var(--text); } }
 .seg button:active { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
-.seg button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent); font-weight: 640; }
+.seg button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent); font-weight: 640; box-shadow: inset 0 0 0 1px var(--accent); }
 
 .spinner {
   width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--line-strong);
@@ -206,13 +207,13 @@ kbd {
 .side-search .search-ico { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-3); pointer-events: none; display: inline-flex; }
 .side-search .search-ico .ico { width: 16px; height: 16px; }
 .side-search input {
-  width: 100%; height: 36px; background: var(--surface); border: 1px solid transparent; border-radius: 9px;
+  width: 100%; height: 36px; background: var(--surface); border: 1px solid var(--edge); border-radius: 9px;
   padding: 0 10px 0 31px; font-size: 13px; color: var(--text); outline: none; appearance: none;
   transition: background-color 120ms linear, border-color 120ms linear;
 }
 .side-search input::placeholder { color: var(--text-3); }
 @media (hover: hover) { .side-search input:hover { background: var(--surface-2); } }
-.side-search input:focus { background: var(--surface-2); border-color: var(--line-strong); outline: 2px solid var(--accent); outline-offset: 1px; }
+.side-search input:focus { background: var(--surface-2); border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .side-group { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .side-label {
@@ -280,7 +281,7 @@ html[data-theme="light"] .rail-tip { background: var(--surface); box-shadow: 0 8
 .pop {
   position: fixed; z-index: 90; left: 0; top: 0; width: 340px; max-width: calc(100vw - 16px);
   max-height: min(480px, calc(100dvh - 24px)); overflow-y: auto; overscroll-behavior: contain;
-  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 14px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--edge); border-radius: 14px; padding: 6px;
   box-shadow: 0 18px 40px rgba(0, 0, 0, .45); animation: drop-in 140ms var(--ease);
   scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
 }
@@ -331,7 +332,7 @@ html[data-theme="light"] .rail-tip { background: var(--surface); box-shadow: 0 8
 .sub-row.more { min-height: 32px; font-size: 12px; color: var(--text-2); gap: 6px; }
 .sub-row.more .ico { width: 13px; height: 13px; }
 .menu-sep { height: 1px; background: var(--line); margin: 5px 4px; }
-.switch { width: 30px; height: 18px; border-radius: 999px; background: var(--surface-3); position: relative; flex: none; margin-left: auto; transition: background-color 120ms linear; }
+.switch { width: 30px; height: 18px; border-radius: 999px; background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--edge); position: relative; flex: none; margin-left: auto; transition: background-color 120ms linear; }
 .switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--text-2); transition: transform 160ms var(--ease), background-color 120ms linear; }
 .menu-row[aria-checked="true"] .switch { background: var(--accent); }
 .menu-row[aria-checked="true"] .switch::after { transform: translateX(12px); background: var(--accent-ink); }
@@ -361,11 +362,11 @@ html[data-theme="light"] .rail-tip { background: var(--surface); box-shadow: 0 8
 /* model picker: Kleen combo-list style, grouped options with notes */
 .model-search { padding: 8px 8px 6px; border-bottom: 1px solid var(--line); flex: none; }
 .model-search input {
-  width: 100%; height: 34px; background: var(--surface-2); border-radius: 8px; border: 1px solid transparent; padding: 0 10px;
+  width: 100%; height: 34px; background: var(--surface-2); border-radius: 8px; border: 1px solid var(--edge); padding: 0 10px;
   font-size: 13px; color: var(--text); outline: none; appearance: none;
 }
 .model-search input::placeholder { color: var(--text-3); }
-.model-search input:focus { border-color: var(--line-strong); outline: 2px solid var(--accent); outline-offset: 1px; }
+.model-search input:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
 .pop-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 6px 6px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 #model-foot { flex: none; }
 .model-group + .model-group { margin-top: 3px; padding-top: 3px; border-top: 1px solid var(--line); }
@@ -476,7 +477,7 @@ html[data-theme="light"] .rail-tip { background: var(--surface); box-shadow: 0 8
 .greet-top { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
 .greet-top .mark { width: 8px; height: 8px; }
 .greet-top span:last-child { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
-.greeting h1 { font-size: clamp(1.55rem, 1.25rem + 1.4vw, 2.1rem); line-height: 1.12; letter-spacing: -0.03em; font-weight: 640; color: var(--text); text-wrap: balance; }
+.greeting h2 { font-size: clamp(1.55rem, 1.25rem + 1.4vw, 2.1rem); line-height: 1.12; letter-spacing: -0.03em; font-weight: 640; color: var(--text); text-wrap: balance; }
 .greet-sub { margin-top: 12px; max-width: 52ch; font-size: 14px; line-height: 1.6; color: var(--text-2); text-wrap: pretty; }
 .greet-sub kbd { margin: 0 1px; }
 
@@ -551,8 +552,8 @@ button.tool-head:active { background: var(--surface-3); }
 /* message body markdown */
 .md { font-size: 14.5px; line-height: 1.68; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
 .md > * + * { margin-top: 11px; }
-.md h4 { font-size: 15px; line-height: 1.35; font-weight: 640; letter-spacing: -0.01em; color: var(--text); margin-top: 18px; }
-.md h4:first-child { margin-top: 0; }
+.md h2 { font-size: 15px; line-height: 1.35; font-weight: 640; letter-spacing: -0.01em; color: var(--text); margin-top: 18px; }
+.md h2:first-child { margin-top: 0; }
 .md p { color: var(--text); }
 .md strong { font-weight: 640; color: var(--text); }
 .md code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-2); color: var(--mint); padding: 2px 5px; border-radius: 5px; white-space: nowrap; }
@@ -576,7 +577,7 @@ button.tool-head:active { background: var(--surface-3); }
 
 /* sources */
 .sources { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
-.sources-label { font-family: var(--mono); font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: var(--text-3); margin-right: 2px; }
+.sources-label { font-family: var(--mono); font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: var(--text-2); margin-right: 2px; }
 .src-chip {
   display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border-radius: 999px; background: var(--surface);
   font-size: 12px; font-weight: 520; color: var(--text-2); max-width: 100%;
@@ -616,7 +617,7 @@ button.tool-head:active { background: var(--surface-3); }
 
 /* ============================================================ composer */
 .composer {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 8px 8px 8px 10px;
+  background: var(--surface); border: 1px solid var(--edge); border-radius: 16px; padding: 8px 8px 8px 10px;
   display: flex; flex-direction: column; gap: 4px; min-width: 0;
   transition: border-color 140ms linear;
 }
@@ -698,12 +699,12 @@ button.tool-head:active { background: var(--surface-3); }
 .panel-head-txt { min-width: 0; flex: 1 1 320px; }
 .eyebrow { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 10px; font-family: var(--mono); font-size: 10.5px; line-height: 1.4; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
 .eyebrow .mark { width: 7px; height: 7px; border-radius: 2px; }
-.panel-head h1 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2rem); line-height: 1.12; letter-spacing: -0.028em; font-weight: 640; }
+.panel-head h2 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2rem); line-height: 1.12; letter-spacing: -0.028em; font-weight: 640; }
 .panel-lede { margin-top: 8px; max-width: 62ch; font-size: 14px; line-height: 1.6; color: var(--text-2); text-wrap: pretty; }
 .panel-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 .newproj { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 14px; }
-.newproj input { flex: 1 1 200px; min-width: 0; height: 36px; background: var(--field); border: 1px solid var(--line-strong); border-radius: 9px; padding: 0 11px; font-size: 13.5px; color: var(--text); outline: none; }
+.newproj input { flex: 1 1 200px; min-width: 0; height: 36px; background: var(--field); border: 1px solid var(--edge); border-radius: 9px; padding: 0 11px; font-size: 13.5px; color: var(--text); outline: none; }
 .newproj input::placeholder { color: var(--text-3); }
 .newproj input:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
 
@@ -844,7 +845,7 @@ button.tool-head:active { background: var(--surface-3); }
   .composer-bar .plus-btn { margin-right: 0; }
   .top-brand-word { display: none; }
   .mock-pill { padding: 6px 6px; font-size: 9.5px; }
-  .greeting h1 { font-size: 1.5rem; }
+  .greeting h2 { font-size: 1.5rem; }
   .starter { font-size: 11.5px; padding: 0 10px; gap: 6px; }
   .composer-note { font-size: 11px; padding-left: 2px; padding-right: 2px; }
   .panel-actions { width: 100%; }
@@ -876,6 +877,8 @@ button.tool-head:active { background: var(--surface-3); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .wave i, .caret, .spinner { animation: none !important; }
+  .wave i { height: 9px; }
 }
 
 /* ============================================================ Kleen Chat app shell and light theme */
@@ -917,6 +920,7 @@ html { background: var(--bg); }
 @media (max-width: 520px) { .carbon-extra { display: none; } }
 
 /* light theme tokens for the chat app (theme.css also supplies these on html[data-theme="light"]) */
+html[data-theme="light"] { --mint: #0E7337; --edge: #80847E; }
 html[data-theme="light"] .nav-backdrop { background: rgba(11, 12, 13, .38); }
 html[data-theme="light"] .pop { box-shadow: 0 18px 40px rgba(11, 12, 13, .16); }
 html[data-theme="light"] .acc-carbon { color: var(--accent); }
@@ -947,7 +951,7 @@ html[data-theme="light"] .sidebar { background: var(--surface); }
   .topbar .top-new { width: 32px; height: 32px; }
   .composer-dock { padding-left: 8px; padding-right: 8px; }
   .chat-center { padding-left: 10px; padding-right: 10px; }
-  .greeting h1 { font-size: 1.45rem; line-height: 1.18; }
+  .greeting h2 { font-size: 1.45rem; line-height: 1.18; }
   .prompt.ts-mock { font-size: 12px; }
 }
 @media (max-width: 360px) {

@@ -107,7 +107,9 @@ export function viewWrapped(_state, account, year) {
   if (inYear.length === 0) {
     return `<div class="wr-deck wr-deck-empty" role="dialog" aria-modal="true" aria-label="Kleen Wrapped ${esc(y)}" tabindex="-1">
       <header class="wr-top">
-        <a class="wr-back" href="#/dashboard" aria-label="Back to Dashboard">${BACK_ICON}<span>Back</span></a>
+        <nav class="wr-back-nav" aria-label="Wrapped">
+          <a class="wr-back" href="#/dashboard" aria-label="Back to Dashboard">${BACK_ICON}<span>Back</span></a>
+        </nav>
       </header>
       <div class="wr-empty">
         <p class="wr-kicker">Kleen Wrapped</p>
@@ -513,8 +515,10 @@ export function viewWrapped(_state, account, year) {
 
   return `<div class="wr-deck" role="dialog" aria-modal="true" aria-label="${esc(deckLabel)}" tabindex="-1" data-wr-deck>
     <header class="wr-top">
-      <a class="wr-back" href="#/dashboard" aria-label="Back to Dashboard">${BACK_ICON}<span>Back</span></a>
-      <div class="wr-progress" role="group" aria-label="Story progress">${segments}</div>
+      <nav class="wr-back-nav" aria-label="Wrapped">
+        <a class="wr-back" href="#/dashboard" aria-label="Back to Dashboard">${BACK_ICON}<span>Back</span></a>
+      </nav>
+      <nav class="wr-progress" aria-label="Story progress">${segments}</nav>
       <button type="button" class="wr-toggle" data-wr-toggle aria-label="Pause autoplay" aria-pressed="false"><span class="wr-toggle-icon" aria-hidden="true">${PAUSE_ICON}</span><span class="wr-toggle-label">Pause</span></button>
     </header>
     <div class="wr-stage" data-wr-stage>
@@ -523,10 +527,10 @@ export function viewWrapped(_state, account, year) {
     <footer class="wr-footer">
       <span class="wr-count" data-wr-count>1 / ${slides.length}</span>
       <span class="wr-nav-hint">Tap or press arrow keys. Hold to pause.</span>
-      <div class="wr-nav">
+      <nav class="wr-nav" aria-label="Slide navigation">
         <button type="button" class="wr-icon-btn" data-wr-prev aria-label="Previous slide">${CHEV_UP}</button>
         <button type="button" class="wr-icon-btn" data-wr-next aria-label="Next slide">${CHEV_DOWN}</button>
-      </div>
+      </nav>
     </footer>
     <div class="wr-hold" data-wr-hold aria-hidden="true">Paused. Release to continue.</div>
     <p class="sr-only" role="status" aria-live="polite" data-wr-status></p>
