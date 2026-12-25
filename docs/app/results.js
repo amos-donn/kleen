@@ -18,6 +18,12 @@ const RICON = {
   chevronUp: RICON_SVG('<path d="m6 15 6-6 6 6"/>'),
 };
 
+function regionLineFor(result) {
+  const rm = result && result.region;
+  if (rm && rm.mode === 'selected') return rm.line || `Region: ${rm.name || rm.code}.`;
+  return 'No region selected. Kleen uses the default provider routing split.';
+}
+
 export function createResults(ctx) {
   const {
     state, getAccount, engine, mapUi, pill, tokenPill, confPill, estimatedPill, measuredPill, gradeOf,
@@ -332,7 +338,7 @@ function doExport(kind) {
   saveLastExport({ name, text, mime, at: new Date().toISOString() });
   state.exportStatus = `Saved ${name}.`;
   const store = loadInbox();
-  inboxAdd(store, { kind: 'export', title: `Export ready · ${name}`, text: `Saved ${name} to your downloads.` });
+  inboxAdd(store, { kind: 'export', title: `Export ready · ${name}`, text: `Saved ${name} to your downloads. ${regionLineFor(exp.result)}` });
   saveInbox(store);
   ctx.render({ keepFocus: true, focusSel: `[data-action="export"][data-kind="${kind}"]` });
 }
@@ -547,6 +553,7 @@ async function viewResults(seq) {
         rows,
         period: { from: range.from, to: range.to },
         context: {
+          region: state.location.country || null,
           accountCountry: state.location.country || null,
           area: areaRow ? areaRow.id : null,
           areaLabel: placeText() || (areaRow ? areaRow.site : (state.location.country ? `${state.location.country} (no area set)` : null)),
@@ -721,6 +728,11 @@ async function viewResults(seq) {
 
   const orNote = '';
 
+  const regionPanel = `<section class="panel" aria-label="Estimate region">
+    <div class="panel-head"><h2 class="section-title">Estimate region</h2><a class="btn btn-secondary btn-sm" href="#/regions">Open Regions</a></div>
+    <p class="hint" data-estimate-region>${esc(regionLineFor(result))}</p>
+  </section>`;
+
   const regionCallout = `<section class="panel" aria-label="By region">
     <div class="panel-head"><h2 class="section-title">By region</h2><a class="btn btn-primary btn-sm" href="#/regions">Open Regions</a></div>
     <p class="hint">See where this estimate came from: the same regions on a map, in a bar chart and in ranked rows, for CO2, water and energy. Every figure keeps its low-to-high range.</p>
@@ -775,6 +787,7 @@ async function viewResults(seq) {
     <section aria-label="Period">${periodBar('r-')}${orNote}</section>
     ${clampInfo.limited ? `<section class="panel lock-box" aria-label="Plan history limit"><p class="hint">Free keeps ${planRules(getAccount()).historyDays} days of history. Showing ${esc(range.from)} to ${esc(range.to)}. Longer periods are on Trial and above. <a href="${signinHref('Personal')}">Upgrade to Personal</a> <a href="#/billing">See plans</a></p></section>` : ''}
     ${saveHtml}
+    ${regionPanel}
     ${totalsHtml}
     ${resultNotesHtml}
     ${regionCallout}

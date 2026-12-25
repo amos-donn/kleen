@@ -104,6 +104,121 @@ function factorTags(factors) {
   return tags;
 }
 
+// ---- selected estimate region -------------------------------------------
+// One selected country uses one area-profile row. Never blend rows.
+// Areas in the country are ranked by own PUE/WUE, own grid figures, then
+// confidence; ties sort by area id. A preferred area (from Settings, Connect
+// or a location pin) wins when it belongs to the country.
+const DEFAULT_REGION_LINE = 'No region selected. Kleen uses the default provider routing split.';
+
+function defaultRegionMeta() {
+  return {
+    mode: 'default', code: null, name: 'Default', areaId: null, site: null, operator: null,
+    cloudRegion: null, profileType: 'default', ownProfile: null, fallback: null,
+    line: DEFAULT_REGION_LINE,
+  };
+}
+
+function ownFig(f) { return !!(f && typeof f === 'object' && !f.proxy); }
+function profileScore(r) {
+  const p = r.pue, w = r.wue;
+  const ownP = ownFig(p), ownW = ownFig(w);
+  const present = [p, w, r.gridCarbonIntensity, r.gridWaterIntensity].filter(Boolean).length;
+  const ownOther = (ownFig(r.gridCarbonIntensity) ? 1 : 0) + (ownFig(r.gridWaterIntensity) ? 1 : 0);
+  return [ownP && ownW ? 1 : 0, ownP || ownW ? 1 : 0, present, ownOther, CONF_RANK[r.confidence] || 0, ownP ? 1 : 0, ownW ? 1 : 0];
+}
+
+function pickProfileArea(allAreas, code, preferredId) {
+  const rows = (allAreas || []).filter((a) => a && a.kind !== 'anchor' && a.countryCode === code);
+  if (!rows.length) return null;
+  if (preferredId) {
+    const pref = rows.find((r) => r.id === preferredId);
+    if (pref) return pref;
+  }
+  return rows.slice().sort((a, b) => {
+    const sa = profileScore(a), sb = profileScore(b);
+    for (let i = 0; i < sa.length; i++) if (sa[i] !== sb[i]) return sb[i] - sa[i];
+    return String(a.id).localeCompare(String(b.id));
+  })[0];
+}
+
+function opKeyFor(area, ops) {
+  const op = String(area.operator || '');
+  return Object.keys(ops || {}).find((k) => op === k || op.startsWith(k + ' ')) || '';
+}
+
+function regionMetaForArea(area, modelEnergy) {
+  const p = area.pue, w = area.wue;
+  const note = String(area.notes || '');
+  const ops = (modelEnergy && modelEnergy.fallbacks && modelEnergy.fallbacks.operator) || {};
+  const opKey = opKeyFor(area, ops);
+  const opFb = opKey ? ops[opKey] : null;
+  const pProxy = p && p.proxy ? String(p.proxy) : '';
+  const wProxy = w && w.proxy ? String(w.proxy) : '';
+  let profileType = 'own';
+  let fallback = '';
+  let noOwn = false;
+  let missing = '';
+
+  if (/FY25 regional PUE\/WUE/i.test(note)) {
+    const wv = w ? Number(w.value) : NaN;
+    const reg = Math.abs(wv - 0.34) < 0.02 ? 'Americas' : Math.abs(wv - 0.25) < 0.02 ? 'APAC' : 'EMEA';
+    profileType = 'regional';
+    fallback = `Microsoft ${reg} regional average`;
+    noOwn = true;
+  } else {
+    const rm = note.match(/Regional FY25 average[^.]*?grouped with ([A-Za-z]+)/i);
+    if (rm) { profileType = 'regional'; fallback = `Microsoft ${rm[1]} regional average`; noOwn = true; }
+  }
+  if (profileType === 'own' && /fleet PUE\/WUE/i.test(note)) {
+    profileType = 'operator';
+    fallback = `${opKey || String(area.operator || '').split(' ')[0]} fleet average`;
+    noOwn = true;
+  }
+  if (profileType === 'own' && (pProxy || wProxy)) {
+    noOwn = true;
+    if (pProxy && wProxy && pProxy === wProxy) {
+      fallback = pProxy;
+      profileType = /average/i.test(pProxy) ? 'regional' : 'design';
+    } else {
+      fallback = `${String(area.operator || '').split(' ')[0]} design proxies`;
+      profileType = 'design';
+    }
+  }
+  if (profileType === 'own' && (!p || !w)) {
+    if (!p && !w) {
+      noOwn = true;
+      if (opFb && (opFb.pue || opFb.wue)) { profileType = 'operator'; fallback = `${opKey} fleet average`; }
+      else { profileType = 'industry'; fallback = 'industry fallback'; }
+    } else {
+      missing = !w ? 'WUE' : 'PUE';
+      if (opFb && (missing === 'WUE' ? opFb.wue : opFb.pue)) fallback = `${opKey} fleet average`;
+      else fallback = 'industry fallback';
+      profileType = 'partial';
+    }
+  }
+
+  const name = String(area.countryCode).toUpperCase() === 'HK' ? 'Hong Kong' : (area.country || area.countryCode || '');
+  let line;
+  if (profileType === 'own') line = `Region: ${name} (${area.site} profile).`;
+  else if (profileType === 'partial') line = `Region: ${name} (${area.site} profile; ${missing} from ${fallback}).`;
+  else line = `Region: ${name} (no own profile; used ${fallback}).`;
+
+  return {
+    mode: 'selected', code: area.countryCode || null, name, areaId: area.id,
+    site: area.site || null, operator: area.operator || null, cloudRegion: area.cloudRegion || null,
+    profileType, ownProfile: !noOwn, fallback: fallback || null, line,
+  };
+}
+
+async function regionMetaFor(code, preferredAreaId) {
+  const c = String(code || '').trim().toUpperCase();
+  if (!c) return defaultRegionMeta();
+  const engine = await loadEngine();
+  const picked = pickProfileArea(engine.listAreas(), c, preferredAreaId || null);
+  return picked ? regionMetaForArea(picked, rawData.modelEnergy) : defaultRegionMeta();
+}
+
 export async function estimate({ rows, period, context = {} }) {
   const engine = await loadEngine();
   const list = Array.isArray(rows) ? rows.filter((r) => (r.inputTokens || 0) + (r.outputTokens || 0) > 0) : [];
@@ -123,7 +238,10 @@ export async function estimate({ rows, period, context = {} }) {
     return u;
   });
 
-  const res = engine.estimate(usage, { includeTraining: true });
+  const regionCode = typeof context.region === 'string' ? context.region.trim().toUpperCase() : '';
+  const regionMeta = await regionMetaFor(regionCode, context.area || null);
+  const forceAreas = regionMeta.mode === 'selected' ? [regionMeta.areaId] : null;
+  const res = engine.estimate(usage, { includeTraining: true, ...(forceAreas ? { forceAreas } : {}) });
 
   // ---- measured inputs ----
   const keyRows = list.filter((r) => r.source === 'key');
@@ -380,7 +498,8 @@ export async function estimate({ rows, period, context = {} }) {
     centers,
     areaUnknown: !areaRow && !hasCoords,
     area: areaObj,
-    notes: res.notes || [],
+    region: regionMeta,
+    notes: (res.notes || []).filter((n) => !String(n).startsWith('Route forced for validation:')),
     sources: sourceIds,
     meta: {
       profileVersion: engine.meta && engine.meta.profile ? engine.meta.profile.version : null,
@@ -426,4 +545,8 @@ export async function getMeta() {
 export async function getArea(id) {
   const engine = await loadEngine();
   return engine.getArea(id);
+}
+
+export async function regionProfile(code, areaId) {
+  return regionMetaFor(code, areaId || null);
 }

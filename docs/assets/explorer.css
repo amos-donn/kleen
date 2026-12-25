@@ -9,6 +9,9 @@
   --rg-bar: #1B5B35;
   --rg-band: #A6FAC2;
   --rg-tick: #04140A;
+  --rg-ring: #A6FAC2;
+  --rg-pin: #A6FAC2;
+  --rg-pin-dot: #08090A;
   min-width: 0;
 }
 html[data-theme="light"] .rg-explorer {
@@ -21,6 +24,9 @@ html[data-theme="light"] .rg-explorer {
   --rg-bar: #D9F2E3;
   --rg-band: #0E7337;
   --rg-tick: #FFFFFF;
+  --rg-ring: #054A23;
+  --rg-pin: #054A23;
+  --rg-pin-dot: #FFFFFF;
 }
 .rg-page { min-width: 0; }
 .rg-head { margin-bottom: 10px; }
@@ -98,6 +104,8 @@ html[data-theme="light"] .rg-explorer {
   white-space: nowrap;
 }
 .rg-input {
+  appearance: textfield;
+  -moz-appearance: textfield;
   width: 84px;
   min-width: 0;
   height: 32px;
@@ -112,9 +120,72 @@ html[data-theme="light"] .rg-explorer {
   line-height: 16px;
   text-align: right;
 }
+.rg-input::-webkit-inner-spin-button,
+.rg-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .rg-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .rg-input[aria-invalid="true"] { outline: 2px solid var(--danger); outline-offset: 1px; }
 
+.rg-regionbar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 8px;
+  background: var(--surface-2);
+  border-radius: 6px;
+  min-width: 0;
+}
+.rg-region-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+.rg-opt-line { background: var(--surface); color: var(--text); }
+.rg-opt-line[hidden] { display: none; }
+.rg-geo-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.rg-priv {
+  margin: 0;
+  flex: 1 1 140px;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.rg-region-line {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.rg-pin-line, .rg-geo-line {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.rg-geo-line { color: var(--text-2); }
+.rg-pin-line:empty, .rg-geo-line:empty { display: none; }
+.rg-snap-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
 .rg-chart { position: relative; min-width: 0; }
 .rg-empty { padding: 14px 0; text-align: center; margin: 0; }
 
@@ -143,6 +214,7 @@ html[data-theme="light"] .rg-explorer {
 .rg-region.is-nodata path { fill: url(#rg-hatch); }
 .rg-region.is-nodata .rg-micro { fill: var(--surface-2); stroke: var(--rg-hatch); stroke-width: 1.4px; }
 .rg-region .rg-micro { stroke: var(--surface-2); stroke-width: 1px; }
+.rg-hit { fill: none; stroke: none; pointer-events: all; }
 @media (hover: hover) {
   .rg-region:hover path { stroke: var(--text); stroke-width: 1.8px; }
   .rg-region:hover .rg-micro { stroke: var(--text); stroke-width: 1.4px; }
@@ -150,8 +222,27 @@ html[data-theme="light"] .rg-explorer {
 .rg-region:focus-visible { outline: none; }
 .rg-region:focus-visible path { stroke: var(--text); stroke-width: 2.6px; }
 .rg-region:focus-visible .rg-micro { stroke: var(--text); stroke-width: 2px; }
-.rg-region.is-sel path { stroke: var(--text); stroke-width: 2.2px; }
-.rg-region.is-sel .rg-micro { stroke: var(--text); stroke-width: 1.6px; }
+.rg-ring-layer { pointer-events: none; }
+.rg-est-ring {
+  fill: none;
+  stroke: var(--rg-ring);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.rg-est-ring-dot {
+  fill: none;
+  stroke: var(--rg-ring);
+  stroke-width: 2.4px;
+}
+.rg-pin { pointer-events: none; }
+.rg-pin-stem { stroke: var(--rg-pin); stroke-width: 1.5px; }
+.rg-pin-ring { fill: var(--surface); fill-opacity: .94; stroke: var(--rg-pin); stroke-width: 2px; }
+.rg-pin-dot { fill: var(--rg-pin-dot); }
+.rg-map.is-pinmode, .rg-map.is-pinmode .rg-region { cursor: crosshair; }
+@media (hover: hover) {
+  .rg-map.is-pinmode .rg-region:hover path { stroke: var(--surface-2); stroke-width: .6px; }
+  .rg-map.is-pinmode .rg-region:hover .rg-micro { stroke: var(--surface-2); stroke-width: 1px; }
+}
 
 .rg-detail {
   position: absolute;
@@ -359,16 +450,20 @@ html[data-theme="light"] .rg-explorer {
 
 @media (max-width: 520px) {
   .rg-vol { margin-left: 0; flex: 1 1 100%; }
-  .rg-input { width: 74px; }
+  .rg-input { width: 82px; }
   .rg-opt { padding: 6px 9px; }
+  .rg-detail { position: static; margin-top: 8px; max-width: none; width: 100%; box-sizing: border-box; }
 }
 @media (max-width: 380px) {
   .rg-bar-controls { gap: 6px 8px; padding: 6px; }
+  .rg-regionbar { padding: 6px; gap: 5px; }
+  .rg-region-actions { gap: 4px 6px; }
+  .rg-geo-wrap { flex-basis: 100%; }
   .rg-bar-row { grid-template-columns: minmax(0, 88px) minmax(0, 1fr) auto; gap: 6px; padding: 4px 2px; }
   .rg-bar-val { font-size: 11px; }
   .rg-rank th, .rg-rank td { padding: 6px 4px; }
   .rg-rank td.num { font-size: 12px; }
-  .rg-input { width: 68px; }
+  .rg-input { width: 80px; }
   .rg-vol { gap: 4px 6px; }
   .rg-detail { left: 6px; bottom: 6px; max-width: calc(100% - 12px); padding: 6px 8px; }
 }

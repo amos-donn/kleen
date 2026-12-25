@@ -20,6 +20,23 @@ export function saveLastExport(file) {
   return safeSet('local', LAST_EXPORT_KEY, JSON.stringify({ ...file, at: file.at || new Date().toISOString() }));
 }
 
+function exportRegion(result) {
+  const r = result && result.region;
+  if (r && r.mode === 'selected') {
+    return {
+      mode: 'selected', code: r.code || null, name: r.name || null, areaId: r.areaId || null,
+      site: r.site || null, operator: r.operator || null, cloudRegion: r.cloudRegion || null,
+      profileType: r.profileType || null, ownProfile: r.ownProfile === true, fallback: r.fallback || null,
+      line: r.line || null,
+    };
+  }
+  return {
+    mode: 'default', code: null, name: 'Default', areaId: null, site: null, operator: null,
+    cloudRegion: null, profileType: 'default', ownProfile: null, fallback: null,
+    line: 'No region selected. Kleen uses the default provider routing split.',
+  };
+}
+
 function csvField(v) {
   const s = v == null ? '' : String(v);
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -52,6 +69,7 @@ export function buildExportJson(ctx) {
   const providers = uniq(byModel.map((m) => m.provider));
   const sources = exportSources(r);
   const area = r.area && r.area.label ? { area: r.area.label } : null;
+  const region = exportRegion(r);
   const rawTotals = r.totals || {};
   const totalsOut = {
     ...rawTotals,
@@ -74,6 +92,7 @@ export function buildExportJson(ctx) {
     confidenceBasis: 'factor-based estimate',
     period: { from: range.from || null, to: range.to || null, daysCovered: ctx.daysCovered == null ? null : ctx.daysCovered },
     location: area,
+    region,
     providerMode: (r.meta && r.meta.providerMode) || 'selected',
     providers,
     models: byModel,
@@ -121,7 +140,12 @@ export function buildExportCsv(ctx) {
     'energy_unit', 'energy_low_kwh', 'energy_mid_kwh', 'energy_high_kwh',
     'water_unit', 'water_low_l', 'water_mid_l', 'water_high_l',
     'co2_unit', 'co2_low_g', 'co2_mid_g', 'co2_high_g',
+    'estimate_region_code', 'estimate_region_name', 'estimate_region_site', 'estimate_region_profile_type', 'estimate_region_profile_line',
   ];
+  const region = exportRegion(r);
+  const regionCols = region.mode === 'selected'
+    ? [region.code, region.name, region.site || '', region.profileType || '', region.line || '']
+    : ['default', 'Default', 'provider routing split', 'default', region.line];
   const lines = [header.join(',')];
   for (const g of (r.grid || [])) {
     const share = Number(g.share) || 0;
@@ -135,6 +159,7 @@ export function buildExportCsv(ctx) {
       'kWh', Number((g.energy.low).toPrecision(8)), Number((g.energy.mid).toPrecision(8)), Number((g.energy.high).toPrecision(8)),
       'L', Number((g.water.low).toPrecision(8)), Number((g.water.mid).toPrecision(8)), Number((g.water.high).toPrecision(8)),
       'g', Number((g.co2.low).toPrecision(8)), Number((g.co2.mid).toPrecision(8)), Number((g.co2.high).toPrecision(8)),
+      ...regionCols,
     ];
     lines.push(row.map(csvField).join(','));
   }

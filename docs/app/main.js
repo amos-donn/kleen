@@ -103,6 +103,7 @@ function loadResults() {
 const loadExplorer = () => import('./explorer.js').then((m) => m.createExplorer({
   state, getAccount: () => account, engine, rangeMathText, periodRange, buildRows,
   visibleResults, loadSaved, clampHistoryRange,
+  setRegion: (code, areaId) => setEstimateRegion(code, areaId),
 }));
 
 let onboardingModPromise = null;
@@ -750,6 +751,28 @@ function saveKeys() { return saveLS(LS.keys, state.keys); }
 function saveUsage() { return saveLS(LS.usage, state.usage); }
 function saveManual() { return saveLS(LS.manual, state.manual); }
 function saveLocation() { return saveLS(LS.location, state.location); }
+
+// The selected estimate region lives in the existing location setting:
+// state.location.country (country code) and state.location.area (optional
+// profile row). An empty country means no region chosen: default routing.
+// Regions actions store only the chosen region, never raw coordinates.
+function setEstimateRegion(code, areaId) {
+  const c = String(code || '').trim().toUpperCase();
+  const ok = c && state.areas.some((a) => a.kind !== 'anchor' && a.countryCode === c) ? c : '';
+  const ar = ok && areaId ? state.areas.find((a) => a.id === areaId && a.countryCode === ok && a.kind !== 'anchor') : null;
+  state.location = { country: ok, area: ar ? ar.id : '', lat: null, lon: null, source: '', place: '' };
+  state.locResolved = null;
+  state.locProvider = null;
+  state.geoMsg = '';
+  saveLocation();
+  return ok;
+}
+
+function regionCopyLine(result) {
+  const rm = result && result.region;
+  if (rm && rm.mode === 'selected') return rm.line || `Region: ${rm.name || rm.code}.`;
+  return 'No region selected; default provider routing split.';
+}
 function saveDash() { return saveLS(LS.dash, state.dash); }
 function saveTeam() { return saveLS(LS.team, state.team); }
 function saveIntegrations() { return saveLS(LS.integrations, state.integrations); }
@@ -2035,7 +2058,7 @@ document.addEventListener('click', async (e) => {
         if (inboxAdd(store, {
           kind: 'saved',
           title: `Result saved for ${rng.from} to ${rng.to}`,
-          text: `${info.updated ? 'Updated' : 'Saved'} one result for ${rng.from} to ${rng.to} in this browser.`,
+          text: `${info.updated ? 'Updated' : 'Saved'} one result for ${rng.from} to ${rng.to} in this browser. ${regionCopyLine(currentResult)}`,
           action: { label: 'Open Dashboard', href: '#/dashboard' },
         })) dirty = true;
         if (info.maxed && info.limit) {
@@ -2606,7 +2629,7 @@ document.addEventListener('click', async (e) => {
         saveLastExport({ name, text, mime, at: new Date().toISOString() });
         state.savedNote = `Saved ${name}. Pick Delete to remove the result, or Cancel to keep it.`;
         const store = loadInbox();
-        inboxAdd(store, { kind: 'export', title: `Export ready · ${name}`, text: `Saved ${name} to your downloads.` });
+        inboxAdd(store, { kind: 'export', title: `Export ready · ${name}`, text: `Saved ${name} to your downloads. ${regionCopyLine(rec.result)}` });
         saveInbox(store);
       }
       render({ keepFocus: true });

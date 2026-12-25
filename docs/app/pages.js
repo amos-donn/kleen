@@ -273,6 +273,8 @@ export function viewDashboard(state, account) {
   </section>`;
 
   const savedRows = inRange.map((r) => {
+    const rm = r.result && r.result.region;
+    const regionSub = rm && rm.mode === 'selected' ? ` · Region ${esc(rm.name || rm.code)}` : '';
     const e = fmtRange(r.energy, 'energy');
     const w = fmtRange(r.water, 'water');
     const c = fmtRange(r.co2, 'co2');
@@ -292,7 +294,7 @@ export function viewDashboard(state, account) {
     </tr>` : '';
     return `<tr>
       <td class="num">${esc(r.day || String(r.savedAt).slice(0, 10))}</td>
-      <td><span class="model-name">${esc(models)}</span><span class="sub">Period ${esc(r.range.from)} to ${esc(r.range.to)}</span></td>
+      <td><span class="model-name">${esc(models)}</span><span class="sub">Period ${esc(r.range.from)} to ${esc(r.range.to)}${regionSub}</span></td>
       <td class="r num">${fmtTokens((r.tokens && r.tokens.total) || 0)}</td>
       <td class="r num">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></td>
       <td class="r num">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></td>
@@ -911,7 +913,8 @@ export function viewSettings(state, account) {
       </select></label>`;
     }
   }
-  const regionNow = loc.place || (loc.area && (state.areas || []).find((a) => a.id === loc.area)?.site) || loc.country || 'Not set';
+  const regionCountryName = loc.country ? (countryList.find(([code]) => code === loc.country)?.[1] || loc.country) : '';
+  const regionNow = loc.place || (loc.area && (state.areas || []).find((a) => a.id === loc.area)?.site) || regionCountryName || 'Not set';
   const canExportAll = rules.exports;
   const exportsGrace = exportGraceActive(account);
   const exportNote = canExportAll
@@ -945,7 +948,7 @@ export function viewSettings(state, account) {
     </section>
     <section class="panel" aria-label="Default region">
       <div class="panel-head"><h2 class="section-title">Default region</h2><span class="pill pill-measured">${esc(regionNow)}</span></div>
-      <p class="hint">Used by the calculator to choose the nearest region on the map. You can also change it from the calculator.</p>
+      <p class="hint">Sets the estimate region for Results and the Regions explorer. Clear the country to use the default provider routing split. You can also pick a region on the Regions map.</p>
       <div class="location-grid mt12">
         <label><span class="field-label">Country</span><select class="input" id="set-country" data-setting="region-country"${editor ? '' : ' disabled'}>${countryOpts}</select></label>
         ${areaField}

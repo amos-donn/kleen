@@ -462,3 +462,32 @@ Harness: Chromium against the local built docs in the preview proxy, fresh conte
 - Live, same build after deploy: four checks pass with the same results; `/mockups/` and every unchanged public page stay byte-identical on the remote tree.
 - Screenshots: `perf/shots13/` has 36 base shots (Map, Bar, Ranked x CO2, Water, Energy x dark, light at 1440x900 and 360x800) plus 5 hover/tap/focus extras and `meta.json`. Horizontal overflow was 0 px at 320, 360, 390, 768 and 1440 in both themes.
 - Limits: regions are countries, not cloud-region polygons; US states roll up into the United States. Saved results have no source rows, so volume changes scale their ranges linearly by total-token ratio; current estimates re-run the engine on token-scaled rows. Touch and keyboard checks used Chromium emulation, not a physical phone or screen reader.
+
+## Pass 14: Selected estimate region
+
+Pass 14 adds the region choice to the existing location setting, the explorer and the Results/export path. It adds no network request, no map tile, no geolocation service and no new source row. Country geometry `regions-geo.json` stays at 138,630 B and the source count stays at 78.
+
+### Weight and requests
+
+Decoded bytes are file sizes on disk in the final build. Compression is `gzip -9` on the same files. Values are before (pass 13) and after (pass 14).
+
+| File | Pass 13 raw | Pass 14 raw | Raw change | Pass 13 gzip -9 | Pass 14 gzip -9 | Gzip change |
+|---|---:|---:|---:|---:|---:|---:|
+| App shell `app.*.js` | 109,027 B | 109,569 B | +542 B | 32,577 B | 32,746 B | +169 B |
+| Engine chunk `engine.*.js` | 24,907 B | 27,854 B | +2,947 B | 8,902 B | 10,040 B | +1,138 B |
+| Results chunk `results.*.js` | 34,598 B | 35,103 B | +505 B | 10,687 B | 10,828 B | +141 B |
+| Explorer `explorer.*.js` (lazy) | 21,371 B | 30,356 B | +8,985 B | 7,376 B | 10,094 B | +2,718 B |
+| Explorer CSS `explorer.css` (lazy) | 10,055 B | 12,467 B | +2,412 B | 2,381 B | 2,799 B | +418 B |
+| Geometry `regions-geo.json` (lazy, Map) | 138,630 B | 138,630 B | 0 | — | — | 0 |
+| **Changed code total** | — | — | **+15,391 B** | — | — | **+4,584 B** |
+
+- The app shell grew 542 B raw (169 B gzip -9) for the region callback, Inbox copy and Results/export wiring. The engine chunk grew 2,947 B raw for the deterministic country profile selector and `result.region` metadata. The explorer chunk grew 8,985 B raw for map selection, keyboard listbox, pin mode, geolocation handling, region bar and re-estimation.
+- On `/` the resource list is unchanged: app, theme, initial chunks, page CSS, fonts and `area-profile.json`. There is still zero explorer JS, explorer CSS or `regions-geo.json` on `/`. The Regions route loads the explorer chunk and CSS on demand; the map still loads the geometry only for Map view. The engine chunk is already loaded by the estimate path on Results and Regions.
+- No new request types: the location button calls only `navigator.geolocation.getCurrentPosition` in the browser; no coordinate is put in a URL, sent to a host, or saved to storage. Regions actions save only the country code in `kleen.location.v1` (and clear the old coordinate fields).
+
+### Checks, shots and limits
+
+- Local, final build: `check-product.mjs` 8/8; `check-sources.mjs` OK (78 sources, 648 API payloads, 2 export payloads); `check-ledger.mjs` 41/41; `check-crawl.mjs` 0 issues (91 URLs checked, 89 crawled, 0 outside references with the location button).
+- Live, same build after deploy: four checks pass with the same results; `/mockups/` and every unnamed public page stay byte-identical on the remote tree.
+- Screenshots: `perf/shots14/` has 24 shots and `meta.json`: default map and selected Germany map in dark and light; map and detail-panel crop; selected Bar and Ranked; pin near Germany and far pin; keyboard focus on Brazil while Germany stays selected; Switzerland fallback; location failure line; Results with Switzerland in dark and light; phone widths 360 dark/light, 390 dark/light, 320 dark/light, and 768 light. Horizontal overflow was 0 px at 1440, 768, 390, 360 and 320 in both themes. Volume inputs show full 7-digit values with no number spinner.
+- Limits: country profile choice is one deterministic row per country, not a blend; ties sort by area id. Arrow keys move the active country and detail and Enter/Space selects. A pin snaps to the nearest covered engine site, so a tap near a border can snap to a neighbouring country; the far rule is 1,500 km. The pin marker is module memory only. Keyboard, touch and geolocation checks used Chromium emulation; no physical phone or screen reader pass.

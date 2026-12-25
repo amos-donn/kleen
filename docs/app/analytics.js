@@ -30,7 +30,8 @@ function scaleRange(a, k) {
 function fingerprint(result, range) {
   const t = result.totals;
   const models = [...new Set((result.byModel || []).map((m) => m.model))].sort().join(',');
-  return [range.from, range.to, models, t.tokens.in, t.tokens.out,
+  const region = result.region && result.region.mode === 'selected' ? `${result.region.code}:${result.region.areaId}` : 'default';
+  return [range.from, range.to, models, region, t.tokens.in, t.tokens.out,
     t.energy.mid.toFixed(6), t.water.total.mid.toFixed(6), t.co2.mid.toFixed(6)].join('|');
 }
 
@@ -51,6 +52,7 @@ export function makeSaved(result, range, rowCount, daysCovered = null) {
     energy: { ...t.energy },
     water: { ...t.water.total },
     co2: { ...t.co2 },
+    region: result.region || null,
     sources: Array.isArray(result.sources) ? [...result.sources] : [],
     result,
   };
