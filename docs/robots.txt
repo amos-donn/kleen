@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://amos-donn.github.io/kleen/sitemap.xml

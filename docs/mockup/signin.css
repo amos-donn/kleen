@@ -5,7 +5,7 @@ body.signin-body { min-height: 100dvh; overflow-x: clip; background: var(--bg); 
 .signin-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--bar-h, 68px));
   background: var(--bg);
 }
 
