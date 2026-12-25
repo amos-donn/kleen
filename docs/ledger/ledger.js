@@ -1,9 +1,8 @@
-// Public carbon ledger at /ledger/. One normalized data set: entries, payments
-// and paid-off totals all reconcile to the same kilograms. Local checkout
-// receipts add a payment row and a matching credit-purchase entry row.
+// Public carbon ledger at /ledger/. One static data set: entries, payments and
+// totals all reconcile to the same kilograms. Local checkout receipts stay in
+// this browser and are not part of the public ledger.
 import DATA from './ledger-data.js';
-import { loadReceipts } from '../app/receipts.js';
-import { CONFIDENCE_LABEL, REFERENCE_PENDING } from '../src/constants.js';
+import { CONFIDENCE_LABEL } from '../src/constants.js';
 
 const $ = (id) => document.getElementById(id);
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -13,16 +12,28 @@ const num = (n) => (typeof n === 'number' && Number.isFinite(n) ? n : 0);
 const fmtInt = (n) => Math.round(num(n)).toLocaleString('en-US');
 const fmtDec = (n, d) => num(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtUsd = (n) => '$' + num(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmtKg = (kg) => (kg >= 1000 ? fmtDec(kg / 1000, 2) + ' t' : fmtDec(kg, 2) + ' kg');
 const fmtKgExact = (kg) => fmtDec(kg, 4) + ' kg';
+const fmtTExact = (kg) => fmtDec(kg / 1000, 7) + ' t';
+const TOL = 0.0001;
 const fmtDate = (iso) => {
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
+  if (Number.isNaN(d.getTime())) return 'Date missing';
   return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 };
 const sum = (list, fn) => r4(list.reduce((a, x) => a + num(fn(x)), 0));
+const plural = (n, one, many) => `${fmtInt(n)} ${n === 1 ? one : (many || one + 's')}`;
+const isMissing = (s) => /^Missing:/i.test(String(s || ''));
 
-const STATUS = { paid: 'Paid in full', partial: 'Partial', pending: 'Pending', unpaid: 'Unpaid', processing: 'Processing', failed: 'Failed' };
+const ENTRY_STATUS = { paid: 'Paid off', partial: 'Partial', pending: 'Pending', unpaid: 'Unpaid' };
+const ENTRY_COUNTS = { paid: 'Paid off', partial: 'Partial', pending: 'Pending', unpaid: 'Unpaid' };
+const PAY_STATUS = { paid: 'Retired', processing: 'Processing', failed: 'Failed' };
+const PAY_COUNTS = { paid: 'Paid off', processing: 'Pending', failed: 'Not counted' };
+const BUCKETS = [
+  ['paid', 'Paid off'],
+  ['partial', 'Partial'],
+  ['pending', 'Pending'],
+  ['unpaid', 'Unpaid'],
+];
 const statusClass = (s) => {
   if (s === 'paid') return 'is-paid';
   if (s === 'partial') return 'is-partial';
@@ -32,93 +43,70 @@ const statusClass = (s) => {
 };
 
 /* ---------- static ledger data ---------- */
-const staticEntries = (Array.isArray(DATA.entries) ? DATA.entries : []).map((e) => {
-  const co2Kg = typeof e.co2Kg === 'number' ? e.co2Kg : (e.co2G && e.co2G.mid ? e.co2G.mid / 1000 : 0);
-  const paidKg = r4(e.paidKg || 0);
-  const pendingKg = r4(e.pendingKg || 0);
-  const unretiredKg = typeof e.unretiredKg === 'number' ? e.unretiredKg : r4(Math.max(0, co2Kg - paidKg - pendingKg));
-  let status = 'unpaid';
-  if (paidKg > 0) status = unretiredKg <= 0.0001 && pendingKg <= 0.0001 ? 'paid' : 'partial';
-  else if (pendingKg > 0) status = 'pending';
-  return { ...e, co2Kg, paidKg, pendingKg, unretiredKg, status, counted: paidKg > 0, confidence: e.confidence || CONFIDENCE_LABEL };
-});
-
 const staticPayments = (Array.isArray(DATA.payments) ? DATA.payments : []).map((p) => {
+  const covers = (Array.isArray(p.covers) ? p.covers : []).map((c) => ({ id: String(c.id), kg: r4(c.kg) }));
+  const coversKg = r4(covers.reduce((a, c) => a + c.kg, 0));
   const nominalKg = r4(p.kg || 0);
-  const coversKg = r4((p.covers || []).reduce((a, c) => a + num(c.kg), 0));
   const paidOffKg = p.status === 'paid' ? r4(p.paidOffKg != null ? p.paidOffKg : (coversKg || nominalKg)) : 0;
   const pendingKg = p.status === 'processing' ? r4(p.pendingKg != null ? p.pendingKg : (coversKg || nominalKg)) : 0;
+  const missing = (field) => {
+    if (p.status === 'failed') return `Missing: ${field} (payment failed)`;
+    if (p.status === 'processing') return `Missing: ${field} (payment still processing)`;
+    return `Missing: ${field}`;
+  };
+  const receiptId = p.receiptId ? String(p.receiptId) : null;
   return {
     ...p,
+    covers,
+    receiptId,
     kg: nominalKg,
-    co2Kg: p.status === 'failed' ? nominalKg : r4(paidOffKg + pendingKg),
+    orderKg: nominalKg,
+    coveredKg: r4(paidOffKg + pendingKg),
+    co2Kg: r4(paidOffKg + pendingKg),
     paidOffKg,
     pendingKg,
     counted: p.status === 'paid',
-    referenceId: p.referenceId || REFERENCE_PENDING,
-    projectName: p.projectName || REFERENCE_PENDING,
-    registryName: p.registryName || REFERENCE_PENDING,
-    retirementDate: p.retirementDate || REFERENCE_PENDING,
+    referenceId: p.referenceId || receiptId || missing('receipt ID'),
+    projectName: p.projectName || missing('project name'),
+    registryName: p.registryName || missing('registry name'),
+    retirementDate: p.retirementDate || missing('retirement date'),
+    entryIds: covers.map((c) => c.id),
   };
 });
 const staticPayById = Object.fromEntries(staticPayments.map((p) => [p.id, p]));
 
-/* ---------- local checkout receipts ---------- */
-function localPayments() {
-  let list = [];
-  try { list = loadReceipts(); } catch (e) { list = []; }
-  return (Array.isArray(list) ? list : [])
-    .filter((r) => r && r.kind === 'credit' && Number(r.tonnes) > 0)
-    .map((r) => {
-      const kg = r4(Number(r.tonnes) * 1000);
-      return {
-        id: String(r.id),
-        ts: r.ts,
-        portfolio: r.portfolio,
-        portfolioName: r.portfolioName || r.portfolio || 'Carbon',
-        pricePerTonne: r.pricePerTonne,
-        kg,
-        tonnes: Number(r.tonnes),
-        co2Kg: kg,
-        paidOffKg: kg,
-        pendingKg: 0,
-        amountUsd: num(r.amountUsd),
-        status: 'paid',
-        counted: true,
-        local: true,
-        receiptId: r.id,
-        referenceId: r.referenceId || REFERENCE_PENDING,
-        projectName: r.projectName || REFERENCE_PENDING,
-        registryName: r.registryName || REFERENCE_PENDING,
-        retirementDate: r.retirementDate || REFERENCE_PENDING,
-      };
-    });
+const staticEntriesRaw = (Array.isArray(DATA.entries) ? DATA.entries : []).map((e) => {
+  const co2Kg = r4(typeof e.co2Kg === 'number' ? e.co2Kg : (e.co2G && e.co2G.mid ? e.co2G.mid / 1000 : 0));
+  const paidKg = r4(e.paidKg || 0);
+  const pendingKg = r4(e.pendingKg || 0);
+  const unretiredKg = typeof e.unretiredKg === 'number' ? r4(e.unretiredKg) : r4(Math.max(0, co2Kg - paidKg - pendingKg));
+  let status = 'unpaid';
+  if (paidKg > 0) status = unretiredKg <= TOL && pendingKg <= TOL ? 'paid' : 'partial';
+  else if (pendingKg > 0) status = 'pending';
+  return { ...e, co2Kg, paidKg, pendingKg, unretiredKg, status, counted: paidKg > 0, confidence: e.confidence || CONFIDENCE_LABEL };
+});
+const coverPaymentIds = new Map();
+for (const p of staticPayments) {
+  for (const c of p.covers) {
+    if (!coverPaymentIds.has(c.id)) coverPaymentIds.set(c.id, []);
+    if (!coverPaymentIds.get(c.id).includes(p.id)) coverPaymentIds.get(c.id).push(p.id);
+  }
 }
-const localPays = localPayments();
-const payments = staticPayments.concat(localPays);
-const localEntries = localPays.map((p) => ({
-  id: p.id,
-  ts: p.ts,
-  account: { kind: 'checkout', label: 'Checkout' },
-  model: 'credit',
-  modelName: 'Credit purchase',
-  tokens: 0,
-  co2Kg: p.kg,
-  paidKg: p.kg,
-  pendingKg: 0,
-  unretiredKg: 0,
-  status: 'paid',
-  counted: true,
-  confidence: CONFIDENCE_LABEL,
-  local: true,
-  paymentId: p.id,
+const entries = staticEntriesRaw.map((e) => ({
+  ...e,
+  paymentIds: [...new Set([
+    ...(coverPaymentIds.get(e.id) || []),
+    ...(Array.isArray(e.paymentIds) ? e.paymentIds : []),
+    ...(e.paymentId ? [e.paymentId] : []),
+  ])].filter((id) => Boolean(staticPayById[id])),
 }));
-const entries = staticEntries.concat(localEntries);
+const payments = staticPayments;
 
 /* Entries sit in the period of the payment that covers them, so payment and
    entry rows line up in month and year views. Unpaid rows use their own date. */
 function entryPeriodTs(e) {
-  const p = e.paymentId ? staticPayById[e.paymentId] : null;
+  const pid = e.paymentId || (e.paymentIds && e.paymentIds[0]);
+  const p = pid ? staticPayById[pid] : null;
   return (p && String(p.id) !== String(e.id) ? p.ts : e.ts) || e.ts;
 }
 function inPeriod(ts) {
@@ -135,6 +123,8 @@ function addPeriod(ts) {
 }
 entries.forEach((e) => addPeriod(entryPeriodTs(e)));
 payments.forEach((p) => addPeriod(p.ts));
+
+const state = { period: 'all' };
 
 function fillPeriods() {
   const sel = $('ledger-period');
@@ -160,7 +150,12 @@ function fillPeriods() {
   sel.value = state.period;
 }
 
-const state = { period: 'all', status: 'all' };
+function periodLabel() {
+  const sel = $('ledger-period');
+  if (!sel) return state.period === 'all' ? 'All time' : state.period;
+  const opt = [...sel.options].find((o) => o.value === state.period);
+  return opt ? opt.textContent : (state.period === 'all' ? 'All time' : state.period);
+}
 
 /* ---------- read date ---------- */
 function newestRowISO() {
@@ -185,181 +180,480 @@ function renderReadLine() {
   el.classList.toggle('is-stale', stale);
 }
 
+/* ---------- totals from rows ---------- */
+function computeTotals(entryRows, payRows) {
+  const co2EnteredKg = sum(entryRows, (e) => e.co2Kg);
+  const entryPaidKg = sum(entryRows, (e) => e.paidKg);
+  const entryPendingKg = sum(entryRows, (e) => e.pendingKg);
+  const entryUnretiredKg = sum(entryRows, (e) => e.unretiredKg);
+  const paidOffKg = sum(payRows.filter((p) => p.status === 'paid'), (p) => p.paidOffKg);
+  const pendingKg = sum(payRows.filter((p) => p.status === 'processing'), (p) => p.pendingKg);
+  const unretiredKg = r4(co2EnteredKg - paidOffKg - pendingKg);
+  const buckets = BUCKETS.map(([key, label]) => {
+    const rows = entryRows.filter((e) => e.status === key);
+    return { key, label, count: rows.length, kg: sum(rows, (e) => e.co2Kg) };
+  });
+  const bucketSumKg = sum(buckets, (b) => b.kg);
+  const failedRows = payRows.filter((p) => p.status === 'failed');
+  return {
+    co2EnteredKg,
+    entryPaidKg,
+    entryPendingKg,
+    entryUnretiredKg,
+    paidOffKg,
+    pendingKg,
+    unretiredKg,
+    buckets,
+    bucketSumKg,
+    ordersKg: sum(payRows, (p) => p.orderKg),
+    failedKg: sum(failedRows, (p) => p.orderKg),
+    failedCoveredKg: sum(failedRows, (p) => p.coveredKg),
+    amountUsd: sum(payRows, (p) => p.amountUsd),
+    entries: entryRows.length,
+    countedEntries: entryRows.filter((e) => e.counted).length,
+    notCountedEntries: entryRows.length - entryRows.filter((e) => e.counted).length,
+    payments: payRows.length,
+    paidPayments: payRows.filter((p) => p.status === 'paid').length,
+    processingPayments: payRows.filter((p) => p.status === 'processing').length,
+    failedPayments: failedRows.length,
+  };
+}
+
+/* ---------- reconciliation block ---------- */
+function renderHead(t, label) {
+  const head = $('ledger-head');
+  if (!head) return;
+  head.dataset.co2EnteredKg = t.co2EnteredKg.toFixed(4);
+  head.dataset.paidOffKg = t.paidOffKg.toFixed(4);
+  head.dataset.pendingKg = t.pendingKg.toFixed(4);
+  head.dataset.unretiredKg = t.unretiredKg.toFixed(4);
+  head.dataset.bucketSumKg = t.bucketSumKg.toFixed(4);
+  head.dataset.entriesCount = String(t.entries);
+  head.dataset.countedEntriesCount = String(t.countedEntries);
+  head.dataset.notCountedEntriesCount = String(t.notCountedEntries);
+  head.dataset.paymentsCount = String(t.payments);
+  head.dataset.paidPaymentsCount = String(t.paidPayments);
+  head.dataset.processingPaymentsCount = String(t.processingPayments);
+  head.dataset.failedPaymentsCount = String(t.failedPayments);
+  head.dataset.failedKg = t.failedKg.toFixed(4);
+  head.dataset.ordersKg = t.ordersKg.toFixed(4);
+  for (const b of t.buckets) {
+    const key = b.key.charAt(0).toUpperCase() + b.key.slice(1);
+    head.dataset['bucket' + key + 'Kg'] = b.kg.toFixed(4);
+    head.dataset['bucket' + key + 'Count'] = String(b.count);
+  }
+  const paidShare = t.co2EnteredKg > 0 ? Math.max(0, (t.paidOffKg / t.co2EnteredKg) * 100) : 0;
+  const pendingShare = t.co2EnteredKg > 0 ? Math.max(0, (t.pendingKg / t.co2EnteredKg) * 100) : 0;
+  const unretiredShare = t.co2EnteredKg > 0 ? Math.max(0, (t.unretiredKg / t.co2EnteredKg) * 100) : 0;
+  const fig = (key, labelText, rule, kg) => (
+    '<div class="recon-fig recon-' + key + '" data-fig="' + key + '">' +
+      '<dt>' + esc(labelText) + '</dt>' +
+      '<dd><span class="recon-kg" data-figure="' + key + '">' + esc(fmtKgExact(kg)) + '</span>' +
+      '<span class="recon-t" title="Exact value: ' + esc(fmtKgExact(kg)) + ' = ' + esc(fmtTExact(kg)) + '">' + esc(fmtTExact(kg)) + '</span></dd>' +
+      '<span class="recon-rule">' + esc(rule) + '</span>' +
+    '</div>'
+  );
+  const bucketParts = t.buckets.map((b) => (
+    '<span class="recon-bucket">' + esc(b.label) + ' (' + esc(plural(b.count, 'entry', 'entries')) + ') ' +
+    '<strong data-bucket-kg="' + b.key + '">' + esc(fmtKgExact(b.kg)) + '</strong></span>'
+  )).join(' + ');
+  head.innerHTML =
+    '<div class="lh-top">' +
+      '<div>' +
+        '<div class="lh-kicker mono">' + esc(label) + ' · ' + esc(plural(t.entries, 'entry', 'entries')) + ' · ' + esc(fmtInt(t.countedEntries)) + ' counted · ' + esc(plural(t.payments, 'payment', 'payments')) + '</div>' +
+        '<h2 id="ledger-recon-title" class="recon-title">Reconciliation</h2>' +
+        '<div class="lh-big">' + esc(fmtKgExact(t.paidOffKg)) + ' paid off</div>' +
+        '<div class="lh-sub">Exact figures from the rows below. Sums use the kg figures to 4 decimals; t lines are exact kg divided by 1,000.</div>' +
+      '</div>' +
+    '<dl class="recon-grid">' +
+      fig('co2Entered', 'CO2 entered', 'All entry rows', t.co2EnteredKg) +
+      fig('paidOff', 'Paid off', 'Retired credits only', t.paidOffKg) +
+      fig('pending', 'Pending', 'Payments still processing', t.pendingKg) +
+      fig('unretired', 'Unretired', 'CO2 entered − paid off − pending', t.unretiredKg) +
+    '</dl>' +
+    '<div class="recon-equations">' +
+      '<p class="recon-eq" data-equation="rule"><span class="recon-eq-label">Rule</span> CO2 entered <strong>' + esc(fmtKgExact(t.co2EnteredKg)) + '</strong> − Paid off <strong>' + esc(fmtKgExact(t.paidOffKg)) + '</strong> − Pending <strong>' + esc(fmtKgExact(t.pendingKg)) + '</strong> = Unretired <strong>' + esc(fmtKgExact(t.unretiredKg)) + '</strong></p>' +
+      '<p class="recon-eq" data-equation="sum"><span class="recon-eq-label">Totals row</span> Paid off <strong>' + esc(fmtKgExact(t.paidOffKg)) + '</strong> + Pending <strong>' + esc(fmtKgExact(t.pendingKg)) + '</strong> + Unretired <strong>' + esc(fmtKgExact(t.unretiredKg)) + '</strong> = CO2 entered <strong>' + esc(fmtKgExact(t.co2EnteredKg)) + '</strong></p>' +
+      '<p class="recon-eq recon-eq-buckets" data-equation="buckets"><span class="recon-eq-label">Status buckets</span> ' + bucketParts + ' = CO2 entered <strong data-bucket-sum>' + esc(fmtKgExact(t.bucketSumKg)) + '</strong></p>' +
+    '</div>' +
+    '<p class="recon-counts">' + esc(fmtInt(t.entries)) + ' entries shown, ' + esc(fmtInt(t.countedEntries)) + ' counted entries, ' + esc(plural(t.payments, 'payment', 'payments')) + ' shown. Paid off uses ' + esc(plural(t.paidPayments, 'retired payment', 'retired payments')) + ' only; pending uses ' + esc(plural(t.processingPayments, 'processing payment', 'processing payments')) + ' only. ' + esc(plural(t.failedPayments, 'failed payment', 'failed payments')) + ' (' + esc(fmtKgExact(t.failedKg)) + ' order size) ' + (t.failedPayments === 1 ? 'is' : 'are') + ' not counted.</p>' +
+    '<div class="ledger-bar" role="progressbar" aria-label="Paid off, pending and unretired shares of CO2 entered" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + paidShare.toFixed(4) + '" aria-valuetext="Paid off ' + esc(fmtKgExact(t.paidOffKg)) + ' of ' + esc(fmtKgExact(t.co2EnteredKg)) + '">' +
+      '<span class="paid" style="width:' + paidShare.toFixed(4) + '%"></span>' +
+      '<span class="pending" style="width:' + pendingShare.toFixed(4) + '%"></span>' +
+      '<span class="unretired" style="width:' + unretiredShare.toFixed(4) + '%"></span>' +
+    '</div>' +
+    '<div class="ledger-legend">' +
+      '<span><i></i>Paid off ' + esc(fmtKgExact(t.paidOffKg)) + '</span>' +
+      '<span><i class="is-mid"></i>Pending ' + esc(fmtKgExact(t.pendingKg)) + '</span>' +
+      '<span><i class="is-off"></i>Unretired ' + esc(fmtKgExact(t.unretiredKg)) + '</span>' +
+    '</div>';
+}
+
 /* ---------- render ---------- */
 function render() {
   const periodEntries = entries.filter((e) => inPeriod(entryPeriodTs(e)));
   const periodPays = payments.filter((p) => inPeriod(p.ts));
-
-  const co2Kg = sum(periodEntries, (e) => e.co2Kg);
-  const paidKg = sum(periodEntries, (e) => e.paidKg);
-  const pendingKg = sum(periodEntries, (e) => e.pendingKg);
-  const unretiredKg = sum(periodEntries, (e) => e.unretiredKg);
-  const paysPaidKg = sum(periodPays, (p) => p.paidOffKg);
-  const paysPendingKg = sum(periodPays, (p) => p.pendingKg);
-  const pct = co2Kg > 0 ? (paidKg / co2Kg) * 100 : 0;
-  const paidPct = co2Kg > 0 ? Math.max(0, Math.min(100, pct)) : 0;
-  const pendingPct = co2Kg > 0 ? Math.max(0, Math.min(100 - paidPct, (pendingKg / co2Kg) * 100)) : 0;
-  const unretiredPct = Math.max(0, 100 - paidPct - pendingPct);
+  const t = computeTotals(periodEntries, periodPays);
 
   const title = $('hero-title');
   if (title) {
-    title.textContent = fmtKg(paidKg) + ' CO2 paid off.';
-    title.dataset.paidKg = paidKg.toFixed(4);
+    title.textContent = fmtKgExact(t.paidOffKg) + ' CO2 paid off.';
+    title.dataset.paidKg = t.paidOffKg.toFixed(4);
   }
 
-  const head = $('ledger-head');
-  if (head) {
-    const periodLabel = state.period === 'all' ? 'All time' : state.period;
-    head.dataset.totalCo2Kg = co2Kg.toFixed(4);
-    head.dataset.totalPaidKg = paidKg.toFixed(4);
-    head.dataset.totalPendingKg = pendingKg.toFixed(4);
-    head.dataset.totalUnretiredKg = unretiredKg.toFixed(4);
-    head.dataset.paymentPaidKg = paysPaidKg.toFixed(4);
-    head.innerHTML =
-      '<div class="lh-top">' +
-        '<div><div class="lh-kicker mono">' + esc(periodLabel) + ' · ' + esc(fmtInt(periodEntries.length)) + ' ' + (periodEntries.length === 1 ? 'entry' : 'entries') + ' · ' + esc(fmtInt(periodPays.length)) + ' ' + (periodPays.length === 1 ? 'payment' : 'payments') + '</div>' +
-        '<div class="lh-big">' + esc(fmtKg(paidKg)) + ' paid off</div>' +
-        '<div class="lh-sub">Paid off ' + esc(fmtKgExact(paidKg)) + ' + Pending ' + esc(fmtKgExact(pendingKg)) + ' + Unretired ' + esc(fmtKgExact(unretiredKg)) + ' = CO2 entered ' + esc(fmtKgExact(co2Kg)) + '.</div></div>' +
-        '<div class="lh-side"><div class="lh-side-k mono">Paid off</div><div class="lh-side-v">' + esc(fmtDec(paidPct, 1)) + '%</div></div>' +
-      '</div>' +
-      '<div class="ledger-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(paidPct) + '" aria-valuetext="' + esc(fmtDec(paidPct, 1)) + '% paid off">' +
-        '<span class="paid" style="width:' + paidPct.toFixed(2) + '%"></span>' +
-        '<span class="pending" style="width:' + pendingPct.toFixed(2) + '%"></span>' +
-        '<span class="unretired" style="width:' + unretiredPct.toFixed(2) + '%"></span>' +
-      '</div>' +
-      '<div class="ledger-legend">' +
-        '<span><i></i>Paid off ' + esc(fmtKgExact(paidKg)) + '</span>' +
-        '<span><i class="is-mid"></i>Pending ' + esc(fmtKgExact(pendingKg)) + '</span>' +
-        '<span><i class="is-off"></i>Unretired ' + esc(fmtKgExact(unretiredKg)) + '</span>' +
-      '</div>';
+  const checkOut = $('ledger-check-result');
+  if (checkOut) {
+    checkOut.textContent = '';
+    checkOut.dataset.result = '';
+    checkOut.classList.remove('is-pass', 'is-fail');
   }
 
-  const stats = $('ledger-stats');
-  if (stats) {
-    const tile = (numText, label) => '<div class="stat"><span class="stat-num">' + esc(numText) + '</span><span class="stat-lbl">' + esc(label) + '</span></div>';
-    stats.innerHTML =
-      tile(fmtKg(co2Kg), 'CO2 entered') +
-      tile(fmtKg(paidKg), 'Paid off') +
-      tile(fmtKg(pendingKg), 'Pending') +
-      tile(fmtKg(unretiredKg), 'Unretired');
-  }
+  renderHead(t, periodLabel());
 
-  /* entries */
+  /* entries table */
   const logRows = periodEntries
-    .filter((e) => state.status === 'all' || (state.status === 'offset' ? e.paidKg > 0 : e.status === state.status))
     .slice()
     .sort((a, b) => String(b.ts).localeCompare(String(a.ts)) || String(a.id).localeCompare(String(b.id)));
-  const countedRows = logRows.filter((e) => e.counted).length;
-  const notCountedRows = logRows.length - countedRows;
   const countEl = $('ledger-count');
-  if (countEl) countEl.textContent = logRows.length + ' ' + (logRows.length === 1 ? 'entry' : 'entries');
+  if (countEl) countEl.textContent = plural(logRows.length, 'entry', 'entries');
   const logEl = $('ledger-log');
   if (logEl) {
-    const filterPaid = sum(logRows, (e) => e.paidKg);
-    const filterPending = sum(logRows, (e) => e.pendingKg);
-    const filterUnretired = sum(logRows, (e) => e.unretiredKg);
-    const filterCo2 = sum(logRows, (e) => e.co2Kg);
-    logEl.dataset.totalCo2Kg = filterCo2.toFixed(4);
-    logEl.dataset.totalPaidKg = filterPaid.toFixed(4);
-    logEl.dataset.totalPendingKg = filterPending.toFixed(4);
-    logEl.dataset.totalUnretiredKg = filterUnretired.toFixed(4);
+    logEl.dataset.totalCo2Kg = t.co2EnteredKg.toFixed(4);
+    logEl.dataset.totalPaidKg = t.entryPaidKg.toFixed(4);
+    logEl.dataset.totalPendingKg = t.entryPendingKg.toFixed(4);
+    logEl.dataset.totalUnretiredKg = t.entryUnretiredKg.toFixed(4);
     if (!logRows.length) {
       logEl.innerHTML = '<p class="ld-empty">No entries.</p>';
     } else {
       const body = logRows.map((e) => {
-        const statusText = STATUS[e.status] || e.status;
-        return '<tr data-entry-id="' + esc(e.id) + '" data-counted="' + (e.counted ? 'true' : 'false') + '">' +
+        const statusText = ENTRY_STATUS[e.status] || e.status;
+        const refs = e.paymentIds.length
+          ? e.paymentIds.map((id) => '<a class="ref-link" href="#pay-' + esc(id) + '" data-goto-pay="' + esc(id) + '" aria-label="Show payment ' + esc(id) + '">' + esc(id) + '</a>').join(' ')
+          : '<span class="muted">No payment linked</span>';
+        return '<tr id="entry-' + esc(e.id) + '" tabindex="-1" data-entry-id="' + esc(e.id) + '" data-status="' + esc(e.status) + '" data-counted="' + (e.counted ? 'true' : 'false') + '">' +
           '<td>' + esc(fmtDate(e.ts)) + '</td>' +
-          '<td class="mono">' + esc(e.id) + '</td>' +
-          '<td class="mono">' + esc(e.account && e.account.label ? e.account.label : '—') + '</td>' +
-          '<td>' + esc(e.modelName || e.model || '—') + '</td>' +
+          '<td class="mono id-cell">' + esc(e.id) + '</td>' +
+          '<td class="mono">' + esc(e.account && e.account.label ? e.account.label : 'Not supplied') + '</td>' +
+          '<td>' + esc(e.modelName || e.model || 'Not supplied') + '</td>' +
           '<td class="num r">' + esc(fmtInt(e.tokens)) + '</td>' +
           '<td class="num r co2-kg">' + esc(fmtKgExact(e.co2Kg)) + '</td>' +
           '<td class="num r paid-off-kg">' + esc(fmtKgExact(e.paidKg)) + '</td>' +
           '<td class="num r pending-kg">' + esc(fmtKgExact(e.pendingKg)) + '</td>' +
           '<td class="num r unretired-kg">' + esc(fmtKgExact(e.unretiredKg)) + '</td>' +
           '<td><span class="ld-pill ' + statusClass(e.status) + '">' + esc(statusText) + '</span></td>' +
+          '<td class="counts-cell">' + esc(ENTRY_COUNTS[e.status] || statusText) + '</td>' +
+          '<td class="ref-cell refs-cell">' + refs + '</td>' +
           '<td class="counted-cell"><span class="ld-count ' + (e.counted ? 'is-counted' : 'is-not') + '">' + (e.counted ? 'Counted' : 'Not counted') + '</span></td>' +
           '<td class="confidence-cell">' + esc(e.confidence || CONFIDENCE_LABEL) + '</td>' +
         '</tr>';
       }).join('');
-      logEl.innerHTML = '<table class="ld-table ld-entries" data-total-co2-kg="' + filterCo2.toFixed(4) + '" data-total-paid-kg="' + filterPaid.toFixed(4) + '" data-total-pending-kg="' + filterPending.toFixed(4) + '" data-total-unretired-kg="' + filterUnretired.toFixed(4) + '">' +
+      logEl.innerHTML = '<table class="ld-table ld-entries">' +
         '<caption class="sr-only">Public ledger entries by account and model</caption>' +
-        '<thead><tr><th scope="col">Date</th><th scope="col">Entry</th><th scope="col">Account</th><th scope="col">Model</th><th scope="col" class="r">Tokens</th><th scope="col" class="r">CO2 kg</th><th scope="col" class="r">Paid off kg</th><th scope="col" class="r">Pending kg</th><th scope="col" class="r">Unretired kg</th><th scope="col">Status</th><th scope="col">Counted</th><th scope="col">Confidence</th></tr></thead>' +
+        '<thead><tr><th scope="col">Date</th><th scope="col">Entry</th><th scope="col">Account</th><th scope="col">Model</th><th scope="col" class="r">Tokens</th><th scope="col" class="r">CO2 entered kg</th><th scope="col" class="r">Paid off kg</th><th scope="col" class="r">Pending kg</th><th scope="col" class="r">Unretired kg</th><th scope="col">Status</th><th scope="col">Counts toward</th><th scope="col">Payment reference</th><th scope="col">Counted</th><th scope="col">Confidence</th></tr></thead>' +
         '<tbody>' + body + '</tbody>' +
-        '<tfoot><tr class="ld-total"><td colspan="5">Total · ' + logRows.length + ' entries (' + countedRows + ' counted · ' + notCountedRows + ' not counted)</td>' +
-          '<td class="num r">' + esc(fmtKgExact(filterCo2)) + '</td>' +
-          '<td class="num r">' + esc(fmtKgExact(filterPaid)) + '</td>' +
-          '<td class="num r">' + esc(fmtKgExact(filterPending)) + '</td>' +
-          '<td class="num r">' + esc(fmtKgExact(filterUnretired)) + '</td>' +
-          '<td colspan="3">Counted = paid off total</td></tr></tfoot>' +
+        '<tfoot><tr class="ld-total"><td colspan="5">Total · ' + esc(plural(logRows.length, 'entry', 'entries')) + ' (' + esc(fmtInt(t.countedEntries)) + ' counted · ' + esc(fmtInt(t.notCountedEntries)) + ' not counted)</td>' +
+          '<td class="num r foot-co2-kg">' + esc(fmtKgExact(t.co2EnteredKg)) + '</td>' +
+          '<td class="num r foot-paid-kg">' + esc(fmtKgExact(t.entryPaidKg)) + '</td>' +
+          '<td class="num r foot-pending-kg">' + esc(fmtKgExact(t.entryPendingKg)) + '</td>' +
+          '<td class="num r foot-unretired-kg">' + esc(fmtKgExact(t.entryUnretiredKg)) + '</td>' +
+          '<td colspan="5">Counted = paid off or partial row; the paid part counts in paid off</td></tr></tfoot>' +
         '</table>';
     }
   }
 
-  /* payments and retired batches */
-  const payRows = periodPays.slice().sort((a, b) => String(b.ts).localeCompare(String(a.ts)) || String(a.id).localeCompare(String(b.id)));
-  const payCount = $('ledger-pay-count');
-  if (payCount) payCount.textContent = payRows.length + ' ' + (payRows.length === 1 ? 'payment' : 'payments');
+  /* payments and retired batches table */
+  const payRows = periodPays
+    .slice()
+    .sort((a, b) => String(b.ts).localeCompare(String(a.ts)) || String(a.id).localeCompare(String(b.id)));
+  const payCountEl = $('ledger-pay-count');
+  if (payCountEl) payCountEl.textContent = plural(payRows.length, 'payment', 'payments');
   const payEl = $('ledger-pay');
   if (payEl) {
-    const pPaid = sum(payRows, (p) => p.paidOffKg);
-    const pPending = sum(payRows, (p) => p.pendingKg);
-    const pCo2 = sum(payRows, (p) => p.co2Kg);
-    const pAmount = sum(payRows, (p) => p.amountUsd);
-    const pFailed = sum(payRows.filter((p) => p.status === 'failed'), (p) => p.kg);
-    const paidCount = payRows.filter((p) => p.status === 'paid').length;
-    const procCount = payRows.filter((p) => p.status === 'processing').length;
-    const failCount = payRows.filter((p) => p.status === 'failed').length;
-    payEl.dataset.totalCo2Kg = pCo2.toFixed(4);
-    payEl.dataset.totalPaidKg = pPaid.toFixed(4);
-    payEl.dataset.totalPendingKg = pPending.toFixed(4);
+    payEl.dataset.totalPaidKg = t.paidOffKg.toFixed(4);
+    payEl.dataset.totalPendingKg = t.pendingKg.toFixed(4);
+    payEl.dataset.totalOrdersKg = t.ordersKg.toFixed(4);
     if (!payRows.length) {
       payEl.innerHTML = '<p class="ld-empty">No payments.</p>';
     } else {
-      const body = payRows.map((p) => '<tr data-payment-id="' + esc(p.id) + '" data-status="' + esc(p.status) + '"' + (p.local ? ' data-local="true"' : '') + '>' +
-        '<td>' + esc(fmtDate(p.ts)) + '</td>' +
-        '<td class="mono">' + esc(p.id) + '</td>' +
-        '<td>' + esc(p.portfolioName || p.portfolio || '—') + '</td>' +
-        '<td class="num r co2-kg">' + esc(fmtKgExact(p.co2Kg)) + '</td>' +
-        '<td class="num r paid-off-kg">' + esc(fmtKgExact(p.paidOffKg)) + '</td>' +
-        '<td class="num r pending-kg">' + esc(fmtKgExact(p.pendingKg)) + '</td>' +
-        '<td class="num r">' + esc(fmtUsd(p.amountUsd)) + '</td>' +
-        '<td><span class="ld-pill ' + statusClass(p.status) + '">' + esc(STATUS[p.status] || p.status) + '</span></td>' +
-        '<td class="counted-cell"><span class="ld-count ' + (p.counted ? 'is-counted' : 'is-not') + '">' + (p.counted ? 'Counted' : 'Not counted') + '</span></td>' +
-        '<td class="ref-cell">' + esc(p.referenceId || REFERENCE_PENDING) + '</td>' +
-        '<td class="ref-cell">' + esc(p.projectName || REFERENCE_PENDING) + '</td>' +
-        '<td class="ref-cell">' + esc(p.registryName || REFERENCE_PENDING) + '</td>' +
-        '<td class="ref-cell">' + esc(p.retirementDate || REFERENCE_PENDING) + '</td>' +
-      '</tr>').join('');
-      payEl.innerHTML = '<table class="ld-table ld-payments" data-total-co2-kg="' + pCo2.toFixed(4) + '" data-total-paid-kg="' + pPaid.toFixed(4) + '" data-total-pending-kg="' + pPending.toFixed(4) + '">' +
-        '<caption class="sr-only">Public ledger payments and retired batches</caption>' +
-        '<thead><tr><th scope="col">Date</th><th scope="col">Payment</th><th scope="col">Portfolio</th><th scope="col" class="r">CO2 kg</th><th scope="col" class="r">Paid off kg</th><th scope="col" class="r">Pending kg</th><th scope="col" class="r">Amount</th><th scope="col">Status</th><th scope="col">Counted</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th></tr></thead>' +
+      const body = payRows.map((p) => {
+        const entryLinks = p.covers.length
+          ? p.covers.map((c) => '<a class="ref-link" href="#entry-' + esc(c.id) + '" data-goto-entry="' + esc(c.id) + '" aria-label="Show entry ' + esc(c.id) + ', ' + esc(fmtKgExact(c.kg)) + '">' + esc(c.id) + '</a>').join(' ')
+          : '<span class="muted">' + (p.status === 'failed' ? 'No entries: payment failed' : 'No entries linked') + '</span>';
+        const refCell = (value, cls) => '<td class="ref-cell ' + (isMissing(value) ? 'is-missing ' : '') + (cls || '') + '">' + esc(value) + '</td>';
+        return '<tr id="pay-' + esc(p.id) + '" tabindex="-1" data-payment-id="' + esc(p.id) + '" data-status="' + esc(p.status) + '">' +
+          '<td>' + esc(fmtDate(p.ts)) + '</td>' +
+          '<td class="mono id-cell">' + esc(p.id) + '</td>' +
+          '<td>' + esc(p.portfolioName || p.portfolio || 'Not supplied') + '</td>' +
+          '<td class="num r order-kg">' + esc(fmtKgExact(p.orderKg)) + '</td>' +
+          '<td class="num r covered-kg">' + esc(fmtKgExact(p.coveredKg)) + '</td>' +
+          '<td class="num r paid-off-kg">' + esc(fmtKgExact(p.paidOffKg)) + '</td>' +
+          '<td class="num r pending-kg">' + esc(fmtKgExact(p.pendingKg)) + '</td>' +
+          '<td class="num r">' + esc(fmtUsd(p.amountUsd)) + '</td>' +
+          '<td><span class="ld-pill ' + statusClass(p.status) + '">' + esc(PAY_STATUS[p.status] || p.status) + '</span></td>' +
+          '<td class="counts-cell">' + esc(PAY_COUNTS[p.status] || p.status) + '</td>' +
+          refCell(p.referenceId, 'receipt-cell') +
+          '<td class="ref-cell refs-cell">' + entryLinks + '</td>' +
+          refCell(p.projectName, 'project-cell') +
+          refCell(p.registryName, 'registry-cell') +
+          refCell(p.retirementDate, 'retirement-cell') +
+        '</tr>';
+      }).join('');
+      payEl.innerHTML = '<table class="ld-table ld-payments">' +
+        '<caption class="sr-only">Public ledger payments and retired batches with the entries they cover</caption>' +
+        '<thead><tr><th scope="col">Date</th><th scope="col">Payment</th><th scope="col">Portfolio</th><th scope="col" class="r">Order kg</th><th scope="col" class="r">Covered CO2 kg</th><th scope="col" class="r">Paid off kg</th><th scope="col" class="r">Pending kg</th><th scope="col" class="r">Amount</th><th scope="col">Status</th><th scope="col">Counts toward</th><th scope="col">Receipt or reference</th><th scope="col">Entries covered</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th></tr></thead>' +
         '<tbody>' + body + '</tbody>' +
-        '<tfoot><tr class="ld-total"><td colspan="3">Total · ' + payRows.length + ' payments (' + paidCount + ' paid · ' + procCount + ' processing · ' + failCount + ' failed)</td>' +
-          '<td class="num r">' + esc(fmtKgExact(pCo2)) + '</td>' +
-          '<td class="num r">' + esc(fmtKgExact(pPaid)) + '</td>' +
-          '<td class="num r">' + esc(fmtKgExact(pPending)) + '</td>' +
-          '<td class="num r">' + esc(fmtUsd(pAmount)) + '</td>' +
-          '<td></td>' +
-          '<td>Paid off counted</td>' +
-          '<td colspan="4">Failed ' + esc(fmtKgExact(pFailed)) + ' not counted</td></tr></tfoot>' +
+        '<tfoot><tr class="ld-total"><td colspan="3">Total · ' + esc(plural(payRows.length, 'payment', 'payments')) + ' (' + esc(fmtInt(t.paidPayments)) + ' retired · ' + esc(fmtInt(t.processingPayments)) + ' processing · ' + esc(fmtInt(t.failedPayments)) + ' failed)</td>' +
+          '<td class="num r foot-orders-kg">' + esc(fmtKgExact(t.ordersKg)) + '</td>' +
+          '<td class="num r foot-covered-kg">' + esc(fmtKgExact(t.paidOffKg + t.pendingKg)) + '</td>' +
+          '<td class="num r foot-paid-kg">' + esc(fmtKgExact(t.paidOffKg)) + '</td>' +
+          '<td class="num r foot-pending-kg">' + esc(fmtKgExact(t.pendingKg)) + '</td>' +
+          '<td class="num r">' + esc(fmtUsd(t.amountUsd)) + '</td>' +
+          '<td colspan="2">Paid off counted; processing pending</td>' +
+          '<td colspan="5">Failed ' + esc(fmtKgExact(t.failedKg)) + ' order size not counted</td></tr></tfoot>' +
         '</table>';
     }
   }
 
   renderReadLine();
-
-  /* Keep the head reconciliation visible in tests and assistive text. */
-  if (head) {
-    head.setAttribute('aria-label', `Paid off ${fmtKgExact(paidKg)} from entries and ${fmtKgExact(paysPaidKg)} from payments. Pending ${fmtKgExact(pendingKg)} entries and ${fmtKgExact(paysPendingKg)} payments. Unretired ${fmtKgExact(unretiredKg)}.`);
-  }
 }
 
-/* ---------- controls ---------- */
+/* ---------- check: re-run arithmetic from the rows in the browser ---------- */
+function readCell(tr, cls) {
+  const el = tr ? tr.querySelector('.' + cls) : null;
+  if (!el) return NaN;
+  const text = String(el.textContent || '').replace(/,/g, '');
+  const m = text.match(/-?\d+(?:\.\d+)?/);
+  return m ? Number(m[0]) : NaN;
+}
+function closeTo(a, b) {
+  return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= TOL + 1e-9;
+}
+function runCheck() {
+  const out = $('ledger-check-result');
+  if (!out) return { ok: false, errors: ['Check result element is missing.'] };
+  const errors = [];
+  const head = $('ledger-head');
+  const entryTrs = [...document.querySelectorAll('#ledger-log tbody tr[data-entry-id]')];
+  const payTrs = [...document.querySelectorAll('#ledger-pay tbody tr[data-payment-id]')];
+  const headNum = (key) => Number(head && head.dataset[key]);
+  const heading = (tr, id) => (tr && tr.dataset.entryId ? 'Entry ' + tr.dataset.entryId : (tr && tr.dataset.paymentId ? 'Payment ' + tr.dataset.paymentId : 'Row ' + (id || 'unknown')));
+
+  if (!head || !entryTrs.length) errors.push('Entry rows are missing.');
+  if (!head || !payTrs.length) errors.push('Payment rows are missing.');
+
+  for (const tr of entryTrs) {
+    const id = tr.dataset.entryId;
+    const co2 = readCell(tr, 'co2-kg');
+    const paid = readCell(tr, 'paid-off-kg');
+    const pending = readCell(tr, 'pending-kg');
+    const unretired = readCell(tr, 'unretired-kg');
+    if (![co2, paid, pending, unretired].every(Number.isFinite)) {
+      errors.push(heading(tr) + ': a kg cell is missing or not a number.');
+      continue;
+    }
+    const calc = r4(co2 - paid - pending);
+    if (!closeTo(calc, unretired)) {
+      errors.push(heading(tr) + ': unretired ' + fmtKgExact(unretired) + ' does not equal CO2 entered minus paid off minus pending (' + fmtKgExact(calc) + ').');
+      continue;
+    }
+    let expectedStatus = 'unpaid';
+    if (paid > TOL) expectedStatus = pending <= TOL && calc <= TOL ? 'paid' : 'partial';
+    else if (pending > TOL) expectedStatus = 'pending';
+    if (tr.dataset.status !== expectedStatus) {
+      errors.push(heading(tr) + ': status "' + tr.dataset.status + '" does not match the kg columns.');
+      continue;
+    }
+    const counted = tr.dataset.counted === 'true';
+    if (counted !== (paid > TOL)) {
+      errors.push(heading(tr) + ': counted flag does not match paid off kg.');
+      continue;
+    }
+    const payLinks = [...tr.querySelectorAll('[data-goto-pay]')];
+    if (paid > TOL && !payLinks.length) {
+      errors.push(heading(tr) + ': paid off entry has no payment reference.');
+      continue;
+    }
+    for (const a of payLinks) {
+      const pid = a.dataset.gotoPay;
+      if (!payTrs.some((x) => x.dataset.paymentId === pid)) {
+        errors.push(heading(tr) + ': payment reference ' + pid + ' has no payment row.');
+        break;
+      }
+    }
+  }
+
+  for (const tr of payTrs) {
+    const id = tr.dataset.paymentId;
+    const status = tr.dataset.status;
+    const order = readCell(tr, 'order-kg');
+    const covered = readCell(tr, 'covered-kg');
+    const paid = readCell(tr, 'paid-off-kg');
+    const pending = readCell(tr, 'pending-kg');
+    if (![order, covered, paid, pending].every(Number.isFinite)) {
+      errors.push(heading(tr) + ': a kg cell is missing or not a number.');
+      continue;
+    }
+    if (!closeTo(r4(paid + pending), covered)) {
+      errors.push(heading(tr) + ': covered CO2 ' + fmtKgExact(covered) + ' does not equal paid off plus pending (' + fmtKgExact(r4(paid + pending)) + ').');
+      continue;
+    }
+    if (status === 'paid' && pending > TOL) {
+      errors.push(heading(tr) + ': retired payment has pending kg.');
+      continue;
+    }
+    if (status === 'processing' && paid > TOL) {
+      errors.push(heading(tr) + ': processing payment is counted as paid off.');
+      continue;
+    }
+    if (status === 'failed' && (paid > TOL || pending > TOL || covered > TOL)) {
+      errors.push(heading(tr) + ': failed payment has covered kg.');
+      continue;
+    }
+    if (paid > order + TOL) {
+      errors.push(heading(tr) + ': paid off kg is more than the order kg.');
+      continue;
+    }
+    if (pending > order + TOL) {
+      errors.push(heading(tr) + ': pending kg is more than the order kg.');
+      continue;
+    }
+    const links = [...tr.querySelectorAll('[data-goto-entry]')];
+    if (status !== 'failed' && !links.length) {
+      errors.push(heading(tr) + ': payment has no entry references.');
+      continue;
+    }
+    for (const a of links) {
+      const eid = a.dataset.gotoEntry;
+      const entryTr = entryTrs.find((x) => x.dataset.entryId === eid);
+      if (!entryTr) {
+        errors.push(heading(tr) + ': entry reference ' + eid + ' has no entry row.');
+        break;
+      }
+    }
+  }
+
+  const sumRows = (rows, cls) => r4(rows.reduce((a, tr) => a + (Number.isFinite(readCell(tr, cls)) ? readCell(tr, cls) : 0), 0));
+  const sums = {
+    co2: sumRows(entryTrs, 'co2-kg'),
+    entryPaid: sumRows(entryTrs, 'paid-off-kg'),
+    entryPending: sumRows(entryTrs, 'pending-kg'),
+    entryUnretired: sumRows(entryTrs, 'unretired-kg'),
+    payPaid: sumRows(payTrs.filter((t) => t.dataset.status === 'paid'), 'paid-off-kg'),
+    payPending: sumRows(payTrs.filter((t) => t.dataset.status === 'processing'), 'pending-kg'),
+    payOrders: sumRows(payTrs, 'order-kg'),
+    payCovered: sumRows(payTrs, 'covered-kg'),
+  };
+  const block = {
+    co2: headNum('co2EnteredKg'),
+    paid: headNum('paidOffKg'),
+    pending: headNum('pendingKg'),
+    unretired: headNum('unretiredKg'),
+    entries: headNum('entriesCount'),
+    counted: headNum('countedEntriesCount'),
+    payments: headNum('paymentsCount'),
+  };
+  const cmp = (label, a, b) => {
+    if (!closeTo(a, b)) errors.push(label + ': rows give ' + fmtKgExact(a) + ', block shows ' + fmtKgExact(b) + '.');
+  };
+  cmp('CO2 entered', sums.co2, block.co2);
+  cmp('Paid off (retired payments)', sums.payPaid, block.paid);
+  cmp('Pending (processing payments)', sums.payPending, block.pending);
+  cmp('Unretired formula', r4(sums.co2 - sums.payPaid - sums.payPending), block.unretired);
+  cmp('Paid off entry rows', sums.entryPaid, block.paid);
+  cmp('Pending entry rows', sums.entryPending, block.pending);
+  cmp('Unretired entry rows', sums.entryUnretired, block.unretired);
+
+  /* buckets from entry rows */
+  let bucketSum = 0;
+  for (const [key, label] of BUCKETS) {
+    const rows = entryTrs.filter((t) => t.dataset.status === key);
+    const kg = sumRows(rows, 'co2-kg');
+    const kgKey = 'bucket' + key.charAt(0).toUpperCase() + key.slice(1) + 'Kg';
+    const countKey = 'bucket' + key.charAt(0).toUpperCase() + key.slice(1) + 'Count';
+    cmp(label + ' bucket', kg, headNum(kgKey));
+    if (rows.length !== headNum(countKey)) errors.push(label + ' bucket count: rows give ' + rows.length + ', block shows ' + headNum(countKey) + '.');
+    bucketSum = r4(bucketSum + kg);
+  }
+  cmp('Status buckets total CO2', bucketSum, block.co2);
+
+  /* displayed block figures and equations */
+  const blockFigure = (key, datasetKey) => {
+    const el = head ? head.querySelector('[data-figure="' + key + '"]') : null;
+    const shown = el ? Number(String(el.textContent).replace(/,/g, '').replace(/[^0-9.-]/g, '')) : NaN;
+    if (!closeTo(shown, headNum(datasetKey))) errors.push('Displayed ' + key + ' figure does not match the total from the rows.');
+  };
+  blockFigure('co2Entered', 'co2EnteredKg');
+  blockFigure('paidOff', 'paidOffKg');
+  blockFigure('pending', 'pendingKg');
+  blockFigure('unretired', 'unretiredKg');
+  if (!closeTo(r4(block.paid + block.pending + block.unretired), block.co2)) {
+    errors.push('Rule in block: paid off plus pending plus unretired does not equal CO2 entered.');
+  }
+
+  /* displayed totals rows */
+  const foot = (root, cls) => {
+    const el = root ? root.querySelector('tfoot .' + cls) : null;
+    if (!el) return NaN;
+    const m = String(el.textContent).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+    return m ? Number(m[0]) : NaN;
+  };
+  const logEl = $('ledger-log');
+  const payEl = $('ledger-pay');
+  const footChecks = [
+    ['Entries totals row CO2 entered', foot(logEl, 'foot-co2-kg'), sums.co2],
+    ['Entries totals row paid off', foot(logEl, 'foot-paid-kg'), sums.entryPaid],
+    ['Entries totals row pending', foot(logEl, 'foot-pending-kg'), sums.entryPending],
+    ['Entries totals row unretired', foot(logEl, 'foot-unretired-kg'), sums.entryUnretired],
+    ['Payments totals row order kg', foot(payEl, 'foot-orders-kg'), sums.payOrders],
+    ['Payments totals row covered CO2', foot(payEl, 'foot-covered-kg'), sums.payCovered],
+    ['Payments totals row paid off', foot(payEl, 'foot-paid-kg'), sums.payPaid],
+    ['Payments totals row pending', foot(payEl, 'foot-pending-kg'), sums.payPending],
+  ];
+  for (const [label, shown, calculated] of footChecks) {
+    if (!closeTo(shown, calculated)) errors.push(label + ' does not match the row sum (' + fmtKgExact(calculated) + ').');
+  }
+
+  /* counts against actual rows */
+  if (block.entries !== entryTrs.length) errors.push('Entry count: block shows ' + block.entries + ', table shows ' + entryTrs.length + ' rows.');
+  const countedRows = entryTrs.filter((t) => t.dataset.counted === 'true').length;
+  if (block.counted !== countedRows) errors.push('Counted entry count: block shows ' + block.counted + ', table shows ' + countedRows + ' counted rows.');
+  if (block.payments !== payTrs.length) errors.push('Payment count: block shows ' + block.payments + ', table shows ' + payTrs.length + ' rows.');
+  const badgeCount = (id) => {
+    const el = $(id);
+    const m = el ? String(el.textContent).match(/\d[\d,]*/) : null;
+    return m ? Number(m[0].replace(/,/g, '')) : NaN;
+  };
+  if (badgeCount('ledger-count') !== entryTrs.length) errors.push('Entry badge count does not match the ' + entryTrs.length + ' entry rows shown.');
+  if (badgeCount('ledger-pay-count') !== payTrs.length) errors.push('Payment badge count does not match the ' + payTrs.length + ' payment rows shown.');
+
+  const ok = errors.length === 0;
+  out.textContent = ok ? 'Totals match the rows.' : errors[0];
+  out.dataset.result = ok ? 'pass' : 'fail';
+  out.classList.toggle('is-pass', ok);
+  out.classList.toggle('is-fail', !ok);
+  return { ok, errors };
+}
+
+/* ---------- controls and links ---------- */
 fillPeriods();
 const periodSel = $('ledger-period');
 if (periodSel) periodSel.addEventListener('change', () => { state.period = periodSel.value || 'all'; render(); });
-const statusSel = $('ledger-status');
-if (statusSel) statusSel.addEventListener('change', () => { state.status = statusSel.value || 'all'; render(); });
+const checkBtn = $('ledger-check');
+if (checkBtn) checkBtn.addEventListener('click', runCheck);
+document.addEventListener('click', (event) => {
+  const link = event.target.closest && event.target.closest('[data-goto-entry],[data-goto-pay]');
+  if (!link) return;
+  const entryId = link.dataset.gotoEntry;
+  const payId = link.dataset.gotoPay;
+  const target = document.getElementById((entryId ? 'entry-' : 'pay-') + (entryId || payId));
+  if (!target) return;
+  event.preventDefault();
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  target.focus({ preventScroll: true });
+  target.classList.remove('is-flash');
+  void target.offsetWidth;
+  target.classList.add('is-flash');
+  const live = $('live-status');
+  if (live) live.textContent = 'Showing ' + (entryId ? 'entry ' + entryId : 'payment ' + payId) + '.';
+});
 render();

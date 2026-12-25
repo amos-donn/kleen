@@ -245,24 +245,23 @@
   <section class="page-hero ledger-hero" id="hero" aria-labelledby="hero-title">
     <div class="wrap">
       <p class="eyebrow" data-reveal><span class="sq" aria-hidden="true"></span>Public ledger</p>
-      <h1 id="hero-title" data-reveal>1.15 t CO2 paid off.</h1>
+      <h1 id="hero-title" data-reveal>1,150.0001 kg CO2 paid off.</h1>
       <p class="lede" data-reveal>Paid off = retired credits. Pending = payment processing. Unretired = CO2 entered − paid off − pending.</p>
       <div class="ledger-controls" data-reveal>
         <label class="field"><span class="field-label">Period</span><select class="input select" id="ledger-period"></select></label>
-        <label class="field"><span class="field-label">Status</span><select class="input select" id="ledger-status">
-          <option value="all">All entries</option>
-          <option value="offset">Paid off</option>
-          <option value="partial">Partial</option>
-          <option value="pending">Pending</option>
-          <option value="unpaid">Unpaid</option>
-        </select></label>
       </div>
     </div>
   </section>
   <section class="section ledger-section">
     <div class="wrap">
-      <div id="ledger-head" class="panel ledger-head" aria-live="polite"></div>
-      <div id="ledger-stats" class="stat-grid ledger-stats"></div>
+      <section id="ledger-head" class="panel ledger-head" aria-labelledby="ledger-recon-title" aria-live="polite"></section>
+      <div class="ledger-recon-foot">
+        <p class="ledger-how" id="ledger-how"><strong>How this adds up:</strong> the four status buckets add up to CO2 entered, paid off counts only retired credits, pending counts only processing payments, and unretired is CO2 entered minus paid off minus pending.</p>
+        <div class="ledger-check-wrap">
+          <button type="button" class="btn btn-quiet btn-sm ledger-check" id="ledger-check" aria-controls="ledger-check-result">Check</button>
+          <span class="ledger-check-result" id="ledger-check-result" role="status" aria-live="polite"></span>
+        </div>
+      </div>
       <div class="ledger-cols">
         <section class="panel ledger-panel" aria-labelledby="ledger-log-title">
           <div class="panel-head"><h2 id="ledger-log-title">Entries</h2><span class="badge" id="ledger-count">34 entries</span></div>
