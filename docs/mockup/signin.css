@@ -54,10 +54,12 @@ body.signin-body { min-height: 100dvh; overflow-x: clip; background: var(--bg); 
   align-items: center;
   gap: 10px;
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 9px;
-  background: var(--accent-tint);
-  color: var(--accent);
+  padding: 10px 0;
+  border-radius: 0;
+  background: transparent;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
   font-size: 13px;
   line-height: 1.2;
   font-weight: 600;
@@ -71,7 +73,7 @@ body.signin-body { min-height: 100dvh; overflow-x: clip; background: var(--bg); 
   text-transform: uppercase;
   color: var(--text-2);
 }
-.signin-plan-value { color: var(--accent); font-weight: 650; }
+.signin-plan-value { color: var(--text); font-weight: 650; }
 
 .signin-mode { margin-top: 2px; }
 

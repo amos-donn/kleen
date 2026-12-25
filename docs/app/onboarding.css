@@ -442,3 +442,18 @@ html[data-theme="light"] .ob-btn-primary:active, html[data-theme="light"] .ob-bt
 
 /* Pass 16: onboarding titles use Newsreader */
 .ob-title, .ob-card-title { font-family: var(--serif); }
+
+/* Pass 17: flat index, no cards. Panels become hairline sections on the page background. */
+.ob-panel {
+  background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0; box-shadow: none;
+}
+.ob-result {
+  background: transparent; border-radius: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+.ob-connect-card { background: transparent; border-radius: 0; }
+.ob-map-wrap, html[data-theme="light"] .ob-map-wrap { background: transparent; border-radius: 0; box-shadow: none; }
+.ob-choice, .ob-region { border-radius: 0; }
+.ob-choice[aria-pressed="true"], .ob-region[aria-pressed="true"] { background: transparent; color: var(--text); }
+@media (hover: hover) { .ob-choice[aria-pressed="true"]:hover, .ob-region[aria-pressed="true"]:hover { background: transparent; color: var(--text); } }

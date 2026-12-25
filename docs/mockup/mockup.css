@@ -518,3 +518,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Pass 16: flat buttons, no inset border; pressed/selected states use fill and marks. */
 .btn-secondary, .btn-quiet[aria-pressed="true"] { box-shadow: none; }
 .btn-quiet[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
+
+/* Pass 17: eyebrow labels are plain text, not pills. */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; border-radius: 0; background: transparent;
+  font-family: var(--serif); font-size: 10.5px; line-height: 1.5; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3);
+}

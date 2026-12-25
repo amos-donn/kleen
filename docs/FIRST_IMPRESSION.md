@@ -83,3 +83,12 @@ Hero, primary button and first proof block against the owner's bar (Nebius AI, S
 - No registered legal entity, postal address or real contact email: footer keeps `Kleen is a project by amos-donn.` and the contact form saves to Inbox only. Do not invent these.
 - No physical phone, virtual keyboard or screen reader pass in this pass.
 - Chat replies, connectors, files, web search, voice, projects and skills remain scripted or simulated previews; this is stated in the Chat page, Chat app and Claims.
+
+## Pass 17 — flat index, no cards (25 December 2026)
+
+- Removed the tinted product panel under "Two products. One method." Completely gone: tinted block, fake bars, pill badge, illustration and circular arrow. The tabs (Analyze, Chat, API, Ledger, Regions) are plain text with a 1 px hairline underline for the active tab. Each panel shows only the product name, one plain line and one text link with a sliding arrow.
+- Replaced card grids across the site with flat 1 px hairline-divided index rows or columns on the page background. This covers the landing Sources, Data centers, Method and product index; plans and plan pages; developers, API and SDK; carbon, credits, data centers, sources and changelog; contact and legal pages; and the Analyze app and Chat app screens. Pill labels and round arrow buttons are gone. Labels are plain small text above serif titles with one line and a text link.
+- Kept the hero with the dot grid, Newsreader headline with the green word, pixel map, primary green button, stats strip with the real ledger figures and the footer. Flat palette kept; no gradients or blur; hover, press, focus and reduced-motion states kept.
+- Verified with Chromium sweeps at 1440, 768, 390 and 320 in dark and light: public pages, Analyze app routes and Chat app states (new chat, thread, settings, Projects, Skills, Integrations). 0 px horizontal overflow, 0 clipped text, 0 tinted content-card fills remaining. Only controls, selected states, map pixels and status markers keep functional fills.
+- Local checks: check-product 8/8, check-sources OK (78 source rows), check-ledger 41/41, check-crawl 0 issues. Shots are in perf/shots17/.
+- Light theme is stored as the raw string `light` under localStorage key `kleen.theme.v1`.

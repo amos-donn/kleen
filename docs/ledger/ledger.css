@@ -138,3 +138,50 @@
 .ld-count.is-counted { background: var(--surface-2); color: var(--text-2); }
 .ld-table tbody tr { transition: background-color 120ms linear; }
 @media (hover: hover) { .ld-table tbody tr:hover { background: var(--surface-2); } }
+
+/* ============================================================ Pass 17: flat index, no cards */
+.panel.ledger-panel {
+  background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0; box-shadow: none; padding: 20px 0;
+}
+.ledger-check, .btn.btn-quiet.ledger-check {
+  appearance: none; border: 0; height: auto; min-height: 0; padding: 0; border-radius: 0; background: transparent;
+  color: var(--text); font-family: var(--serif); font-size: 11px; line-height: 1.5; letter-spacing: .05em; text-transform: uppercase;
+}
+@media (hover: hover) { .ledger-check:hover, .btn.btn-quiet.ledger-check:hover { background: transparent; color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; } }
+.ledger-check:active, .btn.btn-quiet.ledger-check:active { background: transparent; color: var(--text-2); transform: translateY(1px); }
+.ld-count, .ld-count.is-counted, .ld-count.is-not,
+.ld-pill, .ld-pill.is-paid, .ld-pill.is-partial, .ld-pill.is-pending, .ld-pill.is-unpaid, .ld-pill.is-failed {
+  display: inline; padding: 0; border-radius: 0; background: transparent; box-shadow: none;
+  font-family: var(--serif); font-size: 10.5px; line-height: 1.5; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--text-3);
+}
+.ld-pill.is-paid { color: var(--accent); }
+.ref-link { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .ledger-check { transition: none; } }
+
+/* Pass 17: eyebrows plain, reconciliation figures and equation as hairline rows. */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; border-radius: 0; background: transparent;
+  color: var(--text-3);
+}
+.ledger-head { padding: 0; }
+.recon-grid { gap: 0; border-top: 1px solid var(--line); }
+.recon-fig {
+  background: transparent; border: 0; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line);
+  border-radius: 0; padding: 14px 16px;
+}
+.recon-fig:first-child { padding-left: 0; border-left: 0; }
+.recon-paidOff { border-color: var(--line); }
+.recon-eq {
+  background: transparent; border-radius: 0; border-bottom: 1px solid var(--line); padding: 9px 0;
+}
+.recon-equations .recon-eq:last-child { border-bottom: 0; }
+@media (max-width: 1080px) {
+  .recon-fig { padding: 14px 16px; border-left: 1px solid var(--line); }
+  .recon-fig:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .recon-fig:nth-child(even) { padding-right: 0; }
+}
+@media (max-width: 420px) {
+  .recon-fig, .recon-fig:nth-child(odd), .recon-fig:nth-child(even) { padding: 14px 0; border-left: 0; }
+}

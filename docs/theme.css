@@ -52,8 +52,7 @@ html[data-theme="light"] {
 }
 
 html[data-theme="light"] ::selection { background: #CDEFD9; color: #0B0C0D; }
-html[data-theme="light"] .panel { border: 1px solid var(--line); }
-html[data-theme="light"] .card { border: 1px solid var(--line); }
+/* Pass 17: panels and cards stay flat in light theme; hairlines come from the base layer. */
 
 /* Bright green stays for fills and marks; text and focus use the darker green token. */
 html[data-theme="light"] .btn-primary { background: #3AE374; color: #04140A; box-shadow: inset 0 0 0 1px #0E7337; }
@@ -76,22 +75,22 @@ html[data-theme="light"] .wr-btn-primary:active, html[data-theme="light"] .wr-bt
 /* light surfaces and hairlines where dark rules were hardcoded */
 html[data-theme="light"] .app-mock,
 html[data-theme="light"] .chat-hero,
-html[data-theme="light"] .chat-app { background: var(--field); }
+html[data-theme="light"] .chat-app { background: transparent; }
 html[data-theme="light"] .app-mock,
-html[data-theme="light"] .chat-hero { border-color: var(--line-strong); box-shadow: 0 10px 26px rgba(11, 12, 13, .10); }
-html[data-theme="light"] .chat-msg.is-bot .chat-bubble { background: var(--surface-2); }
-html[data-theme="light"] .chat-msg.is-user .chat-bubble { background: var(--surface-3); }
+html[data-theme="light"] .chat-hero { border-color: var(--line); box-shadow: none; }
+html[data-theme="light"] .chat-msg.is-bot .chat-bubble,
+html[data-theme="light"] .chat-msg.is-user .chat-bubble { background: transparent; }
 html[data-theme="light"] .input:hover { border-color: #666A63; }
 html[data-theme="light"] .panel:focus-within { border-color: var(--line); }
 html[data-theme="light"] .reveal-text .rw { color: var(--text-3); }
 html[data-theme="light"] .code { color: #1F2328; }
-html[data-theme="light"] .compare .col-pop { background: rgba(18, 129, 63, .06); }
-html[data-theme="light"] .compare thead th.col-pop { background: var(--accent-tint); }
+html[data-theme="light"] .compare .col-pop,
+html[data-theme="light"] .compare thead th.col-pop { background: transparent; }
 html[data-theme="light"] .compare .cmp-mark,
 html[data-theme="light"] .matrix-table .cmp-mark { color: #12813F; }
 html[data-theme="light"] .compare .cmp-mark.is-no,
 html[data-theme="light"] .matrix-table .cmp-mark.is-no { color: #C0261F; }
-html[data-theme="light"] .ld-pill.is-failed { background: #FDECEA; color: #B42318; }
+html[data-theme="light"] .ld-pill.is-failed { background: transparent; color: var(--text-2); }
 html[data-theme="light"] .review-dot,
 html[data-theme="light"] .ld-table tbody tr:first-child td { color: var(--text); }
 html[data-theme="light"] .ledger-bar { background: var(--surface-2); }
@@ -137,19 +136,19 @@ html[data-theme="light"] .wr-ring-track { stroke: var(--wr-line); }
 .compare-wrap,
 .matrix-wrap { position: relative; overflow: visible; max-height: none; }
 .compare-wrap .compare { border-collapse: collapse; }
-.compare-wrap .compare thead th { background: var(--surface); box-shadow: inset 0 -1px 0 var(--line-strong); }
-.compare-wrap .compare thead th.col-pop { background: var(--accent-tint); }
+.compare-wrap .compare thead th { background: transparent; box-shadow: inset 0 -1px 0 var(--line-strong); }
+.compare-wrap .compare thead th.col-pop { background: transparent; }
 @media (min-width: 901px) {
   .compare-wrap .compare thead th { position: sticky; top: 0; z-index: 2; }
-  .compare-wrap .compare tbody th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--line); min-width: 0; }
+  .compare-wrap .compare tbody th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--bg); box-shadow: 1px 0 0 var(--line); min-width: 0; }
   .compare-wrap .compare thead th:first-child { left: 0; z-index: 3; box-shadow: inset 0 -1px 0 var(--line-strong), 1px 0 0 var(--line); }
   .compare-wrap .compare tbody tr:last-child th[scope="row"] { box-shadow: 1px 0 0 var(--line); }
 }
 /* app billing matrix */
 .matrix-wrap { border-radius: 8px; background: transparent; border: 0; }
 .matrix-wrap table.matrix-table { border-collapse: collapse; }
-.matrix-wrap table.matrix-table thead th { background: var(--surface-2); box-shadow: inset 0 -1px 0 var(--line-strong); }
-.matrix-wrap table.matrix-table thead th.is-current { background: var(--accent-tint); }
+.matrix-wrap table.matrix-table thead th { background: transparent; box-shadow: inset 0 -1px 0 var(--line-strong); }
+.matrix-wrap table.matrix-table thead th.is-current { background: transparent; }
 .matrix-wrap table.matrix-table tbody th[scope="row"] { box-shadow: 1px 0 0 var(--line); }
 @media (max-width: 1099.98px) {
   .matrix-wrap table.matrix-table thead th,
@@ -190,7 +189,7 @@ html[data-theme="light"] .wr-ring-track { stroke: var(--wr-line); }
 @media (max-width: 380px) {
   .wrap { padding-left: 16px; padding-right: 16px; }
   .topbar-in { padding-left: 12px; padding-right: 12px; }
-  .plans-six { gap: 10px; }
+  .plans-six { gap: 0; }
 }
 
 /* ============================================================ shared site footer (every page) */
@@ -234,4 +233,11 @@ html[data-theme="light"] .wr-ring-track { stroke: var(--wr-line); }
 }
 @media (max-width: 380px) {
   .site-footer .wrap { padding-left: 16px; padding-right: 16px; }
+}
+
+/* Pass 17: signed-in account control collapses to the avatar on very narrow screens. */
+@media (max-width: 480px) {
+  .account-btn { padding: 0 5px; gap: 0; max-width: 36px; }
+  .account-btn .account-label,
+  .account-btn .plan-chip { display: none; }
 }

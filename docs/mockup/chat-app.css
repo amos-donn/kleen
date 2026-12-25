@@ -1187,3 +1187,130 @@ h1, h2 { font-family: var(--serif); }
 /* Pass 16: flat buttons and segmented controls, no inset border. */
 .btn-secondary, .seg button[aria-pressed="true"], .btn-quiet[aria-pressed="true"] { box-shadow: none; }
 .btn-quiet[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
+
+/* ============================================================ Pass 17: flat index, no cards
+   Messages, tools, starters and source chips sit on the page background with
+   hairlines; no tinted card fills or pill labels. */
+.crumb-proj, .mock-pill {
+  display: inline; height: auto; padding: 0; border-radius: 0; background: transparent;
+  color: var(--text-2); font-family: var(--serif); font-size: 10.5px; line-height: 1.5;
+  letter-spacing: .08em; text-transform: uppercase; white-space: normal;
+}
+.new-chat, .newproj {
+  background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.msg-user .bubble {
+  max-width: 100%; background: transparent; border-radius: 0; border-top: 1px solid var(--line-strong);
+  padding: 8px 0 0;
+}
+.msg-chip {
+  display: inline; height: auto; padding: 0; border-radius: 0; background: transparent;
+  color: var(--text-3); font-family: var(--serif); font-size: 10px; line-height: 1.5; letter-spacing: .07em; text-transform: uppercase;
+}
+.msg-ava, .reason-ico { background: transparent; border-radius: 0; width: auto; height: auto; }
+.reason-time { background: transparent; padding: 0; border-radius: 0; }
+.tool-card {
+  background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0; padding: 4px 0;
+}
+.tool-tile { background: transparent; border-radius: 0; width: auto; height: auto; }
+.src-chip {
+  display: inline; height: auto; padding: 0; border-radius: 0; background: transparent;
+  color: var(--text-2); font-family: var(--serif); font-size: 10.5px; line-height: 1.5; letter-spacing: .05em; text-transform: uppercase;
+  text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 2px;
+}
+@media (hover: hover) { .src-chip:hover { background: transparent; color: var(--text); } }
+.src-chip:active, .src-chip[aria-expanded="true"] { background: transparent; color: var(--text); }
+.starter {
+  background: transparent; border-radius: 0; padding: 0 0 3px; min-height: 34px;
+  border-bottom: 1px solid var(--line-strong); color: var(--text-2);
+}
+@media (hover: hover) { .starter:hover { background: transparent; color: var(--text); } }
+.starter:active { background: transparent; color: var(--text-2); transform: translateY(1px); }
+.cp-note {
+  background: transparent; border-left: 2px solid var(--accent); border-radius: 0; padding: 9px 0 9px 10px;
+  color: var(--text-2);
+}
+.sp-quote { background: transparent; border-radius: 0; border-left: 2px solid var(--line-strong); }
+.settings-modal {
+  background: var(--bg); border: 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong);
+  border-radius: 0; box-shadow: none;
+}
+.arch-row, .arch-empty {
+  background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.md pre, .md code { background: transparent; border-radius: 0; padding: 0; }
+.md pre { border-left: 2px solid var(--line); padding: 8px 10px; }
+.md .tbl-wrap {
+  background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.composer { border-radius: 0; }
+.chip { background: transparent; border-radius: 0; padding: 0; height: auto; color: var(--text-2); }
+.pick-row .pick-ico, .brand-chip { background: transparent; border-radius: 0; }
+@media (prefers-reduced-motion: reduce) { .starter, .msg-user .bubble { transition: none; } }
+
+/* Pass 17: composer and notices sit flat on the page background. */
+.composer, html[data-theme="light"] .composer {
+  background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0; padding: 8px 0;
+}
+.composer:focus-within { border-color: var(--line); box-shadow: inset 0 -1px 0 var(--accent); }
+.composer-error, .chat-storage-notice {
+  background: var(--bg); border: 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong);
+  border-radius: 0; box-shadow: none;
+}
+.chat-account-chip .chat-plan-label { max-width: 160px; overflow: visible; text-overflow: clip; }
+
+/* Pass 17: on the narrowest screens the model picker gets its own row so its name is never clipped. */
+@media (max-width: 340px) {
+  .composer-bar { flex-wrap: wrap; row-gap: 2px; }
+  .model-btn {
+    order: -1; flex: 1 1 100%; width: auto; max-width: none; margin: 0 0 2px;
+    justify-content: flex-start; padding: 0 0 6px; border-bottom: 1px solid var(--line);
+  }
+  .model-name { overflow: visible; text-overflow: clip; }
+}
+
+/* Pass 17: chat workspace panels, settings rows and plan labels are flat hairline rows. */
+.acc-carbon {
+  background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0; padding: 8px 0; margin: 8px 0 0; color: var(--text-2);
+}
+html[data-theme="light"] .acc-carbon { color: var(--text-2); }
+html[data-theme="light"] .msg-user .bubble,
+html[data-theme="light"] .starters .starter,
+html[data-theme="light"] .starter,
+html[data-theme="light"] .starter:hover { background: transparent; }
+.project-card, .skill-list, .conn-list {
+  background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.project-card + .project-card { margin-top: 0; border-top: 0; }
+.proj-ico, .tile { background: transparent; border-radius: 0; width: auto; height: auto; }
+.skill-cmd {
+  background: transparent; border-left: 2px solid var(--accent); border-radius: 0; padding: 0 0 0 6px; color: var(--text-2);
+}
+.status-pill, .status-pill.on, .status-pill.off, .status-pill.busy {
+  background: transparent; height: auto; padding: 0; border-radius: 0; color: var(--text-2);
+  font-family: var(--sans); font-size: 11.5px; line-height: 1.4; letter-spacing: 0; text-transform: none;
+}
+.status-pill.on { color: var(--text); }
+.status-pill .dot { background: var(--accent); }
+.settings-plan-row {
+  background: transparent; border-radius: 0; padding: 10px 0;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.plan-chip {
+  display: inline; height: auto; padding: 0; border-radius: 0; background: transparent; color: var(--text-2);
+  font-family: var(--serif); font-size: 11px; font-weight: 500; letter-spacing: .02em;
+}
+.style-card {
+  background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0; min-height: 0; padding: 10px 0;
+}
+.style-card:hover, .style-card:active, .style-card[aria-pressed="true"] { background: transparent; }
+.style-card[aria-pressed="true"] { box-shadow: inset 2px 0 0 var(--accent); padding-left: 10px; }
+@media (prefers-reduced-motion: reduce) { .style-card { transition: none; } }

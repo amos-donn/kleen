@@ -518,3 +518,20 @@ html[data-theme="light"] .rg-explorer {
 @media (prefers-reduced-motion: reduce) {
   .rg-bars .rg-bar-val, .rg-rank td.num, .rg-detail .rg-d-range { animation: none; }
 }
+
+/* ============================================================ Pass 17: flat index, no cards */
+.rg-bar-controls, .rg-regionbar {
+  background: transparent; border-radius: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.rg-set, .rg-opt-line, .rg-opt-line.is-on { background: transparent; border-radius: 0; }
+.rg-opt { border-radius: 0; }
+.rg-opt.is-on, .rg-opt.is-on:hover { background: transparent; color: var(--text); box-shadow: none; }
+@media (hover: hover) { .rg-opt:hover { background: transparent; color: var(--text); } }
+.rg-opt:active, .rg-opt.is-pressed { background: transparent; color: var(--text-2); }
+.rg-map { background: transparent; border-radius: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 0; }
+.rg-detail { background: var(--bg); border-radius: 0; border: 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
+.rg-bar-row.is-on { background: transparent; box-shadow: none; }
+.rg-bar-row:hover { background: transparent; }
+.rg-track { background: var(--line); border-radius: 0; }
+.rg-bar, .rg-band { border-radius: 0; }
