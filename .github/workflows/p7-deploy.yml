@@ -1,0 +1,24 @@
+name: p7-deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch build
+        run: |
+          curl -fsSL "https://tmpfiles.org/dl/wrABPkNLjsfe/kleen-p7.tar.gz" -o /tmp/site.tar.gz
+          mkdir -p /tmp/site
+          tar -xzf /tmp/site.tar.gz -C /tmp/site
+      - name: Update docs
+        run: |
+          rsync -a --delete --exclude '/mockups/' /tmp/site/ docs/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          if git diff --cached --quiet; then echo no changes; else git commit -m "Pass 7: accessibility and keyboard pass"; git push origin HEAD:main; fi
