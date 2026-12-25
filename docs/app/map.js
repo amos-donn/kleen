@@ -24,6 +24,14 @@ const PIN_PREVIEW = 5;
 
 const SVG_PIN = '<svg class="pin-ico" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1.6C6.3 1.6 1.6 6.3 1.6 12c0 7.7 10.4 18.4 10.4 18.4S22.4 19.7 22.4 12C22.4 6.3 17.7 1.6 12 1.6Z"/><circle cx="12" cy="11.8" r="4.3"/></svg>';
 
+const MAP_FILES = {
+  'wide-110m': 'assets/map-wide-110m.txt',
+  'wide-50m': 'assets/map-wide-50m.txt',
+  'wide-10m': 'assets/map-wide-10m.txt',
+  'small-110m': 'assets/map-small-110m.txt',
+  'small-50m': 'assets/map-small-50m.txt',
+  'small-10m': 'assets/map-small-10m.txt',
+};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wrapLon = (lon) => ((((lon + 180) % 360) + 360) % 360) - 180;
 const wrapLat = (lat) => LAT_BOT + ((((lat - LAT_BOT) % LAT_SPAN) + LAT_SPAN) % LAT_SPAN);
@@ -53,6 +61,33 @@ function ensureLevel(lv) {
   lv.wrows = w;
   lv.text = null;
   return lv;
+}
+
+// Load one map level for one breakpoint, at most once. The base 110m level is
+// requested first; when it arrives the next likely level (50m) is preloaded.
+// Deeper levels are requested only by paintGrid when the user zooms toward them.
+export function loadMapLevel(state, bp, lvId, ui) {
+  if (!state.mapData) state.mapData = { wide: {}, small: {} };
+  if (!state.mapData[bp]) state.mapData[bp] = {};
+  const have = state.mapData[bp][lvId];
+  if (have) return Promise.resolve(have);
+  if (!state._mapLoading) state._mapLoading = new Map();
+  const key = bp + '-' + lvId;
+  if (state._mapLoading.has(key)) return state._mapLoading.get(key);
+  if (!MAP_FILES[key]) return Promise.resolve(null);
+  const lv = MAP_LEVELS.find((x) => x.id === lvId);
+  const p = fetch(new URL(MAP_FILES[key], document.baseURI))
+    .then((res) => { if (!res.ok) throw new Error('map ' + key); return res.text(); })
+    .then((text) => {
+      state.mapData[bp][lvId] = { cols: MAP_DIMS[bp].cols * lv.scale, rows: MAP_DIMS[bp].rows * lv.scale, text };
+      if (lvId === '110m') loadMapLevel(state, bp, '50m', ui);
+      const active = state._mapUi || ui;
+      if (active) applyView(active);
+      return state.mapData[bp][lvId];
+    })
+    .catch(() => { state._mapLoading.delete(key); return null; });
+  state._mapLoading.set(key, p);
+  return p;
 }
 
 function geometry(ui) {
@@ -123,8 +158,19 @@ function paintGrid(ui, g) {
   const G = vp._grid;
   const { spans, chars, cols, rows } = G;
   const bp = ui.state.isWide ? 'wide' : 'small';
-  const lvlId = levelFor(g.k);
-  const lvl = ensureLevel(ui.state.mapData && ui.state.mapData[bp] ? ui.state.mapData[bp][lvlId] : null);
+  const desiredId = levelFor(g.k);
+  const data = ui.state.mapData && ui.state.mapData[bp] ? ui.state.mapData[bp] : null;
+  const desired = data ? data[desiredId] : null;
+  if (!desired) loadMapLevel(ui.state, bp, desiredId, ui);
+  // While a zoomed level is still loading, paint the best loaded level instead of a blank map.
+  let lvl = desired;
+  if (!lvl && data) {
+    for (const id of MAP_LEVELS) {
+      if (data[id.id]) { lvl = data[id.id]; break; }
+    }
+  }
+  if (desiredId === '50m' && g.k >= 2.2 && data && !data['10m']) loadMapLevel(ui.state, bp, '10m', ui);
+  lvl = ensureLevel(lvl);
   if (!lvl) return;
   const arows = lvl.rows;
   const acols = lvl.cols;
@@ -753,6 +799,9 @@ export function layoutMap(ui) {
   if (!vp._grid || vp._grid.cols !== dims.cols || vp._grid.rows !== dims.rows) {
     buildGrid(vp, dims);
   }
+  st._mapUi = ui;
+  const bp = st.isWide ? 'wide' : 'small';
+  if (!st.mapData || !st.mapData[bp] || !st.mapData[bp]['110m']) loadMapLevel(st, bp, '110m', ui);
   if (st.mapViewReset) {
     st.mapView = { k: 1, lon: 0, lat: 12 };
     st.mapViewReset = false;

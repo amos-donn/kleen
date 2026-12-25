@@ -2,7 +2,7 @@
 import * as engine from './engine.js';
 import { fmtRange, fmtMidOnly, fmtRangeOnly, sig, fmtTokens, fmtInt, fmtPct, fmtUSD, esc, todayISO, addDays, daysBetween, minISO, maxISO, isValidISO } from './format.js';
 import { fetchProvider, ProviderError } from './providers.js';
-import { MAP_DIMS, MAP_LEVELS, renderMapSection, layoutMap, attachMap, resetMapView } from './map.js';
+import { MAP_DIMS, renderMapSection, layoutMap, attachMap, resetMapView } from './map.js';
 import { MODEL_GROUPS, CUSTOM_MODEL, providerName, findModel, modelDisplayName, modelFieldLabel, providerForModel } from './models.js';
 import {
   loadAccount, saveAccount, setPlan, signOut, planRules, PLAN_RULES, PLAN_ORDER, can, canEdit,
@@ -3829,20 +3829,11 @@ async function boot() {
     state.areas = areas;
     state.sources = sources;
     state.meta = meta;
-    // bundled land masks: 110m at 1x, 50m at 3x base, 10m at 6x base (for wide and small)
-    const files = [];
-    for (const bp of ['wide', 'small']) for (const lv of MAP_LEVELS) files.push([bp, lv]);
-    const texts = await Promise.all(files.map(([bp, lv]) =>
-      fetch(new URL(`assets/map-${bp}-${lv.id}.txt`, document.baseURI)).then((r) => r.text())));
+    // Map masks load lazily when the map view renders: base 110m first, then preload the next
+    // level (50m), and fetch 10m only when the user zooms toward it. The Connect start page
+    // has no map, so it requests no map masks at boot.
     state.mapData = { wide: {}, small: {} };
-    files.forEach(([bp, lv], i) => {
-      state.mapData[bp][lv.id] = {
-        cols: MAP_DIMS[bp].cols * lv.scale,
-        rows: MAP_DIMS[bp].rows * lv.scale,
-        text: texts[i],
-      };
-    });
-    state.mapsLoaded = true;
+    state.mapsLoaded = false;
     // OpenRouter takes a management key only: drop a saved normal key and its data
     if (state.keys.openrouter && state.keys.openrouter.type === 'normal') {
       delete state.keys.openrouter;
