@@ -88,3 +88,26 @@ export function consumeFocusReturn() {
   target.focus({ preventScroll: true });
   return document.activeElement === target;
 }
+
+// Fetch helpers with a hard timeout. A failed or slow file fetch must end in a
+// visible error, never in a spinner that never stops.
+export async function fetchWithTimeout(url, opts = {}, timeoutMs = 8000) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(url, ctrl ? { ...opts, signal: ctrl.signal } : opts);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res;
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw new Error('The request timed out. Check your connection and try again.');
+    throw e;
+  } finally { if (timer) clearTimeout(timer); }
+}
+export async function fetchJsonTimeout(url, opts = {}, timeoutMs = 8000) {
+  const res = await fetchWithTimeout(url, opts, timeoutMs);
+  return res.json();
+}
+export async function fetchTextTimeout(url, opts = {}, timeoutMs = 8000) {
+  const res = await fetchWithTimeout(url, opts, timeoutMs);
+  return res.text();
+}

@@ -1,5 +1,6 @@
 // Inbox notifications for the app. Browser storage only.
 import { withBase } from '../src/base.js';
+import { safeSet } from '../src/storage-safe.js';
 
 export const INBOX_KEY = 'kleen.inbox.v1';
 export const INBOX_LIMIT = 30;
@@ -80,14 +81,12 @@ export function loadInbox() {
 }
 
 export function saveInbox(store) {
-  try {
-    const items = (store.items || []).slice(0, INBOX_LIMIT);
-    localStorage.setItem(INBOX_KEY, JSON.stringify({
-      items,
-      intro: store.intro === true,
-      offer: store.offer === true,
-    }));
-  } catch (e) { /* storage full or blocked */ }
+  const items = (store.items || []).slice(0, INBOX_LIMIT);
+  return safeSet('local', INBOX_KEY, JSON.stringify({
+    items,
+    intro: store.intro === true,
+    offer: store.offer === true,
+  }));
 }
 
 export function inboxAdd(store, item) {

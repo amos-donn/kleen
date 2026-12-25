@@ -3,10 +3,12 @@
 // Step 4: connect a provider key or integration, or skip. Completion stays in this browser.
 import { esc, fmtRange, fmtInt } from './format.js';
 import { MODEL_GROUPS, MODEL_CATALOG } from './models.js';
+import { fetchTextTimeout } from '../src/base.js';
 
 export const ONBOARDING_DONE_KEY = 'kleen.onboarding.done.v1';
 const PENDING_KEY = 'kleen.onboarding.pending.v1';
 const PROFILE_KEY = 'kleen.onboarding.profile.v1';
+import { safeSet, safeRemove } from '../src/storage-safe.js';
 const MAP_URL = new URL('../assets/map-wide-50m.txt', import.meta.url).href;
 
 const TEAM_OPTIONS = [
@@ -72,10 +74,10 @@ function readLS(key, fallback) {
   }
 }
 function writeLS(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage blocked */ }
+  return safeSet('local', key, JSON.stringify(value));
 }
 function removeLS(key) {
-  try { localStorage.removeItem(key); } catch (e) { /* storage blocked */ }
+  return safeRemove('local', key);
 }
 
 export function isOnboardingDone() {
@@ -204,6 +206,9 @@ function step1Html() {
 }
 
 function regionDetailHtml() {
+  if (tour.mapError) {
+    return `<span class="ob-detail-k">Nearest region</span><span class="ob-detail-v">The map could not load. Pick a region from the list instead.</span>`;
+  }
   if (tour.mapBusy) {
     return `<span class="ob-detail-k">Nearest region</span><span class="ob-detail-v">Finding the nearest data center region...</span>`;
   }
@@ -430,6 +435,7 @@ function setStep(index, opts = {}) {
   const next = Math.max(0, Math.min(STEP_COUNT - 1, index));
   tour.step = next;
   tour.error = '';
+  if (!tour.replay && next <= 2) saveProfile({ step: next });
   tour.regionError = '';
   renderStage();
   updateChrome();
@@ -488,17 +494,15 @@ function updateRegionUi() {
 function loadMap() {
   if (mapLines) return Promise.resolve(mapLines);
   if (!mapPromise) {
-    mapPromise = fetch(MAP_URL)
-      .then((res) => {
-        if (!res.ok) throw new Error('map');
-        return res.text();
-      })
+    mapPromise = fetchTextTimeout(MAP_URL, {}, 8000)
       .then((text) => {
         mapLines = text.replace(/\n+$/, '').split('\n').map((line) => line.padEnd(360, ' '));
+        if (tour) tour.mapError = false;
         return mapLines;
       })
       .catch(() => {
         mapPromise = null;
+        if (tour) { tour.mapError = true; if (tour.step === 1) updateRegionUi(); }
         return null;
       });
   }
@@ -702,7 +706,9 @@ async function runEstimate() {
       tokens: inTok + outTok,
       regionLabel: [loc.site, loc.country].filter(Boolean).join(', ') || 'your selected region',
     };
-    saveProfile({ model: model.id, tokensIn: String(inTok), tokensOut: String(outTok) });
+    const savedPatch = { model: model.id, tokensIn: String(inTok), tokensOut: String(outTok) };
+    if (!tour.replay) { savedPatch.step = 2; savedPatch.estimate = result; savedPatch.estimateMeta = tour.estimateMeta; }
+    saveProfile(savedPatch);
     if (open && tour && tour.step === 2) {
       renderStage();
       updateChrome();
@@ -716,9 +722,12 @@ async function runEstimate() {
   } catch (e) {
     tour.running = false;
     tour.estimate = null;
-    showError('Kleen could not run this estimate. Check the token counts and try again.');
+    const msg = (e && /timed out|could not load|Failed|HTTP|fetch/i.test(String(e.message || e))) ? 'Kleen could not load its data files. Check your connection, then press Run estimate again. Your token counts are kept.' : 'Kleen could not run this estimate. Check the token counts and try again.';
+    showError(msg);
     updateChrome();
-    if (ctx.announce) ctx.announce('Kleen could not run this estimate.');
+    if (ctx && ctx.announce) ctx.announce(msg);
+    const keepBtn = document.getElementById('ob-next');
+    if (keepBtn) keepBtn.focus();
   }
 }
 
@@ -727,6 +736,7 @@ function invalidateEstimate() {
   if (tour.estimate) {
     tour.estimate = null;
     tour.estimateMeta = null;
+    if (!tour.replay) saveProfile({ estimate: null, estimateMeta: null });
     const wrap = document.getElementById('ob-estimate-result');
     if (wrap) wrap.innerHTML = '';
     updateChrome();
@@ -821,8 +831,12 @@ async function connectIntegration() {
   if (ctx && ctx.announce) ctx.announce(tour.intStatus.message);
 }
 
+let lastNextAt = 0;
 function handleNext() {
   if (!tour || tour.running) return;
+  const now = performance.now();
+  if (now - lastNextAt < 400) return;
+  lastNextAt = now;
   if (tour.step === 0) {
     const nameEl = document.getElementById('ob-name');
     if (nameEl) tour.name = nameEl.value;
@@ -834,7 +848,7 @@ function handleNext() {
       return;
     }
     tour.name = name.slice(0, 60);
-    saveProfile({ name: tour.name, teamSize: tour.teamSize });
+    saveProfile({ name: tour.name, teamSize: tour.teamSize, step: 1 });
     if (ctx && ctx.patchAccount) ctx.patchAccount({ name: tour.name });
     setStep(1);
   } else if (tour.step === 1) {
@@ -846,14 +860,14 @@ function handleNext() {
       if (ctx && ctx.announce) ctx.announce(tour.error);
       return;
     }
-    saveProfile({ region: tour.region });
+    saveProfile({ region: tour.region, step: 2 });
     setStep(2);
   } else if (tour.step === 2) {
     if (!tour.estimate) {
       runEstimate();
       return;
     }
-    saveProfile({ model: tour.model, tokensIn: String(tour.tokensIn), tokensOut: String(tour.tokensOut) });
+    saveProfile({ model: tour.model, tokensIn: String(tour.tokensIn), tokensOut: String(tour.tokensOut), step: 3, estimate: tour.estimate, estimateMeta: tour.estimateMeta });
     setStep(3);
   } else if (tour.step === 3) {
     completeTour('finish');
@@ -877,6 +891,9 @@ function completeTour(reason) {
     tokensIn: String(tour.tokensIn),
     tokensOut: String(tour.tokensOut),
     region: tour.region || null,
+    step: 4,
+    estimate: null,
+    estimateMeta: null,
   });
   writeLS(ONBOARDING_DONE_KEY, {
     v: 1,
@@ -890,15 +907,18 @@ function completeTour(reason) {
   });
   removeLS(PENDING_KEY);
   closeOverlay();
+  let savedEstimate = false;
   if (firstEstimate && ctx && ctx.saveFirstEstimate) {
-    try { ctx.saveFirstEstimate(firstEstimate); } catch (e) { /* results stay optional */ }
+    try { savedEstimate = ctx.saveFirstEstimate(firstEstimate) !== false; } catch (e) { savedEstimate = false; }
   }
   if (ctx && ctx.refreshShell) ctx.refreshShell();
   const msg = skipped
     ? 'Tour skipped. Open Settings and choose Show the tour to see it again.'
     : replay
       ? 'Tour finished. Your region is saved in this browser.'
-      : 'Setup complete. Your region and first estimate are saved in this browser.';
+      : savedEstimate
+        ? 'Setup complete. Your region and first estimate are saved in this browser.'
+        : 'Setup complete. Your region is saved in this browser. The first estimate was not saved because browser storage is full or blocked.';
   if (ctx && ctx.announce) ctx.announce(msg);
 }
 
@@ -1089,7 +1109,15 @@ export function openOnboarding(options = {}) {
   const validModel = MODEL_CATALOG.some((m) => m.id === profile.model) ? profile.model : 'claude-sonnet-5.5';
   opener = document.activeElement;
   tour = {
-    step: 0,
+    step: (() => {
+      if (options.replay) return 0;
+      const savedStep = Number.isInteger(profile.step) ? profile.step : 0;
+      const hasEstimate = !!(profile.estimate && profile.estimateMeta && profile.estimate.totals);
+      if (savedStep >= 3 && hasEstimate) return 3;
+      if (savedStep >= 2) return 2;
+      if (savedStep === 1) return 1;
+      return 0;
+    })(),
     replay: !!options.replay,
     name: savedName || accountName,
     teamSize: validTeam,
@@ -1097,8 +1125,8 @@ export function openOnboarding(options = {}) {
     model: validModel,
     tokensIn: profile.tokensIn != null && profile.tokensIn !== '' ? String(profile.tokensIn) : '5000',
     tokensOut: profile.tokensOut != null && profile.tokensOut !== '' ? String(profile.tokensOut) : '1000',
-    estimate: null,
-    estimateMeta: null,
+    estimate: (!options.replay && profile.estimate && profile.estimateMeta && profile.estimate.totals) ? profile.estimate : null,
+    estimateMeta: (!options.replay && profile.estimate && profile.estimateMeta && profile.estimate.totals) ? profile.estimateMeta : null,
     running: false,
     keyProvider: 'openai',
     keyBusy: false,
@@ -1124,7 +1152,7 @@ export function openOnboarding(options = {}) {
   if (skip) skip.setAttribute('inert', '');
   globalKeyHandler = onGlobalKeyDown;
   document.addEventListener('keydown', globalKeyHandler, true);
-  setStep(0, { initial: true });
+  setStep(tour.step, { initial: true });
 }
 
 function closeOverlay() {

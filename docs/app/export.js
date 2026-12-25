@@ -1,6 +1,7 @@
 // Pure export builders for one result. The saved result's own period, totals,
 // models, providers and engine source ids go into both JSON and CSV.
 import { CONFIDENCE_LABEL } from '../src/constants.js';
+import { safeSet } from '../src/storage-safe.js';
 const uniq = (list) => [...new Set((list || []).filter(Boolean))];
 
 // The last export file stays available for 30 days after a downgrade that locks exports.
@@ -16,10 +17,7 @@ export function loadLastExport() {
 export function saveLastExport(file) {
   if (!file || typeof file.name !== 'string' || typeof file.text !== 'string') return false;
   if (file.text.length > 4000000) return false;
-  try {
-    localStorage.setItem(LAST_EXPORT_KEY, JSON.stringify({ ...file, at: file.at || new Date().toISOString() }));
-    return true;
-  } catch (e) { return false; }
+  return safeSet('local', LAST_EXPORT_KEY, JSON.stringify({ ...file, at: file.at || new Date().toISOString() }));
 }
 
 function csvField(v) {

@@ -916,3 +916,7 @@ html[data-theme="light"] .side-tip { background: var(--surface); box-shadow: 0 8
 @media (max-width: 640px) { .int-form { grid-template-columns: 1fr; } }
 
 .topbar-nav { display: flex; align-items: center; min-width: 0; }
+
+/* Failure states: one inline message, no layout shift. */
+.map-error { position: relative; z-index: 4; margin: 12px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2, #17191c); color: var(--text, #f2f4f3); display: flex; gap: 10px; align-items: center; justify-content: space-between; font-size: 13px; line-height: 1.45; }
+.map-error[hidden] { display: none; }

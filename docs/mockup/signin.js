@@ -4,6 +4,7 @@ import { initPixelMap, NORTH_AMERICA_BOUNDS } from './pixel-map.js';
 import { hashPassword } from '../app/auth.js';
 import { ACCOUNT_KEY, savePendingCheckout } from '../app/plans.js';
 import { BASE_PATH, withBase, markFocusReturnFallback } from '../src/base.js';
+import { safeSet, safeRemove, STORAGE_MSG } from '../src/storage-safe.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'kleen.mock.account.v1';
@@ -24,11 +25,18 @@ function canonicalPlan(value) {
   return ALL_PLANS.find((p) => p.toLowerCase() === s) || 'Free';
 }
 
+let storedProblem = '';
 function readStoredAccount() {
   try {
-    const raw = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null');
-    return raw && typeof raw === 'object' ? raw : null;
+    const text = localStorage.getItem(ACCOUNT_KEY);
+    if (!text) return null;
+    let raw;
+    try { raw = JSON.parse(text); } catch (err) { storedProblem = STORAGE_MSG.corrupt; safeRemove('local', ACCOUNT_KEY); return null; }
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { storedProblem = STORAGE_MSG.corrupt; safeRemove('local', ACCOUNT_KEY); return null; }
+    if (raw.v !== undefined && raw.v !== 1) { storedProblem = STORAGE_MSG.corrupt; safeRemove('local', ACCOUNT_KEY); return null; }
+    return raw;
   } catch (err) {
+    storedProblem = STORAGE_MSG.blocked;
     return null;
   }
 }
@@ -186,9 +194,7 @@ if (form) {
       } else if (plan === 'Trial') {
         savePendingCheckout({ kind: 'trial' });
       }
-      try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(payload));
-      } catch (err) {
+      if (!safeSet('local', STORE_KEY, JSON.stringify(payload))) {
         fail('This browser blocked storage, so your account could not be saved.', emailInput);
         return;
       }
@@ -202,7 +208,12 @@ if (form) {
   });
 }
 
+readStoredAccount();
 syncMode();
+if (storedProblem) {
+  showError(storedProblem, null);
+  if (errEl) errEl.setAttribute('role', 'alert');
+}
 requestAnimationFrame(() => { if (emailInput) emailInput.focus(); });
 
 /* Pixel map, zoomed to North America, full bleed on the right panel.

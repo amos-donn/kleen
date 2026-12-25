@@ -37,10 +37,11 @@
 <noscript><link rel="stylesheet" href="/kleen/assets/page.7d363141.css"></noscript>
 
 <script>document.documentElement.classList.add('js')</script>
-<script type="module" src="/kleen/assets/site.d01d754b.js"></script>
+<script type="module" src="/kleen/assets/site.502052b0.js"></script>
 
 
-<script type="module" src="/kleen/assets/ledger.661fd342.js"></script>
+<script type="module" src="/kleen/assets/ledger.5260cc2c.js"></script>
+<script>(function(){function f(){if(window.__kleenLedgerReady)return;var b=document.getElementById("ledger-boot-error");if(b)b.hidden=false;}window.__kleenLedgerBootTimer=setTimeout(f,8000);window.addEventListener("error",function(e){if(e&&e.target&&e.target.tagName==="SCRIPT")f();},true);})();</script>
 
 
 
@@ -270,6 +271,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <p class="eyebrow" data-reveal><span class="sq" aria-hidden="true"></span>Public ledger</p>
 <h1 id="hero-title" data-reveal>1,150.0001 kg CO2 paid off.</h1>
 <p class="lede" data-reveal>Paid off = retired credits. Pending = payment processing. Unretired = CO2 entered − paid off − pending.</p>
+<p class="hint mt8" data-reveal id="ledger-freshness">A fixed data set, last updated 23 December 2026. This page shows the rows in the current data file and does not update on its own.</p>
 <div class="ledger-controls" data-reveal>
 <label class="field"><span class="field-label">Period</span><select class="input select" id="ledger-period"></select></label>
 </div>
@@ -277,6 +279,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 </section>
 <section class="section ledger-section">
 <div class="wrap">
+<section class="panel" id="ledger-boot-error" hidden role="alert"><p class="err">The ledger could not load its data. Check your connection, then try again.</p><p class="mt12"><button type="button" class="btn btn-primary" onclick="location.reload()">Retry</button></p></section>
 <section id="ledger-head" class="panel ledger-head" aria-labelledby="ledger-recon-title" aria-live="polite"></section>
 <div class="ledger-recon-foot">
 <p class="ledger-how" id="ledger-how"><strong>How this adds up:</strong> the four status buckets add up to CO2 entered, paid off counts only retired credits, pending counts only processing payments, and unretired is CO2 entered minus paid off minus pending.</p>

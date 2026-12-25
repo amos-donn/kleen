@@ -2,6 +2,24 @@
    Replies are scripted; carbon numbers come from the real Kleen engine. History stays in this browser. */
 import { loadEngine, READ_DATE, summarize, providerForModel } from './engine-client.js';
 import CHAT_APP_TEMPLATE from './chat-app-template.js';
+import { auditStorage, onStorageFailure, safeSet, safeRemove, STORAGE_MSG } from '../src/storage-safe.js';
+import { fetchWithTimeout } from '../src/base.js';
+
+function showChatStorageNotice(text) {
+  if (!text || typeof document === 'undefined' || !document.body) return;
+  let el = document.getElementById('chat-storage-notice');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'chat-storage-notice';
+    el.className = 'chat-storage-notice';
+    el.setAttribute('role', 'alert');
+    document.body.appendChild(el);
+  }
+  el.textContent = text;
+}
+const CHAT_STORAGE_AUDIT = auditStorage();
+if (CHAT_STORAGE_AUDIT.notice) setTimeout(() => showChatStorageNotice(CHAT_STORAGE_AUDIT.notice), 0);
+onStorageFailure(() => showChatStorageNotice(STORAGE_MSG.chat));
 
 (() => {
 'use strict';
@@ -23,7 +41,7 @@ function loadRailState() {
   return v === true || !!(v && v.collapsed === true);
 }
 function saveRailState() {
-  try { localStorage.setItem(CHAT_SIDEBAR_KEY, JSON.stringify({ collapsed: !!state.rail })); } catch (err) { /* storage full or blocked */ }
+  safeSet('local', CHAT_SIDEBAR_KEY, JSON.stringify({ collapsed: !!state.rail }));
 }
 function readChatIdentity() {
   const mock = readJsonKey('kleen.mock.account.v1');
@@ -41,9 +59,11 @@ function readChatIdentity() {
   return null;
 }
 const CHAT_IDENTITY = readChatIdentity();
-if (!CHAT_IDENTITY) return;
+if (!CHAT_IDENTITY) { if (CHAT_STORAGE_AUDIT.notice) setTimeout(() => showChatStorageNotice(CHAT_STORAGE_AUDIT.notice), 0); return; }
 const initialsFor = (s) => (String(s || 'K').trim()[0] || 'K').toUpperCase();
 const IDENTITY_INITIAL = initialsFor(CHAT_IDENTITY.name || CHAT_IDENTITY.email);
+window.__kleenChatReady = true;
+if (window.__kleenChatBootTimer) clearTimeout(window.__kleenChatBootTimer);
 
 /* ============================================================ helpers + icons */
 const $ = (id) => document.getElementById(id);
@@ -531,9 +551,7 @@ const savedHistory = loadSavedChats();
 let persistTimer = 0;
 function persistNow() {
   if (persistTimer) { clearTimeout(persistTimer); persistTimer = 0; }
-  try {
-    localStorage.setItem(CHAT_STORE_KEY, JSON.stringify({ v: 1, activeChat: state.activeChat, chats: state.chats, savedAt: Date.now() }));
-  } catch (err) { /* storage full or blocked */ }
+  safeSet('local', CHAT_STORE_KEY, JSON.stringify({ v: 1, activeChat: state.activeChat, chats: state.chats, savedAt: Date.now() }));
 }
 function schedulePersist() {
   if (persistTimer) return;
@@ -571,6 +589,21 @@ const running = new Map();
 const chatViewEl = $('chat-view'), threadEl = $('thread'), greetingEl = $('greeting'), startersEl = $('starters');
 const panelViewEl = $('panel-view'), crumbsEl = $('crumbs'), sidebarEl = $('sidebar'), inputEl = $('input'), chipsEl = $('chips');
 const sendBtn = $('send-btn'), modelBtn = $('model-btn'), effortBtn = $('effort-btn'), micBtn = $('mic-btn'), plusBtn = $('plus-btn');
+let composerErrEl = null;
+function showComposerError(msg, retry) {
+  const wrap = document.querySelector ? document.querySelector('.composer-wrap') : null;
+  if (!wrap) return;
+  if (!composerErrEl) {
+    composerErrEl = document.createElement('div');
+    composerErrEl.id = 'composer-error';
+    composerErrEl.className = 'composer-error';
+    composerErrEl.setAttribute('role', 'alert');
+    wrap.insertBefore(composerErrEl, wrap.firstChild);
+  }
+  if (!msg) { composerErrEl.hidden = true; composerErrEl.innerHTML = ''; return; }
+  composerErrEl.innerHTML = esc(msg) + (retry ? ' <button type="button" class="btn btn-secondary btn-sm" data-act="chat-retry">Retry</button>' : '');
+  composerErrEl.hidden = false;
+}
 const composerEl = $('composer'), listenBar = $('listen-bar'), fileInput = $('file-input');
 const backdropEl = $('nav-backdrop'), navOpenBtn = $('nav-open');
 
@@ -682,7 +715,14 @@ function initRailTips() {
 /* ============================================================ carbon and number helpers */
 /* Real Kleen engine: same estimator and data as the app and the landing demos. */
 let engineInstance = null;
-const engineReady = loadEngine().then((engine) => { engineInstance = engine; return engine; }).catch(() => null);
+let engineReady = null;
+function beginEngineLoad() {
+  if (!engineReady) {
+    engineReady = loadEngine().then((engine) => { engineInstance = engine; return engine; }).catch(() => { engineReady = null; return null; });
+  }
+  return engineReady;
+}
+beginEngineLoad();
 function engineCarbon(modelId, inTok, outTok) {
   if (!engineInstance) return null;
   try {
@@ -2043,7 +2083,7 @@ function titleFrom(text) {
 }
 function sendMessage(rawText) {
   const text = (rawText == null ? inputEl.value : rawText).trim();
-  if (!text) return;
+  if (!text || text.length > 10000) return;
   const c = currentChat();
   if (c && running.has(c.id)) { stopGenerating(c.id); return; }
   // Snapshot composer state for this send.
@@ -2069,6 +2109,7 @@ function sendMessage(rawText) {
   amsg.meta.status = 'generating';
   amsg.meta.streaming = { active: true, elapsed: 0, shown: 0, toolDone: false };
   chat.messages.push(amsg);
+  persistNow();
   // Attach carbon numbers from the real Kleen engine for this reply.
   const attachCarbon = () => {
     if (amsg.meta.carbon) return;
@@ -2081,7 +2122,7 @@ function sendMessage(rawText) {
     }
   };
   if (engineInstance) attachCarbon();
-  else engineReady.then(() => { attachCarbon(); hydrateCarbon(); });
+  else beginEngineLoad().then((eng) => { if (eng) { attachCarbon(); hydrateCarbon(); } });
   // Clear composer (keep model and effort).
   setComposerText('');
   state.composer.chips = [];
@@ -2098,11 +2139,48 @@ function sendMessage(rawText) {
   startRun(chat.id, amsg.id, { toolDoneAt: 1000, streamStartAt, streamEndAt, finishAt: streamEndAt + 350 });
   announce('Message sent. Kleen Chat is replying.');
 }
+let sendLock = false;
+let lastSendAt = 0;
+async function submitPrompt(rawText) {
+  const raw = rawText == null ? inputEl.value : rawText;
+  const text = String(raw || '').trim();
+  if (!text) return;
+  if (text.length > 10000) {
+    showComposerError('Keep each message at 10,000 characters or fewer. Your message is still in the box.', false);
+    inputEl.focus();
+    return;
+  }
+  if (sendLock) return;
+  sendLock = true;
+  try {
+    let online = !(typeof navigator !== 'undefined' && navigator.onLine === false);
+    if (online) {
+      try { await fetchWithTimeout(new URL('../data/model-energy.json?ping=' + Date.now(), import.meta.url), { cache: 'no-store' }, 2500); }
+      catch (e) { online = false; }
+    }
+    if (!online) {
+      showComposerError('You are offline or the connection is too slow to send. Your message is kept in the box. Check your connection, then press Retry.', true);
+      inputEl.focus();
+      return;
+    }
+    if (!engineInstance) {
+      const eng = await beginEngineLoad();
+      if (!eng) {
+        showComposerError('Kleen could not load its data files. Check your connection, then press Retry. Your message is kept in the box.', true);
+        inputEl.focus();
+        return;
+      }
+    }
+    showComposerError('', false);
+    lastSendAt = performance.now();
+    sendMessage(text);
+  } finally { sendLock = false; }
+}
 function sendOrStop() {
   const c = currentChat();
   if (c && running.has(c.id)) { stopGenerating(c.id); return; }
   if (!inputEl.value.trim()) return;
-  sendMessage(inputEl.value);
+  return submitPrompt();
 }
 function regenerate(chatId, msgId) {
   if (running.has(chatId)) { announce('A reply is already in progress'); return; }
@@ -2282,9 +2360,9 @@ document.addEventListener('click', (e) => {
           raw.signedIn = false;
           raw.chatPlan = '';
           delete raw.mockSeen;
-          localStorage.setItem('kleen.account.v1', JSON.stringify(raw));
+          safeSet('local', 'kleen.account.v1', JSON.stringify(raw));
         }
-        localStorage.removeItem('kleen.mock.account.v1');
+        safeRemove('local', 'kleen.mock.account.v1');
       } catch (err) { /* blocked */ }
       window.location.replace('./');
       return;
@@ -2361,12 +2439,19 @@ document.addEventListener('click', (e) => {
       announce(state.composer.listening ? 'Voice input is a preview stand-in. No speech is recorded.' : 'Voice input stopped');
       return;
     }
-    case 'send': sendOrStop(); return;
+    case 'send': {
+      const now = performance.now();
+      if (now - lastSendAt < 650) return;
+      if (running.has(chatId)) { if (now - lastSendAt < 650) return; stopGenerating(chatId); return; }
+      lastSendAt = now;
+      sendOrStop(); return;
+    }
+    case 'chat-retry': submitPrompt(inputEl.value); return;
     case 'starter': {
       const s = STARTERS[Number(el.dataset.idx)];
       if (!s) return;
       if (currentChat() && running.has(state.activeChat)) { stopGenerating(state.activeChat); }
-      sendMessage(s.prompt);
+      submitPrompt(s.prompt);
       return;
     }
     case 'chip-remove': removeChipAt(Number(el.dataset.idx)); return;
@@ -2540,6 +2625,7 @@ document.addEventListener('keydown', (e) => {
     }
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
+      if (e.repeat) return;
       sendOrStop();
       return;
     }

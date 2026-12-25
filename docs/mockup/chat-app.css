@@ -990,3 +990,9 @@ html[data-theme="light"] .sidebar { background: var(--surface); }
   .app.is-rail .user-btn { width: 40px; min-height: 40px; padding: 0; justify-content: center; gap: 0; margin: 0 auto; }
   .app.is-rail .user-txt, .app.is-rail .user-btn > .ico.chev { display: none; }
 }
+
+/* Failure states: one inline message over the composer, no layout shift. */
+.composer-wrap { position: relative; }
+.composer-error { position: absolute; left: 8px; right: 8px; bottom: 100%; margin-bottom: 6px; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2, #17191c); color: var(--text, #f2f4f3); font-size: 12.5px; line-height: 1.45; box-shadow: 0 6px 18px rgba(0,0,0,.28); }
+.composer-error[hidden] { display: none; }
+.chat-storage-notice { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 9999; max-width: min(560px, calc(100vw - 24px)); padding: 8px 12px; border-radius: 10px; background: var(--surface-2, #17191c); color: var(--text, #f2f4f3); font-size: 12.5px; line-height: 1.45; box-shadow: 0 6px 18px rgba(0,0,0,.28); }

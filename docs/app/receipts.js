@@ -5,6 +5,7 @@
 export const RECEIPTS_KEY = 'kleen.receipts.v1';
 export const TEST_FIELD = 'Not issued (test order)';
 const LEGACY_CREDITS_KEY = 'kleen.credits.v1';
+import { safeSet } from '../src/storage-safe.js';
 
 const readLS = (key, fallback) => {
   try {
@@ -13,9 +14,7 @@ const readLS = (key, fallback) => {
     return val == null ? fallback : val;
   } catch (e) { return fallback; }
 };
-const writeLS = (key, val) => {
-  try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
-};
+const writeLS = (key, val) => safeSet('local', key, JSON.stringify(val));
 
 function normalize(raw) {
   if (!raw || typeof raw !== 'object' || !raw.id) return null;
@@ -99,8 +98,7 @@ export function addReceipt(fields) {
     pricePerTonne: fields.pricePerTonne,
   });
   list.unshift(rec);
-  saveReceipts(list);
-  return rec;
+  return saveReceipts(list) ? rec : null;
 }
 
 export function findReceipt(id) {

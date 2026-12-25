@@ -144,6 +144,7 @@ export function viewDashboard(state, account) {
       <section class="panel empty-state" aria-label="${hiddenAll ? 'No saved results in plan limits' : 'No saved results'}">
         <h2 class="panel-title">${hiddenAll ? 'No saved results are visible on your plan.' : 'No saved results yet.'}</h2>
         <p class="hint mt8">${esc(limitLine)}</p>
+        ${state.savedNote ? `<p class="hint mt8" role="status">${esc(state.savedNote)}</p>` : ''}
         <p class="mt16 row-actions"><a class="btn btn-primary" href="#/">${hiddenAll ? 'Open the calculator' : 'Run your first calculation'}</a>${hiddenAll ? '<a class="btn btn-secondary" href="#/billing">See plans</a>' : ''}</p>
       </section>
       ${wrappedCard}
@@ -849,7 +850,7 @@ export function viewCheckout(state, account) {
     ? `Test order · ${co.portfolioName || 'Carbon'} portfolio · ${sig(orderTonnes, 3)} ${Math.abs(orderTonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 at $${co.pricePerTonne} per tonne. No money moves and no credits are retired.`
     : `Test checkout · $${amount} per month for the ${plan.name} plan in this browser only. No money moves and no billing runs.`;
   const f = state.fields || {};
-  const err = state.checkoutError ? `<p class="key-status error mt8" role="alert">${esc(state.checkoutError)}</p>` : '';
+  const err = state.checkoutError ? `<p class="key-status error mt8" role="alert">${esc(state.checkoutError)}${state.checkoutOffline ? ' <button type="button" class="btn btn-secondary btn-sm" data-action="checkout-confirm">Retry</button>' : ''}</p>` : '';
   const backHref = isCredit ? '#/carbon' : '#/billing';
   return `<div class="stack checkout">
     <div class="page-head">
@@ -870,12 +871,11 @@ export function viewCheckout(state, account) {
         <label><span class="field-label">Expiry</span><input class="input mono" id="co-exp" data-field="co-exp" type="text" inputmode="numeric" autocomplete="off" placeholder="MM/YY" maxlength="5" value="${esc(f['co-exp'] || '')}"></label>
         <label><span class="field-label">CVC</span><input class="input mono" id="co-cvc" data-field="co-cvc" type="text" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4" value="${esc(f['co-cvc'] || '')}"></label>
       </div>
-      ${err}
       <div class="row-actions mt12">
         <button type="button" class="btn btn-primary" data-action="checkout-confirm">Confirm test order · ${esc(fmtUSD(amount))}</button>
         <button type="button" class="btn btn-secondary" data-action="checkout-cancel">Cancel</button>
       </div>
-      <p class="hint mt8">No card is charged. Nothing changes outside this browser. A test receipt is saved in this browser only.</p>
+      ${state.checkoutError ? err : `<p class="hint mt8">No card is charged. Nothing changes outside this browser. A test receipt is saved in this browser only.</p>`}
     </section>
   </div>`;
 }

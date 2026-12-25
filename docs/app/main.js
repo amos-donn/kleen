@@ -13,10 +13,12 @@ import {
 } from './plans.js';
 import { PLAN_PRICES } from './prices.js';
 import { loadSaved, addSaved, daysWithUse, removeSaved } from './analytics.js';
-import { checkPair, TOKEN_MSG } from './tokens.js';
-import { withBase, signinHref, rememberFocusReturn, consumeFocusReturn } from '../src/base.js';
+import { checkPair, parseTokens } from './tokens.js';
+import { withBase, signinHref, rememberFocusReturn, consumeFocusReturn, fetchWithTimeout } from '../src/base.js';
+import { auditStorage, onStorageFailure, safeSet, safeRemove, safeGet, STORAGE_MSG } from '../src/storage-safe.js';
 import { initTouchPress } from '../src/touch-press.js';
 
+window.__kleenBootStarted = true;
 initTouchPress();
 import { buildExportJson, buildExportCsv, exportFileName, loadLastExport, saveLastExport } from './export.js';
 import { addReceipt, findReceipt, downloadReceiptFile, validateCardDetails, cardDigits, fmtReceiptUsd, receiptDateText } from './receipts.js';
@@ -175,6 +177,8 @@ const LS = {
   analyzeSidebar: 'kleen.analyze.sidebar.v1',
 };
 
+const storageAudit = auditStorage();
+let booted = false;
 function loadLS(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -186,7 +190,7 @@ function loadLS(key, fallback) {
   }
 }
 function saveLS(key, val) {
-  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* storage full or blocked */ }
+  return safeSet('local', key, JSON.stringify(val));
 }
 function loadSideCollapsed() {
   try {
@@ -276,6 +280,11 @@ const state = {
   meta: null,
   mapData: null,
   mapsLoaded: false,
+  storageNotice: storageAudit.notice,
+  readOnly: !!storageAudit.blocked,
+  _storageRenderPending: false,
+  checkoutOffline: false,
+  checkoutBusy: false,
 };
 if (!['7d', '30d', '90d', '365d', 'all', 'custom'].includes(state.period.preset)) state.period = { preset: '30d' };
 if (!state.dash || !['7d', '30d', 'all', 'custom'].includes(state.dash.preset)) state.dash = { preset: '30d', trend: 'day', from: '', to: '' };
@@ -290,6 +299,16 @@ if (state.integrations && typeof state.integrations === 'object' && !state.integ
 }
 if (!state.integrations || typeof state.integrations !== 'object' || !state.integrations.apps || typeof state.integrations.apps !== 'object') state.integrations = { apps: {} };
 if (!state.credits || typeof state.credits !== 'object' || !Array.isArray(state.credits.receipts)) state.credits = { receipts: [] };
+onStorageFailure(() => {
+  state.readOnly = true;
+  if (!state.storageNotice) state.storageNotice = STORAGE_MSG.write;
+  if (!booted || state._storageRenderPending) return;
+  state._storageRenderPending = true;
+  setTimeout(() => {
+    state._storageRenderPending = false;
+    if (booted) render({ keepFocus: true });
+  }, 80);
+});
 let account = loadAccount();
 const firstSignIn = takeSignInEvent();
 saveAccount(account);
@@ -705,16 +724,14 @@ function resolvedBlock() {
     </div>`;
 }
 
-function savePeriod() { saveLS(LS.period, state.period); }
+function savePeriod() { return saveLS(LS.period, state.period); }
 
 // Checkout survives a reload in this tab. Receipt state lives in localStorage;
 // the active checkout draft is session-only and card fields are never stored.
 const CHECKOUT_SS = 'kleen.checkout.v1';
 function saveCheckoutDraft(co) {
-  try {
-    if (!co) sessionStorage.removeItem(CHECKOUT_SS);
-    else sessionStorage.setItem(CHECKOUT_SS, JSON.stringify(co));
-  } catch (e) { /* storage blocked */ }
+  if (!co) return safeRemove('session', CHECKOUT_SS);
+  return safeSet('session', CHECKOUT_SS, JSON.stringify(co));
 }
 function loadCheckoutDraft() {
   try {
@@ -728,14 +745,14 @@ function loadCheckoutDraft() {
     return null;
   } catch (e) { return null; }
 }
-function saveKeys() { saveLS(LS.keys, state.keys); }
-function saveUsage() { saveLS(LS.usage, state.usage); }
-function saveManual() { saveLS(LS.manual, state.manual); }
-function saveLocation() { saveLS(LS.location, state.location); }
-function saveDash() { saveLS(LS.dash, state.dash); }
-function saveTeam() { saveLS(LS.team, state.team); }
-function saveIntegrations() { saveLS(LS.integrations, state.integrations); }
-function saveCredits() { saveLS(LS.credits, state.credits); }
+function saveKeys() { return saveLS(LS.keys, state.keys); }
+function saveUsage() { return saveLS(LS.usage, state.usage); }
+function saveManual() { return saveLS(LS.manual, state.manual); }
+function saveLocation() { return saveLS(LS.location, state.location); }
+function saveDash() { return saveLS(LS.dash, state.dash); }
+function saveTeam() { return saveLS(LS.team, state.team); }
+function saveIntegrations() { return saveLS(LS.integrations, state.integrations); }
+function saveCredits() { return saveLS(LS.credits, state.credits); }
 const CARBON_PRICES = { value: 12, impactLite: 16, impact: 20 };
 const CARBON_NAMES = { value: 'Value', impactLite: 'Impact Lite', impact: 'Impact' };
 const INT_NAMES = { slack: 'Slack', sheets: 'Google Sheets', webhook: 'Webhook' };
@@ -914,14 +931,15 @@ function addManualRow() {
   const to = f['m-to'] || todayISO();
   state.manualError = '';
   state.manualNote = '';
-  if (!modelId) { state.manualError = 'Choose a model from the list.'; render(keepAdd); return; }
+  const failAt = (msg, sel) => { state.manualError = msg; render({ focusSel: sel }); };
+  if (!modelId) { failAt('Choose a model from the list.', '#m-model'); return; }
   // One set of token rules for the app, the landing demo and the API preview.
   const pair = checkPair(inputRaw, outputRaw);
-  if (pair.error) { state.manualError = pair.error; render(keepAdd); return; }
+  if (pair.error) { const afterIn = parseTokens(inputRaw); failAt(pair.error, afterIn.error ? '#m-in' : '#m-out'); return; }
   const inputTokens = pair.input;
   const outputTokens = pair.output;
-  if (!isValidISO(from) || !isValidISO(to)) { state.manualError = 'Pick a From and To date.'; render(keepAdd); return; }
-  if (from > to) { state.manualError = 'From must be on or before To.'; render(keepAdd); return; }
+  if (!isValidISO(from) || !isValidISO(to)) { failAt('Pick a From and To date.', '#m-from'); return; }
+  if (from > to) { failAt('From must be on or before To.', '#m-to'); return; }
   const isCustom = modelId === CUSTOM_MODEL.id;
   let customRate = null;
   if (isCustom) {
@@ -929,27 +947,35 @@ function addManualRow() {
       const rin = Number(f['m-rate-in']);
       const rout = Number(f['m-rate-out']);
       if (f['m-rate-in'] === undefined || f['m-rate-in'] === '' || f['m-rate-out'] === undefined || f['m-rate-out'] === '' || !Number.isFinite(rin) || !Number.isFinite(rout) || rin < 0 || rout < 0) {
-        state.manualError = 'Enter input and output rates in Wh per 1k tokens (0 or more).'; render(keepAdd); return;
+        failAt('Enter input and output rates in Wh per 1k tokens (0 or more).', '#m-rate-in'); return;
       }
       customRate = { inputWhPer1k: rin, outputWhPer1k: rout };
     } else {
       const r = Number(f['m-rate']);
       if (f['m-rate'] === undefined || f['m-rate'] === '' || !Number.isFinite(r) || r < 0) {
-        state.manualError = 'Enter a rate in Wh per 1k tokens (0 or more).'; render(keepAdd); return;
+        failAt('Enter a rate in Wh per 1k tokens (0 or more).', '#m-rate'); return;
       }
       customRate = { inputWhPer1k: r, outputWhPer1k: r };
     }
   }
-  state.manual.push({
+  const dupe = state.manual.some((m) => m.provider === provider && m.model === (isCustom ? 'Custom rate' : modelId) && m.inputTokens === inputTokens && m.outputTokens === outputTokens && m.from === from && m.to === to && JSON.stringify(m.customRate || null) === JSON.stringify(customRate || null));
+  if (dupe) { failAt('This manual row is already in the list.', '[data-action="add-manual"]'); return; }
+  const row = {
     id: `m-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     provider, model: isCustom ? 'Custom rate' : modelId,
     ...(customRate ? { customRate } : {}),
     inputTokens,
     outputTokens,
     from, to,
-  });
+  };
+  state.manual.push(row);
+  if (!saveManual()) {
+    state.manual.pop();
+    state.manualError = 'Kleen could not save this row because browser storage is full or blocked. Nothing was added.';
+    render({ focusSel: '[data-action="add-manual"]' });
+    return;
+  }
   state.manualNote = pair.notes.join(' ');
-  saveManual();
   for (const k of ['m-model', 'm-in', 'm-out', 'm-rate', 'm-rate-in', 'm-rate-out']) delete state.fields[k];
   state.rateSplit = false;
   state.modelQuery = '';
@@ -1423,8 +1449,9 @@ function startTrialFlow() {
     return false;
   }
   const now = Date.now();
+  const prevAccount = account;
   account = { ...account, plan: 'trial', signedIn: true, canceled: false, renewalAt: null, accessEnds: null, exportGraceUntil: null, trialStart: now, trialEnd: now + (PLAN_RULES.trial.trialDays || 14) * 86400000 };
-  saveAccount(account);
+  if (!saveAccount(account)) { account = prevAccount; state.flash = 'Kleen could not save the Trial because browser storage is full or blocked. Your plan did not change.'; return false; }
   const store = loadInbox();
   inboxAdd(store, planNotice('trial', account));
   saveInbox(store);
@@ -1804,6 +1831,22 @@ function announce(text) {
   announceTimer = setTimeout(() => { el.textContent = text; }, 80);
 }
 
+function routeErrorView(title, msg) {
+  return `<div class="stack"><div class="page-head"><h1>${esc(title)}</h1></div><section class="panel"><p class="err" role="alert">${esc(msg)}</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="retry-route">Retry</button><a class="btn btn-secondary" href="#/">Open Connect</a></p></section></div>`;
+}
+function clearKleenStorage(keepTheme) {
+  try {
+    const ls = window.localStorage;
+    const keys = [];
+    for (let i = 0; i < ls.length; i++) {
+      const key = ls.key(i);
+      if (key && key.startsWith('kleen.') && !(keepTheme && key === 'kleen.theme.v1')) keys.push(key);
+    }
+    keys.forEach((k) => ls.removeItem(k));
+    try { window.sessionStorage.removeItem(CHECKOUT_SS); } catch (e) { /* blocked */ }
+    return true;
+  } catch (e) { return false; }
+}
 async function render(opts = {}) {
   const seq = ++renderSeq;
   const route = activeRoute();
@@ -1823,14 +1866,18 @@ async function render(opts = {}) {
   } else if (p === 'results') {
     nav = 'results';
     document.title = 'Results · Kleen';
-    const results = await loadResults();
+    const results = await loadResults().catch(() => null);
     if (seq !== renderSeq) return;
-    html = await results.viewResults(seq);
-    if (html == null || seq !== renderSeq) return;
+    if (!results) html = routeErrorView('Results', 'Kleen could not load the Results screen. Check your connection, then try again.');
+    else {
+      html = await results.viewResults(seq).catch(() => routeErrorView('Results', 'Kleen could not build the Results screen. Check your connection, then try again.'));
+      if (html == null || seq !== renderSeq) return;
+    }
   } else if (['dashboard', 'integrations', 'carbon', 'team', 'billing', 'checkout', 'settings', 'inbox'].includes(p)) {
-    const pages = await loadPages();
+    const pages = await loadPages().catch(() => null);
     if (seq !== renderSeq) return;
-    if (p === 'dashboard') {
+    if (!pages) html = routeErrorView('Kleen', 'Kleen could not load this screen. Check your connection, then try again.');
+    else if (p === 'dashboard') {
       nav = 'dashboard';
       document.title = 'Dashboard · Kleen';
       html = pages.viewDashboard(state, account);
@@ -1870,14 +1917,15 @@ async function render(opts = {}) {
     let yr = p.split('/')[1] || String(new Date().getFullYear());
     if (!/^\d{4}$/.test(yr)) yr = String(new Date().getFullYear());
     document.title = `Wrapped ${yr} · Kleen`;
-    const wrapped = await loadWrapped();
+    const wrapped = await loadWrapped().catch(() => null);
     if (seq !== renderSeq) return;
-    html = wrapped.viewWrapped(state, account, yr);
+    html = wrapped ? wrapped.viewWrapped(state, account, yr) : routeErrorView(`Wrapped ${yr}`, 'Kleen could not load this story. Check your connection, then try again.');
   } else {
     location.hash = '#/';
     return;
   }
-  app.innerHTML = html;
+  const storageBanner = state.storageNotice ? `<section class="panel" role="alert" data-storage-notice><p class="hint">${esc(state.storageNotice)}</p></section>` : '';
+  app.innerHTML = storageBanner + html;
   renderShell(nav);
   syncTableScrollHints();
   if (mapMod) mapMod.layoutMap(mapUi);
@@ -1909,11 +1957,19 @@ async function render(opts = {}) {
 }
 
 // ------------------------------------------------------------------ events
-document.addEventListener('click', (e) => {
+const actionGuard = new Map();
+const REPEAT_GUARD = new Set(['checkout-plan', 'start-trial', 'checkout-confirm', 'delete-account-ask', 'delete-account-confirm', 'clear-ask', 'clear-confirm', 'delete-saved-ask', 'delete-saved-confirm', 'download-receipt', 'save-result', 'add-manual', 'export-all', 'cancel-renewal', 'resume-renewal', 'downgrade-confirm', 'team-invite', 'save-workspace', 'set-role', 'int-connect', 'int-disconnect', 'int-test', 'credits-buy', 'inbox-read-all', 'inbox-read']);
+document.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
   const action = btn.dataset.action;
   const id = btn.dataset.id;
+  if (REPEAT_GUARD.has(action)) {
+    const k = action + '|' + (id || '') + '|' + (btn.dataset.plan || '');
+    const now = performance.now();
+    if (now - (actionGuard.get(k) || -1e9) < 650) return;
+    actionGuard.set(k, now);
+  }
   state.flash = '';
   state.teamInviteNote = '';
   state.teamMemberNote = '';
@@ -1921,7 +1977,16 @@ document.addEventListener('click', (e) => {
   state.integrationsNote = '';
   state.creditsNote = '';
   if (action !== 'save-result') state.saveNote = '';
-  if (action === 'pick-model') {
+  if (action === 'retry-route') {
+    render({ scrollTop: true, focusMain: true });
+  } else if (action === 'map-retry') {
+    state.mapData = { wide: {}, small: {} };
+    state._mapLoading = new Map();
+    state.mapError = '';
+    const errEl = document.getElementById('map-error');
+    if (errEl) errEl.hidden = true;
+    ensureMap().then(() => render({ keepFocus: true })).catch(() => { state.mapError = 'The map could not load. Check your connection, then press Retry.'; render({ keepFocus: true }); });
+  } else if (action === 'pick-model') {
     pickModel(btn.dataset.modelId);
   } else if (action === 'set-period') {
     const v = btn.dataset.value;
@@ -1943,6 +2008,8 @@ document.addEventListener('click', (e) => {
       const info = addSaved(account, currentResult, rng, currentExport.rowCount || 0, currentExport.daysCovered);
       if (!info || !info.added) {
         state.saveNote = `This result is already saved for ${rng.from} to ${rng.to}.`;
+      } else if (info.saved === false) {
+        state.saveNote = 'Kleen could not save this result because browser storage is full or blocked. The estimate is still on screen, but nothing was saved.';
       } else {
         let note = info.updated
           ? `Updated the saved result for ${rng.from} to ${rng.to}.`
@@ -2142,11 +2209,10 @@ document.addEventListener('click', (e) => {
       render({ keepFocus: true });
     } else {
       const role = ['owner', 'member', 'viewer'].includes(btn.dataset.role) ? btn.dataset.role : 'owner';
+      const prevRole = account.role;
       account = { ...account, role };
-      saveAccount(account);
-      state.settingsNote = '';
-      state.noteAt = '';
-      state.flash = `Viewing as ${roleLabel(role)}.`;
+      if (!saveAccount(account)) { account = { ...account, role: prevRole }; state.flash = 'Kleen could not save the role because browser storage is full or blocked. Nothing changed.'; }
+      else { state.settingsNote = ''; state.noteAt = ''; state.flash = `Viewing as ${roleLabel(role)}.`; }
       render({ keepFocus: true });
     }
   } else if (action === 'int-connect' || action === 'int-test' || action === 'int-disconnect') {
@@ -2169,8 +2235,15 @@ document.addEventListener('click', (e) => {
         const whenVal = wE ? wE.value : '';
         delete state.fields[`int-${appId}-target`];
         delete state.fields[`int-${appId}-when`];
+        const prevApp = state.integrations.apps[appId];
         state.integrations.apps[appId] = { connected: true, target: val, when: whenVal, at: new Date().toISOString() };
-        saveIntegrations();
+        if (!saveIntegrations()) {
+          if (prevApp) state.integrations.apps[appId] = prevApp; else delete state.integrations.apps[appId];
+          state.integrationSaved = { app: appId, action: 'connect' };
+          state.integrationsNote = 'Kleen could not save this target because browser storage is full or blocked. Nothing was saved.';
+          render({ keepFocus: true });
+          return;
+        }
         if (state.intTestSaved) delete state.intTestSaved[appId];
         state.integrationSaved = { app: appId, action: 'connect' };
         state.integrationsNote = 'Saved in this browser and added an Inbox note. Kleen sends nothing.';
@@ -2234,6 +2307,7 @@ document.addEventListener('click', (e) => {
     } else {
       state.checkout = { kind: 'plan', plan };
       state.checkoutError = '';
+      state.checkoutOffline = false;
       saveCheckoutDraft(state.checkout);
       for (const k of ['co-name', 'co-card', 'co-exp', 'co-cvc']) delete state.fields[k];
       if (activeRoute().path === 'checkout') render({ scrollTop: true, focusMain: true });
@@ -2250,16 +2324,35 @@ document.addEventListener('click', (e) => {
     else location.hash = back;
   } else if (action === 'checkout-confirm') {
     const co = state.checkout;
-    if (!co || co.receiptId) return;
+    if (!co || co.receiptId || state.checkoutBusy) return;
     const fld = (fid) => { const el = document.getElementById(fid); return el ? el.value : (state.fields[fid] || ''); };
     const card = { name: String(fld('co-name') || '').trim(), number: fld('co-card') || '', exp: fld('co-exp') || '', cvc: fld('co-cvc') || '' };
     const cardCheck = validateCardDetails(card);
     const cardErr = cardCheck.error;
     if (cardErr) {
+      state.checkoutOffline = false;
       state.checkoutError = cardErr;
       const fieldId = { name: 'co-name', number: 'co-card', exp: 'co-exp', cvc: 'co-cvc' }[cardCheck.field] || 'co-card';
       render({ focusSel: `#${fieldId}` });
-    } else if (co.kind === 'plan') {
+      return;
+    }
+    for (const fid of ['co-name', 'co-card', 'co-exp', 'co-cvc']) state.fields[fid] = fld(fid);
+    state.checkoutBusy = true;
+    let onlineOk = true;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) onlineOk = false;
+    else {
+      try { await fetchWithTimeout(new URL('data/model-energy.json?ping=' + Date.now(), document.baseURI), { cache: 'no-store' }, 2500); }
+      catch (e) { onlineOk = false; }
+    }
+    state.checkoutBusy = false;
+    if (!onlineOk) {
+      state.checkoutOffline = true;
+      state.checkoutError = 'You are offline or the connection is too slow to confirm this test order. Your card details are kept. Check your connection, then press Retry.';
+      render({ focusSel: '#co-card' });
+      return;
+    }
+    state.checkoutOffline = false;
+    if (co.kind === 'plan') {
       const plan = co.plan;
       if (!['personal', 'business'].includes(plan)) return;
       if (!canChangePlan(account)) {
@@ -2269,8 +2362,14 @@ document.addEventListener('click', (e) => {
       }
       const amount = PLAN_PRICES[plan];
       const now = Date.now();
+      const prevAccount = account;
       account = { ...account, plan, signedIn: true, canceled: false, exportGraceUntil: null, purchasedAt: now, renewalAt: now + 30 * 86400000, accessEnds: now + 30 * 86400000 };
-      saveAccount(account);
+      if (!saveAccount(account)) {
+        account = prevAccount;
+        state.checkoutError = 'Kleen could not save your plan because browser storage is full or blocked. No test receipt was created. Your card details are kept.';
+        render({ focusSel: '#co-card' });
+        return;
+      }
       const receipt = addReceipt({
         kind: 'plan',
         plan,
@@ -2279,6 +2378,12 @@ document.addEventListener('click', (e) => {
         amountUsd: amount,
         cardLast4: cardDigits(card.number).slice(-4),
       });
+      if (!receipt) {
+        account = prevAccount; saveAccount(account);
+        state.checkoutError = 'Kleen could not save the receipt because browser storage is full or blocked. No test order was made. Your card details are kept.';
+        render({ focusSel: '#co-card' });
+        return;
+      }
       const store = loadInbox();
       inboxAdd(store, {
         kind: 'plan',
@@ -2314,6 +2419,11 @@ document.addEventListener('click', (e) => {
         pricePerTonne: price,
         cardLast4: cardDigits(card.number).slice(-4),
       });
+      if (!receipt) {
+        state.checkoutError = 'Kleen could not save the receipt because browser storage is full or blocked. No test order was made. Your card details are kept.';
+        render({ focusSel: '#co-card' });
+        return;
+      }
       const store = loadInbox();
       inboxAdd(store, {
         kind: 'receipt',
@@ -2360,8 +2470,9 @@ document.addEventListener('click', (e) => {
     } else {
       const now = Date.now();
       const end = account.renewalAt && account.renewalAt > now ? account.renewalAt : now + 30 * 86400000;
+      const prevA = account;
       account = { ...account, canceled: true, accessEnds: end, renewalAt: account.renewalAt || end, exportGraceUntil: end + 30 * 86400000 };
-      saveAccount(account);
+      if (!saveAccount(account)) { account = prevA; state.flash = 'Kleen could not save the renewal change because browser storage is full or blocked. Nothing changed.'; render({ keepFocus: true }); return; }
       const endText = new Date(end).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
       const store = loadInbox();
       inboxAdd(store, {
@@ -2379,8 +2490,9 @@ document.addEventListener('click', (e) => {
       state.flash = roleNote(account) || 'Only an owner can change the plan.';
     } else {
       const now = Date.now();
+      const prevA = account;
       account = { ...account, canceled: false, accessEnds: null, exportGraceUntil: null, renewalAt: account.renewalAt && account.renewalAt > now ? account.renewalAt : now + 30 * 86400000 };
-      saveAccount(account);
+      if (!saveAccount(account)) { account = prevA; state.flash = 'Kleen could not save the renewal change because browser storage is full or blocked. Nothing changed.'; render({ keepFocus: true }); return; }
       state.flash = 'Test renewal resumed. This changes only the preview in this browser. No billing runs.';
     }
     render({ keepFocus: true });
@@ -2414,8 +2526,9 @@ document.addEventListener('click', (e) => {
         next.exportGraceUntil = now + 30 * 86400000;
         lockText = ` Exports lock now, but your last export stays available to download on Billing until ${new Date(next.exportGraceUntil).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}.`;
       }
+      const prevA = account;
       account = next;
-      saveAccount(account);
+      if (!saveAccount(account)) { account = prevA; state.downgrade = null; state.flash = 'Kleen could not save the plan change because browser storage is full or blocked. Nothing changed.'; render({ keepFocus: true }); return; }
       state.downgrade = null;
       const store = loadInbox();
       inboxAdd(store, {
@@ -2443,8 +2556,9 @@ document.addEventListener('click', (e) => {
     if (!rec) {
       state.confirmDeleteId = null;
       state.savedNote = 'That saved result is already gone.';
+    } else if (!removeSaved(id)) {
+      state.savedNote = 'Kleen could not delete this saved result because browser storage is full or blocked. Nothing was removed.';
     } else {
-      removeSaved(id);
       if (state.openResultId === id) state.openResultId = null;
       state.confirmDeleteId = null;
       state.savedNote = `Deleted the saved result from ${rec.range ? `${rec.range.from} to ${rec.range.to}` : (rec.day || 'this browser')}.`;
@@ -2508,7 +2622,12 @@ document.addEventListener('click', (e) => {
         render({ keepFocus: true });
       } else {
         state.team.members.push({ id: `tm-${Date.now()}`, email, role, status: 'invited', addedAt: new Date().toISOString() });
-        saveTeam();
+        if (!saveTeam()) {
+          state.team.members.pop();
+          state.teamInviteNote = 'Kleen could not save the team member because browser storage is full or blocked. Nothing was added.';
+          render({ keepFocus: true });
+          return;
+        }
         const store = loadInbox();
         inboxAdd(store, { kind: 'invite', title: 'Team member added', text: `Added ${email} as ${roleLabel(role)} to the team list in this browser. No email was sent.` });
         saveInbox(store);
@@ -2535,26 +2654,36 @@ document.addEventListener('click', (e) => {
     else if (!isOwner(account) || !canEdit(account)) { state.settingsNote = 'Only an owner can rename the workspace.'; render({ keepFocus: true }); }
     else {
       const name = String(state.fields['ws-name'] || '').trim();
-      if (!name) { state.settingsNote = 'Enter a workspace name.'; render({ keepFocus: true }); }
+      if (!name) { state.settingsNote = 'Enter a workspace name.'; render({ focusSel: '#ws-input' }); }
       else {
+        const prevWs = account.workspaceName;
         account = { ...account, workspaceName: name.slice(0, 60) };
-        saveAccount(account);
-        delete state.fields['ws-name'];
-        state.settingsNote = 'Workspace name saved.';
-        render({ keepFocus: true });
+        if (!saveAccount(account)) {
+          account = { ...account, workspaceName: prevWs };
+          state.fields['ws-name'] = name;
+          state.settingsNote = 'Kleen could not save the workspace name because browser storage is full or blocked. Nothing changed.';
+          render({ focusSel: '#ws-input' });
+        } else {
+          delete state.fields['ws-name'];
+          state.settingsNote = 'Workspace name saved.';
+          render({ keepFocus: true });
+        }
       }
     }
   } else if (action === 'export-all') {
     state.noteAt = 'export';
     if (!can(account, 'exports')) { state.settingsNote = lockNote(account, 'exports').text; render({ keepFocus: true }); }
+    else if (state.readOnly) { state.settingsNote = 'Kleen could not read browser data because browser storage is blocked. Nothing was exported.'; render({ keepFocus: true }); }
     else {
       const data = { generator: 'Kleen', exportedAt: new Date().toISOString(), note: 'Saved provider keys are left out of this export.' };
       const skip = new Set(['kleen.keys.v1']);
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (!key || !key.startsWith('kleen.') || skip.has(key)) continue;
-        try { data[key] = JSON.parse(localStorage.getItem(key)); } catch (e) { data[key] = localStorage.getItem(key); }
-      }
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (!key || !key.startsWith('kleen.') || skip.has(key)) continue;
+          try { data[key] = JSON.parse(localStorage.getItem(key)); } catch (e) { data[key] = safeGet('local', key); }
+        }
+      } catch (e) { state.settingsNote = 'Kleen could not read browser data because browser storage is blocked. Nothing was exported.'; render({ keepFocus: true }); return; }
       const name = `kleen-all-data-${todayISO()}.json`;
       const allText = JSON.stringify(data, null, 2);
       download(name, allText, 'application/json');
@@ -2573,14 +2702,10 @@ document.addEventListener('click', (e) => {
     render({ keepFocus: true, focusSel: '[data-action="clear-ask"]' });
   } else if (action === 'clear-confirm') {
     if (!canEdit(account) || !isOwner(account)) { state.flash = roleNote(account) || 'Only an owner can clear browser data.'; render({ keepFocus: true }); }
-    else {
-      const keys = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith('kleen.')) keys.push(key);
-      }
-      keys.forEach((k) => localStorage.removeItem(k));
-      try { sessionStorage.removeItem(CHECKOUT_SS); } catch (e) { /* blocked */ }
+    else if (!clearKleenStorage(false)) {
+      state.flash = 'Kleen could not clear browser data because browser storage is blocked. Nothing was removed.';
+      render({ keepFocus: true });
+    } else {
       location.hash = '#/';
       location.reload();
     }
@@ -2599,14 +2724,10 @@ document.addEventListener('click', (e) => {
     if (!canEdit(account) || !isOwner(account)) {
       state.flash = roleNote(account) || 'Only an owner can delete the account.';
       render({ keepFocus: true });
+    } else if (!clearKleenStorage(true)) {
+      state.settingsNote = 'Kleen could not delete the account because browser storage is blocked. Nothing was removed.';
+      render({ focusSel: '[data-action="delete-account-ask"]' });
     } else {
-      const keys = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith('kleen.') && key !== 'kleen.theme.v1') keys.push(key);
-      }
-      keys.forEach((k) => localStorage.removeItem(k));
-      try { sessionStorage.removeItem(CHECKOUT_SS); } catch (e) { /* blocked */ }
       location.hash = '#/';
       location.reload();
     }
@@ -2691,8 +2812,8 @@ app.addEventListener('change', (e) => {
     }
     state.locResolved = null;
     state.geoMsg = '';
-    saveLocation();
-    state.settingsNote = 'Default region saved.';
+    const locOk = saveLocation();
+    state.settingsNote = locOk ? 'Default region saved.' : 'Kleen could not save the default region because browser storage is full or blocked. It applies for this visit only.';
     state.noteAt = 'region';
     render({ keepFocus: true });
     return;
@@ -2727,6 +2848,15 @@ app.addEventListener('click', (e) => {
     openModelList(input, false);
   }
 });
+
+// A held Enter must not repeat a button action: keep the first press only.
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.repeat) {
+    const t = e.target;
+    const el = t && t.closest && t.closest('button, [role="button"], [data-action]');
+    if (el) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }
+}, true);
 
 app.addEventListener('keydown', (e) => {
   if (!e.target || e.target.id !== 'm-model' || e.target.getAttribute('role') !== 'combobox') return;
@@ -2931,6 +3061,7 @@ window.addEventListener('hashchange', () => {
   if (prevPath === 'checkout' && activeRoute().path !== 'checkout') {
     state.checkout = null;
     state.checkoutError = '';
+    state.checkoutOffline = false;
     saveCheckoutDraft(null);
     for (const k of ['co-name', 'co-card', 'co-exp', 'co-cvc']) delete state.fields[k];
   }
@@ -3005,16 +3136,17 @@ function applyOnboardingLocation(loc, resolved, centerId) {
 }
 
 function saveOnboardingEstimate(result) {
-  if (!result || !result.totals) return;
+  if (!result || !result.totals) return false;
   const range = { from: todayISO(), to: todayISO() };
   const info = addSaved(account, result, range, 1, 1);
-  if (!info || !info.id) return;
+  if (!info || !info.id || info.saved === false) return false;
   state.openResultId = null;
   state.saveNote = '';
   state.dash = { ...state.dash, preset: '30d', from: '', to: '' };
   saveLS(LS.dash, state.dash);
   if (activeRoute().path !== 'dashboard') location.hash = '#/dashboard';
   else render({ scrollTop: true, focusMain: true });
+  return true;
 }
 
 async function estimateFirstOnboarding({ model, inputTokens, outputTokens }) {
@@ -3144,6 +3276,10 @@ async function boot() {
       }
     }
     await render();
+    window.__kleenBootDone = true;
+    if (window.__kleenBootTimer) clearTimeout(window.__kleenBootTimer);
+    booted = true;
+    if (state.readOnly && !state.storageNotice) { state.storageNotice = STORAGE_MSG.write; render({ keepFocus: true }); }
     consumeFocusReturn();
     // Saved coordinates resolve after first paint; this loads the rest of the engine data only for visitors with a saved point.
     if (hasCoords()) {
@@ -3154,7 +3290,7 @@ async function boot() {
     }
   } catch (e) {
     console.error('Kleen boot failed', e);
-    app.innerHTML = `<section class="panel"><p class="err" role="alert">Kleen could not load its data files. Check your connection and reload.</p></section>`;
+    app.innerHTML = `<section class="panel"><p class="err" role="alert">Kleen could not load its data files. Check your connection, then try again.</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" onclick="location.reload()">Retry</button><a class="btn btn-secondary" href="/mockup/">Open the public site</a></p></section>`;
   }
 }
 initSideTips();

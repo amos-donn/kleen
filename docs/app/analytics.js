@@ -2,6 +2,7 @@
 // No estimate math lives here: every range comes from a saved engine result.
 import { addDays, todayISO } from './format.js';
 import { planRules, historyStartISO } from './plans.js';
+import { safeSet } from '../src/storage-safe.js';
 
 export const RESULTS_KEY = 'kleen.results.v1';
 
@@ -15,9 +16,7 @@ export function loadSaved() {
 }
 
 export function saveSaved(list) {
-  try {
-    localStorage.setItem(RESULTS_KEY, JSON.stringify(list));
-  } catch (e) { /* storage full or blocked */ }
+  return safeSet('local', RESULTS_KEY, JSON.stringify(list));
 }
 
 function zero() { return { low: 0, mid: 0, high: 0 }; }
@@ -75,8 +74,8 @@ export function addSaved(account, result, range, rowCount, daysCovered = null) {
   const replaced = beforeLimit > next.length;
   const min = historyStartISO(account);
   if (min) next = next.filter((r) => r.day >= min);
-  saveSaved(next);
-  return { list: next, added: true, updated: !!existing, id: rec.id, limit, maxed: !!limit && next.length >= limit, replaced };
+  const saved = saveSaved(next);
+  return { list: next, added: true, updated: !!existing, id: rec.id, limit, maxed: !!limit && next.length >= limit, replaced, saved };
 }
 
 // ---- overlap-safe saved totals ----
@@ -129,7 +128,7 @@ export function daysWithUse(range, manual, keyRows) {
 
 export function removeSaved(id) {
   const next = loadSaved().filter((r) => r.id !== id);
-  saveSaved(next);
+  return saveSaved(next);
   return next;
 }
 

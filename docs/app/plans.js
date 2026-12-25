@@ -4,6 +4,7 @@
 import { addDays, todayISO, maxISO } from './format.js';
 import { PLAN_PRICE_TEXT } from './prices.js';
 import { signinHref } from '../src/base.js';
+import { safeSet, safeRemove } from '../src/storage-safe.js';
 
 export const PLAN_ORDER = ['free', 'trial', 'personal', 'business', 'enterprise', 'government'];
 export const CHAT_PLAN_NAMES = ['Chat Plus', 'Chat Pro', 'Chat Team'];
@@ -166,10 +167,10 @@ export function loadPendingCheckout() {
   } catch (e) { return null; }
 }
 export function savePendingCheckout(pending) {
-  try { localStorage.setItem(PENDING_CHECKOUT_KEY, JSON.stringify(pending)); } catch (e) { /* blocked */ }
+  return safeSet('local', PENDING_CHECKOUT_KEY, JSON.stringify(pending));
 }
 export function clearPendingCheckout() {
-  try { localStorage.removeItem(PENDING_CHECKOUT_KEY); } catch (e) { /* blocked */ }
+  return safeRemove('local', PENDING_CHECKOUT_KEY);
 }
 
 // Set by loadAccount when the sign-in page changed the account. main.js reads it once.
@@ -307,29 +308,28 @@ export function loadAccount() {
 }
 
 export function saveAccount(account) {
-  try {
-    const raw = { ...account };
-    delete raw.mockSeen;
-    localStorage.setItem(ACCOUNT_KEY, JSON.stringify(raw));
-    if (!account.signedIn) {
-      try { localStorage.removeItem(MOCK_ACCOUNT_KEY); } catch (e) { /* blocked */ }
-      return;
-    }
-    const planName = CHAT_PLAN_NAMES.includes(account.chatPlan) ? account.chatPlan : ((PLAN_RULES[account.plan] && PLAN_RULES[account.plan].name) || 'Free');
-    const email = account.email || '';
-    const mock = {
-      name: account.name || (email ? email.split('@')[0] : 'Account'),
-      email,
-      plan: planName,
-      restore: true,
-      passHash: account.passHash || '',
-    };
-    const mockStr = JSON.stringify(mock);
-    localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ ...account, mockSeen: mockStr }));
-    if (localStorage.getItem(MOCK_ACCOUNT_KEY) !== mockStr) {
-      localStorage.setItem(MOCK_ACCOUNT_KEY, mockStr);
-    }
-  } catch (e) { /* storage full or blocked */ }
+  const raw = { ...account, v: 1 };
+  delete raw.mockSeen;
+  if (!safeSet('local', ACCOUNT_KEY, JSON.stringify(raw))) return false;
+  if (!account.signedIn) {
+    safeRemove('local', MOCK_ACCOUNT_KEY);
+    return true;
+  }
+  const planName = CHAT_PLAN_NAMES.includes(account.chatPlan) ? account.chatPlan : ((PLAN_RULES[account.plan] && PLAN_RULES[account.plan].name) || 'Free');
+  const email = account.email || '';
+  const mock = {
+    name: account.name || (email ? email.split('@')[0] : 'Account'),
+    email,
+    plan: planName,
+    restore: true,
+    passHash: account.passHash || '',
+  };
+  const mockStr = JSON.stringify(mock);
+  if (!safeSet('local', ACCOUNT_KEY, JSON.stringify({ ...raw, mockSeen: mockStr }))) return false;
+  let current = null;
+  try { current = localStorage.getItem(MOCK_ACCOUNT_KEY); } catch (e) { current = null; }
+  if (current !== mockStr) return safeSet('local', MOCK_ACCOUNT_KEY, mockStr);
+  return true;
 }
 
 export function setPlan(account, planId) {

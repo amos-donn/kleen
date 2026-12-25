@@ -1,3 +1,4 @@
+import { fetchJsonTimeout } from '../src/base.js';
 // First-paint engine data: the area profile only. The rest of the engine data
 // (routing, model energy, US state outlines) loads with the Results route.
 let profilePromise = null;
@@ -21,11 +22,7 @@ export function normalizeProfile(profile) {
 
 export function loadAreaProfile() {
   if (!profilePromise) {
-    profilePromise = fetch(new URL('data/area-profile.json', document.baseURI))
-      .then((res) => {
-        if (!res.ok) throw new Error(`Could not load data/area-profile.json (${res.status})`);
-        return res.json();
-      })
+    profilePromise = fetchJsonTimeout(new URL('data/area-profile.json', document.baseURI), {}, 8000)
       .then(normalizeProfile)
       .catch((err) => {
         profilePromise = null;

@@ -7,6 +7,7 @@
 // Pins are real inline SVG teardrops placed over the grid.
 // A ripple effect rewrites land characters near the pointer, touch or keyboard cursor.
 import { esc, fmtPct } from './format.js';
+import { fetchTextTimeout } from '../src/base.js';
 import { CONFIDENCE_LABEL } from '../src/constants.js';
 
 export const MAP_DIMS = { wide: { cols: 120, rows: 24 }, small: { cols: 64, rows: 16 } };
@@ -76,16 +77,24 @@ export function loadMapLevel(state, bp, lvId, ui) {
   if (state._mapLoading.has(key)) return state._mapLoading.get(key);
   if (!MAP_FILES[key]) return Promise.resolve(null);
   const lv = MAP_LEVELS.find((x) => x.id === lvId);
-  const p = fetch(new URL(MAP_FILES[key], document.baseURI))
-    .then((res) => { if (!res.ok) throw new Error('map ' + key); return res.text(); })
+  const p = fetchTextTimeout(new URL(MAP_FILES[key], document.baseURI), {}, 8000)
     .then((text) => {
       state.mapData[bp][lvId] = { cols: MAP_DIMS[bp].cols * lv.scale, rows: MAP_DIMS[bp].rows * lv.scale, text };
       if (lvId === '110m') loadMapLevel(state, bp, '50m', ui);
+      state.mapError = '';
+      const errEl = document.getElementById('map-error');
+      if (errEl) errEl.hidden = true;
       const active = state._mapUi || ui;
       if (active) applyView(active);
       return state.mapData[bp][lvId];
     })
-    .catch(() => { state._mapLoading.delete(key); return null; });
+    .catch(() => {
+      state._mapLoading.delete(key);
+      state.mapError = 'The map could not load. Check your connection, then press Retry.';
+      const errEl = document.getElementById('map-error');
+      if (errEl) errEl.hidden = false;
+      return null;
+    });
   state._mapLoading.set(key, p);
   return p;
 }
@@ -688,6 +697,7 @@ export function renderMapSection(result, ui) {
       <div class="map-layer" id="map-layer"><pre class="map-grid" id="map-grid" aria-hidden="true"></pre></div>
       <svg class="map-screen" id="map-screen" aria-hidden="true"><path id="map-route-path" d=""/><circle id="map-route-dot" r="4" cx="0" cy="0" visibility="hidden"/></svg>
       <div class="map-seams" id="map-seams" aria-hidden="true" hidden><div class="map-seam-v" hidden></div><div class="map-seam-h" hidden></div></div>
+      <div class="map-error" id="map-error" role="alert"${st.mapError ? '' : ' hidden'}><span>${esc(st.mapError || 'The map could not load. Check your connection, then press Retry.')}</span> <button type="button" class="btn btn-secondary btn-sm" data-action="map-retry">Retry</button></div>
       <div class="map-overlay" id="map-overlay">
         ${placeMode ? '' : pinHtml}
         ${marker}

@@ -10,11 +10,26 @@
 (function(){
   try {
     var chatPlans = ['Chat Plus', 'Chat Pro', 'Chat Team'];
-    function read(key){ try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+    var problem = '';
+    function read(key){ try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { problem = (e && (e.name === 'SecurityError' || e.name === 'QuotaExceededError')) ? 'blocked' : 'corrupt'; return null; } }
     var mock = read('kleen.mock.account.v1');
     var app = read('kleen.account.v1');
     var plan = (mock && chatPlans.indexOf(mock.plan) >= 0) ? mock.plan : ((app && app.signedIn === true && chatPlans.indexOf(app.plan) >= 0) ? app.plan : null);
-    if (!plan) return;
+    if (!plan) {
+      if (problem) {
+        var n = document.createElement('div');
+        n.id = 'chat-storage-notice';
+        n.className = 'chat-storage-notice';
+        n.setAttribute('role', 'alert');
+        n.textContent = problem === 'blocked'
+          ? 'This browser blocked browser storage. Kleen Chat cannot read your account in this browser. The preview still works; sign in or use another browser to start a chat.'
+          : 'Some saved browser data could not be read. Kleen Chat started with a clean state in this browser.';
+        n.style.cssText = 'max-width:1160px;margin:12px auto 0;padding:10px 14px;border:1px solid #2B3036;border-radius:10px;font:13px/1.45 system-ui,sans-serif;color:#E8EAED;background:#17191C;position:relative;z-index:80';
+        var put = function(){ if (document.body) document.body.insertBefore(n, document.body.firstChild); };
+        if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);
+      }
+      return;
+    }
     var d = document.documentElement;
     d.setAttribute('data-chat-mode', 'app');
     d.setAttribute('data-chat-plan', plan);
@@ -52,10 +67,10 @@
 </style>
 <link rel="preload" href="/kleen/assets/page.50c0f7db.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="/kleen/assets/page.50c0f7db.css"></noscript>
-<script>if(document.documentElement.getAttribute('data-chat-mode')==='app'){var l=document.createElement('link');l.rel='stylesheet';l.href='/kleen/assets/chat-app.a4c94ccc.css';document.head.appendChild(l)}</script>
+<script>if(document.documentElement.getAttribute('data-chat-mode')==='app'){var l=document.createElement('link');l.rel='stylesheet';l.href='/kleen/assets/chat-app.6ff4200b.css';document.head.appendChild(l)}</script>
 
 <script>document.documentElement.classList.add('js')</script>
-<script type="module" src="/kleen/assets/site.d01d754b.js"></script>
+<script type="module" src="/kleen/assets/site.502052b0.js"></script>
 
 
 
@@ -647,6 +662,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <p class="sr-only" id="live-status" role="status" aria-live="polite"></p>
 </div>
 <div id="chat-app-root" hidden></div>
-<script>(function(){var app=document.documentElement.getAttribute('data-chat-mode')==='app';var s=document.createElement('script');s.type='module';s.src=app?'/kleen/assets/chat-app.f4fd5c4a.js':'/kleen/assets/chat.d9167e10.js';document.body.appendChild(s);})();</script>
+<script>(function(){function fail(){if(window.__kleenChatReady)return;if(document.documentElement.getAttribute('data-chat-mode')!=='app')return;var r=document.getElementById('chat-app-root');if(!r)return;r.hidden=false;if(!r.firstElementChild){r.innerHTML='<section role="alert" style="max-width:640px;margin:24px auto;padding:16px;font:14px/1.5 system-ui,sans-serif;color:var(--text,#f2f4f3)"><p style="margin:0 0 12px">Kleen Chat could not load. Check your connection, then try again.</p><button type="button" onclick="location.reload()" style="min-height:40px;padding:8px 14px;border:0;border-radius:8px;background:#3AE374;color:#08090A;font-weight:600;cursor:pointer">Retry</button></section>';}}window.__kleenChatBootTimer=setTimeout(fail,9000);window.addEventListener('error',function(e){if(e&&e.target&&e.target.tagName==='SCRIPT')fail();},true);window.addEventListener('unhandledrejection',fail);})();</script>
+<script>(function(){var app=document.documentElement.getAttribute('data-chat-mode')==='app';var s=document.createElement('script');s.type='module';s.src=app?'/kleen/assets/chat-app.c8156cdf.js':'/kleen/assets/chat.c3f4fd77.js';document.body.appendChild(s);})();</script>
 </body>
 </html>

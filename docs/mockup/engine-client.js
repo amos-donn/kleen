@@ -4,6 +4,7 @@ import { createEngine } from '../src/estimator.js';
 import { fmtRange } from '../app/format.js';
 import { MODEL_CATALOG, providerForModel } from '../app/models.js';
 import { CONFIDENCE_LABEL } from '../src/constants.js';
+import { fetchJsonTimeout } from '../src/base.js';
 
 export const READ_DATE = '2026-12-21';
 
@@ -21,10 +22,8 @@ export function loadEngineFile(name) {
   if (!filePromises.has(name)) {
     filePromises.set(name, (async () => {
       const path = `../data/${name}`;
-      const res = await fetch(new URL(path, import.meta.url));
-      if (!res.ok) throw new Error(`Could not load ${path}`);
-      return res.json();
-    })());
+      return fetchJsonTimeout(new URL(path, import.meta.url), {}, 8000);
+    })().catch((err) => { filePromises.delete(name); throw err; }));
   }
   return filePromises.get(name);
 }
@@ -47,7 +46,7 @@ export function loadEngine() {
         loadEngineFile('model-energy.json'),
       ]);
       return createEngine({ areaProfile, routingMap, modelEnergy });
-    })();
+    })().catch((err) => { enginePromise = null; throw err; });
   }
   return enginePromise;
 }

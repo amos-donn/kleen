@@ -1,4 +1,4 @@
-import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a as ze,g as Qe,m as Ze,n as et,o as tt}from"./chunk.HIDFRINT.js";import"./chunk.XBU2AASJ.js";import{A as We,B as Ve,C as Se,D as Y,E as J,F as Ge,H as le,I as _e,K as Ce,L as oe,N as Te,Q as qe,R as De,S as Je,a as Me,b as B,c as Ue,f as H,g as A,h as je,p as Fe,q,r as Be,s as Ke,t as He,u as ke,v as xe,w as Ne,x as ae,y as ne,z as Ye}from"./chunk.GWWHZJSB.js";import{d as Le,f as we}from"./chunk.4C2DYMQE.js";import{a as e,b as K,c as D,e as G,f as Ie,g as ge,h as _,i as Ae,j as Z,n as fe}from"./chunk.Q3SV557R.js";var ct=864e5;function ee(a){if(!a)return"";let t=new Date(a);return Number.isNaN(t.getTime())?"":t.toLocaleDateString("en-US",{day:"numeric",month:"short",year:"numeric"})}function U(a,t){return`<div class="kv"><span class="k">${e(a)}</span><span class="v">${t}</span></div>`}function St(a,t,s,d=""){let c=J(a,t);return c?`<section class="panel lock-box" aria-label="${e(s)} locked">
+import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.J22XSI4T.js";import{a as ze,g as Qe,m as Ze,n as et,o as tt}from"./chunk.XAMKE7ET.js";import"./chunk.XBU2AASJ.js";import{A as J,B as Ge,D as oe,E as _e,G as Ce,H as le,J as Te,M as qe,N as De,O as Je,a as Ue,b as H,c as A,d as je,l as Fe,m as q,n as Be,o as Ke,p as He,q as ke,r as xe,s as Ne,t as ae,u as ne,v as Ye,w as We,x as Ve,y as Se,z as Y}from"./chunk.756GBOQE.js";import"./chunk.SVJIWZUA.js";import{d as Me,f as we}from"./chunk.4C2DYMQE.js";import{a as e,b as K,c as D,e as G,f as Ae,g as ge,h as _,i as Le,j as Z,n as fe}from"./chunk.Q3SV557R.js";import{a as B,b as Ie}from"./chunk.RRHUPC23.js";var ct=864e5;function ee(a){if(!a)return"";let t=new Date(a);return Number.isNaN(t.getTime())?"":t.toLocaleDateString("en-US",{day:"numeric",month:"short",year:"numeric"})}function U(a,t){return`<div class="kv"><span class="k">${e(a)}</span><span class="v">${t}</span></div>`}function St(a,t,s,d=""){let c=J(a,t);return c?`<section class="panel lock-box" aria-label="${e(s)} locked">
     <div class="lock-head"><h2 class="section-title">${e(s)}</h2><span class="pill pill-optional">Locked</span></div>
     ${d?`<p class="hint mt8">${e(d)}</p>`:""}
     <p class="lock-line mt8">${e(c.text)}</p>
@@ -8,7 +8,7 @@ import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a
     <div class="stat-big">${c.mid}</div>
     <div class="stat-range">Range ${c.range}</div>
     <div class="stat-src">${d}</div>
-  </div>`}function Ct(a,t){let s=q(t),d=Ae(),c=oe(),u=le(t,c),r=a.dash||{preset:"30d",trend:"day"},i=Z(d,-29),m=d;if(r.preset==="7d")i=Z(d,-6);else if(r.preset==="all")i="0000-01-01";else if(r.preset==="custom"){if(i=fe(r.from)?r.from:Z(d,-29),m=fe(r.to)?r.to:d,i>m){let o=i;i=m,m=o}m>d&&(m=d)}let g=!1;if(s.historyDays){let o=Ge(t);i<o&&(i=o,g=!0)}let y=qe(u,i,m),T=Te(y),p=y.length-T.length,x=De(T),v=r.trend==="week"?"week":"day",R=Je(T,v),$=c.length-u.length,O=g||$>0,E=`<div class="period-row">
+  </div>`}function Ct(a,t){let s=q(t),d=Le(),c=le(),u=oe(t,c),r=a.dash||{preset:"30d",trend:"day"},i=Z(d,-29),m=d;if(r.preset==="7d")i=Z(d,-6);else if(r.preset==="all")i="0000-01-01";else if(r.preset==="custom"){if(i=fe(r.from)?r.from:Z(d,-29),m=fe(r.to)?r.to:d,i>m){let l=i;i=m,m=l}m>d&&(m=d)}let g=!1;if(s.historyDays){let l=Ge(t);i<l&&(i=l,g=!0)}let y=qe(u,i,m),T=Te(y),p=y.length-T.length,x=De(T),v=r.trend==="week"?"week":"day",R=Je(T,v),$=c.length-u.length,O=g||$>0,E=`<div class="period-row">
     <div class="seg" role="group" aria-label="Dashboard period">
       <button type="button" data-action="dash-period" data-value="7d" aria-pressed="${r.preset==="7d"}">7 days</button>
       <button type="button" data-action="dash-period" data-value="30d" aria-pressed="${r.preset==="30d"}">30 days</button>
@@ -32,13 +32,14 @@ import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a
         <div class="panel-head"><h2 class="section-title">Your ${new Date().getFullYear()} wrapped</h2><span class="pill pill-optional">December</span></div>
         <p class="hint">A tap-through story from your saved results: totals, tokens, energy, water, CO2, cost, top model, busiest day, streak and top region. Download the share card at the end.</p>
         <p class="mt12"><a class="btn btn-primary" href="#/wrapped/${new Date().getFullYear()}" data-focus="open-wrapped">Open Wrapped ${new Date().getFullYear()}</a></p>
-      </section>`:"";if(u.length===0){let o=c.length>0,f=o?`You have ${c.length} saved ${c.length===1?"result":"results"} outside your plan limits. ${s.historyDays?`Free keeps the newest ${s.maxSavedResults} saved results from the last ${s.historyDays} days.`:`Your plan keeps ${s.maxSavedResults} saved results.`}`:"The Dashboard reads the results you save. Run a calculation, then choose Save result on Results.";return`<div class="stack">
+      </section>`:"";if(u.length===0){let l=c.length>0,f=l?`You have ${c.length} saved ${c.length===1?"result":"results"} outside your plan limits. ${s.historyDays?`Free keeps the newest ${s.maxSavedResults} saved results from the last ${s.historyDays} days.`:`Your plan keeps ${s.maxSavedResults} saved results.`}`:"The Dashboard reads the results you save. Run a calculation, then choose Save result on Results.";return`<div class="stack">
       ${P}
-      ${o?M:""}
-      <section class="panel empty-state" aria-label="${o?"No saved results in plan limits":"No saved results"}">
-        <h2 class="panel-title">${o?"No saved results are visible on your plan.":"No saved results yet."}</h2>
+      ${l?M:""}
+      <section class="panel empty-state" aria-label="${l?"No saved results in plan limits":"No saved results"}">
+        <h2 class="panel-title">${l?"No saved results are visible on your plan.":"No saved results yet."}</h2>
         <p class="hint mt8">${e(f)}</p>
-        <p class="mt16 row-actions"><a class="btn btn-primary" href="#/">${o?"Open the calculator":"Run your first calculation"}</a>${o?'<a class="btn btn-secondary" href="#/billing">See plans</a>':""}</p>
+        ${a.savedNote?`<p class="hint mt8" role="status">${e(a.savedNote)}</p>`:""}
+        <p class="mt16 row-actions"><a class="btn btn-primary" href="#/">${l?"Open the calculator":"Run your first calculation"}</a>${l?'<a class="btn btn-secondary" href="#/billing">See plans</a>':""}</p>
       </section>
       ${j}
     </div>`}if(y.length===0)return`<div class="stack">
@@ -58,10 +59,10 @@ import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a
       ${Pe("Water","water",N.water,n)}
       ${Pe("CO2","co2",N.co2,n)}
     </div>
-    <p class="hint mt12">Counted: ${G(N.tokens.total)} tokens (in ${G(N.tokens.in)}, out ${G(N.tokens.out)})${N.requests!=null?`, ${Ie(N.requests)} measured requests`:""}. Every number is the sum of non-overlapping saved periods, low to high.${w}</p>
-  </section>`,W=Math.max(...R.map(o=>o.energy.mid),0),ce=R.map(o=>{let f=D(o.energy,"energy"),k=W>0?Math.max(3,Math.round(o.energy.mid/W*100)):3,S=v==="week"?`Week of ${o.key}`:o.key;return`<span class="bar" style="height:${k}%" title="${e(`${S}: ${f.mid}, range ${f.range}, ${o.count} saved`)}"></span>`}).join(""),de=R.map(o=>{let f=D(o.energy,"energy"),k=D(o.water,"water"),S=D(o.co2,"co2"),X=v==="week"?`Week of ${o.key}`:o.key;return`<tr>
+    <p class="hint mt12">Counted: ${G(N.tokens.total)} tokens (in ${G(N.tokens.in)}, out ${G(N.tokens.out)})${N.requests!=null?`, ${Ae(N.requests)} measured requests`:""}. Every number is the sum of non-overlapping saved periods, low to high.${w}</p>
+  </section>`,W=Math.max(...R.map(l=>l.energy.mid),0),ce=R.map(l=>{let f=D(l.energy,"energy"),k=W>0?Math.max(3,Math.round(l.energy.mid/W*100)):3,S=v==="week"?`Week of ${l.key}`:l.key;return`<span class="bar" style="height:${k}%" title="${e(`${S}: ${f.mid}, range ${f.range}, ${l.count} saved`)}"></span>`}).join(""),de=R.map(l=>{let f=D(l.energy,"energy"),k=D(l.water,"water"),S=D(l.co2,"co2"),X=v==="week"?`Week of ${l.key}`:l.key;return`<tr>
       <td class="num">${e(X)}</td>
-      <td class="r num">${o.count}</td>
+      <td class="r num">${l.count}</td>
       <td class="r num">${f.mid}<span class="range">${f.rangeNum} ${f.unit}</span></td>
       <td class="r num">${k.mid}<span class="range">${k.rangeNum} ${k.unit}</span></td>
       <td class="r num">${S.mid}<span class="range">${S.rangeNum} ${S.unit}</span></td>
@@ -76,9 +77,9 @@ import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a
       </table>
     </div>
     ${re("Source: Kleen engine estimate grouped by the day each saved result was saved; overlapping snapshots count once.")}
-  </section>`,he=x.models.slice(0,5).map(o=>{let f=D(o.energy,"energy"),k=D(o.water,"water"),S=D(o.co2,"co2");return`<tr>
-      <td><span class="model-name">${e(we(o.model))}</span><span class="sub">${e(Le(o.provider))}</span></td>
-      <td class="r num">${G(o.tokens)}<span class="range">${ge(o.share)} of tokens</span></td>
+  </section>`,he=x.models.slice(0,5).map(l=>{let f=D(l.energy,"energy"),k=D(l.water,"water"),S=D(l.co2,"co2");return`<tr>
+      <td><span class="model-name">${e(we(l.model))}</span><span class="sub">${e(Me(l.provider))}</span></td>
+      <td class="r num">${G(l.tokens)}<span class="range">${ge(l.share)} of tokens</span></td>
       <td class="r num">${f.mid}<span class="range">${f.rangeNum} ${f.unit}</span></td>
       <td class="r num">${k.mid}<span class="range">${k.rangeNum} ${k.unit}</span></td>
       <td class="r num">${S.mid}<span class="range">${S.rangeNum} ${S.unit}</span></td>
@@ -92,9 +93,9 @@ import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a
       </table>
     </div>`}
     ${re("Source: engine model energy table, summed from saved results.")}
-  </section>`,V=x.regions.slice(0,5).map(o=>{let f=D(o.energy,"energy"),k=D(o.water,"water"),S=D(o.co2,"co2");return`<tr>
-      <td><span class="model-name">${e(o.name)}</span><span class="sub">${e(o.operator)} · ${e(o.region||o.country)}</span></td>
-      <td class="r num">${ge(o.share)}<span class="range">of tokens</span></td>
+  </section>`,V=x.regions.slice(0,5).map(l=>{let f=D(l.energy,"energy"),k=D(l.water,"water"),S=D(l.co2,"co2");return`<tr>
+      <td><span class="model-name">${e(l.name)}</span><span class="sub">${e(l.operator)} · ${e(l.region||l.country)}</span></td>
+      <td class="r num">${ge(l.share)}<span class="range">of tokens</span></td>
       <td class="r num">${f.mid}<span class="range">${f.rangeNum} ${f.unit}</span></td>
       <td class="r num">${k.mid}<span class="range">${k.rangeNum} ${k.unit}</span></td>
       <td class="r num">${S.mid}<span class="range">${S.rangeNum} ${S.unit}</span></td>
@@ -108,25 +109,25 @@ import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a
       </table>
     </div>`}
     ${re('Source: engine routing map. Regions are likely, not reported by the provider. <a href="#/results">Open the full map</a>')}
-  </section>`,me=y.map(o=>{let f=D(o.energy,"energy"),k=D(o.water,"water"),S=D(o.co2,"co2"),X=(o.models||[]).map(ye=>we(ye)).join(", ")||"Unknown model",$e=a.confirmDeleteId===o.id?`<tr class="confirm-row">
+  </section>`,me=y.map(l=>{let f=D(l.energy,"energy"),k=D(l.water,"water"),S=D(l.co2,"co2"),X=(l.models||[]).map(ye=>we(ye)).join(", ")||"Unknown model",$e=a.confirmDeleteId===l.id?`<tr class="confirm-row">
       <td colspan="7">
         <div class="confirm-row-in">
-          <p class="hint grow">Delete this saved result (${e(o.range.from)} to ${e(o.range.to)})? This cannot be undone.</p>
+          <p class="hint grow">Delete this saved result (${e(l.range.from)} to ${e(l.range.to)})? This cannot be undone.</p>
           <div class="row-actions">
-            ${xe(t,"exports")?`<button type="button" class="btn btn-secondary btn-sm" data-action="export-saved" data-kind="json" data-id="${e(o.id)}">Export first (JSON)</button><button type="button" class="btn btn-secondary btn-sm" data-action="export-saved" data-kind="csv" data-id="${e(o.id)}">Export first (CSV)</button>`:""}
-            <button type="button" class="btn btn-danger btn-sm" data-action="delete-saved-confirm" data-id="${e(o.id)}">Delete</button>
+            ${xe(t,"exports")?`<button type="button" class="btn btn-secondary btn-sm" data-action="export-saved" data-kind="json" data-id="${e(l.id)}">Export first (JSON)</button><button type="button" class="btn btn-secondary btn-sm" data-action="export-saved" data-kind="csv" data-id="${e(l.id)}">Export first (CSV)</button>`:""}
+            <button type="button" class="btn btn-danger btn-sm" data-action="delete-saved-confirm" data-id="${e(l.id)}">Delete</button>
             <button type="button" class="btn btn-secondary btn-sm" data-action="delete-saved-cancel">Cancel</button>
           </div>
         </div>
       </td>
     </tr>`:"";return`<tr>
-      <td class="num">${e(o.day||String(o.savedAt).slice(0,10))}</td>
-      <td><span class="model-name">${e(X)}</span><span class="sub">Period ${e(o.range.from)} to ${e(o.range.to)}</span></td>
-      <td class="r num">${G(o.tokens&&o.tokens.total||0)}</td>
+      <td class="num">${e(l.day||String(l.savedAt).slice(0,10))}</td>
+      <td><span class="model-name">${e(X)}</span><span class="sub">Period ${e(l.range.from)} to ${e(l.range.to)}</span></td>
+      <td class="r num">${G(l.tokens&&l.tokens.total||0)}</td>
       <td class="r num">${f.mid}<span class="range">${f.rangeNum} ${f.unit}</span></td>
       <td class="r num">${k.mid}<span class="range">${k.rangeNum} ${k.unit}</span></td>
       <td class="r num">${S.mid}<span class="range">${S.rangeNum} ${S.unit}</span></td>
-      <td class="r"><div class="row-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="open-saved" data-id="${e(o.id)}">Open</button><button type="button" class="btn btn-quiet btn-sm" data-action="delete-saved-ask" data-id="${e(o.id)}">Delete</button></div></td>
+      <td class="r"><div class="row-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="open-saved" data-id="${e(l.id)}">Open</button><button type="button" class="btn btn-quiet btn-sm" data-action="delete-saved-ask" data-id="${e(l.id)}">Delete</button></div></td>
     </tr>${$e}`}).join(""),ve=`<section class="panel" aria-label="Saved results">
     <div class="panel-head"><h2 class="section-title">Saved results</h2><span class="pill pill-measured">${y.length}</span></div>
     <p class="hint">Each row is one saved calculation. Open loads it in the calculator with its map and breakdown. Delete removes one row after you confirm.</p>
@@ -174,7 +175,7 @@ import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a
   </div>`}var Ee=[["value","Value",12],["impactLite","Impact Lite",16],["impact","Impact",20]];async function Dt(a,t){let{default:s}=await import("./ledger-payments.YKKQE7UK.js"),d=`<div class="page-head">
     <h1>Carbon</h1>
     <p class="lead">Estimate credits for the CO2 from your saved results and keep test receipts. Credit test orders stay in this browser. Real credit purchases are not hosted yet.</p>
-  </div>`,c=le(t,oe()),u=Te(c),i=De(u).totals,m=D(i.co2,"co2"),g=i.co2.mid/1e6,y=i.co2.low/1e6,T=i.co2.high/1e6,p=n=>K(n,3),x=i.count===0?`<section class="panel empty-state" aria-label="No saved usage">
+  </div>`,c=oe(t,le()),u=Te(c),i=De(u).totals,m=D(i.co2,"co2"),g=i.co2.mid/1e6,y=i.co2.low/1e6,T=i.co2.high/1e6,p=n=>K(n,3),x=i.count===0?`<section class="panel empty-state" aria-label="No saved usage">
         <h2 class="panel-title">No saved results yet.</h2>
         <p class="hint mt8">Run a calculation, then choose Save result on Results, and its CO2 shows here.</p>
         <p class="mt16"><a class="btn btn-primary" href="#/">Open the calculator</a></p>
@@ -304,13 +305,13 @@ import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a
       <div class="mt12">${R}</div>
       ${a.teamInviteNote?`<p class="hint mt8" role="status">${e(a.teamInviteNote)}</p>`:""}
     </section>
-  </div>`}function Ot(a,t){let s=q(t),d=Be(t),c=Fe(t),u=oe(),r=le(t,u).length,i=Object.keys(a.keys||{}).filter(l=>a.keys[l]).length,m=Ce(t,a.team),g=Ye(t),y=Ke(t),T=He(t),p=t.plan==="trial"?y?`<section class="panel lock-box" aria-label="Trial ended"><p class="hint">Your trial ended on ${e(ke(t))}. You are on Free and your data stays.</p></section>`:`<section class="panel trial-panel" aria-label="Trial countdown"><p class="hint"><strong class="k-inline">Trial:</strong> ${T} ${T===1?"day":"days"} left. Ends ${e(ke(t))}. When it ends you move to Free.</p></section>`:"",x=l=>Ue(l,"/kleen/#/billing"),v=c==="personal"||c==="business",R=!!t.canceled,$=t.renewalAt||(t.purchasedAt?t.purchasedAt+30*ct:null),O=t.accessEnds||$,E=ee(O),L=ee($),M=H.indexOf(c),P=c==="business"?"personal":c==="personal"||c==="trial"?"free":"",j=H.map(l=>{let b=A[l],h=c===l,C="";return h?C="":l==="trial"?C=c!=="free"?"":t.signedIn?'<button type="button" class="btn btn-secondary btn-sm mt8" data-action="start-trial">Start 14 day trial</button>':`<a class="btn btn-secondary btn-sm mt8" href="${x("Trial")}">Start 14 day trial</a>`:l==="personal"?C=c==="business"?'<button type="button" class="btn btn-secondary btn-sm mt8" data-action="downgrade-ask" data-plan="personal">Downgrade to Personal</button>':'<button type="button" class="btn btn-secondary btn-sm mt8" data-action="checkout-plan" data-plan="personal">Choose Personal</button>':l==="business"?C='<button type="button" class="btn btn-secondary btn-sm mt8" data-action="checkout-plan" data-plan="business">Choose Business</button>':l==="free"?C=t.signedIn&&M>H.indexOf("free")?'<button type="button" class="btn btn-secondary btn-sm mt8" data-action="downgrade-ask" data-plan="free">Switch to Free</button>':"":C=`<a class="btn btn-secondary btn-sm mt8" href="${B("/kleen/contact/")}">Open contact form</a>`,`<div class="plan-card" role="group" aria-label="${e(b.name)} plan${h?", current plan":""}">
+  </div>`}function Ot(a,t){let s=q(t),d=Be(t),c=Fe(t),u=le(),r=oe(t,u).length,i=Object.keys(a.keys||{}).filter(o=>a.keys[o]).length,m=Ce(t,a.team),g=Ye(t),y=Ke(t),T=He(t),p=t.plan==="trial"?y?`<section class="panel lock-box" aria-label="Trial ended"><p class="hint">Your trial ended on ${e(ke(t))}. You are on Free and your data stays.</p></section>`:`<section class="panel trial-panel" aria-label="Trial countdown"><p class="hint"><strong class="k-inline">Trial:</strong> ${T} ${T===1?"day":"days"} left. Ends ${e(ke(t))}. When it ends you move to Free.</p></section>`:"",x=o=>Ie(o,"/kleen/#/billing"),v=c==="personal"||c==="business",R=!!t.canceled,$=t.renewalAt||(t.purchasedAt?t.purchasedAt+30*ct:null),O=t.accessEnds||$,E=ee(O),L=ee($),M=H.indexOf(c),P=c==="business"?"personal":c==="personal"||c==="trial"?"free":"",j=H.map(o=>{let b=A[o],h=c===o,C="";return h?C="":o==="trial"?C=c!=="free"?"":t.signedIn?'<button type="button" class="btn btn-secondary btn-sm mt8" data-action="start-trial">Start 14 day trial</button>':`<a class="btn btn-secondary btn-sm mt8" href="${x("Trial")}">Start 14 day trial</a>`:o==="personal"?C=c==="business"?'<button type="button" class="btn btn-secondary btn-sm mt8" data-action="downgrade-ask" data-plan="personal">Downgrade to Personal</button>':'<button type="button" class="btn btn-secondary btn-sm mt8" data-action="checkout-plan" data-plan="personal">Choose Personal</button>':o==="business"?C='<button type="button" class="btn btn-secondary btn-sm mt8" data-action="checkout-plan" data-plan="business">Choose Business</button>':o==="free"?C=t.signedIn&&M>H.indexOf("free")?'<button type="button" class="btn btn-secondary btn-sm mt8" data-action="downgrade-ask" data-plan="free">Switch to Free</button>':"":C=`<a class="btn btn-secondary btn-sm mt8" href="${B("/kleen/contact/")}">Open contact form</a>`,`<div class="plan-card" role="group" aria-label="${e(b.name)} plan${h?", current plan":""}">
       <span class="plan-top"><span class="plan-name">${e(b.name)}</span>${h?'<span class="pill pill-measured">Current</span>':""}</span>
       <span class="plan-who">${e(b.who)}</span>
       <span class="plan-price">${e(b.price)}</span>
       ${C}
-    </div>`}).join(""),N=t.signedIn&&t.role!=="owner"?Y(t)||"Only an owner can change the plan.":"Choose a plan. A paid plan opens a local test checkout. No money moves and the plan changes only in this browser after you confirm.";function n(l,b,h,C="",I="No limit",Q=""){let se=typeof h=="number",it=se?Math.min(100,Math.round(b/h*100)):h===!1||h===0?0:100,rt=Q||(h===!1?"Locked":`${b} / ${se?h:I}`);return`<div class="usage-row">
-      <div class="usage-top"><span class="usage-name">${e(l)}</span><span class="usage-val num">${e(rt)}</span></div>
+    </div>`}).join(""),N=t.signedIn&&t.role!=="owner"?Y(t)||"Only an owner can change the plan.":"Choose a plan. A paid plan opens a local test checkout. No money moves and the plan changes only in this browser after you confirm.";function n(o,b,h,C="",I="No limit",Q=""){let se=typeof h=="number",it=se?Math.min(100,Math.round(b/h*100)):h===!1||h===0?0:100,rt=Q||(h===!1?"Locked":`${b} / ${se?h:I}`);return`<div class="usage-row">
+      <div class="usage-top"><span class="usage-name">${e(o)}</span><span class="usage-val num">${e(rt)}</span></div>
       <div class="meter-track" aria-hidden="true"><span class="meter-fill" style="width:${it}%"></span></div>
       ${C?`<p class="hint mt8">${C}</p>`:""}
     </div>`}let w=s.maxSavedResults,z=s.apiKeys?"":e(J(t,"apiKeys").text),W=Ne(t),ce=s.exports?"":W?`Your last export stays available until ${e(ee(t.exportGraceUntil))}.`:e(J(t,"exports").text),de=s.exports?"On":W?"Last export only":"Locked",pe=`<section class="panel" aria-label="Usage against plan limits">
@@ -320,35 +321,35 @@ import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a
     ${s.teamDashboard?n("Seats",m,s.seats,typeof s.seats=="number"?`${s.seatsNote?e(s.seatsNote)+". ":""}Seats apply to the team list in this browser.`:"Seats follow your custom terms in the team list in this browser.","Custom terms"):n("Seats in team list",0,!1,`No team list on ${e(s.name)}. Team workspace is on Business and above.`,"","Locked")}
     ${n("Provider keys kept in this browser",i,!!s.apiKeys,z,"Unlimited",s.apiKeys?`${i} connected`:"Locked")}
     ${n("Exports",s.exports?1:0,!!s.exports,ce,"On",de)}
-  </section>`,he='<svg class="cmp-mark" role="img" aria-label="Yes" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',ue='<svg class="cmp-mark is-no" role="img" aria-label="No" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6l12 12M18 6l-12 12"/></svg>',V=l=>l?he:ue,be=[["Who it is for",l=>e(l.who)],["Price",l=>e(l.id==="personal"||l.id==="business"?`${l.price} in local test checkout`:l.price)],["Account",l=>e(l.account)],["Enter tokens by hand",()=>V(!0)],["Provider keys in this browser",l=>V(l.apiKeys)],["History kept",l=>e(l.historyDays?`${l.historyDays} days`:"Full")],["Saved results",l=>e(l.maxSavedResults?String(l.maxSavedResults):"Unlimited")],["Exports (JSON and CSV)",l=>V(l.exports)],["API and SDK",()=>"Not hosted yet"],["Carbon credits",()=>"Not hosted yet"],["Seats in team list (this browser)",l=>e(l.teamDashboard?typeof l.seats=="number"?l.id==="business"?`${l.seats} included`:String(l.seats):"Custom":"No team list")],["Team workspace and dashboard (this browser)",l=>V(l.teamDashboard)],["Integrations",()=>"Not hosted yet"],["Support",l=>e(l.support)]],me=`<section class="panel" aria-label="Plan matrix">
+  </section>`,he='<svg class="cmp-mark" role="img" aria-label="Yes" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',ue='<svg class="cmp-mark is-no" role="img" aria-label="No" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6l12 12M18 6l-12 12"/></svg>',V=o=>o?he:ue,be=[["Who it is for",o=>e(o.who)],["Price",o=>e(o.id==="personal"||o.id==="business"?`${o.price} in local test checkout`:o.price)],["Account",o=>e(o.account)],["Enter tokens by hand",()=>V(!0)],["Provider keys in this browser",o=>V(o.apiKeys)],["History kept",o=>e(o.historyDays?`${o.historyDays} days`:"Full")],["Saved results",o=>e(o.maxSavedResults?String(o.maxSavedResults):"Unlimited")],["Exports (JSON and CSV)",o=>V(o.exports)],["API and SDK",()=>"Not hosted yet"],["Carbon credits",()=>"Not hosted yet"],["Seats in team list (this browser)",o=>e(o.teamDashboard?typeof o.seats=="number"?o.id==="business"?`${o.seats} included`:String(o.seats):"Custom":"No team list")],["Team workspace and dashboard (this browser)",o=>V(o.teamDashboard)],["Integrations",()=>"Not hosted yet"],["Support",o=>e(o.support)]],me=`<section class="panel" aria-label="Plan matrix">
     <div class="panel-head"><h2 class="section-title">Compare plans</h2><span class="pill pill-optional">Prices</span></div>
     <p class="hint scroll-hint">Scroll sideways to compare all plans.</p>
     <div class="table-wrap scroll matrix-wrap" tabindex="0" role="region" aria-label="Compare plans table, scroll sideways on small screens">
       <table class="table matrix-table">
         <caption class="sr-only">Compare plans</caption>
-        <thead><tr><th scope="col">Feature</th>${H.map(l=>`<th scope="col" class="${l===c?"is-current":""}">${e(A[l].name)}${l===c?'<span class="sub">Current</span>':""}</th>`).join("")}</tr></thead>
+        <thead><tr><th scope="col">Feature</th>${H.map(o=>`<th scope="col" class="${o===c?"is-current":""}">${e(A[o].name)}${o===c?'<span class="sub">Current</span>':""}</th>`).join("")}</tr></thead>
         <tbody>
-          ${be.map(([l,b])=>`<tr><th scope="row">${e(l)}</th>${H.map(h=>`<td class="${h===c?"is-current":""}">${b(A[h])}</td>`).join("")}</tr>`).join("")}
+          ${be.map(([o,b])=>`<tr><th scope="row">${e(o)}</th>${H.map(h=>`<td class="${h===c?"is-current":""}">${b(A[h])}</td>`).join("")}</tr>`).join("")}
         </tbody>
       </table>
     </div>
     <p class="hint mt12">Test prices and limits match the <a href="${B("/kleen/mockup/analyze/")}">Analyze plans</a>. No money moves. Trial is 14 days of Personal.</p>
-  </section>`,ve=l=>{let b=s,h=A[l];if(!h)return"";let C=Q=>Q?"On":"Locked",I=[];return b.price!==h.price&&I.push(["Price",`${b.price} -> ${h.price}`]),b.historyDays!==h.historyDays&&I.push(["History kept",`${b.historyDays?`${b.historyDays} days`:"Full"} -> ${h.historyDays?`${h.historyDays} days`:"Full"}`]),I.push(["Saved results",`${typeof b.maxSavedResults=="number"?b.maxSavedResults:"Unlimited"} -> ${typeof h.maxSavedResults=="number"?h.maxSavedResults:"Unlimited"}`]),b.exports!==h.exports&&I.push(["Exports (JSON and CSV)",`${C(b.exports)} -> ${C(h.exports)}`]),b.apiKeys!==h.apiKeys&&I.push(["Provider keys in this browser",`${C(b.apiKeys)} -> ${C(h.apiKeys)}`]),b.teamDashboard!==h.teamDashboard&&I.push(["Team workspace and dashboard (this browser)",`${C(b.teamDashboard)} -> ${C(h.teamDashboard)}`]),b.seats!==h.seats&&I.push(["Seats",`${typeof b.seats=="number"?b.seats:"Custom"} -> ${typeof h.seats=="number"?h.seats:"Custom"}`]),b.support!==h.support&&I.push(["Support",`${b.support} -> ${h.support}`]),I.map(([Q,se])=>`<tr><th scope="row">${e(Q)}</th><td>${e(se)}</td></tr>`).join("")},f=a.downgrade&&A[a.downgrade]&&a.downgrade!==c&&H.indexOf(a.downgrade)<M?(()=>{let l=A[a.downgrade],b=!l.exports&&s.exports?"Exports lock on the new plan. If you exported before, your last export stays available to download here for 30 days.":"";return`<section class="panel lock-box" aria-label="Downgrade preview">
-      <div class="lock-head"><h2 class="section-title">Downgrade to ${e(l.name)}?</h2><span class="pill pill-optional">Before you confirm</span></div>
+  </section>`,ve=o=>{let b=s,h=A[o];if(!h)return"";let C=Q=>Q?"On":"Locked",I=[];return b.price!==h.price&&I.push(["Price",`${b.price} -> ${h.price}`]),b.historyDays!==h.historyDays&&I.push(["History kept",`${b.historyDays?`${b.historyDays} days`:"Full"} -> ${h.historyDays?`${h.historyDays} days`:"Full"}`]),I.push(["Saved results",`${typeof b.maxSavedResults=="number"?b.maxSavedResults:"Unlimited"} -> ${typeof h.maxSavedResults=="number"?h.maxSavedResults:"Unlimited"}`]),b.exports!==h.exports&&I.push(["Exports (JSON and CSV)",`${C(b.exports)} -> ${C(h.exports)}`]),b.apiKeys!==h.apiKeys&&I.push(["Provider keys in this browser",`${C(b.apiKeys)} -> ${C(h.apiKeys)}`]),b.teamDashboard!==h.teamDashboard&&I.push(["Team workspace and dashboard (this browser)",`${C(b.teamDashboard)} -> ${C(h.teamDashboard)}`]),b.seats!==h.seats&&I.push(["Seats",`${typeof b.seats=="number"?b.seats:"Custom"} -> ${typeof h.seats=="number"?h.seats:"Custom"}`]),b.support!==h.support&&I.push(["Support",`${b.support} -> ${h.support}`]),I.map(([Q,se])=>`<tr><th scope="row">${e(Q)}</th><td>${e(se)}</td></tr>`).join("")},f=a.downgrade&&A[a.downgrade]&&a.downgrade!==c&&H.indexOf(a.downgrade)<M?(()=>{let o=A[a.downgrade],b=!o.exports&&s.exports?"Exports lock on the new plan. If you exported before, your last export stays available to download here for 30 days.":"";return`<section class="panel lock-box" aria-label="Downgrade preview">
+      <div class="lock-head"><h2 class="section-title">Downgrade to ${e(o.name)}?</h2><span class="pill pill-optional">Before you confirm</span></div>
       <p class="hint mt8">Your account, email, saved results, receipts and data stay in this browser. This is what changes:</p>
       <div class="table-wrap mt12" tabindex="0" role="region" aria-label="Downgrade changes">
         <table class="table"><caption class="sr-only">Plan changes after downgrade</caption><thead><tr><th scope="col">Feature</th><th scope="col">Now -> After</th></tr></thead><tbody>${ve(a.downgrade)}</tbody></table>
       </div>
       <p class="hint mt8">${b} Data that is older or over the new limits stays in this browser but is hidden by plan limits.</p>
       <div class="row-actions mt12">
-        <button type="button" class="btn btn-primary" data-action="downgrade-confirm" data-plan="${e(a.downgrade)}">Confirm downgrade to ${e(l.name)}</button>
+        <button type="button" class="btn btn-primary" data-action="downgrade-confirm" data-plan="${e(a.downgrade)}">Confirm downgrade to ${e(o.name)}</button>
         <button type="button" class="btn btn-secondary" data-action="downgrade-cancel">Keep ${e(s.name)}</button>
       </div>
-    </section>`})():"",k=Re(),S=k.map(l=>`<tr>
-      <td class="num">${e(ie(l))}</td>
-      <td><span class="model-name">${e(l.id)}</span><span class="sub">${e(l.title)}</span></td>
-      <td class="r num">${e(Oe(l.amountUsd))}</td>
-      <td class="r"><button type="button" class="btn btn-secondary btn-sm" data-action="download-receipt" data-id="${e(l.id)}">Download receipt</button></td>
+    </section>`})():"",k=Re(),S=k.map(o=>`<tr>
+      <td class="num">${e(ie(o))}</td>
+      <td><span class="model-name">${e(o.id)}</span><span class="sub">${e(o.title)}</span></td>
+      <td class="r num">${e(Oe(o.amountUsd))}</td>
+      <td class="r"><button type="button" class="btn btn-secondary btn-sm" data-action="download-receipt" data-id="${e(o.id)}">Download receipt</button></td>
     </tr>`).join(""),X=`<section class="panel" aria-label="Receipts">
     <div class="panel-head"><h2 class="section-title">Receipts</h2><span class="pill pill-measured">${k.length}</span></div>
     <p class="hint">Test receipts from local checkout. No money moves. Receipts stay in this browser and are not added to the public ledger.</p>
@@ -364,16 +365,16 @@ import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a
       ${R?"":'<button type="button" class="btn btn-secondary btn-sm" data-action="cancel-renewal">Cancel test renewal</button>'}
       ${P?`<button type="button" class="btn btn-secondary btn-sm" data-action="downgrade-ask" data-plan="${e(P)}">Downgrade to ${e(A[P].name)}</button>`:""}
     </div>
-  </div>`:c==="trial"&&P?'<div class="row-actions mt12"><button type="button" class="btn btn-secondary btn-sm" data-action="downgrade-ask" data-plan="free">Downgrade to Free</button></div>':"",nt=l=>B(`/signin?plan=${encodeURIComponent(l)}&return=${encodeURIComponent(B("/kleen/mockup/chat/"))}`),lt=`<section class="panel" aria-label="Kleen Chat preview plans">
+  </div>`:c==="trial"&&P?'<div class="row-actions mt12"><button type="button" class="btn btn-secondary btn-sm" data-action="downgrade-ask" data-plan="free">Downgrade to Free</button></div>':"",nt=o=>B(`/signin?plan=${encodeURIComponent(o)}&return=${encodeURIComponent(B("/kleen/mockup/chat/"))}`),ot=`<section class="panel" aria-label="Kleen Chat preview plans">
     <div class="panel-head"><h2 class="section-title">Kleen Chat preview plans</h2><span class="pill pill-optional">Preview</span></div>
     <p class="hint">Chat plan names are preview labels in this browser. Pick one, sign in and land in the Chat preview. No Chat subscription is charged and no message limits are enforced yet.</p>
-    <div class="plan-grid mt12">${[["Chat Plus","Preview label","No billing. Scripted replies with real engine carbon.","Open Chat Plus","btn-primary"],["Chat Pro","Preview label","No billing. Same Chat preview as Chat Plus.","Open Chat Pro","btn-primary"],["Chat Team","Preview label","No billing. Team sharing and admin are not built yet.","Open Chat Team","btn-secondary"]].map(([l,b,h,C,I])=>`<div class="plan-card" role="group" aria-label="${e(l)} plan">
-      <span class="plan-top"><span class="plan-name">${e(l)}</span></span>
+    <div class="plan-grid mt12">${[["Chat Plus","Preview label","No billing. Scripted replies with real engine carbon.","Open Chat Plus","btn-primary"],["Chat Pro","Preview label","No billing. Same Chat preview as Chat Plus.","Open Chat Pro","btn-primary"],["Chat Team","Preview label","No billing. Team sharing and admin are not built yet.","Open Chat Team","btn-secondary"]].map(([o,b,h,C,I])=>`<div class="plan-card" role="group" aria-label="${e(o)} plan">
+      <span class="plan-top"><span class="plan-name">${e(o)}</span></span>
       <span class="plan-who">${e(h)}</span>
       <span class="plan-price">${e(b)}</span>
-      <a class="btn ${I} btn-sm mt8" href="${nt(l)}">${e(C)}</a>
+      <a class="btn ${I} btn-sm mt8" href="${nt(o)}">${e(C)}</a>
     </div>`).join("")}</div>
-  </section>`,ot=c==="personal"||c==="business"?`${s.price} in local test checkout`:s.price;return`<div class="stack">
+  </section>`,lt=c==="personal"||c==="business"?`${s.price} in local test checkout`:s.price;return`<div class="stack">
     <div class="page-head">
       <h1>Billing</h1>
       <p class="lead">Current plan, usage against plan limits, and how the plans differ.</p>
@@ -382,7 +383,7 @@ import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a
     ${p}
     <section class="panel" aria-label="Current plan">
       <div class="panel-head"><h2 class="section-title">Current plan</h2><span class="pill pill-measured">${e(s.name)}</span></div>
-      <p class="hint"><strong class="k-inline">${e(s.name)}:</strong> ${e(s.who)}. ${e(s.account)}. Price: ${e(ot)}. Support: ${e(s.support)}.</p>
+      <p class="hint"><strong class="k-inline">${e(s.name)}:</strong> ${e(s.who)}. ${e(s.account)}. Price: ${e(lt)}. Support: ${e(s.support)}.</p>
       ${ye}
       ${at}
       ${f}
@@ -395,7 +396,7 @@ import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a
       <div class="plan-grid mt12">${j}</div>
     </section>
     ${pe}
-    ${lt}
+    ${ot}
     ${me}
   </div>`}function Pt(a,t){let s=a.checkout;if(!s)return'<div class="stack"><div class="page-head"><h1>Checkout</h1></div><section class="panel"><p class="hint">No checkout is open.</p><p class="mt12"><a class="btn btn-primary" href="#/billing">Go to Billing</a></p></section></div>';if(s.receiptId){let p=Xe(s.receiptId);if(p){let x=Number(p.tonnes)||0,v=p.kind==="credit"?`${K(x,3)} ${Math.abs(x-1)<5e-4?"tonne":"tonnes"} of CO2 test order (not retired)`:`${A[p.plan||"personal"]?A[p.plan||"personal"].name:"Kleen"} plan test order (this browser only)`;return`<div class="stack">
         <div class="page-head"><h1>Test receipt</h1><p class="lead">Test receipt ${e(p.id)} is saved in this browser. No money moved and no credits were retired.</p></div>
@@ -416,7 +417,7 @@ import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a
             ${p.kind==="credit"?'<a class="btn btn-secondary" href="#/carbon">Go to Carbon</a>':""}
           </div>
         </section>
-      </div>`}}let d=s.kind==="credit",c=d?null:A[s.plan]||A.personal,u=d?Number(s.amountUsd)||0:Me[s.plan]||0,r=d?`${K(Number(s.tonnes)||0,3)} t CO2 test order`:`${c.name} test order`,i=Number(s.tonnes)||0,m=d?`Test order · ${s.portfolioName||"Carbon"} portfolio · ${K(i,3)} ${Math.abs(i-1)<5e-4?"tonne":"tonnes"} of CO2 at $${s.pricePerTonne} per tonne. No money moves and no credits are retired.`:`Test checkout · $${u} per month for the ${c.name} plan in this browser only. No money moves and no billing runs.`,g=a.fields||{},y=a.checkoutError?`<p class="key-status error mt8" role="alert">${e(a.checkoutError)}</p>`:"",T=d?"#/carbon":"#/billing";return`<div class="stack checkout">
+      </div>`}}let d=s.kind==="credit",c=d?null:A[s.plan]||A.personal,u=d?Number(s.amountUsd)||0:Ue[s.plan]||0,r=d?`${K(Number(s.tonnes)||0,3)} t CO2 test order`:`${c.name} test order`,i=Number(s.tonnes)||0,m=d?`Test order · ${s.portfolioName||"Carbon"} portfolio · ${K(i,3)} ${Math.abs(i-1)<5e-4?"tonne":"tonnes"} of CO2 at $${s.pricePerTonne} per tonne. No money moves and no credits are retired.`:`Test checkout · $${u} per month for the ${c.name} plan in this browser only. No money moves and no billing runs.`,g=a.fields||{},y=a.checkoutError?`<p class="key-status error mt8" role="alert">${e(a.checkoutError)}${a.checkoutOffline?' <button type="button" class="btn btn-secondary btn-sm" data-action="checkout-confirm">Retry</button>':""}</p>`:"",T=d?"#/carbon":"#/billing";return`<div class="stack checkout">
     <div class="page-head">
       <h1>Test checkout</h1>
       <p class="lead">${e(m)}</p>
@@ -435,12 +436,11 @@ import{a as F,b as Re,d as Xe,e as ie,f as Oe}from"./chunk.2Z6H7LV5.js";import{a
         <label><span class="field-label">Expiry</span><input class="input mono" id="co-exp" data-field="co-exp" type="text" inputmode="numeric" autocomplete="off" placeholder="MM/YY" maxlength="5" value="${e(g["co-exp"]||"")}"></label>
         <label><span class="field-label">CVC</span><input class="input mono" id="co-cvc" data-field="co-cvc" type="text" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4" value="${e(g["co-cvc"]||"")}"></label>
       </div>
-      ${y}
       <div class="row-actions mt12">
         <button type="button" class="btn btn-primary" data-action="checkout-confirm">Confirm test order · ${e(_(u))}</button>
         <button type="button" class="btn btn-secondary" data-action="checkout-cancel">Cancel</button>
       </div>
-      <p class="hint mt8">No card is charged. Nothing changes outside this browser. A test receipt is saved in this browser only.</p>
+      ${a.checkoutError?y:'<p class="hint mt8">No card is charged. Nothing changes outside this browser. A test receipt is saved in this browser only.</p>'}
     </section>
   </div>`}function Et(a,t){let s=q(t),d=ne(t),c=ae(t),u=s.workspace&&d&&c,r=s.workspace?d?"":"Only an owner can rename the workspace.":`${e(J(t,"workspace").text)} <a href="#/billing">See plans</a>`,i=_e(t),m=a.fields||{},g=m["ws-name"]!==void 0?m["ws-name"]:i,y=a.location||{},T=new Map;for(let n of a.areas||[])n.kind!=="anchor"&&n.countryCode&&n.country&&T.set(n.countryCode,n.country);let x='<option value="">No country selected</option>'+[...T.entries()].sort((n,w)=>n[1].localeCompare(w[1])).map(([n,w])=>`<option value="${e(n)}" ${y.country===n?"selected":""}>${e(w)}</option>`).join(""),v="";if(y.country){let n=(a.areas||[]).filter(w=>w.countryCode===y.country&&w.kind!=="anchor");n.length&&(v=`<label><span class="field-label">Area</span><select class="input" id="set-area" data-setting="region-area">
         <option value="">Default area for this country</option>

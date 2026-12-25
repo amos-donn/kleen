@@ -548,7 +548,8 @@ async function viewResults(seq) {
         },
       });
     } catch (e) {
-      return `<div class="stack"><div class="page-head"><h1>Results</h1></div><section class="panel"><p class="err" role="alert">Could not build the estimate from these rows.</p></section></div>`;
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      return `<div class="stack"><div class="page-head"><h1>Results</h1></div><section class="panel"><p class="err" role="alert">${offline ? 'Kleen could not load the estimate data while this browser is offline. Check your connection, then try again.' : 'Kleen could not build the estimate from these rows. Check the data and try again.'}</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="retry-route">Retry</button><a class="btn btn-secondary" href="#/">Open Connect</a></p></section></div>`;
     }
     if (seq !== ctx.getRenderSeq()) return null;
     ctx.setCurrentResult(result);

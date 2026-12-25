@@ -171,13 +171,12 @@ function renderReadLine() {
   if (!el) return;
   const iso = newestRowISO();
   if (!iso) { el.textContent = 'No rows.'; return; }
-  const age = Date.now() - Date.parse(iso);
-  const stale = age > 86400000;
   const read = fmtDate(iso);
-  el.textContent = `Data read ${read} from the newest row.${stale ? ' Data is more than one day old.' : ''}`;
+  el.textContent = `This is a fixed data set, last updated ${read} from the newest row. Kleen does not refresh this public ledger on its own.`;
   el.dataset.newest = iso;
-  el.dataset.stale = stale ? 'true' : 'false';
-  el.classList.toggle('is-stale', stale);
+  el.dataset.stale = 'false';
+  el.dataset.fixed = 'true';
+  el.classList.remove('is-stale');
 }
 
 /* ---------- totals from rows ---------- */
@@ -657,3 +656,6 @@ document.addEventListener('click', (event) => {
   if (live) live.textContent = 'Showing ' + (entryId ? 'entry ' + entryId : 'payment ' + payId) + '.';
 });
 render();
+window.__kleenLedgerReady = true;
+if (window.__kleenLedgerBootTimer) clearTimeout(window.__kleenLedgerBootTimer);
+(function () { const be = $('ledger-boot-error'); if (be) be.hidden = true; })();

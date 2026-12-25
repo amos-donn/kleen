@@ -1,3 +1,4 @@
+import { fetchTextTimeout } from '../src/base.js';
 // Kleen pixel map: one canvas, one loop. Shared by the homepage hero and the /signin page.
 // Land mask: Natural Earth 50m (assets/map-wide-50m.txt, 360 x 72).
 // Movement drives a dithered mint wake that trails the pointer along its path. There are no rings.
@@ -142,8 +143,7 @@ export function initPixelMap(canvas, options = {}) {
   function ensureMap() {
     if (raw || loading) return;
     loading = true;
-    fetch(MAP_URL)
-      .then((res) => { if (!res.ok) throw new Error('map'); return res.text(); })
+    fetchTextTimeout(MAP_URL, {}, 8000)
       .then((text) => {
         raw = text.replace(/\n+$/, '').split('\n').map((r) => r.padEnd(BASE_COLS, ' '));
         loading = false;

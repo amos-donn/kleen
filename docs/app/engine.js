@@ -5,6 +5,7 @@ import { createEngine } from '../src/estimator.js';
 import { CONFIDENCE_LABEL } from '../src/constants.js';
 import { providerForModel } from './models.js';
 import { loadAreaProfile } from './areas.js';
+import { fetchJsonTimeout } from '../src/base.js';
 
 let enginePromise = null;
 let rawData = null;
@@ -13,11 +14,7 @@ async function loadEngine() {
   if (!enginePromise) {
     enginePromise = (async () => {
       const base = document.baseURI;
-      const get = async (path) => {
-        const res = await fetch(new URL(path, base));
-        if (!res.ok) throw new Error(`Could not load ${path} (${res.status})`);
-        return res.json();
-      };
+      const get = async (path) => fetchJsonTimeout(new URL(path, base), {}, 8000);
       const [areaProfile, routingMap, modelEnergy, usStates] = await Promise.all([
         loadAreaProfile(),
         get('data/routing-map.json'),
@@ -26,7 +23,7 @@ async function loadEngine() {
       ]);
       rawData = { areaProfile, routingMap, modelEnergy, usStates };
       return createEngine(rawData);
-    })();
+    })().catch((err) => { enginePromise = null; throw err; });
   }
   return enginePromise;
 }
