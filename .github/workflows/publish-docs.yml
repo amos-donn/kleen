@@ -1,0 +1,29 @@
+name: Publish docs
+on:
+  workflow_dispatch:
+    inputs:
+      archive_url:
+        description: 'Docs archive URL'
+        required: true
+        type: string
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download docs
+        run: curl -fsSL "${{ inputs.archive_url }}" -o /tmp/docs.tar.gz
+      - name: Replace docs
+        run: rm -rf docs && mkdir docs && tar -xzf /tmp/docs.tar.gz -C docs
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          if git diff --cached --quiet; then echo "No docs changes"; exit 0; fi
+          git commit -m "Publish sidebar icons and rail"
+          git push HEAD:main
