@@ -17,7 +17,7 @@ jobs:
       - name: Verify and copy docs
         run: |
           set -euo pipefail
-          curl -fsSL --retry 3 --retry-delay 2 "https://tmpfiles.org/dl/1798242710.42383d8b83acf77b/wnAdqMCApT7a/kleen-p17-docs.tgz" -o /tmp/kleen-p17-docs.tgz
+          curl -fsSL --retry 3 --retry-delay 2 "https://tmpfiles.org/dl/1798242818.5846894ba5c35f3e/wjAUqqrr6erP/kleen-p17-docs.tgz" -o /tmp/kleen-p17-docs.tgz
           echo "ba4502a2b5552b3984131db44c3eeb1f72f1cf86d5a527eb7894e83ac9345e4b  /tmp/kleen-p17-docs.tgz" | sha256sum -c -
           rm -rf /tmp/kleen-p17-docs
           mkdir -p /tmp/kleen-p17-docs
@@ -25,7 +25,7 @@ jobs:
           test -f /tmp/kleen-p17-docs/docs/index.html
           cp -a /tmp/kleen-p17-docs/docs/. docs/
           git rm -q .github/workflows/p17-deploy.yml
-          git add -A docs .github
+          git add -A docs
           git status --short | head -60
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
