@@ -31,6 +31,7 @@
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --ease: cubic-bezier(.2, .7, .2, 1);
   --side-w: 282px;
+  --rail-w: 60px;
   --top-h: 54px;
   --chat-w: 780px;
   color-scheme: dark;
@@ -142,7 +143,7 @@ kbd {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ============================================================ app shell */
-.app { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); height: 100vh; height: 100dvh; overflow: hidden; }
+.app { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); height: 100vh; height: 100dvh; overflow: hidden; transition: grid-template-columns 150ms var(--ease); }
 .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
 
 .topbar {
@@ -188,6 +189,11 @@ kbd {
 .brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); font-size: 18px; line-height: 1; font-weight: 640; letter-spacing: -0.025em; padding: 6px 4px; border-radius: 8px; }
 .brand:active { transform: translateY(1px); }
 .side-close { margin-left: auto; display: none; }
+.side-toggle { margin-left: auto; color: var(--text-2); border: 0; background: transparent; }
+.side-toggle .ico { width: 16px; height: 16px; }
+.side-toggle .ico svg { transition: transform 150ms var(--ease); }
+.side-toggle:active, .side-toggle.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+.sidebar .ico svg { stroke-width: 1.5; }
 .side-scroll {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 12px 10px 10px;
   display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; overscroll-behavior: contain;
@@ -197,7 +203,8 @@ kbd {
 .new-chat { width: 100%; min-height: 40px; justify-content: flex-start; padding: 0 12px; border-radius: 10px; font-size: 13.5px; gap: 8px; }
 .new-chat .ico { width: 16px; height: 16px; }
 .side-search { position: relative; display: flex; align-items: center; }
-.side-search .search-ico { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text-3); pointer-events: none; display: inline-flex; }
+.side-search .search-ico { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-3); pointer-events: none; display: inline-flex; }
+.side-search .search-ico .ico { width: 16px; height: 16px; }
 .side-search input {
   width: 100%; height: 36px; background: var(--surface); border: 1px solid transparent; border-radius: 9px;
   padding: 0 10px 0 31px; font-size: 13px; color: var(--text); outline: none; appearance: none;
@@ -215,12 +222,12 @@ kbd {
 .side-label .count { color: var(--text-3); }
 .side-list { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .group-head {
-  display: flex; align-items: center; gap: 6px; width: 100%; min-height: 30px; padding: 0 6px 0 4px; border-radius: 8px;
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 0 8px; border-radius: 8px;
   font-size: 12.5px; font-weight: 560; color: var(--text-2); min-width: 0;
   transition: background-color 120ms linear, color 120ms linear, transform 70ms var(--ease);
 }
-.group-head .chev { width: 13px; height: 13px; }
-.group-head .g-ico { width: 14px; height: 14px; color: var(--text-3); }
+.group-head .chev { width: 13px; height: 13px; margin-left: 4px; }
+.group-head .g-ico { width: 16px; height: 16px; color: var(--text-3); }
 .group-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .side-count { font-family: var(--mono); font-size: 10.5px; color: var(--text-3); flex: none; margin-left: auto; padding-left: 6px; }
 @media (hover: hover) { .group-head:hover { background: var(--surface-2); color: var(--text); } }
@@ -231,9 +238,9 @@ kbd {
   font-size: 13px; font-weight: 500; color: var(--text-2); text-decoration: none; min-width: 0;
   transition: background-color 120ms linear, color 120ms linear, transform 70ms var(--ease);
 }
-.chat-row .ico, .side-row .ico { width: 14px; height: 14px; color: var(--text-3); }
+.chat-row .ico, .side-row .ico { width: 16px; height: 16px; color: var(--text-3); }
 .chat-row .chat-title, .side-row .row-label { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.chat-row[data-indent="1"] { padding-left: 20px; }
+.chat-row[data-indent="1"] { padding-left: 8px; }
 @media (hover: hover) { .chat-row:hover, .side-row:hover { background: var(--surface-2); color: var(--text); } }
 .chat-row:active, .side-row:active { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
 .chat-row[aria-current="page"], .side-row[aria-current="page"] { background: var(--accent-tint); color: var(--accent); font-weight: 640; }
@@ -259,6 +266,14 @@ kbd {
 .user-name { font-size: 13px; font-weight: 620; line-height: 1.3; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user-sub { font-size: 11.5px; line-height: 1.4; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nav-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, .6); width: 100%; height: 100%; cursor: default; }
+.rail-tip {
+  position: fixed; z-index: 140; width: max-content; max-width: 260px; padding: 5px 8px; border-radius: 7px;
+  background: var(--surface-3); color: var(--text); border: 1px solid var(--line-strong); text-align: left;
+  font-size: 12px; line-height: 16px; font-weight: 500; white-space: normal; pointer-events: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .4);
+}
+.rail-tip[hidden] { display: none; }
+html[data-theme="light"] .rail-tip { background: var(--surface); box-shadow: 0 8px 22px rgba(11, 12, 13, .16); }
 
 /* ============================================================ popovers
    Same style as Kleen's menus: surface fill, strong hairline, radius 14, drop shadow. Anchored to their own trigger. */
@@ -760,10 +775,10 @@ button.tool-head:active { background: var(--surface-3); }
   .composer-hint { display: none; }
 }
 @media (max-width: 979.98px) {
-  .app { grid-template-columns: minmax(0, 1fr); }
+  .app, .app.is-rail { grid-template-columns: minmax(0, 1fr); }
   .sidebar {
     position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; width: 292px; max-width: 86vw; height: 100dvh;
-    transform: translateX(-102%); transition: transform 170ms var(--ease); visibility: hidden; box-shadow: 0 0 0 1px transparent;
+    transform: translateX(-102%); transition: transform 150ms var(--ease); visibility: hidden; box-shadow: 0 0 0 1px transparent;
   }
   body.nav-open .sidebar { transform: translateX(0); visibility: visible; }
   .side-close { display: inline-flex; }
@@ -939,4 +954,34 @@ html[data-theme="light"] .sidebar { background: var(--surface); }
   .chat-center { padding-left: 8px; padding-right: 8px; }
   .composer-dock { padding-left: 6px; padding-right: 6px; }
   .side-user { padding-left: 8px; padding-right: 8px; }
+}
+
+/* ============================================================ collapsible sidebar rail (desktop) */
+@media (min-width: 980px) {
+  .app.is-rail { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
+  .app.is-rail .side-head { padding: 0 6px; justify-content: center; gap: 0; }
+  .app.is-rail .side-head .brand { display: none; }
+  .app.is-rail .side-toggle { margin: 0 auto; }
+  .app.is-rail .side-toggle .ico svg { transform: rotate(180deg); }
+  .app.is-rail .side-scroll { padding: 12px 6px 10px; align-items: center; scrollbar-width: none; -ms-overflow-style: none; }
+  .app.is-rail .side-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  .app.is-rail .new-chat { width: 40px; min-height: 40px; padding: 0; justify-content: center; gap: 0; margin: 0 auto; }
+  .app.is-rail .new-chat-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .app.is-rail .side-search { width: 40px; margin: 0 auto; }
+  .app.is-rail .side-search input { width: 40px; height: 40px; padding: 0; background: transparent; color: transparent; cursor: pointer; border-color: transparent; }
+  .app.is-rail .side-search input::placeholder { color: transparent; }
+  .app.is-rail .side-search .search-ico { left: 50%; transform: translate(-50%, -50%); }
+  .app.is-rail .side-label { display: none; }
+  .app.is-rail .side-group, .app.is-rail .side-list { width: 100%; align-items: center; }
+  .app.is-rail .chat-row, .app.is-rail .side-row { width: 40px; min-height: 36px; padding: 0; justify-content: center; gap: 0; margin: 0 auto; position: relative; }
+  .app.is-rail .chat-row[data-indent="1"] { padding-left: 0; }
+  .app.is-rail .group-head { width: 40px; min-height: 36px; padding: 0; justify-content: center; gap: 0; margin: 0 auto; position: relative; }
+  .app.is-rail .group-head .chev, .app.is-rail .group-head .side-count, .app.is-rail .side-row .side-count, .app.is-rail .side-row .ico.ext { display: none; }
+  .app.is-rail .group-head .g-ico { width: 16px; height: 16px; }
+  .app.is-rail .chat-row .chat-title, .app.is-rail .side-row .row-label, .app.is-rail .group-head .group-name { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .app.is-rail .chat-row .ico, .app.is-rail .side-row .ico { width: 16px; height: 16px; }
+  .app.is-rail .side-sep { width: 28px; margin: 4px auto; }
+  .app.is-rail .side-user { padding: 8px 6px; }
+  .app.is-rail .user-btn { width: 40px; min-height: 40px; padding: 0; justify-content: center; gap: 0; margin: 0 auto; }
+  .app.is-rail .user-txt, .app.is-rail .user-btn > .ico.chev { display: none; }
 }

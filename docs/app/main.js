@@ -37,6 +37,16 @@ const ICON = {
   chevronUp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>',
   alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>',
+  results: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7.5 16.5V11"/><path d="M12 16.5V6"/><path d="M16.5 16.5V9"/></svg>',
+  dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>',
+  connect: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5v4M15 3.5v4"/><path d="M6 7.5h12v3.2a6 6 0 0 1-12 0V7.5Z"/><path d="M12 16.8v3.7"/></svg>',
+  integrations: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>',
+  carbon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5C4.5 11 10 5 20 4.5c.5 9.5-4.5 15-13 15Z"/><path d="M4.5 19.5 14 10"/></svg>',
+  inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13.5 6.4 5.5h11.2L20 13.5v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4Z"/><path d="M4 13.5h4.4l1.2 2.5h4.8l1.2-2.5H20"/></svg>',
+  team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><path d="M16 5.6a3 3 0 0 1 0 5.8"/><path d="M17.2 14.6a4.6 4.6 0 0 1 3.3 4.4"/></svg>',
+  billing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 14.5h3.5"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h8M17 8h2M5 16h2M11 16h8"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>',
+  sidebar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/><path d="m16 9-2.5 3 2.5 3"/></svg>',
 };
 
 // ------------------------------------------------------------------ state
@@ -50,6 +60,7 @@ const LS = {
   team: 'kleen.team.v1',
   integrations: 'kleen.integrations.v1',
   credits: 'kleen.credits.v1',
+  analyzeSidebar: 'kleen.analyze.sidebar.v1',
 };
 
 function loadLS(key, fallback) {
@@ -64,6 +75,16 @@ function loadLS(key, fallback) {
 }
 function saveLS(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* storage full or blocked */ }
+}
+function loadSideCollapsed() {
+  try {
+    const raw = localStorage.getItem(LS.analyzeSidebar);
+    if (!raw) return false;
+    const v = JSON.parse(raw);
+    return v === true || !!(v && v.collapsed === true);
+  } catch (e) {
+    return false;
+  }
 }
 
 const state = {
@@ -85,6 +106,7 @@ const state = {
   downgrade: null,
   flash: '',
   drawerOpen: false,
+  sideCollapsed: loadSideCollapsed(),
   settingsNote: '',
   noteAt: '',
   teamInviteNote: '',
@@ -2272,6 +2294,86 @@ function setNav(active) {
   });
 }
 
+let sideTipEl = null;
+let sideTipCurrent = null;
+let sideTipsBound = false;
+function hideSideTip() {
+  if (sideTipEl) sideTipEl.hidden = true;
+  if (sideTipCurrent) { sideTipCurrent.removeAttribute('aria-describedby'); sideTipCurrent = null; }
+}
+function showSideTip(el) {
+  if (!el || !sideTipEl || !state.sideCollapsed || window.innerWidth < 900) return;
+  if (!el.closest('#sidebar')) return;
+  const label = el.getAttribute('data-side-tip');
+  if (!label) return;
+  if (sideTipCurrent && sideTipCurrent !== el) sideTipCurrent.removeAttribute('aria-describedby');
+  sideTipCurrent = el;
+  sideTipEl.textContent = label;
+  sideTipEl.hidden = false;
+  const r = el.getBoundingClientRect();
+  const t = sideTipEl.getBoundingClientRect();
+  let left = r.right + 10;
+  if (left + t.width > window.innerWidth - 6) left = Math.max(6, window.innerWidth - t.width - 6);
+  let top = r.top + (r.height - t.height) / 2;
+  top = Math.max(6, Math.min(window.innerHeight - t.height - 6, top));
+  sideTipEl.style.left = `${Math.round(left)}px`;
+  sideTipEl.style.top = `${Math.round(top)}px`;
+  el.setAttribute('aria-describedby', 'side-tip');
+}
+function initSideTips() {
+  if (sideTipsBound) return;
+  sideTipsBound = true;
+  sideTipEl = document.createElement('div');
+  sideTipEl.id = 'side-tip';
+  sideTipEl.className = 'side-tip';
+  sideTipEl.setAttribute('role', 'tooltip');
+  sideTipEl.hidden = true;
+  document.body.appendChild(sideTipEl);
+  document.addEventListener('mouseover', (e) => {
+    const el = e.target.closest && e.target.closest('#sidebar [data-side-tip]');
+    if (el) showSideTip(el);
+  });
+  document.addEventListener('mouseout', (e) => {
+    const el = e.target.closest && e.target.closest('#sidebar [data-side-tip]');
+    if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) hideSideTip();
+  });
+  document.addEventListener('focusin', (e) => {
+    const el = e.target.closest && e.target.closest('#sidebar [data-side-tip]');
+    if (el) showSideTip(el);
+    else if (!(e.target.closest && e.target.closest('#sidebar'))) hideSideTip();
+  });
+  document.addEventListener('focusout', (e) => {
+    const el = e.target.closest && e.target.closest('#sidebar [data-side-tip]');
+    if (el) hideSideTip();
+  });
+  const sb = document.getElementById('sidebar');
+  if (sb) sb.addEventListener('scroll', hideSideTip, true);
+  window.addEventListener('resize', hideSideTip);
+}
+function applySidebarState() {
+  const collapsed = !!state.sideCollapsed;
+  document.body.classList.toggle('side-collapsed', collapsed);
+  const mobile = window.innerWidth < 900;
+  const btn = document.getElementById('side-toggle');
+  if (btn) {
+    const name = mobile ? 'Collapse sidebar' : (collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    btn.setAttribute('aria-label', name);
+    btn.setAttribute('aria-expanded', String(mobile ? true : !collapsed));
+    if (!mobile && collapsed) btn.setAttribute('data-side-tip', name);
+    else btn.removeAttribute('data-side-tip');
+  }
+  const menu = document.getElementById('menu-btn');
+  if (menu) {
+    menu.setAttribute('aria-label', state.drawerOpen ? 'Collapse sidebar' : 'Expand sidebar');
+    menu.setAttribute('aria-expanded', String(state.drawerOpen));
+  }
+  hideSideTip();
+}
+function setSideCollapsed(collapsed) {
+  state.sideCollapsed = !!collapsed;
+  saveLS(LS.analyzeSidebar, { collapsed: state.sideCollapsed });
+  applySidebarState();
+}
 function setDrawer(open) {
   const sb = document.getElementById('sidebar');
   const wasInside = !!(sb && document.activeElement && sb.contains(document.activeElement));
@@ -2279,13 +2381,22 @@ function setDrawer(open) {
   document.body.classList.toggle('drawer-open', state.drawerOpen);
   const bd = document.getElementById('drawer-backdrop');
   if (bd) bd.hidden = !state.drawerOpen;
+  const topbar = document.getElementById('topbar');
+  const shellMain = document.querySelector('.shell-main');
+  [topbar, shellMain].forEach((el) => {
+    if (!el) return;
+    el.inert = state.drawerOpen;
+    if (state.drawerOpen) el.setAttribute('aria-hidden', 'true');
+    else el.removeAttribute('aria-hidden');
+  });
   const btn = document.getElementById('menu-btn');
   if (btn) {
     btn.setAttribute('aria-expanded', state.drawerOpen ? 'true' : 'false');
-    btn.setAttribute('aria-label', state.drawerOpen ? 'Close menu' : 'Open menu');
+    btn.setAttribute('aria-label', state.drawerOpen ? 'Collapse sidebar' : 'Expand sidebar');
   }
+  applySidebarState();
   if (state.drawerOpen) {
-    const first = document.querySelector('#sidebar a');
+    const first = document.querySelector('#sidebar #side-toggle') || document.querySelector('#sidebar a');
     if (first) first.focus();
   } else if (wasInside) {
     const mb = document.getElementById('menu-btn');
@@ -2333,37 +2444,51 @@ function renderSidebar(active) {
   if (!sb) return;
   const inboxCount = inboxUnread(loadInbox());
   const items = [
-    { id: 'results', href: '#/results', label: 'Results' },
-    { id: 'dashboard', href: '#/dashboard', label: 'Dashboard' },
-    { id: 'connect', href: '#/', label: 'Connect' },
-    { id: 'integrations', href: '#/integrations', label: 'Integrations' },
-    { id: 'carbon', href: '#/carbon', label: 'Carbon' },
-    { id: 'inbox', href: '#/inbox', label: 'Inbox', dot: inboxCount > 0, unread: inboxCount },
+    { id: 'results', href: '#/results', label: 'Results', icon: 'results' },
+    { id: 'dashboard', href: '#/dashboard', label: 'Dashboard', icon: 'dashboard' },
+    { id: 'connect', href: '#/', label: 'Connect', icon: 'connect' },
+    { id: 'integrations', href: '#/integrations', label: 'Integrations', icon: 'integrations' },
+    { id: 'carbon', href: '#/carbon', label: 'Carbon', icon: 'carbon' },
+    { id: 'inbox', href: '#/inbox', label: 'Inbox', icon: 'inbox', dot: inboxCount > 0, unread: inboxCount },
     { divider: true },
-    { id: 'team', href: '#/team', label: 'Team', feature: 'teamDashboard' },
-    { id: 'billing', href: '#/billing', label: 'Billing' },
-    { id: 'settings', href: '#/settings', label: 'Settings' },
+    { id: 'team', href: '#/team', label: 'Team', icon: 'team', feature: 'teamDashboard' },
+    { id: 'billing', href: '#/billing', label: 'Billing', icon: 'billing' },
+    { id: 'settings', href: '#/settings', label: 'Settings', icon: 'settings' },
   ];
   const links = items.map((it) => {
     if (it.divider) return '<div class="side-divider" role="separator"></div>';
     const locked = it.feature && !can(account, it.feature);
     const current = active === it.id;
     const dot = it.dot ? '<span class="side-unread" aria-hidden="true"></span>' : '';
-    const nameAttr = it.dot && it.unread ? ` aria-label="${esc(it.label)}, ${it.unread} unread"` : '';
-    return `<a class="side-link${locked ? ' is-locked' : ''}" href="${it.href}" data-nav="${it.id}"${current ? ' aria-current="page"' : ''}${nameAttr}>
-      <span class="side-label">${it.label}</span>${dot}${locked ? '<span class="side-tag">Locked</span>' : ''}
+    let name = it.label;
+    if (it.dot && it.unread) name += `, ${it.unread} unread`;
+    if (locked) name += ', locked';
+    let tip = it.label;
+    if (it.dot && it.unread) tip += ` · ${it.unread} unread`;
+    if (locked) tip += ' · Locked';
+    return `<a class="side-link${locked ? ' is-locked' : ''}" href="${it.href}" data-nav="${it.id}"${current ? ' aria-current="page"' : ''} aria-label="${esc(name)}" data-side-tip="${esc(tip)}">
+      <span class="side-ico" aria-hidden="true">${ICON[it.icon] || ''}</span>
+      <span class="side-label">${esc(it.label)}</span>${dot}${locked ? '<span class="side-tag">Locked</span>' : ''}
     </a>`;
   }).join('');
   const planLine = account.plan === 'trial'
     ? (trialExpired(account) ? 'Trial ended · Free' : `Trial · ${trialDaysLeft(account)} days left`)
     : planRules(account).name;
-  sb.innerHTML = `<nav class="side-nav" aria-label="App pages">${links}</nav>
+  const toggleName = state.sideCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  sb.innerHTML = `<div class="side-head">
+      <button type="button" class="side-toggle" id="side-toggle" data-action="toggle-sidebar" aria-controls="side-nav" aria-expanded="${state.sideCollapsed ? 'false' : 'true'}" aria-label="${toggleName}"${state.sideCollapsed ? ` data-side-tip="${toggleName}"` : ''}>
+        <span class="side-ico" aria-hidden="true">${ICON.sidebar}</span>
+        <span class="side-toggle-text">Collapse</span>
+      </button>
+    </div>
+    <nav class="side-nav" id="side-nav" aria-label="App pages">${links}</nav>
     <div class="side-foot">
       <div class="side-plan"><span class="side-plan-k">Plan</span><span class="side-plan-v">${esc(planLine)}</span></div>
       <a class="side-plan-link" href="#/billing">${canChangePlan(account) ? 'Change plan' : 'View plans'}</a>
       <p class="side-note">Account and plan stay in this browser.</p>
     </div>`;
   setNav(active);
+  applySidebarState();
 }
 
 function updateTopbar() {
@@ -2719,6 +2844,13 @@ document.addEventListener('click', (e) => {
     btn.setAttribute('aria-pressed', open ? 'true' : 'false');
   } else if (action === 'show-tour') {
     openOnboarding({ replay: true });
+  } else if (action === 'toggle-sidebar') {
+    if (window.innerWidth < 900) {
+      setDrawer(false);
+    } else {
+      setSideCollapsed(!state.sideCollapsed);
+      announce(state.sideCollapsed ? 'Sidebar collapsed.' : 'Sidebar expanded.');
+    }
   } else if (action === 'toggle-drawer') {
     setDrawer(!state.drawerOpen);
   } else if (action === 'close-drawer') {
@@ -3463,6 +3595,16 @@ app.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab' || !state.drawerOpen) return;
+  const sb = document.getElementById('sidebar');
+  if (!sb) return;
+  const items = [...sb.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (state.drawerOpen) {
     setDrawer(false);
@@ -3581,7 +3723,7 @@ const onMq = () => {
   }
 };
 if (mq.addEventListener) mq.addEventListener('change', onMq); else mq.addListener(onMq);
-window.addEventListener('resize', () => layoutMap(mapUi));
+window.addEventListener('resize', () => { applySidebarState(); layoutMap(mapUi); });
 
 // ------------------------------------------------------------------ onboarding glue
 function applyOnboardingLocation(loc, resolved, centerId) {
@@ -3741,6 +3883,8 @@ async function boot() {
     app.innerHTML = `<section class="panel"><p class="err" role="alert">Kleen could not load its data files. Check your connection and reload.</p></section>`;
   }
 }
+initSideTips();
+applySidebarState();
 boot();
 
 /* Live total for the Carbon buy panel */

@@ -13,8 +13,16 @@ const CHAT_PLANS = {
   'Chat Team': { name: 'Chat Team', price: 0, priceLabel: 'Custom terms' },
 };
 const CHAT_STORE_KEY = 'kleen.chat.app.v1';
+const CHAT_SIDEBAR_KEY = 'kleen.chat.sidebar.v1';
 function readJsonKey(key) {
   try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (err) { return null; }
+}
+function loadRailState() {
+  const v = readJsonKey(CHAT_SIDEBAR_KEY);
+  return v === true || !!(v && v.collapsed === true);
+}
+function saveRailState() {
+  try { localStorage.setItem(CHAT_SIDEBAR_KEY, JSON.stringify({ collapsed: !!state.rail })); } catch (err) { /* storage full or blocked */ }
 }
 function readChatIdentity() {
   const mock = readJsonKey('kleen.mock.account.v1');
@@ -61,6 +69,7 @@ const ICONS = {
   x: svg('<path d="M6 6l12 12M18 6 6 18"/>', 1.9),
   search: svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'),
   menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  panel: svg('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/><path d="m16 9-2.5 3 2.5 3"/>'),
   pin: svg('<path d="M9 4h6l-1 5 3.5 3.5H6.5L10 9 9 4Z"/><path d="M12 12.5V20"/>'),
   chat: svg('<path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5Z"/>'),
   folder: svg('<path d="M3.5 7.5a2 2 0 0 1 2-2h3.6l2 2.2h7.4a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7.5Z"/>'),
@@ -547,6 +556,7 @@ const state = {
   collapsed: {},
   focusProject: null,
   drawerOpen: false,
+  rail: loadRailState(),
   pop: null,
   pick: null,
   mentionOff: false,
@@ -565,6 +575,111 @@ const panelViewEl = $('panel-view'), crumbsEl = $('crumbs'), sidebarEl = $('side
 const sendBtn = $('send-btn'), modelBtn = $('model-btn'), effortBtn = $('effort-btn'), micBtn = $('mic-btn'), plusBtn = $('plus-btn');
 const composerEl = $('composer'), listenBar = $('listen-bar'), fileInput = $('file-input');
 const backdropEl = $('nav-backdrop'), navOpenBtn = $('nav-open');
+
+/* ============================================================ sidebar rail and tooltips */
+let railTipEl = null;
+let railTipCurrent = null;
+let railTipsBound = false;
+function hideRailTip() {
+  if (railTipEl) railTipEl.hidden = true;
+  if (railTipCurrent) { railTipCurrent.removeAttribute('aria-describedby'); railTipCurrent = null; }
+}
+function showRailTip(el) {
+  if (!railTipEl || !el || window.innerWidth < 980 || !state.rail) return;
+  if (!el.closest || !el.closest('.sidebar')) return;
+  const label = el.getAttribute('data-tip');
+  if (!label) return;
+  if (railTipCurrent && railTipCurrent !== el) railTipCurrent.removeAttribute('aria-describedby');
+  railTipCurrent = el;
+  railTipEl.textContent = label;
+  railTipEl.hidden = false;
+  const r = el.getBoundingClientRect();
+  const t = railTipEl.getBoundingClientRect();
+  let left = r.right + 10;
+  if (left + t.width > window.innerWidth - 6) left = Math.max(6, window.innerWidth - t.width - 6);
+  let top = r.top + (r.height - t.height) / 2;
+  top = Math.max(6, Math.min(window.innerHeight - t.height - 6, top));
+  railTipEl.style.left = `${Math.round(left)}px`;
+  railTipEl.style.top = `${Math.round(top)}px`;
+  el.setAttribute('aria-describedby', 'rail-tip');
+}
+function applyRailUi() {
+  const mobile = window.innerWidth < 980;
+  const appEl = $('app');
+  if (appEl) appEl.classList.toggle('is-rail', !!state.rail && !mobile);
+  const toggle = $('side-toggle');
+  if (toggle) {
+    const name = mobile ? 'Collapse sidebar' : (state.rail ? 'Expand sidebar' : 'Collapse sidebar');
+    toggle.setAttribute('aria-label', name);
+    toggle.setAttribute('aria-expanded', String(mobile ? state.drawerOpen : !state.rail));
+    if (state.rail && !mobile) toggle.setAttribute('data-tip', name);
+    else toggle.removeAttribute('data-tip');
+  }
+  if (navOpenBtn) {
+    navOpenBtn.setAttribute('aria-label', state.drawerOpen ? 'Collapse sidebar' : 'Expand sidebar');
+    navOpenBtn.setAttribute('aria-expanded', String(state.drawerOpen));
+  }
+  hideRailTip();
+}
+function toggleRail() {
+  state.rail = !state.rail;
+  saveRailState();
+  applyRailUi();
+  announce(state.rail ? 'Sidebar collapsed.' : 'Sidebar expanded.');
+}
+function expandRailForSearch() {
+  if (window.innerWidth < 980 || !state.rail) return false;
+  state.rail = false;
+  saveRailState();
+  applyRailUi();
+  announce('Sidebar expanded.');
+  return true;
+}
+function initRailTips() {
+  if (railTipsBound) return;
+  railTipsBound = true;
+  railTipEl = document.createElement('div');
+  railTipEl.id = 'rail-tip';
+  railTipEl.className = 'rail-tip';
+  railTipEl.setAttribute('role', 'tooltip');
+  railTipEl.hidden = true;
+  document.body.appendChild(railTipEl);
+  document.addEventListener('mouseover', (e) => {
+    const el = e.target.closest && e.target.closest('.sidebar [data-tip]');
+    if (el) showRailTip(el);
+  });
+  document.addEventListener('mouseout', (e) => {
+    const el = e.target.closest && e.target.closest('.sidebar [data-tip]');
+    if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) hideRailTip();
+  });
+  document.addEventListener('focusin', (e) => {
+    const t = e.target;
+    const el = t.closest && t.closest('.sidebar [data-tip]');
+    if (el) showRailTip(el);
+    else if (!(t.closest && t.closest('.sidebar'))) hideRailTip();
+  });
+  document.addEventListener('focusout', (e) => {
+    const el = e.target.closest && e.target.closest('.sidebar [data-tip]');
+    if (el) hideRailTip();
+  });
+  if (sidebarEl) {
+    sidebarEl.addEventListener('scroll', hideRailTip, true);
+    sidebarEl.addEventListener('pointerdown', (e) => {
+      const inp = e.target.closest && e.target.closest('#side-search');
+      if (!inp || window.innerWidth < 980 || !state.rail) return;
+      expandRailForSearch();
+      inp.focus();
+    });
+    sidebarEl.addEventListener('keydown', (e) => {
+      if (!e.target || e.target.id !== 'side-search' || window.innerWidth < 980 || !state.rail) return;
+      const printable = e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
+      if (e.key === 'Enter' || e.key === 'Backspace' || e.key === 'Delete' || printable) {
+        if (expandRailForSearch()) e.target.focus();
+      }
+    });
+  }
+  window.addEventListener('resize', hideRailTip);
+}
 
 /* ============================================================ carbon and number helpers */
 /* Real Kleen engine: same estimator and data as the app and the landing demos. */
@@ -758,11 +873,11 @@ const modelName = (id) => (MODEL_BY_ID[id] || MODEL_BY_ID['claude-sonnet-5.5']).
 /* ============================================================ sidebar render */
 function chatRow(c, icon, indent) {
   const cur = state.view === 'chat' && state.activeChat === c.id;
-  return `<button type="button" class="chat-row" data-act="chat" data-id="${esc(c.id)}"${indent ? ' data-indent="1"' : ''}${cur ? ' aria-current="page"' : ''} title="${esc(c.title)}">${ico(icon)}<span class="chat-title">${esc(c.title)}</span></button>`;
+  return `<button type="button" class="chat-row" data-act="chat" data-id="${esc(c.id)}"${indent ? ' data-indent="1"' : ''}${cur ? ' aria-current="page"' : ''} aria-label="${esc(c.title)}" data-tip="${esc(c.title)}">${ico(icon)}<span class="chat-title">${esc(c.title)}</span></button>`;
 }
 function groupHead(id, name, count, icon = 'folder') {
   const open = !state.collapsed[id];
-  return `<button type="button" class="group-head" data-act="toggle-group" data-group="${esc(id)}" aria-expanded="${open}" aria-controls="grp-${esc(id)}">${ico('chevron-down', 'chev')}${ico(icon, 'g-ico')}<span class="group-name">${esc(name)}</span><span class="side-count">${count}</span></button>`;
+  return `<button type="button" class="group-head" data-act="toggle-group" data-group="${esc(id)}" aria-expanded="${open}" aria-controls="grp-${esc(id)}" aria-label="${esc(name)}" data-tip="${esc(name)}">${ico(icon, 'g-ico')}<span class="group-name">${esc(name)}</span><span class="side-count">${count}</span>${ico('chevron-down', 'chev')}</button>`;
 }
 function renderSidebar() {
   const pinned = state.chats.filter((c) => c.pinned);
@@ -794,13 +909,13 @@ function renderSidebar() {
   sidebarEl.innerHTML = `
     <div class="side-head">
       <a class="brand" href="./" aria-label="Kleen Chat home"><span class="mark" aria-hidden="true"></span><span>Kleen</span><span class="brand-chip">Chat</span></a>
-      <button type="button" class="icon-btn side-close" data-act="nav-close" aria-label="Close sidebar">${ico('x')}</button>
+      <button type="button" class="icon-btn side-toggle" id="side-toggle" data-act="toggle-sidebar" aria-controls="sidebar" aria-label="${state.rail ? 'Expand sidebar' : 'Collapse sidebar'}" aria-expanded="${state.rail ? 'false' : 'true'}">${ico('panel')}</button>
     </div>
     <div class="side-scroll" id="side-scroll">
-      <button type="button" class="btn btn-primary new-chat" id="new-chat" data-act="new-chat">${ico('plus')}<span>New chat</span></button>
+      <button type="button" class="btn btn-primary new-chat" id="new-chat" data-act="new-chat" aria-label="New chat" data-tip="New chat">${ico('plus')}<span class="new-chat-label">New chat</span></button>
       <div class="side-search">
         <span class="search-ico" aria-hidden="true">${ico('search')}</span>
-        <input id="side-search" type="text" placeholder="Search" aria-label="Search chats, projects, skills and apps" autocomplete="off" spellcheck="false" value="${esc(state.search)}" aria-expanded="${state.pop && state.pop.name === 'search' ? 'true' : 'false'}" aria-controls="search-pop">
+        <input id="side-search" type="text" placeholder="Search" aria-label="Search chats, projects, skills and apps" data-tip="Search" autocomplete="off" spellcheck="false" value="${esc(state.search)}" aria-expanded="${state.pop && state.pop.name === 'search' ? 'true' : 'false'}" aria-controls="search-pop">
       </div>
       <nav aria-label="Chats">
         ${pinnedHtml}
@@ -810,20 +925,20 @@ function renderSidebar() {
       <div class="side-sep"></div>
       <nav aria-label="Workspace" class="side-group">
         <p class="side-label">Workspace</p>
-        <button type="button" class="side-row" data-act="panel" data-panel="projects"${state.view === 'projects' ? ' aria-current="page"' : ''}>${ico('folder')}<span class="row-label">Projects</span><span class="side-count">${state.projects.length}</span></button>
-        <button type="button" class="side-row" data-act="panel" data-panel="skills"${state.view === 'skills' ? ' aria-current="page"' : ''}>${ico('spark')}<span class="row-label">Skills</span><span class="side-count">${state.skills.length}</span></button>
-        <button type="button" class="side-row" data-act="panel" data-panel="integrations"${state.view === 'integrations' ? ' aria-current="page"' : ''}>${ico('plug')}<span class="row-label">Integrations</span><span class="side-count">${connectedCount}</span></button>
+        <button type="button" class="side-row" data-act="panel" data-panel="projects" aria-label="Projects" data-tip="Projects"${state.view === 'projects' ? ' aria-current="page"' : ''}>${ico('folder')}<span class="row-label">Projects</span><span class="side-count">${state.projects.length}</span></button>
+        <button type="button" class="side-row" data-act="panel" data-panel="skills" aria-label="Skills" data-tip="Skills"${state.view === 'skills' ? ' aria-current="page"' : ''}>${ico('spark')}<span class="row-label">Skills</span><span class="side-count">${state.skills.length}</span></button>
+        <button type="button" class="side-row" data-act="panel" data-panel="integrations" aria-label="Integrations" data-tip="Integrations"${state.view === 'integrations' ? ' aria-current="page"' : ''}>${ico('plug')}<span class="row-label">Integrations</span><span class="side-count">${connectedCount}</span></button>
       </nav>
       <div class="side-sep"></div>
       <nav aria-label="Kleen app" class="side-group">
         <p class="side-label">Kleen app</p>
-        <a class="side-row" href="/kleen/#/">${ico('gauge')}<span class="row-label">Estimator</span>${ico('external', 'ext')}</a>
-        <a class="side-row" href="/kleen/#/dashboard">${ico('layers')}<span class="row-label">Dashboard</span>${ico('external', 'ext')}</a>
-        <a class="side-row" href="/kleen/#/wrapped/2026">${ico('calendar')}<span class="row-label">Wrapped 2026</span>${ico('external', 'ext')}</a>
+        <a class="side-row" href="/kleen/#/" aria-label="Estimator" data-tip="Estimator">${ico('gauge')}<span class="row-label">Estimator</span>${ico('external', 'ext')}</a>
+        <a class="side-row" href="/kleen/#/dashboard" aria-label="Dashboard" data-tip="Dashboard">${ico('layers')}<span class="row-label">Dashboard</span>${ico('external', 'ext')}</a>
+        <a class="side-row" href="/kleen/#/wrapped/2026" aria-label="Wrapped 2026" data-tip="Wrapped 2026">${ico('calendar')}<span class="row-label">Wrapped 2026</span>${ico('external', 'ext')}</a>
       </nav>
     </div>
     <div class="side-user">
-      <button type="button" class="user-btn" id="user-btn" data-act="user-menu" aria-haspopup="dialog" aria-expanded="${state.pop && state.pop.name === 'account' ? 'true' : 'false'}" aria-controls="account-pop">
+      <button type="button" class="user-btn" id="user-btn" data-act="user-menu" aria-haspopup="dialog" aria-expanded="${state.pop && state.pop.name === 'account' ? 'true' : 'false'}" aria-controls="account-pop" aria-label="Account menu, ${esc(CHAT_IDENTITY.name)}, ${esc(CHAT_PLAN.name)} plan" data-tip="${esc(CHAT_IDENTITY.name)} · ${esc(CHAT_PLAN.name)}">
         <span class="avatar" aria-hidden="true">${esc(IDENTITY_INITIAL)}</span>
         <span class="user-txt"><span class="user-name">${esc(CHAT_IDENTITY.name)}</span><span class="user-sub">${esc(CHAT_PLAN.name)} · ${esc(CHAT_PLAN.priceLabel)}</span></span>
         ${ico('chevron-down', 'chev')}
@@ -1089,9 +1204,10 @@ function renderChat() {
 function renderComposerControls() { renderChips(); updateComposerControls(); }
 function renderTopbar() {
   renderCrumbs();
-  navOpenBtn.setAttribute('aria-expanded', String(state.drawerOpen));
+  applyRailUi();
 }
 function renderAll() {
+  hideRailTip();
   schedulePersist();
   hidePop(false);
   closePick();
@@ -1220,10 +1336,8 @@ function closeDrawer(focus = false) {
   document.body.classList.remove('nav-open');
   backdropEl.hidden = true;
   $('main-wrap').inert = false;
-  navOpenBtn.setAttribute('aria-expanded', 'false');
-  const closeBtn = sidebarEl.querySelector('.side-close');
-  if (closeBtn) closeBtn.setAttribute('aria-expanded', 'false');
   if (focus) navOpenBtn.focus();
+  applyRailUi();
 }
 function openDrawer() {
   if (window.innerWidth >= 980) return;
@@ -1231,9 +1345,9 @@ function openDrawer() {
   document.body.classList.add('nav-open');
   backdropEl.hidden = false;
   $('main-wrap').inert = true;
-  navOpenBtn.setAttribute('aria-expanded', 'true');
-  const first = sidebarEl.querySelector('#new-chat');
-  if (first) first.focus();
+  applyRailUi();
+  const toggle = $('side-toggle');
+  if (toggle) toggle.focus();
 }
 function openChat(id) {
   const c = chatById(id);
@@ -2095,6 +2209,10 @@ document.addEventListener('click', (e) => {
   const chatId = state.activeChat;
   switch (act) {
     case 'nav-open': if (state.drawerOpen) closeDrawer(true); else openDrawer(); return;
+    case 'toggle-sidebar':
+      if (window.innerWidth < 980) closeDrawer(true);
+      else toggleRail();
+      return;
     case 'nav-close': closeDrawerAndMaybeFocus(); return;
     case 'nav-backdrop': closeDrawerAndMaybeFocus(); return;
     case 'back-chat': backToChat(); return;
@@ -2298,6 +2416,20 @@ document.addEventListener('click', (e) => {
 });
 function removeChipVisual() { renderChips(); autoGrow(); updateComposerControls(); }
 
+/* ============================================================ events: pressed state for keyboard users */
+document.addEventListener('keydown', (e) => {
+  if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+    const el = e.target.closest && e.target.closest('button, [role="button"]');
+    if (el) el.classList.add('is-pressed');
+  }
+});
+document.addEventListener('keyup', (e) => {
+  if (e.key === ' ' || e.key === 'Enter') document.querySelectorAll('.is-pressed').forEach((el) => el.classList.remove('is-pressed'));
+});
+document.addEventListener('focusout', () => {
+  document.querySelectorAll('.is-pressed').forEach((el) => el.classList.remove('is-pressed'));
+});
+
 /* ============================================================ events: pointer down closes popovers */
 document.addEventListener('pointerdown', (e) => {
   const t = e.target;
@@ -2401,6 +2533,7 @@ window.addEventListener('resize', () => {
   resizeRaf = requestAnimationFrame(() => {
     resizeRaf = 0;
     if (window.innerWidth >= 980 && state.drawerOpen) closeDrawer(false);
+    applyRailUi();
     repositionPop();
     autoGrow();
     closePick();
@@ -2416,6 +2549,7 @@ document.addEventListener('scroll', (e) => {
 
 /* ============================================================ boot */
 hydrateIcons();
+initRailTips();
 (() => {
   const planEl = $('chat-account-plan');
   if (planEl) planEl.textContent = CHAT_PLAN.name;
