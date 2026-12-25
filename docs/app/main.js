@@ -19,7 +19,7 @@ import { initTouchPress } from '../src/touch-press.js';
 
 initTouchPress();
 import { buildExportJson, buildExportCsv, exportFileName, loadLastExport, saveLastExport } from './export.js';
-import { addReceipt, findReceipt, downloadReceiptFile, validateCard, cardDigits } from './receipts.js';
+import { addReceipt, findReceipt, downloadReceiptFile, validateCardDetails, cardDigits, fmtReceiptUsd, receiptDateText } from './receipts.js';
 import {
   loadInbox, saveInbox, inboxAdd, inboxRemoveKey, inboxRead, inboxReadAll, inboxUnread, INBOX_SENTENCE,
 } from './inbox.js';
@@ -210,6 +210,7 @@ const state = {
   creditsNote: '',
   openResultId: null,
   confirmClear: false,
+  confirmDelete: false,
   confirmDeleteId: null,
   savedNote: '',
   saveNote: '',
@@ -705,6 +706,28 @@ function resolvedBlock() {
 }
 
 function savePeriod() { saveLS(LS.period, state.period); }
+
+// Checkout survives a reload in this tab. Receipt state lives in localStorage;
+// the active checkout draft is session-only and card fields are never stored.
+const CHECKOUT_SS = 'kleen.checkout.v1';
+function saveCheckoutDraft(co) {
+  try {
+    if (!co) sessionStorage.removeItem(CHECKOUT_SS);
+    else sessionStorage.setItem(CHECKOUT_SS, JSON.stringify(co));
+  } catch (e) { /* storage blocked */ }
+}
+function loadCheckoutDraft() {
+  try {
+    const raw = sessionStorage.getItem(CHECKOUT_SS);
+    if (!raw) return null;
+    const co = JSON.parse(raw);
+    if (!co || typeof co !== 'object') return null;
+    if (co.receiptId && !findReceipt(co.receiptId)) return null;
+    if (co.kind === 'plan' && ['personal', 'business'].includes(co.plan)) return co;
+    if (co.kind === 'credit' && Number(co.tonnes) > 0 && Number(co.amountUsd) >= 0) return co;
+    return null;
+  } catch (e) { return null; }
+}
 function saveKeys() { saveLS(LS.keys, state.keys); }
 function saveUsage() { saveLS(LS.usage, state.usage); }
 function saveManual() { saveLS(LS.manual, state.manual); }
@@ -1390,6 +1413,10 @@ function startTrialFlow() {
     state.flash = roleNote(account) || 'Only an owner can change the plan.';
     return false;
   }
+  if (effectivePlanId(account) !== 'free') {
+    state.flash = 'Trial is available on Free only. Your current plan stays as it is.';
+    return false;
+  }
   if (!account.signedIn) {
     savePendingCheckout({ kind: 'trial' });
     location.assign(signinHref('Trial', '/#/billing'));
@@ -1561,7 +1588,7 @@ function setDrawer(open) {
 }
 
 function hasChatPlanAccount() {
-  if (['Chat Plus', 'Chat Pro', 'Chat Team'].includes(account.chatPlan)) return true;
+  if (account.signedIn && ['Chat Plus', 'Chat Pro', 'Chat Team'].includes(account.chatPlan)) return true;
   try {
     const mock = JSON.parse(localStorage.getItem('kleen.mock.account.v1') || 'null');
     return !!(mock && typeof mock === 'object' && ['Chat Plus', 'Chat Pro', 'Chat Team'].includes(mock.plan));
@@ -1574,8 +1601,9 @@ function accountMenuHtml() {
   const signIn = account.signedIn
     ? `<button type="button" class="linkbtn menu-signout" data-action="sign-out">Sign out</button>`
     : `<a href="${SIGNIN_HREF}" data-action="menu-close">Sign in</a>`;
-  const chatLink = hasChatPlanAccount() ? `<a href="${withBase('/mockup/chat/')}" data-action="menu-close">Open Kleen Chat</a>` : '';
-  const badge = account.chatPlan || planLabel(account);
+  const chatActive = hasChatPlanAccount();
+  const chatLink = chatActive ? `<a href="${withBase('/mockup/chat/')}" data-action="menu-close">Open Kleen Chat</a>` : '';
+  const badge = (chatActive && account.chatPlan) || planLabel(account);
   return `<div class="menu-head"><span class="menu-email">${esc(who)}</span><span class="pill pill-optional">${esc(badge)}</span></div>
     <p class="menu-note">${esc(rules.workspace && account.signedIn ? 'Workspace: ' + workspaceLabel(account) : 'Account and plan stay in this browser.')}</p>
     <div class="menu-links">
@@ -1916,9 +1944,15 @@ document.addEventListener('click', (e) => {
       if (!info || !info.added) {
         state.saveNote = `This result is already saved for ${rng.from} to ${rng.to}.`;
       } else {
-        state.saveNote = info.updated
+        let note = info.updated
           ? `Updated the saved result for ${rng.from} to ${rng.to}.`
           : `Saved the result for ${rng.from} to ${rng.to}.`;
+        if (info.limit && info.maxed) {
+          note += info.replaced
+            ? ` Free keeps ${info.limit} saved results; the oldest saved result was replaced.`
+            : ` Free keeps ${info.limit} saved results.`;
+        }
+        state.saveNote = note;
         currentExport.savedId = info.id;
         const store = loadInbox();
         let dirty = false;
@@ -2183,6 +2217,7 @@ document.addEventListener('click', (e) => {
       const amountUsd = Math.round(tonnes * CARBON_PRICES[port] * 100) / 100;
       state.checkout = { kind: 'credit', tonnes: Math.round(tonnes * 10000) / 10000, portfolio: port, portfolioName: CARBON_NAMES[port], pricePerTonne: CARBON_PRICES[port], amountUsd };
       state.checkoutError = '';
+      saveCheckoutDraft(state.checkout);
       for (const k of ['co-name', 'co-card', 'co-exp', 'co-cvc']) delete state.fields[k];
       if (activeRoute().path === 'checkout') render({ scrollTop: true, focusMain: true });
       else location.hash = '#/checkout';
@@ -2199,6 +2234,7 @@ document.addEventListener('click', (e) => {
     } else {
       state.checkout = { kind: 'plan', plan };
       state.checkoutError = '';
+      saveCheckoutDraft(state.checkout);
       for (const k of ['co-name', 'co-card', 'co-exp', 'co-cvc']) delete state.fields[k];
       if (activeRoute().path === 'checkout') render({ scrollTop: true, focusMain: true });
       else location.hash = '#/checkout';
@@ -2207,6 +2243,7 @@ document.addEventListener('click', (e) => {
     const back = state.checkout && state.checkout.kind === 'credit' ? '#/carbon' : '#/billing';
     state.checkout = null;
     state.checkoutError = '';
+    saveCheckoutDraft(null);
     clearPendingCheckout();
     for (const k of ['co-name', 'co-card', 'co-exp', 'co-cvc']) delete state.fields[k];
     if (activeRoute().path === back.replace(/^#\//, '')) render({ keepFocus: true });
@@ -2216,10 +2253,11 @@ document.addEventListener('click', (e) => {
     if (!co || co.receiptId) return;
     const fld = (fid) => { const el = document.getElementById(fid); return el ? el.value : (state.fields[fid] || ''); };
     const card = { name: String(fld('co-name') || '').trim(), number: fld('co-card') || '', exp: fld('co-exp') || '', cvc: fld('co-cvc') || '' };
-    const cardErr = validateCard(card);
+    const cardCheck = validateCardDetails(card);
+    const cardErr = cardCheck.error;
     if (cardErr) {
       state.checkoutError = cardErr;
-      const fieldId = /name/i.test(cardErr) ? 'co-name' : /card number/i.test(cardErr) ? 'co-card' : /expiry/i.test(cardErr) ? 'co-exp' : 'co-cvc';
+      const fieldId = { name: 'co-name', number: 'co-card', exp: 'co-exp', cvc: 'co-cvc' }[cardCheck.field] || 'co-card';
       render({ focusSel: `#${fieldId}` });
     } else if (co.kind === 'plan') {
       const plan = co.plan;
@@ -2245,7 +2283,7 @@ document.addEventListener('click', (e) => {
       inboxAdd(store, {
         kind: 'plan',
         title: `Plan changed to ${PLAN_RULES[plan].name}`,
-        text: `You are on ${PLAN_RULES[plan].name} in this browser. ${PLAN_RULES[plan].price}. Test order ${receipt.id}. No money moved.`,
+        text: `You are on ${PLAN_RULES[plan].name} in this browser. Test order ${receipt.id}: ${fmtReceiptUsd(amount)} on ${receiptDateText(receipt)} (${PLAN_RULES[plan].price}). No money moved.`,
         action: { label: 'See Billing', href: '#/billing' },
       });
       saveInbox(store);
@@ -2253,6 +2291,7 @@ document.addEventListener('click', (e) => {
       for (const k of ['co-name', 'co-card', 'co-exp', 'co-cvc']) delete state.fields[k];
       state.checkout = { ...co, receiptId: receipt.id };
       state.checkoutError = '';
+      saveCheckoutDraft(state.checkout);
       state.flash = `Test order ${receipt.id} saved in this browser. No money moved.`;
       render({ scrollTop: true, focusMain: true });
     } else if (co.kind === 'credit') {
@@ -2279,13 +2318,15 @@ document.addEventListener('click', (e) => {
       inboxAdd(store, {
         kind: 'receipt',
         title: 'Credit test receipt saved',
-        text: `Test order ${receipt.id}: ${sig(tonnes, 3)} t CO2 for ${fmtUSD(receipt.amountUsd)}. Receipt saved in this browser. No money moved, no credits were retired, and no row was added to the public ledger.`,
+        text: `Test order ${receipt.id} on ${receiptDateText(receipt)}: ${sig(tonnes, 3)} t CO2 for ${fmtUSD(receipt.amountUsd)}. Receipt saved in this browser. No money moved, no credits were retired, and no row was added to the public ledger.`,
         action: { label: 'See Billing', href: '#/billing' },
       });
       saveInbox(store);
+      clearPendingCheckout();
       for (const k of ['co-name', 'co-card', 'co-exp', 'co-cvc']) delete state.fields[k];
       state.checkout = { ...co, receiptId: receipt.id };
       state.checkoutError = '';
+      saveCheckoutDraft(state.checkout);
       state.flash = `Credit test receipt ${receipt.id} saved in this browser. No money moved. No credits retired.`;
       render({ scrollTop: true, focusMain: true });
     }
@@ -2539,6 +2580,33 @@ document.addEventListener('click', (e) => {
         if (key && key.startsWith('kleen.')) keys.push(key);
       }
       keys.forEach((k) => localStorage.removeItem(k));
+      try { sessionStorage.removeItem(CHECKOUT_SS); } catch (e) { /* blocked */ }
+      location.hash = '#/';
+      location.reload();
+    }
+  } else if (action === 'delete-account-ask') {
+    if (!canEdit(account) || !isOwner(account)) {
+      state.flash = roleNote(account) || 'Only an owner can delete the account.';
+      render({ keepFocus: true });
+    } else {
+      state.confirmDelete = true;
+      render({ keepFocus: true, focusSel: '[data-action="delete-account-confirm"]' });
+    }
+  } else if (action === 'delete-account-cancel') {
+    state.confirmDelete = false;
+    render({ keepFocus: true, focusSel: '[data-action="delete-account-ask"]' });
+  } else if (action === 'delete-account-confirm') {
+    if (!canEdit(account) || !isOwner(account)) {
+      state.flash = roleNote(account) || 'Only an owner can delete the account.';
+      render({ keepFocus: true });
+    } else {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('kleen.') && key !== 'kleen.theme.v1') keys.push(key);
+      }
+      keys.forEach((k) => localStorage.removeItem(k));
+      try { sessionStorage.removeItem(CHECKOUT_SS); } catch (e) { /* blocked */ }
       location.hash = '#/';
       location.reload();
     }
@@ -2859,6 +2927,13 @@ window.addEventListener('hashchange', () => {
   state.pinDraft = null;
   state.flash = '';
   state.confirmClear = false;
+  state.confirmDelete = false;
+  if (prevPath === 'checkout' && activeRoute().path !== 'checkout') {
+    state.checkout = null;
+    state.checkoutError = '';
+    saveCheckoutDraft(null);
+    for (const k of ['co-name', 'co-card', 'co-exp', 'co-cvc']) delete state.fields[k];
+  }
   if (activeRoute().path !== 'dashboard') { state.confirmDeleteId = null; state.savedNote = ''; }
   state.downgrade = null;
   state.settingsNote = '';
@@ -2927,6 +3002,19 @@ function applyOnboardingLocation(loc, resolved, centerId) {
   state.geoMsg = '';
   if (centerId) state.selectedCenter = centerId;
   saveLocation();
+}
+
+function saveOnboardingEstimate(result) {
+  if (!result || !result.totals) return;
+  const range = { from: todayISO(), to: todayISO() };
+  const info = addSaved(account, result, range, 1, 1);
+  if (!info || !info.id) return;
+  state.openResultId = null;
+  state.saveNote = '';
+  state.dash = { ...state.dash, preset: '30d', from: '', to: '' };
+  saveLS(LS.dash, state.dash);
+  if (activeRoute().path !== 'dashboard') location.hash = '#/dashboard';
+  else render({ scrollTop: true, focusMain: true });
 }
 
 async function estimateFirstOnboarding({ model, inputTokens, outputTokens }) {
@@ -3000,6 +3088,7 @@ const onboardingUi = {
   applyLocation: applyOnboardingLocation,
   resolveLocation: (args) => engine.resolveLocation(args),
   estimateFirst: estimateFirstOnboarding,
+  saveFirstEstimate: saveOnboardingEstimate,
   connectKey: connectOnboardingKey,
   connectIntegration: connectOnboardingIntegration,
   canUseKeys: () => can(account, 'apiKeys'),
@@ -3042,7 +3131,16 @@ async function boot() {
         clearPendingCheckout();
         state.checkout = { kind: 'plan', plan: pending.plan };
         state.checkoutError = '';
+        saveCheckoutDraft(state.checkout);
         if (activeRoute().path !== 'checkout') history.replaceState(null, '', '#/checkout');
+      }
+    }
+    if (!pending) {
+      if (activeRoute().path === 'checkout') {
+        const draft = loadCheckoutDraft();
+        if (draft) { state.checkout = draft; state.checkoutError = ''; }
+      } else {
+        saveCheckoutDraft(null);
       }
     }
     await render();

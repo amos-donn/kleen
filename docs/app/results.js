@@ -464,21 +464,27 @@ function usageDateBounds() {
   return { oldest, newest };
 }
 
-// Free history dead end: an older row gets a plain limit message and a direct
-// path to a paid plan. The period bar stays active, so All repeats this answer.
-function historyEmpty() {
+// Free history dead end: an older row or an older custom period gets a plain
+// limit message and a direct path back to the recent window or a paid plan.
+function historyEmpty(range) {
   const rules = planRules(getAccount());
   const days = rules.historyDays || 30;
   const b = usageDateBounds();
+  const min = historyStartISO(getAccount());
+  const today = todayISO();
   const who = rules.name === 'Free' ? `Free keeps ${days} days of history.` : `${rules.name} keeps ${days} days of history.`;
+  const selectedOutside = !!(range && range.to && min && range.to < min);
+  const explain = selectedOutside
+    ? `The selected period ends ${esc(range.to)}, before the ${days} day window from ${esc(min)} to ${esc(today)}.`
+    : `You have usage${b.oldest && b.newest ? ` from ${esc(b.oldest)} to ${esc(b.newest)}` : ''}, which is outside the ${days} day window ending ${esc(today)}.`;
   return `<div class="stack">
     <div class="page-head"><h1>Results</h1><p class="lead">Your usage is older than the history on ${esc(rules.name)}.</p></div>
     <section aria-label="Period">${periodBar('r-')}</section>
     <section class="panel lock-box" aria-label="Plan history limit">
       <div class="lock-head"><h2 class="section-title">${esc(rules.name)} keeps ${days} days of history</h2><span class="pill pill-optional">History limit</span></div>
-      <p class="lock-line mt8">${esc(who)} You have usage${b.oldest && b.newest ? ` from ${esc(b.oldest)} to ${esc(b.newest)}` : ''}, which is outside the ${days} day window ending ${esc(todayISO())}.</p>
+      <p class="lock-line mt8">${esc(who)} ${explain}</p>
       <p class="hint mt8">Personal keeps full history. Upgrade to open all of your past usage.</p>
-      <p class="mt12 row-actions"><a class="btn btn-primary" href="${signinHref('Personal')}">Upgrade to Personal</a><a class="btn btn-secondary" href="#/billing">See plans</a></p>
+      <p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="set-period" data-value="30d">Show last 30 days</button><a class="btn btn-primary" href="${signinHref('Personal')}">Upgrade to Personal</a><a class="btn btn-secondary" href="#/billing">See plans</a></p>
     </section>
   </div>`;
 }
@@ -510,14 +516,15 @@ async function viewResults(seq) {
     const pr = ctx.periodRange();
     range = clampHistoryRange(getAccount(), pr.from, pr.to);
     clampInfo = { limited: range.limited };
+    const rules = planRules(getAccount());
     const rows = buildRows(range);
     if (rows.length === 0) {
-      const rules = planRules(getAccount());
+      if (clampInfo.limited && rules.historyDays) return historyEmpty(range);
       const allRows = buildRows({ from: '0000-01-01', to: '9999-12-31' });
       if (allRows.length > 0 && rules.historyDays) {
         const min = historyStartISO(getAccount());
         const recent = min ? buildRows({ from: min, to: todayISO() }) : [];
-        if (recent.length === 0) return historyEmpty();
+        if (recent.length === 0) return historyEmpty(range);
       }
       return resultsEmpty();
     }

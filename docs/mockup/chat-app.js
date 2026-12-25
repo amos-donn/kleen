@@ -226,7 +226,7 @@ const COMMANDS = [
 
 const PROJECTS = [
   {
-    id: 'carbon-q4', name: 'Carbon report Q4', desc: 'Board deck and footprint numbers for Q4.', updated: 'Updated 2 hours ago',
+    id: 'carbon-q4', name: 'Carbon report Q4', desc: 'Board deck and footprint numbers for Q4.', updated: 'Sample project',
     instructions: 'Use ranges with a mid value. Cite Kleen sources. Never round water below one bottle.',
     files: [
       { id: 'f-grid', name: 'q4-regional-grid.csv', size: '48 KB' },
@@ -235,7 +235,7 @@ const PROJECTS = [
     ],
   },
   {
-    id: 'launch-week', name: 'Launch week', desc: 'Pricing page, FAQ and launch posts.', updated: 'Updated yesterday',
+    id: 'launch-week', name: 'Launch week', desc: 'Pricing page, FAQ and launch posts.', updated: 'Sample project',
     instructions: 'Short sentences. Plain words. No dashes in product text.',
     files: [
       { id: 'f-brief', name: 'launch-brief.pdf', size: '860 KB' },
@@ -243,7 +243,7 @@ const PROJECTS = [
     ],
   },
   {
-    id: 'personal-offsets', name: 'Personal offsets', desc: 'Small habits and offset notes for me.', updated: 'Updated last week',
+    id: 'personal-offsets', name: 'Personal offsets', desc: 'Small habits and offset notes for me.', updated: 'Sample project',
     instructions: 'Keep it light and practical. Compare against a 500 mL bottle and a 2026 Honda Pilot.',
     files: [
       { id: 'f-offsets', name: 'offsets-2026.csv', size: '3 KB' },
@@ -269,10 +269,10 @@ const CONNECTOR_RECORDS = {
     { id: 'rec-slack-1', icon: 'hash', label: 'Slack #ops: "Q4 numbers are in"', sub: 'Priya Nair · 4 Dec · Slack', keywords: 'slack ops priya q4 numbers output tokens' },
     { id: 'rec-slack-2', icon: 'hash', label: 'Slack #ops: grid shift notice', sub: 'Marco Ruiz · 9 Dec · Slack', keywords: 'slack ops marco grid us-east-1 traffic' },
   ],
-  notion: [{ id: 'rec-notion-1', icon: 'book', label: 'Q4 sustainability review', sub: 'Notion · edited 2 days ago', keywords: 'notion sustainability review q4' }],
+  notion: [{ id: 'rec-notion-1', icon: 'book', label: 'Q4 sustainability review', sub: 'Notion · sample record', keywords: 'notion sustainability review q4' }],
   linear: [{ id: 'rec-linear-1', icon: 'linear', label: 'KLE-142 Water factor update', sub: 'Linear · In progress', keywords: 'linear kle-142 water factor update issue' }],
   github: [{ id: 'rec-github-1', icon: 'github', label: 'PR #48: estimator water factors', sub: 'GitHub · kleen/estimator', keywords: 'github pr 48 estimator water factors' }],
-  drive: [{ id: 'rec-drive-1', icon: 'cloud', label: 'Google Drive: Q4 board deck', sub: 'Slides · edited 2 days ago', keywords: 'drive google slides board deck q4' }],
+  drive: [{ id: 'rec-drive-1', icon: 'cloud', label: 'Google Drive: Q4 board deck', sub: 'Slides · sample record', keywords: 'drive google slides board deck q4' }],
   gmail: [{ id: 'rec-gmail-1', icon: 'mail', label: 'Gmail: Q4 vendor invoice thread', sub: '6 messages · Google Drive', keywords: 'gmail mail invoice vendor q4 thread' }],
   calendar: [{ id: 'rec-calendar-1', icon: 'calendar', label: 'Calendar: Q4 footprint review', sub: 'Meeting · 16 Dec', keywords: 'calendar meeting q4 footprint review agenda' }],
   postgres: [{ id: 'rec-postgres-1', icon: 'database', label: 'Postgres: usage_daily table', sub: 'Read-only query · warehouse', keywords: 'postgres database sql table usage daily warehouse' }],
@@ -1580,7 +1580,7 @@ function buildMentionItems(trigger, query) {
     return [...skills, ...cmds].map((it, i) => ({ it, i, s: score(it) })).filter((x) => x.s >= 0).sort((a, b) => a.s - b.s || a.i - b.i).map((x) => x.it);
   }
   const items = [];
-  state.uploads.forEach((u) => items.push({ group: 'Files', type: 'file', id: u.id, label: u.label, sub: 'Uploaded just now', icon: 'file', keywords: u.label.toLowerCase() }));
+  state.uploads.forEach((u) => items.push({ group: 'Files', type: 'file', id: u.id, label: u.label, sub: 'Uploaded in this browser', icon: 'file', keywords: u.label.toLowerCase() }));
   state.projects.forEach((p) => p.files.forEach((f) => items.push({ group: 'Files', type: 'file', id: f.id, label: f.name, sub: p.name + ' · ' + f.size, icon: 'file', keywords: (f.name + ' ' + p.name + ' file').toLowerCase() })));
   state.chats.forEach((c) => {
     const proj = projectById(c.project);
@@ -1973,10 +1973,16 @@ function draftReply(prompt, opts) {
     tools = [mk(toolModelTable())]; sources = ['model-data', 'method'];
   } else if (/(estimate|footprint|how much)/.test(p) || (/(energy|water|co2|carbon)/.test(p) && /(request|reply|token|prompt|footprint|estimate)/.test(p))) {
     thought = 5;
-    thoughtText = 'Work out which model the prompt names, then estimate 1,500 input and 350 output tokens with Kleen engine rates for energy, water and CO2.';
+    const inM = p.match(/([\d,]+)\s*(?:input(?:\s+tokens?)?|tokens?\s+in)\b/i);
+    const outM = p.match(/([\d,]+)\s*(?:output(?:\s+tokens?)?|tokens?\s+out)\b/i);
+    const inTok = inM ? Math.min(1000000000, Math.max(1, parseInt(inM[1].replace(/,/g, ''), 10) || 1500)) : 1500;
+    const outTok = outM ? Math.min(1000000000, Math.max(1, parseInt(outM[1].replace(/,/g, ''), 10) || 350)) : 350;
+    const inLabel = inTok.toLocaleString('en-US');
+    const outLabel = outTok.toLocaleString('en-US');
+    thoughtText = 'Work out which model the prompt names, then estimate ' + inLabel + ' input and ' + outLabel + ' output tokens with Kleen engine rates for energy, water and CO2.';
     const m = findModelInPrompt(p) || sel;
-    const c = carbonFor(m.id, 1500, 350);
-    text = `For a request of **1,500 input tokens and 350 output tokens** on **${m.name}**, Kleen estimates:
+    const c = carbonFor(m.id, inTok, outTok);
+    text = `For a request of **${inLabel} input tokens and ${outLabel} output tokens** on **${m.name}**, Kleen estimates:
 
 | Metric | Estimate |
 | --- | --- |
@@ -2181,7 +2187,7 @@ function createProject(name) {
   const clean = name.trim();
   if (!clean) return;
   const id = 'proj-' + (++chatSeq) + '-' + Date.now().toString(36);
-  state.projects.push({ id, name: clean, desc: '', updated: 'Updated just now', instructions: '', files: [] });
+  state.projects.push({ id, name: clean, desc: '', updated: 'Created in this browser', instructions: '', files: [] });
   state.showNewProject = false;
   state.focusProject = id;
   state.collapsed[id] = false;
@@ -2274,6 +2280,7 @@ document.addEventListener('click', (e) => {
         const raw = readJsonKey('kleen.account.v1');
         if (raw && typeof raw === 'object') {
           raw.signedIn = false;
+          raw.chatPlan = '';
           delete raw.mockSeen;
           localStorage.setItem('kleen.account.v1', JSON.stringify(raw));
         }

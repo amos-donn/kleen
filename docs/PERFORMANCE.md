@@ -266,3 +266,32 @@ Date: 2026-12-25. Scope: the live site at https://amos-donn.github.io/kleen/ (la
 - Inline prose links (47) remain below 44 px by the WCAG inline exception. `title` attributes on some truncated summaries and chart bars duplicate visible text or the table below.
 - Cloudflare Worker features are not verified or claimed. Footer contact placeholders remain until amos-donn supplies a registered legal entity, postal address and real contact email.
 
+---
+# Kleen journey, state and mobile pass 9
+
+Date: 2026-12-25. Scope: the live site at https://amos-donn.github.io/kleen/. Pass 9 is a whole-journey and state pass, not a weight pass. No cold-load bytes or timings were re-measured for this pass and no speedup is claimed.
+
+## What pass 9 changed
+
+- **Onboarding.** First-time finish now saves the first estimate with the engine and lands on `/#/dashboard`, so the saved result survives reload. Replay from Settings says the region is saved and adds no duplicate result; Escape and reload never re-open the tour.
+- **Checkout and receipt state.** The open test checkout (plan or credit) is stored in `sessionStorage` (`kleen.checkout.v1`) and restored on reload. Expired cards focus the expiry field; test card `4000 0000 0000 0002` returns an inline decline, keeps the typed values, offers Cancel and creates no receipt. The Inbox item now gives the order number, exact amount and date, matching the receipt (for example `KL-1001: $5.00 on Dec 25, 2026`). Checkout hint lists the success and declined test cards. Draft clears on cancel, leave and catch.
+- **Plan limits.** Saving past the Free limit states that Free keeps 3 saved results and that the oldest saved result was replaced. A Free account viewing an older custom period gets an honest history-limit panel (30-day window, Show last 30 days and plan links) instead of generic "No usage found". Paid Billing no longer offers a trial start button on Personal or Business.
+- **Settings and clean sign-out.** Added Delete account with inline confirm and cancel. Confirm removes every `kleen.*` account key except `kleen.theme.v1`, clears the checkout session draft, opens `#/` and reloads into a clean signed-out state with no stale plan chip, toast, saved count or Inbox items. Sign out still keeps plan, email and data and says so. Export downloads JSON with saved keys left out. Dashboard saved-result Delete has ask, cancel and confirm states and leaves the empty state.
+- **Chat preview.** Static project, connector and upload labels no longer claim relative times (`Updated 2 hours ago`, `edited 2 days ago`, `just now`); new projects and uploads say they were created or uploaded in this browser. The scripted reply parses input and output token counts from the prompt (5,000 and 1,000 are quoted back) with the previous 1,500/350 fallback. Chat sign-out clears the chat plan; the Analyze account menu shows the Chat badge and Open Kleen Chat link only while signed in.
+- **Legal copy.** Terms, Privacy, Cookies and DPA are dated 25 December 2026 and name Delete account next to Clear browser data. The changelog has a 25 December 2026 entry for this pass.
+- **Mobile closure.** `site/mobile.css` now raises the signed-in marketing account chip (`.account-btn`) to a 44 px minimum height, and wraps the Wrapped top bar so all 13 `.wr-seg` buttons are at least 44 x 44 px on touch/mobile.
+
+## Pass 9 verification
+
+- **Journey walk (local build).** Public routes, onboarding, Free signup, paid checkout and Chat Plus signup; reload on all ten main routes with session, plan and region kept; Back and Forward; Free limit messages; expired, declined and valid cards; receipt/Inbox reload; export, delete saved result, sign out and delete account; Chat token reply, reload, sign-out badge cleanup; legal pages. All matched the fixed behaviour above.
+- **Dynamic state audit at four widths.** Touch contexts at 320, 360, 390 and 414 in dark and light, 40 states per configuration (25 Analyze/public, 15 Kleen Chat): all 8 configurations 0 small targets, 0 tight pairs, 0 overlaps, 0 small inputs, 0 overflow. Targets: 973 / 1,003 / 1,006 / 1,006 / 1,008 / 1,008 / 1,017 / 1,018. Files: `perf/pass9-dynamic-*.json`. The first run found 17 small targets in five states (account chip and Wrapped segments); after the mobile CSS fix all were 0.
+- **Viewport-height resize proxy.** All four widths, dark and light, height reduced to 360 px: Analyze search panel stays in view with no overflow and Escape closes it; marketing Chat composer, input and 44 px send button stay in view after `scrollIntoView` with no overflow. Files: `perf/pass9-resize-proxy.json`.
+- **Local checks after this build.** `node check-product.mjs http://127.0.0.1:3000/kleen`: 8 passed, 0 failed. `check-sources.mjs`: OK, 78 source rows, 78 ids resolved (648 API payloads, 2 export payloads). `check-ledger.mjs`: 41 checks passed, sums reconcile within 0.0001 kg. `check-crawl.mjs`: 90 URLs checked, 0 issues, 0 outside references.
+- **Screenshots.** 112 full-page shots in `perf/shots9`: 12 public pages in `after` (96) and sign-in/404 in `extra` (16), at 320, 360, 390 and 414 in dark and light with reduced motion, transitions disabled and a stepped scroll pass. Summaries: `perf/shots9/summary-{width}-{theme}.json`. At 320 dark, 13 of 14 page heights match pass 8 exactly; Terms is 103 px taller for the new Delete account sentence.
+
+## Pass 9 limits
+
+- Credit test orders cannot add a row to the read-only public carbon ledger. Checkout, receipt, Inbox and Carbon pages say no money moved, no credits were retired and no ledger row was added; this is not claimed to agree with a new ledger row.
+- The 30-day history line is enforced in the UI for Free; old custom periods show the limit panel rather than usage rows.
+- Worker features are not deployed or verified. A legal entity name, postal address and contact email are still needed for the footer contact line.
+

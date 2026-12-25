@@ -119,6 +119,7 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
   }
   .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
   .avatar-btn, .menu-btn.btn-icon { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .account-btn { min-height: 44px; }
   .side-nav { gap: 8px; }
   .side-link, .side-toggle { min-height: 44px; }
   .side-plan-link, .plan-strip .strip-link, .menu-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
@@ -181,6 +182,10 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
 
   /* wrapped */
   .wr-back, .wr-toggle { min-height: 44px; min-width: 44px; }
+  .wr-top { flex-wrap: wrap; }
+  .wr-toggle { margin-left: auto; }
+  .wr-progress { order: 3; flex: 1 0 100%; flex-wrap: wrap; gap: 0 4px; }
+  .wr-seg { flex: 1 0 44px; min-width: 44px; height: 44px; }
   .wr-nav { gap: 8px; }
   .wr-share-actions { gap: 8px; }
   .wr-guess-btn { min-height: 44px; }

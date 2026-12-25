@@ -604,9 +604,9 @@ export function viewBilling(state, account) {
     const on = planId === id;
     let foot = '';
     if (on) foot = '';
-    else if (id === 'trial') foot = account.signedIn
+    else if (id === 'trial') foot = planId !== 'free' ? '' : (account.signedIn
       ? `<button type="button" class="btn btn-secondary btn-sm mt8" data-action="start-trial">Start 14 day trial</button>`
-      : `<a class="btn btn-secondary btn-sm mt8" href="${signinFor('Trial')}">Start 14 day trial</a>`;
+      : `<a class="btn btn-secondary btn-sm mt8" href="${signinFor('Trial')}">Start 14 day trial</a>`);
     else if (id === 'personal') foot = planId === 'business'
       ? `<button type="button" class="btn btn-secondary btn-sm mt8" data-action="downgrade-ask" data-plan="personal">Downgrade to Personal</button>`
       : `<button type="button" class="btn btn-secondary btn-sm mt8" data-action="checkout-plan" data-plan="personal">Choose Personal</button>`;
@@ -863,7 +863,7 @@ export function viewCheckout(state, account) {
     </section>
     <section class="panel" aria-label="Card details">
       <div class="panel-head"><h2 class="section-title">Card</h2></div>
-      <p class="hint">Test card: 4242 4242 4242 4242, any future date, any 3 digits.</p>
+      <p class="hint">Test cards: 4242 4242 4242 4242 succeeds. 4000 0000 0000 0002 is declined. Any future date and any 3 digits.</p>
       <div class="int-form mt12">
         <label><span class="field-label">Name on card</span><input class="input" id="co-name" data-field="co-name" type="text" autocomplete="off" value="${esc(f['co-name'] || '')}"></label>
         <label><span class="field-label">Card number</span><input class="input mono" id="co-card" data-field="co-card" type="text" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" value="${esc(f['co-card'] || '')}"></label>
@@ -921,6 +921,8 @@ export function viewSettings(state, account) {
     : `${esc(lockNote(account, 'exports').text)}${exportsGrace ? ` Your last export stays available on Billing until ${esc(fmtDay(account.exportGraceUntil))}.` : ''} <a href="#/billing">${exportsGrace ? 'Open Billing' : 'See plans'}</a>`;
   const clearAllowed = isOwner(account) && editor;
   const clearNote = clearAllowed ? '' : 'Only an owner can clear browser data.';
+  const hasAccount = !!(account.email || account.name || account.plan !== 'free' || account.chatPlan);
+  const deleteAllowed = hasAccount && isOwner(account) && editor;
   const note = (key) => (state.settingsNote && state.noteAt === key ? `<p class="hint mt8" role="status">${esc(state.settingsNote)}</p>` : '');
 
   return `<div class="stack">
@@ -972,6 +974,17 @@ export function viewSettings(state, account) {
         ? `<div class="confirm-row mt12"><p class="hint grow">Clear everything stored by Kleen in this browser?</p>${canExportAll ? '<button type="button" class="btn btn-secondary" data-action="export-all">Export all data first (JSON)</button>' : ''}<button type="button" class="btn btn-danger" data-action="clear-confirm">Clear everything</button><button type="button" class="btn btn-secondary" data-action="clear-cancel">Cancel</button></div>`
         : `<p class="mt12"><button type="button" class="btn btn-danger" data-action="clear-ask"${clearAllowed ? '' : ' disabled aria-disabled="true"'}>Clear browser data</button></p>`}
       ${clearNote ? `<p class="hint mt8">${esc(clearNote)}</p>` : ''}
+    </section>
+    <section class="panel" aria-label="Delete account">
+      <div class="panel-head"><h2 class="section-title">Delete account</h2>${hasAccount ? '<span class="pill pill-rejected">Cannot be undone</span>' : '<span class="pill pill-optional">None</span>'}</div>
+      ${!hasAccount
+        ? '<p class="hint">No account is stored in this browser.</p>'
+        : `<p class="hint">Deletes the account for ${esc(account.email || 'this browser')} and every Kleen account key kept in this browser: plan, saved results, manual rows, provider keys, receipts, Inbox items, team list, onboarding, settings and Kleen Chat preview history. Your light or dark theme choice stays. Nothing is sent anywhere.</p>
+          ${deleteAllowed
+            ? (state.confirmDelete
+              ? `<div class="confirm-row mt12"><p class="hint grow">Delete this account and all Kleen account data in this browser? This cannot be undone.</p><button type="button" class="btn btn-danger" data-action="delete-account-confirm">Delete account and data</button><button type="button" class="btn btn-secondary" data-action="delete-account-cancel">Cancel</button></div>`
+              : `<p class="mt12"><button type="button" class="btn btn-danger" data-action="delete-account-ask">Delete account</button></p>`)
+            : '<p class="hint mt8">Only an owner can delete the account.</p>'}`}
     </section>
   </div>`;
 }

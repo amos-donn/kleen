@@ -70,11 +70,13 @@ export function addSaved(account, result, range, rowCount, daysCovered = null) {
   let next = existing ? [rec, ...list.filter((r) => r.id !== existing.id)] : [rec, ...list];
   const rules = planRules(account);
   const limit = typeof rules.maxSavedResults === 'number' ? rules.maxSavedResults : null;
+  const beforeLimit = next.length;
   if (limit) next = next.slice(0, limit);
+  const replaced = beforeLimit > next.length;
   const min = historyStartISO(account);
   if (min) next = next.filter((r) => r.day >= min);
   saveSaved(next);
-  return { list: next, added: true, updated: !!existing, id: rec.id, limit, maxed: !!limit && next.length >= limit };
+  return { list: next, added: true, updated: !!existing, id: rec.id, limit, maxed: !!limit && next.length >= limit, replaced };
 }
 
 // ---- overlap-safe saved totals ----

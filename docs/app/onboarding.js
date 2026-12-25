@@ -868,6 +868,8 @@ function handleBack() {
 function completeTour(reason) {
   if (!tour) return;
   const skipped = reason === 'skip' || reason === 'escape';
+  const replay = !!tour.replay;
+  const firstEstimate = reason === 'finish' && !replay && tour.estimate ? tour.estimate : null;
   saveProfile({
     name: tour.name,
     teamSize: tour.teamSize,
@@ -888,10 +890,15 @@ function completeTour(reason) {
   });
   removeLS(PENDING_KEY);
   closeOverlay();
+  if (firstEstimate && ctx && ctx.saveFirstEstimate) {
+    try { ctx.saveFirstEstimate(firstEstimate); } catch (e) { /* results stay optional */ }
+  }
   if (ctx && ctx.refreshShell) ctx.refreshShell();
   const msg = skipped
     ? 'Tour skipped. Open Settings and choose Show the tour to see it again.'
-    : 'Setup complete. Your region and first estimate are saved in this browser.';
+    : replay
+      ? 'Tour finished. Your region is saved in this browser.'
+      : 'Setup complete. Your region and first estimate are saved in this browser.';
   if (ctx && ctx.announce) ctx.announce(msg);
 }
 
@@ -1083,6 +1090,7 @@ export function openOnboarding(options = {}) {
   opener = document.activeElement;
   tour = {
     step: 0,
+    replay: !!options.replay,
     name: savedName || accountName,
     teamSize: validTeam,
     region: regionFromLocation(loc, areas),

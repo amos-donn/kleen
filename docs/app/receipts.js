@@ -179,6 +179,8 @@ export function validateCardDetails(card) {
   }
   const cvc = String(card.cvc || '').trim();
   if (!/^\d{3,4}$/.test(cvc)) return { error: 'Enter a 3 or 4 digit CVC.', field: 'cvc' };
+  // Local test decline card. No payment service is called.
+  if (digits === '4000000000000002') return { error: 'Card declined. Try test card 4242 4242 4242 4242.', field: 'number' };
   return { error: '', field: '' };
 }
 export function validateCard(card) {
