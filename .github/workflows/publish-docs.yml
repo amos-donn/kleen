@@ -1,0 +1,37 @@
+name: publish-docs
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Replace docs snapshot without touching docs/mockups
+        run: |
+          set -euo pipefail
+          page_url='https://tmpfiles.org/woAbPAGqqZaQ/kleen-docs-p6.tar.gz'
+          page="$(curl -fsSL -A 'Mozilla/5.0' "$page_url")"
+          dl="$(printf '%s' "$page" | grep -oE 'https://tmpfiles\.org/dl/[^"'\'' ]+kleen-docs-p6\.tar\.gz' | head -n1)"
+          test -n "$dl"
+          curl -fsSL -A 'Mozilla/5.0' -e "$page_url" "$dl" -o /tmp/docs.tar.gz
+          gzip -t /tmp/docs.tar.gz
+          rm -rf /tmp/newdocs && mkdir -p /tmp/newdocs
+          tar -xzf /tmp/docs.tar.gz -C /tmp/newdocs
+          test -f /tmp/newdocs/index.html
+          test ! -e /tmp/newdocs/mockups
+          test "$(git ls-tree -r HEAD docs/mockups | wc -l)" -eq 14
+          rsync -a --delete --exclude '/mockups/' /tmp/newdocs/ docs/
+          test "$(git ls-tree -r HEAD docs/mockups | wc -l)" -eq 14
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A docs
+          if git diff --cached --quiet; then
+            echo 'docs snapshot has no changes'
+          else
+            git commit -m 'Publish pass 6 site docs'
+            git push origin HEAD:main
+          fi
