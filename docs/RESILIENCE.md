@@ -49,7 +49,7 @@ Date: 2026-12-25. Scope: the live site at https://amos-donn.github.io/kleen/. Pa
 
 ## Open limits and blocked items
 
-- **Offline live click-through:** run after deploy with DevTools offline and slow-network settings against the live site. Because Playwright's offline emulation left `navigator.onLine` true, the network probe on checkout and chat is what makes the failure path deterministic; both were verified against real failed network requests.
+- **Offline live click-through:** completed after deploy against the live site with DevTools offline and slow-network settings. Because Playwright's offline emulation left `navigator.onLine` true, the network probe on checkout and chat is what makes the failure path deterministic; both were verified against real failed network requests.
 - **Cloudflare Worker features** are not deployed or verified (no unit token or deployment access). No Worker feature is claimed in `CLAIMS.md`.
 - **Credit test orders** stay local and cannot add a row to the read-only public carbon ledger. The site says so and makes no ledger-row claim.
 - **Legal/contact placeholders** remain: the footer still uses the project URL and "Kleen is a project by amos-donn." until amos-donn supplies a legal entity, postal address and real contact email.
