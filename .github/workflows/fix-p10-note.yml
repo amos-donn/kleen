@@ -1,0 +1,27 @@
+name: Fix pass 10 weight note
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Correct chat-app size and commit
+        run: |
+          set -euo pipefail
+          sed -i 's/142,966 B/142,974 B/' docs/PERFORMANCE.md
+          grep -q '142,974 B' docs/PERFORMANCE.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/PERFORMANCE.md
+          git diff --cached --quiet && exit 0
+          git commit -m "Correct chat-app bundle size in pass 10 notes"
+          git push origin HEAD:main
