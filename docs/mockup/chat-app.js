@@ -914,7 +914,7 @@ function renderSidebar() {
       <button type="button" class="btn btn-primary new-chat" id="new-chat" data-act="new-chat" aria-label="New chat" data-tip="New chat">${ico('plus')}<span class="new-chat-label">New chat</span></button>
       <div class="side-search">
         <span class="search-ico" aria-hidden="true">${ico('search')}</span>
-        <input id="side-search" type="text" placeholder="Search" aria-label="Search chats, projects, skills and apps" data-tip="Search" autocomplete="off" spellcheck="false" value="${esc(state.search)}" aria-controls="search-pop">
+        <input id="side-search" type="search" inputmode="search" enterkeyhint="search" placeholder="Search" aria-label="Search chats, projects, skills and apps" data-tip="Search" autocomplete="off" spellcheck="false" value="${esc(state.search)}" aria-controls="search-pop">
       </div>
       <nav aria-label="Chats">
         ${pinnedHtml}
@@ -1446,7 +1446,7 @@ function modelFooterHtml() {
 function renderModelPop() {
   state.modelQuery = '';
   const pop = $('model-pop');
-  pop.innerHTML = `<div class="model-search"><label class="sr-only" for="model-search">Search models</label><input id="model-search" type="text" placeholder="Search models or providers" autocomplete="off" spellcheck="false"></div>
+  pop.innerHTML = `<div class="model-search"><label class="sr-only" for="model-search">Search models</label><input id="model-search" type="search" inputmode="search" enterkeyhint="search" placeholder="Search models or providers" autocomplete="off" spellcheck="false"></div>
     <div class="pop-list" id="model-list" role="listbox" aria-label="Models">${modelListHtml()}<p class="model-empty" id="model-empty" hidden>No models match that search.</p></div>
     <div id="model-foot">${modelFooterHtml()}</div>`;
   state.modelActive = -1;

@@ -107,6 +107,11 @@ function syncMode() {
   for (const b of modeBtns) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
   heading.textContent = signup ? 'Create your account' : (plan === 'Trial' ? 'Start your 14 day trial' : isChatPlan ? `Start ${plan}` : 'Sign in to Kleen');
   submitBtn.textContent = submitLabel();
+  if (emailInput) emailInput.setAttribute('autocomplete', signup ? 'email' : 'username');
+  if (passInput) {
+    passInput.setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
+    passInput.setAttribute('enterkeyhint', signup ? 'done' : 'go');
+  }
   clearError();
 }
 

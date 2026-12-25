@@ -221,3 +221,48 @@ Before rules were: `aria-allowed-attr` (1), `heading-order` (6), `aria-prohibite
 - **Accessibility still open:** a real screen-reader pass with NVDA, VoiceOver or JAWS was not available here; the pass used Chromium keyboard events and the browser accessibility tree. The chat app has no footer by design and the Wrapped empty state is a labelled dialog without footer navigation by design. Decorative hairlines and card borders stay subtle. Cloudflare Worker features are not verified (no token). The footer contact line still uses the project URL and "Kleen is a project by amos-donn." because the repository has no registered legal entity, postal address or contact email.
 - **Needed from amos-donn:** a registered legal entity name, registered postal address and real contact email if those should replace the footer placeholders; a Cloudflare Worker token if Worker features should be deployed later; and a manual NVDA/VoiceOver/JAWS pass on a real device if a signed screen-reader statement is required.
 
+---
+# Kleen mobile and touch pass 8
+
+Date: 2026-12-25. Scope: the live site at https://amos-donn.github.io/kleen/ (landing, Analyze app, Kleen Chat, ledger, API, SDK, data centers, sources, carbon credits, contact, terms, legal, sign-in and 404). The preserved `/mockups/` tree was not changed. This pass adds mobile layout, touch targets, safe-area and input sizing work. No transfer or timing claims were re-measured for pass 8.
+
+## Method
+
+- Chromium through Playwright with touch emulation (`isMobile`, `hasTouch`, 2x DPR) at 320 x 568, 360 x 800, 390 x 844 and 414 x 896, dark and light.
+- Static audit over 30 routes: the 27 sitemap pages, `/404.html`, `/pricing/` and `/mockup/pricing/`. It measures tap targets under 44 x 44 CSS px, gaps under 8 px, clipped/overlapping hit areas, inputs under 16 px, horizontal overflow, `viewport-fit=cover`, CSS `100vh` rules and safe-area rules. Inline prose links that are too small are counted separately as the WCAG 2.5.8 inline exception.
+- Dynamic audit over 39 states per configuration at 320 and 390 in dark and light: populated Analyze routes (results, dashboard, carbon, integrations, inbox, team, billing, settings), Wrapped, onboarding steps 1, 3 estimate and 4, app drawer, account menu, search panel, model picker, marketing Chat plus and model menus, contact and sign-in error states, API output, credits checkout and ledger filters (24 states); Kleen Chat base, drawer, model, plus, effort, account, mention, search, projects, skills, integrations, thread, open tools, carbon and source states (15 states).
+- Touch walk at 320 dark and 390 light with real taps: drawers, menus, map pins, scroll lock and restore, outside dismiss, composer focus and a viewport-height resize proxy for the keyboard. A full touch pass is described in `docs/MOBILE.md`.
+
+## Saved counts
+
+- Static before: 1,021-1,052 small targets, 639-664 tight pairs, 0-5 overlaps, 42-43 small inputs, 60 CSS `100vh` rules, 30 routes missing `viewport-fit=cover`, 6 safe-area rules. Files: `perf/mobile-before-{320,360,390,414}-{dark,light}.json`.
+- Static after: 0 small targets, 0 tight pairs, 0 overlaps, 0 small inputs, 0 CSS `100vh` rules, 0 routes missing `viewport-fit=cover`, 52 safe-area rules, 1,224-1,227 targets per configuration. Inline exception remains 47 in every configuration. Files: `perf/mobile-after-{320,360,390,414}-{dark,light}.json`.
+- Dynamic before (live pass 7, 320 dark subset): 12 states in batch A had 317 targets, 193 small targets and 9 small inputs; 9 states in batch B had 157 targets, 94 small targets and 5 small inputs. Files: `perf/mobile-dynamic-before-320-dark-a.json`, `-b.json`.
+- Dynamic after: 320 dark 710 + 212 targets, 320 light 709 + 199, 390 dark 711 + 212, 390 light 711 + 212; all findings are 0. Files: `perf/mobile-dynamic-after-{320,390}-{dark,light}-{a,b}.json`.
+
+## Changes
+
+- `site/mobile.css` loads last on every public page. Safe-area and `100dvh` rules are global; 44 px targets, 8 px gaps and 16 px inputs sit in `@media (pointer: coarse), (max-width: 767.98px)` so mouse desktop stays unchanged. Fixed topbars, drawers, menu sheet, onboarding, footer and composer received safe-area padding and `viewport-fit=cover` was added to every page.
+- Wide tables scroll inside their own focusable box with the scroll hint. Fine-pointer hover rules stay on hover. Map pin tooltips open on tap and dismiss on a tap elsewhere; Chat popovers now leave the topbar visible so a tap there dismisses them; copy buttons report "Copied" on tap; file-row add buttons are always visible on touch.
+- Drawers lock the page behind them and restore the scroll position on close. The marketing menu sheet now also locks and unlocks the page, and any tap outside its panel in the topbar closes it.
+- A small `site/src/touch-press.js` helper adds an `.is-pressed` fallback on touch pointerdown and clears it on release, cancel, leave or scroll, because raw emulated touch events did not trigger `:active`. Key controls were checked to show `filter: brightness(0.86)` while pressed.
+- Input attributes were completed: types, `inputmode`, `autocomplete`, `enterkeyhint` and 16 px font size on search, chat composer, contact, sign-in, onboarding, model pickers, ledger filters, key fields and credit checkout fields. Sign-in mode switching also swaps autocomplete between username/email and current-password/new-password.
+- The Analyze topbar at 320 and 390 was reflowed to two clean rows: menu, wordmark, new result and theme on row one; search and avatar on row two.
+- Source `100vh` rules were replaced in `site/styles.css`, `site/mockup/pages.css`, `site/mockup/chat-app.css` and `perf/critical/app.css`. `optimize-docs.mjs` and `build-pages.mjs` include `/mobile.css` in the bundled prefixes.
+
+## Checks and screenshots
+
+- `node check-product.mjs`: 8 passed, 0 failed.
+- `node check-sources.mjs`: OK, 78 source rows, 78 ids resolved (648 API payloads, 2 export payloads).
+- `node check-ledger.mjs`: 41 checks passed; sums, counts and buckets reconcile within 0.0001 kg.
+- `node check-crawl.mjs`: 90 URLs checked, 88 fetched (38 HTML pages, 50 assets), 0 issues, 0 outside references, 27 sitemap URLs, 30 metadata pages, 2 share images, unknown-path probe returns HTTP 404.
+- 56 screenshots were re-taken locally from the pass 8 build in Chromium at 320 x 568 and 390 x 844, dark and light: the 12 public pages plus sign-in and 404, `reducedMotion: 'reduce'`, transitions disabled, fonts settled and a stepped scroll pass. They are in `perf/shots8/after` and `perf/shots8/extra`, with per-configuration summaries in `perf/shots8/summary-*.json`.
+- The preserved `docs/mockups` tree was restored after the build and kept byte-identical; no file under `/mockups/` was changed.
+
+## Open limits
+
+- No physical phone, notch or virtual keyboard: `env(safe-area-inset-*)` resolves to 0 in Chromium, so safe-area rules were checked in CSS and computed fallbacks. The keyboard was approximated by resizing the viewport height with the Chat composer focused.
+- No screen reader pass was done in this pass either. Dynamic states ran at 320 and 390; 360 and 414 ran the static route audit.
+- Inline prose links (47) remain below 44 px by the WCAG inline exception. `title` attributes on some truncated summaries and chart bars duplicate visible text or the table below.
+- Cloudflare Worker features are not verified or claimed. Footer contact placeholders remain until amos-donn supplies a registered legal entity, postal address and real contact email.
+

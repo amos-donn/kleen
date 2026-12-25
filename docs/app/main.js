@@ -15,6 +15,9 @@ import { PLAN_PRICES } from './prices.js';
 import { loadSaved, addSaved, daysWithUse, removeSaved } from './analytics.js';
 import { checkPair, TOKEN_MSG } from './tokens.js';
 import { withBase, signinHref, rememberFocusReturn, consumeFocusReturn } from '../src/base.js';
+import { initTouchPress } from '../src/touch-press.js';
+
+initTouchPress();
 import { buildExportJson, buildExportCsv, exportFileName, loadLastExport, saveLastExport } from './export.js';
 import { addReceipt, findReceipt, downloadReceiptFile, validateCard, cardDigits } from './receipts.js';
 import {
@@ -1235,7 +1238,7 @@ function viewConnect() {
       <p class="hint">${esc(cfg.hint)}</p>
       <div class="key-form">
         <div class="input-wrap">
-          <input class="input ${err ? 'invalid' : ''}" id="key-input-${id}" data-draft="${id}" type="${show ? 'text' : 'password'}" value="${esc(show ? val : val)}" placeholder="${esc(cfg.placeholder)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(cfg.name)} key" ${busy ? 'disabled' : ''}>
+          <input class="input ${err ? 'invalid' : ''}" id="key-input-${id}" data-draft="${id}" type="${show ? 'text' : 'password'}" value="${esc(show ? val : val)}" placeholder="${esc(cfg.placeholder)}" autocomplete="off" enterkeyhint="done" autocapitalize="off" spellcheck="false" aria-label="${esc(cfg.name)} key" ${busy ? 'disabled' : ''}>
           <button type="button" class="btn btn-quiet btn-icon" data-action="toggle-reveal" data-id="${id}" aria-label="${show ? 'Hide key' : 'Show key'}" aria-pressed="${show}">${show ? ICON.eyeOff : ICON.eye}</button>
         </div>
         <button type="button" class="btn btn-primary" id="connect-btn-${id}" data-action="connect" data-id="${id}" ${busy ? 'aria-busy="true"' : ''}${!editor ? ' disabled aria-disabled="true"' : ''}>${busy ? 'Checking' : 'Connect'}</button>
@@ -1266,7 +1269,7 @@ function viewConnect() {
     <div class="combo-field">
       <label for="m-model"><span class="field-label">Model</span></label>
       <div class="combo-control">
-        <input class="combo-input" id="m-model" type="text" role="combobox" aria-expanded="false" aria-controls="m-model-listbox" aria-autocomplete="list" aria-haspopup="listbox" autocomplete="off" spellcheck="false" placeholder="Search models or providers" value="${esc(modelValue)}">
+        <input class="combo-input" id="m-model" type="text" inputmode="search" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="m-model-listbox" aria-autocomplete="list" aria-haspopup="listbox" autocomplete="off" spellcheck="false" placeholder="Search models or providers" value="${esc(modelValue)}">
         <span class="combo-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
       </div>
       <div class="combo-list" id="m-model-listbox" role="listbox" aria-label="Models" hidden>${modelOptions}</div>
@@ -1283,11 +1286,11 @@ function viewConnect() {
       </div>
       <p class="hint">Energy per token for a model the engine does not list. Routing uses the generic fallback.</p>
     </div>
-    <label><span class="field-label">Input tokens</span><input class="input mono" id="m-in" data-field="m-in" type="number" min="0" max="1000000000000" step="any" inputmode="numeric" placeholder="5000" value="${esc(f['m-in'] || '')}"></label>
-    <label><span class="field-label">Output tokens</span><input class="input mono" id="m-out" data-field="m-out" type="number" min="0" max="1000000000000" step="any" inputmode="numeric" placeholder="40000" value="${esc(f['m-out'] || '')}"></label>
+    <label><span class="field-label">Input tokens</span><input class="input mono" id="m-in" data-field="m-in" type="number" min="0" max="1000000000000" step="any" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="5000" value="${esc(f['m-in'] || '')}"></label>
+    <label><span class="field-label">Output tokens</span><input class="input mono" id="m-out" data-field="m-out" type="number" min="0" max="1000000000000" step="any" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="40000" value="${esc(f['m-out'] || '')}"></label>
     <span class="hide-sm"></span>
-    <label><span class="field-label">From</span><input class="input" id="m-from" data-field="m-from" type="date" value="${esc(f['m-from'] || addDays(today, -29))}" max="${today}"></label>
-    <label><span class="field-label">To</span><input class="input" id="m-to" data-field="m-to" type="date" value="${esc(f['m-to'] || today)}" max="${today}"></label>
+    <label><span class="field-label">From</span><input class="input" id="m-from" data-field="m-from" type="date" value="${esc(f['m-from'] || addDays(today, -29))}" max="${today}" autocomplete="off" enterkeyhint="next"></label>
+    <label><span class="field-label">To</span><input class="input" id="m-to" data-field="m-to" type="date" value="${esc(f['m-to'] || today)}" max="${today}" autocomplete="off" enterkeyhint="done"></label>
     <div class="span-3 row-actions"><button type="button" class="btn btn-secondary" data-action="add-manual"${!editor ? ' disabled aria-disabled="true"' : ''}>Add row</button>
     ${state.manualError ? `<span class="key-status error" role="alert">${esc(state.manualError)}</span>` : ''}${state.manualNote ? `<span class="key-status" role="status">${esc(state.manualNote)}</span>` : ''}</div>
   </div>`;

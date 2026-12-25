@@ -286,7 +286,7 @@
   .stepper { height: 300vh; }
   .stepper-pin {
     position: sticky; top: 86px; display: grid; grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
-    gap: clamp(24px, 3.6vw, 48px); align-items: center; height: calc(100vh - 110px); min-height: 470px; max-height: 740px;
+    gap: clamp(24px, 3.6vw, 48px); align-items: center; height: calc(100dvh - 110px); min-height: 470px; max-height: 740px;
   }
 }
 @media (max-width: 999px) {

@@ -190,7 +190,7 @@ function step1Html() {
     <div class="ob-panel">
       <label class="ob-field" for="ob-name">
         <span class="ob-label">Your name</span>
-        <input class="ob-input" id="ob-name" type="text" maxlength="60" autocomplete="name" spellcheck="false" placeholder="Your name" value="${esc(tour.name)}" aria-describedby="ob-name-hint">
+        <input class="ob-input" id="ob-name" type="text" maxlength="60" autocomplete="name" enterkeyhint="next" spellcheck="false" placeholder="Your name" value="${esc(tour.name)}" aria-describedby="ob-name-hint">
       </label>
       <p class="ob-hint" id="ob-name-hint">Shown on your account chip and in exports.</p>
       <fieldset class="ob-fieldset">
@@ -299,11 +299,11 @@ function step3Html() {
         </label>
         <label class="ob-field" for="ob-tokens-in">
           <span class="ob-label">Input tokens</span>
-          <input class="ob-input mono" id="ob-tokens-in" type="number" inputmode="numeric" min="0" step="1" value="${esc(tour.tokensIn)}">
+          <input class="ob-input mono" id="ob-tokens-in" type="number" inputmode="numeric" autocomplete="off" enterkeyhint="next" min="0" step="1" value="${esc(tour.tokensIn)}">
         </label>
         <label class="ob-field" for="ob-tokens-out">
           <span class="ob-label">Output tokens</span>
-          <input class="ob-input mono" id="ob-tokens-out" type="number" inputmode="numeric" min="0" step="1" value="${esc(tour.tokensOut)}">
+          <input class="ob-input mono" id="ob-tokens-out" type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" step="1" value="${esc(tour.tokensOut)}">
         </label>
       </div>
       <p class="ob-hint ob-est-hint">One request for today. Region: ${esc(regionLabel)}.</p>
@@ -339,7 +339,7 @@ function step4Html() {
           </label>
           <label class="ob-field" for="ob-key-input">
             <span class="ob-label">${esc(keyMeta.label)}</span>
-            <input class="ob-input" id="ob-key-input" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="${esc(keyMeta.placeholder)}">
+            <input class="ob-input" id="ob-key-input" type="password" autocomplete="off" enterkeyhint="done" spellcheck="false" autocapitalize="off" placeholder="${esc(keyMeta.placeholder)}">
           </label>
         </div>
         <p class="ob-hint">${keyLocked ? 'Provider keys connect on Trial and above. You can save an integration target below or skip for now.' : 'The key goes only to the provider it belongs to, not to Kleen.'}</p>
@@ -361,7 +361,7 @@ function step4Html() {
           </label>
           <label class="ob-field" for="ob-int-target">
             <span class="ob-label" id="ob-int-target-label">${esc(intMeta.label)}</span>
-            <input class="ob-input" id="ob-int-target" type="text" autocomplete="off" spellcheck="false" placeholder="${esc(intMeta.placeholder)}" value="${esc(tour.intTarget)}" aria-describedby="ob-int-target-hint">
+            <input class="ob-input" id="ob-int-target" type="text" autocomplete="off" enterkeyhint="done" spellcheck="false" placeholder="${esc(intMeta.placeholder)}" value="${esc(tour.intTarget)}" aria-describedby="ob-int-target-hint">
           </label>
         </div>
         <p class="ob-hint" id="ob-int-target-hint">${esc(intMeta.hint)}</p>

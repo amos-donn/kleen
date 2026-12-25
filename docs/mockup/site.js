@@ -3,6 +3,9 @@
 // fake account menu. Sign-in is a full page at /signin. Browser storage only, no server.
 
 import { BASE_PATH, withBase, rememberFocusReturn, consumeFocusReturn } from '../src/base.js';
+import { initTouchPress } from '../src/touch-press.js';
+
+initTouchPress();
 
 const $ = (id) => document.getElementById(id);
 const PLANS = ['Free', 'Trial', 'Personal', 'Business', 'Enterprise', 'Government', 'Chat Plus', 'Chat Pro', 'Chat Team'];
@@ -287,7 +290,7 @@ document.addEventListener('pointerdown', (e) => {
     if (wrap && !wrap.contains(t) && !parts[name].panel.contains(t)) closeOverlay(name);
   }
   if (overlays.account && !accountBtn.contains(t) && !accountMenu.contains(t)) closeAccount();
-  if (overlays.mobile && !mobilePanel.contains(t) && !menuToggle.contains(t) && !t.closest('.topbar-in')) closeMobile();
+  if (overlays.mobile && !mobilePanel.contains(t) && !menuToggle.contains(t)) closeMobile();
 });
 
 /* ---- Mobile sheet content: copy the desktop panel cards into the sheet, so the two never drift ---- */

@@ -338,7 +338,7 @@ export async function viewIntegrations(state, account) {
         <div class="lock-head"><h2 class="panel-title">${esc(d.name)}</h2><span class="pill ${on ? 'pill-connected' : 'pill-off'}">${on ? 'Saved in this browser' : 'Not saved'}</span></div>
         <p class="hint mt8">${esc(d.desc)}</p>
         <div class="int-form mt12">
-          <label><span class="field-label">${esc(d.label)}</span><input class="input" id="int-${d.id}-target" type="${d.id === 'webhook' ? 'url' : 'text'}" value="${esc(val)}" autocomplete="off"${on ? ' disabled' : ''}></label>
+          <label><span class="field-label">${esc(d.label)}</span><input class="input" id="int-${d.id}-target" type="${d.id === 'webhook' ? 'url' : 'text'}" inputmode="${d.id === 'webhook' ? 'url' : 'text'}" enterkeyhint="done" value="${esc(val)}" autocomplete="off"${on ? ' disabled' : ''}></label>
           <label><span class="field-label">When</span><select class="input" id="int-${d.id}-when"${on ? ' disabled' : ''}>${d.opts.map(([v, l]) => `<option value="${v}"${when === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         </div>
         <p class="mt12 row-actions">${on
@@ -441,7 +441,7 @@ export async function viewCarbon(state, account) {
         <div class="panel-head"><h2 class="section-title">Test order</h2><span class="pill pill-optional">1 credit = 1 tonne CO2</span></div>
         <div class="int-form">
           <label><span class="field-label">Portfolio</span><select class="input" id="cr-portfolio" data-field="cr-portfolio">${CARBON_PORTFOLIOS.map(([id, name, price]) => `<option value="${id}"${port === id ? ' selected' : ''}>${name} · $${price} per tonne</option>`).join('')}</select></label>
-          <label><span class="field-label">Tonnes of CO2</span><input class="input mono" id="cr-tonnes" data-field="cr-tonnes" type="number" inputmode="decimal" min="0.01" step="0.01" value="${esc(tonnesDraft)}"></label>
+          <label><span class="field-label">Tonnes of CO2</span><input class="input mono" id="cr-tonnes" data-field="cr-tonnes" type="number" inputmode="decimal" enterkeyhint="done" autocomplete="off" min="0.01" step="0.01" value="${esc(tonnesDraft)}"></label>
         </div>
         <p class="hint mt8">Test total: <strong class="mono" id="cr-total">${esc(fmtUSD(liveUsd))}</strong></p>
         <p class="hint mt8">Start test order opens a test checkout. No money moves, no credits are retired, and no row is added to the public ledger.</p>
@@ -522,7 +522,7 @@ export function viewTeam(state, account) {
     : !inviter
       ? `<p class="hint">Only an owner or member can invite people. ${esc(roleNote(account))}</p>`
       : `<div class="invite-grid">
-          <label><span class="field-label">Email</span><input class="input" id="team-email" data-field="team-email" type="email" inputmode="email" autocomplete="off" placeholder="name@company.com" value="${esc(f['team-email'] || '')}"></label>
+          <label><span class="field-label">Email</span><input class="input" id="team-email" data-field="team-email" type="email" inputmode="email" enterkeyhint="send" autocomplete="off" placeholder="name@company.com" value="${esc(f['team-email'] || '')}"></label>
           <label><span class="field-label">Role</span><select class="input" id="team-role-select" data-field="team-role-select">
             <option value="member" ${inviteRole === 'member' ? 'selected' : ''}>Member</option>
             <option value="viewer" ${inviteRole === 'viewer' ? 'selected' : ''}>Viewer</option>
@@ -937,7 +937,7 @@ export function viewSettings(state, account) {
     <section class="panel" aria-label="Workspace">
       <div class="panel-head"><h2 class="section-title">Workspace name</h2><span class="pill pill-optional">${esc(rules.name)}</span></div>
       <div class="setting-row">
-        <label class="grow"><span class="field-label">Workspace name</span><input class="input" id="ws-input" data-field="ws-name" type="text" maxlength="60" value="${esc(wsDraft)}"${wsEditable ? '' : ' disabled'}></label>
+        <label class="grow"><span class="field-label">Workspace name</span><input class="input" id="ws-input" data-field="ws-name" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(wsDraft)}"${wsEditable ? '' : ' disabled'}></label>
         <button type="button" class="btn btn-primary" data-action="save-workspace"${wsEditable ? '' : ' disabled aria-disabled="true"'}>Save name</button>
       </div>
       ${wsNote ? `<p class="hint mt8">${wsNote}</p>` : '<p class="hint mt8">Shown in the top bar. Stored in this browser only.</p>'}
