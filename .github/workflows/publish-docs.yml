@@ -1,0 +1,34 @@
+name: publish-docs
+on:
+  workflow_dispatch:
+    inputs:
+      archive_url:
+        description: Temporary archive URL with the built docs
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download archive
+        env:
+          ARCHIVE_URL: ${{ inputs.archive_url }}
+        run: |
+          curl -fL -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36' "$ARCHIVE_URL" -o /tmp/kleen-docs.tar.gz
+          tar -tzf /tmp/kleen-docs.tar.gz | head -5
+      - name: Replace docs
+        run: |
+          rm -rf docs
+          mkdir docs
+          tar -xzf /tmp/kleen-docs.tar.gz -C docs
+      - name: Commit docs
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A docs
+          if git diff --cached --quiet; then echo 'no docs changes'; else git commit -m 'Publish Kleen performance pass 2'; git push; fi
