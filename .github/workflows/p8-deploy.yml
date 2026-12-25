@@ -1,0 +1,23 @@
+name: p8-deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch docs archive
+        run: |
+          curl -fsSL -o /tmp/kleen-p8.tar.gz "https://tmpfiles.org/dl/wMAkqDgEzG1w/kleen-p8.tar.gz"
+          tar -xzf /tmp/kleen-p8.tar.gz -C docs
+      - name: Commit docs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || git commit -m "Pass 8: mobile and touch pass"
+          git push origin HEAD:main
