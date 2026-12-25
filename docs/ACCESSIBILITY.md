@@ -1,0 +1,44 @@
+# Kleen accessibility pass 7
+
+Date: 2026-12-25. Scope: the live site at https://amos-donn.github.io/kleen/ (served under `/kleen/`), including the landing page, Analyze app, Kleen Chat, ledger, API, SDK, data centers, sources, carbon credits, contact, terms and legal pages, sign-in, share pages and the 404 page. The preserved `/mockups/` tree was not changed.
+
+## Automated audit
+
+Axe-core (WCAG 2.0/2.1/2.2 A and AA plus best-practice rules) ran in Chromium on 30 routes: the 27 sitemap pages, `/404.html`, `/pricing/` and `/mockup/pricing/`. Each route ran in dark and light at 1440 and 320. A custom structure script checked landmarks, `<main>`, headings, `lang`, the skip link, accessible names, ARIA state values, references, tables, dialogs, canvases and positive `tabindex`.
+
+| State | Routes | Axe nodes before | Axe nodes after | Custom flags before | Custom flags after |
+|---|---|---|---|---|---|
+| 1440 dark | 30 | 191 | 0 | 30 | 0 |
+| 1440 light | 30 | 191 | 0 | 30 | 0 |
+| 320 dark | 30 | 194 | 0 | 59 | 0 |
+| 320 light | 30 | 194 | 0 | 59 | 0 |
+
+Before rules were `aria-allowed-attr` (1), `heading-order` (6), `aria-prohibited-attr` (1), `landmark-unique` (2), `scrollable-region-focusable` (1 at 1440, 4 at 320), `dlitem` (156), `landmark-complementary-is-top-level` (1), `definition-list` (1) and `target-size` (22). The saved data is in `perf/a11y-before-*.json` and `perf/a11y-after-*.json`.
+
+Dynamic states were audited separately and all returned 0 axe violations: Analyze app populated routes (results, dashboard, carbon, integrations, inbox, team, billing) at 320 dark and 1440 dark/light; Wrapped populated deck (13 slides) at 320 dark and 1440 dark/light; onboarding step 0 and full keyboard flow; app drawer; account, global search and model menus; chat app in dark/light and Projects, Skills and Integrations panels; chat app model, plus, account and effort popovers; marketing Chat page and its model menu at 1440 and 320 light; results map at 320 and 1440; contact and sign-in error states; API and SDK copy confirmations.
+
+## What was tested
+
+- **Structure:** every public page has one `<main id="main">`, a named topbar `<nav aria-label="Main">`, a named footer `<nav aria-label="Footer">`, `lang="en"`, exactly one h1 and no skipped heading levels. Every page starts with a visible-on-focus "Skip to content" link that is first in the tab order and lands on `#main`; the chat app uses the same wording.
+- **Names and state:** icon-only buttons, the sidebar collapse toggle, theme toggles, table scroll regions, model pickers, plan buttons, drawers and dialogs have accessible names. `aria-expanded`, `aria-pressed`, `aria-checked`, `aria-current`, `aria-selected` and `aria-modal` are set and updated on state changes. The results route table no longer puts `aria-pressed` on `<tr>`; its row button carries the state.
+- **Live regions:** chat reply start and reply end in both the chat app and the marketing Chat demo; estimate results on the landing calculator and onboarding; copy confirmations on API and SDK; contact and sign-in form errors; the ledger Check result (`Totals match the rows.`) and ledger entry focus announcements.
+- **Keyboard only (Chromium keyboard events):** skip link to main; chat composer (Enter sends, Shift+Enter newline; reply start/end announcements; model menu opens, ArrowDown selects, Enter confirms and returns focus; Escape closes and returns focus); mention list with live option counts; plus and account menus; side search; app account, search and model comboboxes; app drawer focus trap and Escape return; onboarding full five-step flow, region buttons, Run estimate, Finish announcement and focus return, reopen and Escape; results map pins with Enter and `aria-pressed`; route table select buttons; Wrapped ArrowRight navigation and Escape return; ledger Check and reference links; contact and sign-in error focus; API key create/copy, API response copy and SDK code copy; marketing Chat composer model menu Enter/ArrowDown/Enter/Escape, plus menu Escape and Tab leaving the composer without a trap. No positive `tabindex` and no keyboard trap were found.
+- **Contrast:** axe-core found no color-contrast violations in dark or light. Text pairs pass WCAG AA (4.5:1 body, 3:1 large). Chat light `--mint` is now `#0E7337`. UI edges use `--edge`: dark `#646A71` (3.46:1 against `--surface`, 3.22:1 against `--surface-2`) and light `#80847E` (3.80:1 against white, 3.48:1 against `--bg`, 3.24:1 against `--surface-2`). Inputs, selects, search and combobox fields, secondary buttons, selected segments, switches, popovers, chat composer, onboarding fields and Wrapped buttons use a 1px border or inset 1px ring. Light primary buttons get a `#0E7337` inset ring. Focus rings use accent (`#3AE374` dark, `#0E7337` light), above 3:1 on their surfaces.
+- **Motion:** with `prefers-reduced-motion: reduce`, marketing reveals show immediately (`opacity: 1`, no transform or transition), count-ups jump to final values, marketing Chat typing dots use `animation: none`, chat app wave/spinner/caret animations are `none`, Wrapped has slide animations and transitions off and a disabled toggle labelled "Autoplay off because reduced motion is on", the hero pixel map canvas is identical across 500 ms (stopped), onboarding transitions are off, and app map ripple/wrapped autoplay react to motion preference changes.
+- **Screen reader semantics:** tables have captions or labels and `scope` on header cells; ledger tables carry captions for entries and payments; ledger figures are a `<dl>` read in order (CO2 entered, Paid off, Pending, Unretired); the ledger reconciliation heading is a polite live region. The landing hero map is a labelled `role="img"` naming all 12 data centers; the sign-in canvas is hidden; the Analyze map is a labelled application with named zoom/view buttons, 12 named pins and a full text pin list; onboarding regions are named buttons plus a labelled map figure. The Chromium accessibility tree was inspected for landmarks, tables, the ledger `<dl>`, live regions, maps and figures.
+- **Checks:** `check-product.mjs` 8 passed, 0 failed; `check-sources.mjs` OK (78 source rows, 78 ids resolved, 648 API payloads, 2 export payloads); `check-ledger.mjs` 41 checks passed; `check-crawl.mjs` 90 URLs checked, 0 issues. All 48 live screenshots were re-taken (plus 8 sign-in/404 extras) in `perf/shots7/`. `docs/PERFORMANCE.md` has the pass 7 numbers and screenshot comparison.
+
+## Still open or not fixed
+
+- **Real screen-reader software:** no NVDA, VoiceOver or JAWS was available in this environment. The pass used Chromium keyboard events and the browser accessibility tree; a manual pass with a real screen reader on a real device is still open.
+- **Deliberate landmark exceptions:** the Kleen Chat app has no footer by design, and the Wrapped empty state is a labelled dialog without footer navigation by design. Both are documented, not hidden defects.
+- **Decorative edges:** card hairlines, dividers and decorative borders keep their subtle tokens; they are not control boundaries. Disabled controls keep reduced contrast as allowed by WCAG.
+- **Chat mention listbox:** the chat composer keeps its label and `aria-controls` link to a listbox rather than a strict ARIA combobox pattern; keyboard navigation and live option counts are verified.
+- **Worker features:** no Cloudflare Worker feature is claimed or verified (no token, not deployed). GitHub Pages also cannot configure a custom 500 fallback.
+- **Footer placeholders:** the repository has no registered legal entity, postal address or contact email, so the footer still says "Kleen is a project by amos-donn." and links the contact page URL. No Worker or legal claim is made.
+
+## Needed from amos-donn
+
+- A registered legal entity name, registered postal address and real contact email if those should replace the footer placeholders.
+- A Cloudflare Worker token if Worker features should be deployed later.
+- A manual screen-reader pass (NVDA, VoiceOver or JAWS) on a real device if a signed accessibility statement is required.
