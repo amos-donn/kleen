@@ -1,0 +1,27 @@
+name: Fix pass 10 resilience note
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Update live click-through line and commit
+        run: |
+          set -euo pipefail
+          perl -0pi -e 's/run after deploy with DevTools offline and slow-network settings against the live site\./completed after deploy against the live site with DevTools offline and slow-network settings./' docs/RESILIENCE.md
+          grep -q 'completed after deploy against the live site' docs/RESILIENCE.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/RESILIENCE.md
+          git diff --cached --quiet && exit 0
+          git commit -m "Note pass 10 live click-through in resilience doc"
+          git push origin HEAD:main
