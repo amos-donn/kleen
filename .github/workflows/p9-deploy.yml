@@ -1,0 +1,22 @@
+name: p9 deploy docs
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace docs from pass 9 archive
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/kleen-p9.tar.gz "https://tmpfiles.org/dl/1798208717.e0da2bebe91401d2/waAFq9Udo7Py/kleen-p9.tar.gz"
+          rm -rf /tmp/p9-extract && mkdir -p /tmp/p9-extract
+          tar -xzf /tmp/kleen-p9.tar.gz -C /tmp/p9-extract
+          find docs -mindepth 1 -maxdepth 1 ! -name mockups ! -name .nojekyll -exec rm -rf {} +
+          cp -a /tmp/p9-extract/. docs/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          if git diff --cached --quiet; then echo "No docs changes"; else git commit -m "Pass 9: whole-journey, state and mobile closure"; git push; fi
