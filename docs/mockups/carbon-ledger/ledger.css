@@ -1,9 +1,9 @@
 /* Kleen global carbon ledger mockup. Self-contained styles, matching the Kleen app tokens.
    Flat black, bright green #3AE374, mint #A6FAC2, hairline dividers. No gradients, no blur. */
 
-@font-face { font-family: "Inter"; src: url("../../assets/fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
-@font-face { font-family: "JetBrains Mono"; src: url("../../assets/fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "JetBrains Mono"; src: url("../../assets/fonts/JetBrainsMono-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../../assets/fonts/Inter.bc177c56.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../../assets/fonts/JetBrainsMono-Regular.218da5e8.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../../assets/fonts/JetBrainsMono-Medium.1ce4473c.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 
 :root {
   --bg: #08090A;
