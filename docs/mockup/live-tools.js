@@ -7,7 +7,7 @@ import { checkPair } from '../app/tokens.js';
 import { CONFIDENCE_LABEL } from '../src/constants.js';
 import { withBase } from '../src/base.js';
 import { loadInbox, saveInbox, inboxAdd, INBOX_SENTENCE } from '../app/inbox.js';
-import { loadReceipts, addReceipt, downloadReceiptFile, validateCard, cardDigits, fmtReceiptUsd, receiptDateText } from '../app/receipts.js';
+import { loadReceipts, addReceipt, downloadReceiptFile, validateCardDetails, cardDigits, fmtReceiptUsd, receiptDateText } from '../app/receipts.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -442,6 +442,30 @@ if (crBuy) {
   const doneBtn = $('[data-cr-done]', crBuy);
   let pending = null;
   let lastReceipt = null;
+  const cardFields = {
+    name: $('#cr-co-name', crBuy),
+    number: $('#cr-co-card', crBuy),
+    exp: $('#cr-co-exp', crBuy),
+    cvc: $('#cr-co-cvc', crBuy),
+  };
+  if (errEl && !errEl.id) errEl.id = 'cr-card-error';
+  if (resultEl && !resultEl.id) resultEl.id = 'cr-result';
+  const clearCardErr = () => {
+    if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+    for (const el of Object.values(cardFields)) {
+      if (!el) continue;
+      el.removeAttribute('aria-invalid');
+      if (errEl && el.getAttribute('aria-describedby') === errEl.id) el.removeAttribute('aria-describedby');
+    }
+  };
+  for (const el of Object.values(cardFields)) {
+    if (el) el.addEventListener('input', clearCardErr);
+  }
+  if (tonnesEl) tonnesEl.addEventListener('input', () => {
+    tonnesEl.removeAttribute('aria-invalid');
+    if (tonnesEl.getAttribute('aria-describedby') === 'cr-result') tonnesEl.removeAttribute('aria-describedby');
+    if (resultEl && resultEl.textContent === 'Enter a number of tonnes greater than 0.') resultEl.textContent = '';
+  });
   const updateTotal = () => {
     const p = PORTFOLIOS[portEl ? portEl.value : 'value'] || PORTFOLIOS.value;
     const t = Number(tonnesEl ? tonnesEl.value : 0);
@@ -455,8 +479,16 @@ if (crBuy) {
     const tonnes = Number(tonnesEl ? tonnesEl.value : 0);
     if (!Number.isFinite(tonnes) || tonnes <= 0) {
       if (resultEl) resultEl.textContent = 'Enter a number of tonnes greater than 0.';
-      if (tonnesEl) tonnesEl.focus();
+      if (tonnesEl) {
+        tonnesEl.setAttribute('aria-invalid', 'true');
+        if (resultEl && resultEl.id) tonnesEl.setAttribute('aria-describedby', resultEl.id);
+        tonnesEl.focus();
+      }
       return;
+    }
+    if (tonnesEl) {
+      tonnesEl.removeAttribute('aria-invalid');
+      if (tonnesEl.getAttribute('aria-describedby') === 'cr-result') tonnesEl.removeAttribute('aria-describedby');
     }
     const amountUsd = round(tonnes * p.pricePerTonne, 2);
     pending = {
@@ -468,32 +500,39 @@ if (crBuy) {
     };
     if (resultEl) resultEl.textContent = '';
     if (receiptEl) receiptEl.hidden = true;
-    if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+    clearCardErr();
     if (orderEl) orderEl.textContent = `${fmtSig(pending.tonnes)} t CO2 · ${p.name} portfolio · ${fmtUsd(amountUsd)}`;
     if (checkoutEl) checkoutEl.hidden = false;
-    const first = $('#cr-co-name', crBuy);
+    const first = cardFields.name;
     if (first) first.focus();
   });
   const cancelBtn = $('[data-cr-cancel]', crBuy);
   if (cancelBtn) cancelBtn.addEventListener('click', () => {
     pending = null;
     if (checkoutEl) checkoutEl.hidden = true;
-    if (errEl) errEl.hidden = true;
+    clearCardErr();
   });
   const confirmBtn = $('[data-cr-confirm]', crBuy);
   if (confirmBtn) confirmBtn.addEventListener('click', () => {
     if (!pending) return;
     const card = {
-      name: ($('#cr-co-name', crBuy) || {}).value || '',
-      number: ($('#cr-co-card', crBuy) || {}).value || '',
-      exp: ($('#cr-co-exp', crBuy) || {}).value || '',
-      cvc: ($('#cr-co-cvc', crBuy) || {}).value || '',
+      name: (cardFields.name || {}).value || '',
+      number: (cardFields.number || {}).value || '',
+      exp: (cardFields.exp || {}).value || '',
+      cvc: (cardFields.cvc || {}).value || '',
     };
-    const err = validateCard(card);
-    if (err) {
-      if (errEl) { errEl.textContent = err; errEl.hidden = false; }
+    const check = validateCardDetails(card);
+    if (check.error) {
+      if (errEl) { errEl.textContent = check.error; errEl.hidden = false; }
+      const target = cardFields[check.field];
+      if (target) {
+        target.setAttribute('aria-invalid', 'true');
+        if (errEl && errEl.id) target.setAttribute('aria-describedby', errEl.id);
+        target.focus();
+      }
       return;
     }
+    clearCardErr();
     const receipt = addReceipt({
       kind: 'credit',
       title: `${pending.portfolioName} carbon credits test order`,
@@ -508,7 +547,7 @@ if (crBuy) {
     lastReceipt = receipt;
     pending = null;
     if (checkoutEl) checkoutEl.hidden = true;
-    if (errEl) errEl.hidden = true;
+    clearCardErr();
     if (receiptEl) receiptEl.hidden = false;
     if (receiptLineEl) receiptLineEl.textContent = `Test receipt ${receipt.id} · ${fmtReceiptUsd(receipt.amountUsd)} · ${receiptDateText(receipt)}. Saved in this browser only. No money moved, no credits were retired, and nothing was added to the public ledger.`;
     if (resultEl) resultEl.textContent = `Test receipt ${receipt.id} saved to your Inbox and Billing in this browser. No money moved and no credits were retired.`;
@@ -541,22 +580,46 @@ if (contactForm) {
     msgEl.addEventListener('input', growMessage);
     window.addEventListener('resize', growMessage);
   }
-  contactForm.addEventListener('input', () => {
+  const nameEl = $('#c-name', contactForm);
+  const emailEl = $('#c-email', contactForm);
+  const topicEl = $('#c-topic', contactForm);
+  const fields = [
+    { key: 'name', input: nameEl, err: $('#c-name-err', contactForm) },
+    { key: 'email', input: emailEl, err: $('#c-email-err', contactForm) },
+    { key: 'msg', input: msgEl, err: $('#c-msg-err', contactForm) },
+  ];
+  const clearFieldError = (item) => {
+    if (item.err) { item.err.textContent = ''; item.err.hidden = true; }
+    if (item.input) item.input.removeAttribute('aria-invalid');
+  };
+  const clearErrors = () => fields.forEach(clearFieldError);
+  const showError = (key, text) => {
+    clearErrors();
+    if (result) result.textContent = '';
+    const item = fields.find((f) => f.key === key);
+    if (!item) return;
+    if (item.err) { item.err.textContent = text; item.err.hidden = false; }
+    if (item.input) {
+      item.input.setAttribute('aria-invalid', 'true');
+      item.input.focus();
+    }
+  };
+  contactForm.addEventListener('input', (e) => {
+    const item = fields.find((f) => f.input === e.target);
+    if (item) clearFieldError(item);
     if (submitBtn && submitBtn.textContent === INBOX_SENTENCE) submitBtn.textContent = defaultLabel;
     if (result && result.textContent === INBOX_SENTENCE) result.textContent = '';
   });
   contactForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const nameEl = $('#c-name', contactForm);
-    const emailEl = $('#c-email', contactForm);
-    const topicEl = $('#c-topic', contactForm);
     const name = nameEl ? nameEl.value.trim() : '';
     const email = emailEl ? emailEl.value.trim() : '';
     const msg = msgEl ? msgEl.value : '';
-    if (!name) { if (result) result.textContent = 'Enter your name.'; if (nameEl) nameEl.focus(); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { if (result) result.textContent = 'Enter a valid email address.'; if (emailEl) emailEl.focus(); return; }
-    if (msg.trim().length < 5) { if (result) result.textContent = 'Enter a short message.'; if (msgEl) msgEl.focus(); return; }
-    if (msg.length > 4000) { if (result) result.textContent = 'Keep the message under 4,000 characters.'; if (msgEl) msgEl.focus(); return; }
+    if (!name) { showError('name', 'Enter your name.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('email', 'Enter a valid email address.'); return; }
+    if (msg.trim().length < 5) { showError('msg', 'Enter a short message.'); return; }
+    if (msg.length > 4000) { showError('msg', 'Keep the message under 4,000 characters.'); return; }
+    clearErrors();
     const topic = topicEl ? topicEl.selectedOptions[0].textContent.trim() : 'Support';
     const store = loadInbox();
     inboxAdd(store, { kind: 'contact', title: `Contact · ${topic} · ${name} <${email}>`, text: msg });

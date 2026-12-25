@@ -163,14 +163,24 @@ export function cardDigits(number) {
 }
 
 // Card form check for the local test checkout. It never contacts a payment service.
-export function validateCard(card) {
+export function validateCardDetails(card) {
   const name = String(card && card.name || '').trim();
-  if (!name) return 'Enter the name on the card.';
+  if (!name) return { error: 'Enter the name on the card.', field: 'name' };
   const digits = cardDigits(card.number);
-  if (digits.length < 12 || digits.length > 19) return 'Enter a test card number with 12 to 19 digits.';
+  if (digits.length < 12 || digits.length > 19) return { error: 'Enter a test card number with 12 to 19 digits.', field: 'number' };
   const exp = String(card.exp || '').trim();
-  if (!/^(0[1-9]|1[0-2])\s*\/\s*\d{2}$/.test(exp)) return 'Enter the expiry date as MM/YY.';
+  const expMatch = exp.match(/^(0[1-9]|1[0-2])\s*\/\s*(\d{2})$/);
+  if (!expMatch) return { error: 'Enter the expiry date as MM/YY.', field: 'exp' };
+  const now = new Date();
+  const expYear = 2000 + Number(expMatch[2]);
+  const expMonth = Number(expMatch[1]);
+  if (expYear < now.getFullYear() || (expYear === now.getFullYear() && expMonth < now.getMonth() + 1)) {
+    return { error: 'Enter a future expiry date as MM/YY.', field: 'exp' };
+  }
   const cvc = String(card.cvc || '').trim();
-  if (!/^\d{3,4}$/.test(cvc)) return 'Enter a 3 or 4 digit CVC.';
-  return '';
+  if (!/^\d{3,4}$/.test(cvc)) return { error: 'Enter a 3 or 4 digit CVC.', field: 'cvc' };
+  return { error: '', field: '' };
+}
+export function validateCard(card) {
+  return validateCardDetails(card).error;
 }

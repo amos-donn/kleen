@@ -54,7 +54,7 @@ function initChat(rootEl) {
     if (except !== 'at') closeMenu(atMenu, atBtn);
   }
   function optionsOf(menu) {
-    return [...menu.querySelectorAll('[role="option"]')];
+    return [...menu.querySelectorAll('[role="option"], [data-add-ctx], [data-mention]')];
   }
   function wireMenuKeys(menu, btn) {
     if (!menu || !btn) return;
@@ -143,7 +143,11 @@ function initChat(rootEl) {
   }
   if (plusBtn && plusMenu) {
     plusBtn.addEventListener('click', () => {
-      if (plusMenu.hidden) openMenu(plusMenu, plusBtn); else closeMenu(plusMenu, plusBtn);
+      if (plusMenu.hidden) {
+        openMenu(plusMenu, plusBtn);
+        const first = optionsOf(plusMenu)[0];
+        if (first) first.focus();
+      } else closeMenu(plusMenu, plusBtn);
     });
     plusMenu.addEventListener('click', (e) => {
       const item = e.target.closest('[data-add-ctx]');
@@ -154,6 +158,7 @@ function initChat(rootEl) {
       closeMenu(plusMenu, plusBtn);
       plusBtn.focus();
     });
+    wireMenuKeys(plusMenu, plusBtn);
   }
   if (ctxBox) {
     ctxBox.addEventListener('click', (e) => {
@@ -180,7 +185,11 @@ function initChat(rootEl) {
   }
   if (atBtn && atMenu) {
     atBtn.addEventListener('click', () => {
-      if (atMenu.hidden) { openMenu(atMenu, atBtn); input.focus(); } else closeMenu(atMenu, atBtn);
+      if (atMenu.hidden) {
+        openMenu(atMenu, atBtn);
+        const first = optionsOf(atMenu)[0];
+        if (first) first.focus();
+      } else closeMenu(atMenu, atBtn);
     });
     atMenu.addEventListener('click', (e) => {
       const option = e.target.closest('[data-mention]');
@@ -194,6 +203,23 @@ function initChat(rootEl) {
       if (/@\w*$/.test(input.value.slice(0, pos))) {
         if (atMenu.hidden) openMenu(atMenu, atBtn);
       } else if (!atMenu.hidden) closeMenu(atMenu, atBtn);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (atMenu.hidden) return;
+      const opts = optionsOf(atMenu);
+      if (!opts.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const i = opts.indexOf(document.activeElement);
+        let next;
+        if (i < 0) next = e.key === 'ArrowDown' ? 0 : opts.length - 1;
+        else if (e.key === 'ArrowDown') next = i + 1 < opts.length ? i + 1 : 0;
+        else next = i - 1 >= 0 ? i - 1 : opts.length - 1;
+        opts[next].focus();
+      } else if (e.key === 'Tab' && !e.shiftKey) {
+        e.preventDefault();
+        opts[0].focus();
+      }
     });
   }
 

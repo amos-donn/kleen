@@ -496,7 +496,7 @@ button.chat-side-item:focus-visible { outline: 2px solid var(--accent); outline-
 .chat-input { width: 100%; min-height: 24px; padding: 2px 4px; border: 0; border-radius: 6px; background: transparent; color: var(--text); font-family: var(--sans); font-size: 13px; line-height: 1.5; outline: 0; }
 .chat-input::placeholder { color: var(--text-3); }
 .chat-input.is-ph { color: var(--text-3); }
-.chat-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chat-input:focus, .chat-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chat-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
 .chat-ic { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; flex: none; border: 0; border-radius: 7px; background: transparent; color: var(--text-2); font-family: var(--sans); font-size: 17px; font-weight: 500; line-height: 1; }
 button.chat-ic { cursor: pointer; transition: background-color 120ms linear, color 120ms linear, transform 70ms var(--ease); }
@@ -605,6 +605,8 @@ button.chat-menu-item:focus-visible { outline: 2px solid var(--accent); outline-
 .tool-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tool-result { min-height: 1.5em; font-size: 13px; line-height: 1.5; color: var(--accent); }
 .tool-result:empty { display: none; }
+.tool-form .field-err, .calc-form .field-err { margin: 0; font-size: 12.5px; line-height: 1.45; font-weight: 560; color: var(--danger); }
+.tool-form .field-err[hidden], .calc-form .field-err[hidden] { display: none; }
 .tool-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--text-2); }
 .tool-total strong { font-size: 18px; color: var(--text); }
 .tool-key { padding: 12px; border-radius: 10px; background: var(--surface-2); font-size: 13px; overflow-wrap: anywhere; }

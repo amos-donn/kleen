@@ -781,6 +781,7 @@ function md(src) {
       out.push('<div class="tbl-wrap" tabindex="0" role="region" aria-label="Table"><table><thead><tr>' + head.map((c) => `<th>${mdInline(c)}</th>`).join('') + '</tr></thead><tbody>' + rows.map((r) => '<tr>' + r.map((c) => `<td>${mdInline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>');
       continue;
     }
+    if (/^\|/.test(line.trim())) { out.push(`<p>${mdInline(line.trim())}</p>`); i++; continue; }
     if (/^###\s+/.test(line)) { out.push(`<h4>${mdInline(line.replace(/^###\s+/, ''))}</h4>`); i++; continue; }
     if (/^-\s+/.test(line)) {
       const items = [];
@@ -1281,7 +1282,7 @@ function renderProjects() {
     ${panelHeader('Workspace', 'Projects', 'Group chats, files and instructions. Mention a project with @ or add one from the + menu to bring its context into a chat.', `<button type="button" class="btn btn-secondary" data-act="project-new">${ico('plus')}<span>New project</span></button>`)}
     ${form}
     ${cards}
-    <p class="panel-note">${ico('info')}<span>Preview: sample projects, files and instructions are demo data in this browser. Click a file to add its name as a chip. File content is not read.</span></p>
+    <p class="panel-note">${ico('info')}<span>Preview: sample projects, files and instructions are sample data in this browser. Click a file to add its name as a chip. File content is not read.</span></p>
   </div>`;
 }
 function renderSkills() {
@@ -1404,7 +1405,7 @@ function renderPlusMenu() {
     ${sec('connectors', 'Connectors', 'plug', connected.length + ' samples on', () => connHtml)}
     ${sec('projects', 'Projects', 'folder', state.projects.length + ' sample projects', () => projHtml)}
     <div class="menu-sep"></div>
-    <button type="button" class="menu-row" role="switch" aria-checked="${state.composer.webSearch}" data-act="plus-web">${ico('globe')}<span>Web search</span><span class="row-hint">Sample results only, no live search</span><span class="switch" aria-hidden="true"></span></button>`;
+    <button type="button" class="menu-row" role="switch" aria-checked="${state.composer.webSearch}" data-act="plus-web">${ico('globe')}<span>Web search</span><span class="row-hint">Sample only, no live search</span><span class="switch" aria-hidden="true"></span></button>`;
 }
 function openPlusMenu() {
   const opened = togglePop('plus', plusBtn, 'top', renderPlusMenu);
@@ -1991,7 +1992,7 @@ Preview only: no plan charge applies. The table shows mid values for the example
 
 If this were live, **${sel.name}** would answer with ${ctx} at **${effort}** reasoning effort${web ? ' and sample web results on' : ''}.
 
-- Try a starter prompt to see a fuller demo reply.
+- Try a starter prompt to see a fuller scripted reply.
 - Use **@** to add sample files, chats, projects and records.
 - Use **/** to run a skill like /forecast.`;
     tools = []; sources = [];
@@ -2487,7 +2488,6 @@ fileInput.addEventListener('change', () => {
 document.addEventListener('keydown', (e) => {
   const t = e.target;
   if (e.key === 'Escape') {
-    if (state.drawerOpen) { e.preventDefault(); closeDrawer(true); return; }
     if (state.pick) { e.preventDefault(); closePick(); state.mentionOff = true; return; }
     if (state.pop) {
       const name = state.pop.name;
@@ -2496,6 +2496,7 @@ document.addEventListener('keydown', (e) => {
       else hidePop(true);
       return;
     }
+    if (state.drawerOpen) { e.preventDefault(); closeDrawer(true); return; }
   }
   if (t.id === 'input') {
     if (state.pick) {
