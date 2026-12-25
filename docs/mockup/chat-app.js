@@ -1,6 +1,7 @@
 /* Kleen Chat app. Full screen for signed-in Chat Plus, Chat Pro and Chat Team accounts.
    Replies are scripted; carbon numbers come from the real Kleen engine. History stays in this browser. */
 import { loadEngine, READ_DATE, summarize, providerForModel } from './engine-client.js';
+import CHAT_APP_TEMPLATE from './chat-app-template.js';
 
 (() => {
 'use strict';
@@ -46,15 +47,15 @@ const IDENTITY_INITIAL = initialsFor(CHAT_IDENTITY.name || CHAT_IDENTITY.email);
 
 /* ============================================================ helpers + icons */
 const $ = (id) => document.getElementById(id);
-// Fallback mount in case the inline shell did not move the template yet.
+// Mount the chat app from the bundled template (the signed-out page carries no template).
 (() => {
   const root = $('chat-app-root'), tpl = $('chat-app-template');
-  if (root && tpl && !root.firstElementChild) {
-    root.innerHTML = tpl.innerHTML;
+  if (root && !root.firstElementChild) {
+    root.innerHTML = tpl ? tpl.innerHTML : CHAT_APP_TEMPLATE;
     root.hidden = false;
     const marketing = $('marketing-root');
     if (marketing) marketing.remove();
-    tpl.remove();
+    if (tpl) tpl.remove();
   }
 })();
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');

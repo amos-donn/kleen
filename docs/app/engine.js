@@ -4,6 +4,7 @@
 import { createEngine } from '../src/estimator.js';
 import { CONFIDENCE_LABEL } from '../src/constants.js';
 import { providerForModel } from './models.js';
+import { loadAreaProfile } from './areas.js';
 
 let enginePromise = null;
 let rawData = null;
@@ -18,7 +19,7 @@ async function loadEngine() {
         return res.json();
       };
       const [areaProfile, routingMap, modelEnergy, usStates] = await Promise.all([
-        get('data/area-profile.json'),
+        loadAreaProfile(),
         get('data/routing-map.json'),
         get('data/model-energy.json'),
         get('data/us-states.json'),

@@ -1,7 +1,7 @@
 // Public carbon ledger at /ledger/. One static data set: entries, payments and
 // totals all reconcile to the same kilograms. Local checkout receipts stay in
 // this browser and are not part of the public ledger.
-import DATA from './ledger-data.js';
+import DATA from './ledger-data-lean.js';
 import { CONFIDENCE_LABEL } from '../src/constants.js';
 
 const $ = (id) => document.getElementById(id);

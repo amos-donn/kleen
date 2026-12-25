@@ -16,7 +16,6 @@ import {
 import { loadInbox, inboxUnread, inboxIcon, inboxTime, INBOX_SENTENCE } from './inbox.js';
 import { loadReceipts, findReceipt, fmtReceiptUsd, receiptDateText, TEST_FIELD } from './receipts.js';
 import { loadLastExport } from './export.js';
-import ledgerData from '../ledger/ledger-data.js';
 import { withBase, signinHref } from '../src/base.js';
 
 const PLAN_AMOUNT = (p) => (typeof p.maxSavedResults === 'number' ? String(p.maxSavedResults) : 'Unlimited');
@@ -319,7 +318,8 @@ export function viewDashboard(state, account) {
 }
 
 // ------------------------------------------------------------------ Integrations
-export function viewIntegrations(state, account) {
+export async function viewIntegrations(state, account) {
+  const { default: ledgerPayments } = await import('../ledger/ledger-payments.js');
   const apps = (state.integrations && state.integrations.apps) || {};
   const f = state.fields || {};
   const defs = [
@@ -424,7 +424,7 @@ export function viewCarbon(state, account) {
       <td>${esc(r.retirementDate || TEST_FIELD)}</td>
       <td class="r"><button type="button" class="btn btn-secondary btn-sm" data-action="download-receipt" data-id="${esc(r.id)}">Download receipt</button></td>
     </tr>`).join('');
-  const retiredRows = (ledgerData.payments || []).filter((p) => p.status === 'paid').map((p) => `<tr>
+  const retiredRows = ledgerPayments.filter((p) => p.status === 'paid').map((p) => `<tr>
       <td class="num">${esc(String(p.ts || '').slice(0, 10))}</td>
       <td><span class="model-name">${esc(p.id)}</span><span class="sub">${esc(p.portfolioName || p.portfolio)}</span></td>
       <td class="r num">${esc(Number(p.paidOffKg || p.kg || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }))} kg</td>
@@ -457,7 +457,7 @@ export function viewCarbon(state, account) {
       </section>
     </div>
     <section class="panel" aria-label="Carbon ledger">
-      <div class="panel-head"><h2 class="section-title">Public ledger retired batches</h2><span class="pill pill-measured">${ledgerData.payments ? ledgerData.payments.filter((p) => p.status === 'paid').length : 0} paid</span></div>
+      <div class="panel-head"><h2 class="section-title">Public ledger retired batches</h2><span class="pill pill-measured">${ledgerPayments.filter((p) => p.status === 'paid').length} paid</span></div>
       <p class="hint">Public ledger retired batches are a separate read-only data set. Test orders in this browser do not add rows to the <a href="${withBase('/ledger/')}">public ledger</a>.</p>
       ${retiredRows ? `<p class="hint table-scroll-hint">Scroll sideways to see all columns.</p><div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Public ledger retired batches, scroll sideways if needed"><table class="table"><caption class="sr-only">Public ledger retired batches</caption><thead><tr><th scope="col">Date</th><th scope="col">Batch</th><th scope="col" class="r">CO2</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th></tr></thead><tbody>${retiredRows}</tbody></table></div>` : ''}
       <p class="mt12"><a class="btn btn-secondary btn-sm" href="${withBase('/ledger/')}">Open the public ledger</a></p>
