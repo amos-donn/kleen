@@ -467,3 +467,12 @@ html[data-theme="light"] .rg-explorer {
   .rg-vol { gap: 4px 6px; }
   .rg-detail { left: 6px; bottom: 6px; max-width: calc(100% - 12px); padding: 6px 8px; }
 }
+
+/* Pass 15: model routing line, pair and blocked pair state. */
+.rg-routing-line { margin: 4px 0 0; color: var(--text); overflow-wrap: anywhere; }
+.rg-routing-pair { margin: 2px 0 0; color: var(--text-2); overflow-wrap: anywhere; }
+.rg-range-label { margin: 2px 0 0; color: var(--text); font-weight: 600; }
+.rg-blocked { padding: 16px 0 4px; }
+.rg-blocked-title { margin: 0 0 6px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text); }
+.rg-blocked .route-blocked-line { margin: 0 0 6px; font-size: 14px; line-height: 20px; color: var(--text); overflow-wrap: anywhere; }
+.rg-blocked .hint { overflow-wrap: anywhere; }

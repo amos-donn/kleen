@@ -1,7 +1,9 @@
 import { fetchJsonTimeout } from '../src/base.js';
-// First-paint engine data: the area profile only. The rest of the engine data
-// (routing, model energy, US state outlines) loads with the Results route.
+// First-paint engine data: the area profile and the compact routing map (for
+// model hosting lines in the picker and the estimate). Model energy and US
+// state outlines load with the Results route.
 let profilePromise = null;
+let routingPromise = null;
 
 export function normalizeProfile(profile) {
   if (!profile || !Array.isArray(profile.areas) || !Array.isArray(profile.areaColumns)) return profile;
@@ -30,4 +32,15 @@ export function loadAreaProfile() {
       });
   }
   return profilePromise;
+}
+
+export function loadRoutingMap() {
+  if (!routingPromise) {
+    routingPromise = fetchJsonTimeout(new URL('data/routing-map.json', document.baseURI), {}, 8000)
+      .catch((err) => {
+        routingPromise = null;
+        throw err;
+      });
+  }
+  return routingPromise;
 }

@@ -491,3 +491,34 @@ Decoded bytes are file sizes on disk in the final build. Compression is `gzip -9
 - Live, same build after deploy: four checks pass with the same results; `/mockups/` and every unnamed public page stay byte-identical on the remote tree.
 - Screenshots: `perf/shots14/` has 24 shots and `meta.json`: default map and selected Germany map in dark and light; map and detail-panel crop; selected Bar and Ranked; pin near Germany and far pin; keyboard focus on Brazil while Germany stays selected; Switzerland fallback; location failure line; Results with Switzerland in dark and light; phone widths 360 dark/light, 390 dark/light, 320 dark/light, and 768 light. Horizontal overflow was 0 px at 1440, 768, 390, 360 and 320 in both themes. Volume inputs show full 7-digit values with no number spinner.
 - Limits: country profile choice is one deterministic row per country, not a blend; ties sort by area id. Arrow keys move the active country and detail and Enter/Space selects. A pin snaps to the nearest covered engine site, so a tap near a border can snap to a neighbouring country; the far rule is 1,500 km. The pin marker is module memory only. Keyboard, touch and geolocation checks used Chromium emulation; no physical phone or screen reader pass.
+
+## Pass 15: Model routing
+
+Pass 15 adds model routing to the picker, engine, Results, Regions, saved results, Dashboard, exports and Inbox copy. It adds no new source row (`data/routing-map.json` was already in the build; source count stays 78), no new host and no estimator number change. The routing map is now read at boot next to `area-profile.json`.
+
+### Weight and requests
+
+Decoded bytes are file sizes on disk in the final build. Compression is `gzip -9 -c` on the same files. Values are before (pass 14) and after (pass 15). Shared chunks were renamed by the bundler in this pass; all three are listed together.
+
+| File | Pass 14 raw | Pass 15 raw | Raw change | Pass 14 gzip -9 | Pass 15 gzip -9 | Gzip change |
+|---|---:|---:|---:|---:|---:|---:|
+| App shell `app.*.js` | 109,569 B | 111,533 B | +1,964 B | 32,746 B | 33,285 B | +539 B |
+| Engine chunk `engine.*.js` | 27,854 B | 30,448 B | +2,594 B | 10,040 B | 10,925 B | +885 B |
+| Results chunk `results.*.js` | 35,103 B | 37,744 B | +2,641 B | 10,828 B | 11,445 B | +617 B |
+| Explorer `explorer.*.js` (lazy) | 30,356 B | 33,002 B | +2,646 B | 10,094 B | 10,788 B | +694 B |
+| Explorer CSS `explorer.css` (lazy) | 12,467 B | 13,106 B | +639 B | 2,799 B | 2,953 B | +154 B |
+| Routing module chunk `chunk.KNX64JTT.js` (new shared) | 0 B | 8,423 B | +8,423 B | 0 B | 3,353 B | +3,353 B |
+| Renamed shared chunks (3 files) | 25,736 B | 27,739 B | +2,003 B | 8,991 B | 9,578 B | +587 B |
+| **Changed code total** | — | — | **+20,910 B** | — | — | **+6,829 B** |
+
+- The app shell grew 1,964 B raw (539 B gzip -9) for the model picker search, grouping, routing lines, selected ring, summary and switch handler. The engine chunk grew 2,594 B raw for routing integration, hosted area selection, blocked results and routing source union. The results chunk grew 2,641 B raw for blocked Results, the Model routing panel, Vendor-average range labels and Inbox copy. The explorer chunk grew 2,646 B raw for blocked Regions, the nearest-region switch and routing lines. The new shared routing chunk holds the route records and copy helpers used by both the app shell and the engine.
+- On `/` the boot data now loads `data/routing-map.json` (36,219 B raw, 6,304 B gzip -9) with `data/area-profile.json` (146,459 B raw unchanged). The page still loads no explorer JS, no explorer CSS and no `regions-geo.json`. There are no new hosts, fonts, scripts outside the existing assets or network request types. The routing source module `site/app/model-routing.js` is 15,012 B raw on disk and is bundled into the shared routing chunk, not fetched separately.
+- No new source row: `data/routing-map.json` keeps its existing source ids. No estimator figure, range multiplier or source row changed.
+
+### Checks, shots and limits
+
+- Local, final build: `check-product.mjs` 8/8; `check-sources.mjs` OK (78 source rows, 78 ids resolved, 648 API payloads, 2 export payloads; model routing 19 public hosting, 5 vendor-average); `check-ledger.mjs` 41/41; `check-crawl.mjs` 0 issues (91 URLs checked, 89 crawled, 0 outside references).
+- Live, same build after deploy: four checks pass with the same results; `/mockups/` tree SHA `ececd009e2279ab19e0f192cd434bea460e32cf4` and every unnamed public page stay byte-identical to pass 14.
+- Screenshots: `perf/shots15/` has 66 PNG shots and `meta.json`: 1440 px picker open and selected, Results, Regions and Dashboard; 768, 390, 360 and 320 px picker open and selected, Results routed/blocked/vendor-average, Regions routed/blocked/vendor-average and 320 Dashboard, all in dark and light. The impossible pair is GPT-5 + Germany; the vendor-average case is Kimi K2 + Netherlands. Horizontal overflow was 0 px at 320, 360, 390, 768 and 1440 in both themes across all measured states. The picker has 25 options in 10 groups with routing lines in every option and fits at 320 px.
+- Model routing counts: 19 of 24 models route with public hosting; 5 of 24 fall back to the vendor average because hosting is not published. `Custom rate` is the 25th option and is outside the 24. Public hosting counts direct routes only; dynamic OpenRouter routes are excluded. The vendor average is the existing engine default estimate with no forced region. A blocked pair shows no estimate and offers one nearest-region switch.
+- Limits: nearest region is chosen by haversine distance between area rows, ties by name. The hosting row is the first area row for the country unless a preferred area is saved. Keyboard, touch and phone-width checks used Chromium emulation; no physical phone or screen reader pass. The Cloudflare Worker remains undeployed because there is no Worker token.

@@ -9,6 +9,7 @@ import { loadSaved, daysWithUse } from './analytics.js';
 import { buildExportJson, buildExportCsv, exportFileName, saveLastExport } from './export.js';
 import { loadInbox, saveInbox, inboxAdd } from './inbox.js';
 import { CONFIDENCE_LABEL, CONFIDENCE_RAISED_NOTE } from '../src/constants.js';
+import { routingCopyText, routingFootnoteText } from './model-routing.js';
 
 const RICON_SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const RICON = {
@@ -22,6 +23,12 @@ function regionLineFor(result) {
   const rm = result && result.region;
   if (rm && rm.mode === 'selected') return rm.line || `Region: ${rm.name || rm.code}.`;
   return 'No region selected. Kleen uses the default provider routing split.';
+}
+
+function inboxCopyLine(result) {
+  const base = regionLineFor(result);
+  const route = routingCopyText(result);
+  return route ? `${base} ${route}` : base;
 }
 
 export function createResults(ctx) {
@@ -338,7 +345,7 @@ function doExport(kind) {
   saveLastExport({ name, text, mime, at: new Date().toISOString() });
   state.exportStatus = `Saved ${name}.`;
   const store = loadInbox();
-  inboxAdd(store, { kind: 'export', title: `Export ready · ${name}`, text: `Saved ${name} to your downloads. ${regionLineFor(exp.result)}` });
+  inboxAdd(store, { kind: 'export', title: `Export ready · ${name}`, text: `Saved ${name} to your downloads. ${inboxCopyLine(exp.result)}` });
   saveInbox(store);
   ctx.render({ keepFocus: true, focusSel: `[data-action="export"][data-kind="${kind}"]` });
 }
@@ -503,6 +510,26 @@ function historyEmpty(range) {
   </div>`;
 }
 
+function blockedResultHtml(result, range, savedRec) {
+  ctx.setCurrentResult(null);
+  ctx.setCurrentExport(null);
+  const near = result.nearest || (result.routing && result.routing.nearest) || null;
+  const pair = result.pair || (result.routing && result.routing.pair) || '';
+  const line = result.line || 'This model is not served in the selected region.';
+  const routeLine = (result.routing && result.routing.line) || '';
+  return `<div class="stack">
+    <div class="page-head"><h1>Results</h1><p class="lead">${esc(range.from)} to ${esc(range.to)}.</p></div>
+    ${savedRec ? `<section class="panel saved-banner" aria-label="Saved result"><p class="hint">Viewing a saved result from ${esc(savedRec.day)}. <button type="button" class="linkbtn" data-action="close-saved">Back to current calculation</button></p></section>` : ''}
+    <section class="panel route-blocked" aria-label="Model not served in this region" data-model-unavailable data-model-routing="${esc(routeLine)}">
+      <div class="panel-head"><h2 class="section-title">Model not served in this region</h2></div>
+      <p class="route-blocked-line" role="status" data-route-line data-model-routing-line>${esc(line)}</p>
+      <p class="hint" data-route-pair data-model-region-pair>${esc(pair)}</p>
+      ${near ? `<div class="row-actions mt12"><button type="button" class="btn btn-primary" data-action="switch-model-region" data-code="${esc(near.code)}" data-name="${esc(near.name)}" data-model-id="${esc(result.modelId || '')}">Switch region to ${esc(near.name)}</button></div>` : ''}
+      <p class="hint mt12">No estimate is shown for this model and region pair.</p>
+    </section>
+  </div>`;
+}
+
 async function viewResults(seq) {
   state.locProvider = null;
   ctx.setCurrentExport(null);
@@ -567,9 +594,11 @@ async function viewResults(seq) {
       return `<div class="stack"><div class="page-head"><h1>Results</h1></div><section class="panel"><p class="err" role="alert">${offline ? 'Kleen could not load the estimate data while this browser is offline. Check your connection, then try again.' : 'Kleen could not build the estimate from these rows. Check the data and try again.'}</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="retry-route">Retry</button><a class="btn btn-secondary" href="#/">Open Connect</a></p></section></div>`;
     }
     if (seq !== ctx.getRenderSeq()) return null;
+    if (result && result.unavailable) return blockedResultHtml(result, range, savedRec);
     ctx.setCurrentResult(result);
   }
   if (seq !== ctx.getRenderSeq()) return null;
+  if (result && result.unavailable) return blockedResultHtml(result, range, savedRec);
   ctx.setCurrentResult(result);
   ctx.setCurrentExport({ result, range: { from: range.from, to: range.to }, rowCount, daysCovered, savedId: savedRec ? savedRec.id : null });
   if (!state.sources || Object.keys(state.sources).length === 0) {
@@ -598,6 +627,9 @@ async function viewResults(seq) {
   if (seq !== ctx.getRenderSeq()) return null;
 
   const t = result.totals;
+  const rt = result.routing || null;
+  const rangeLabel = rt && rt.vendorAverage ? (rt.rangeLabel || 'Vendor-average range') : '';
+  const rangeLead = (txt) => rangeLabel ? `<span class="t-range-label">${esc(rangeLabel)}:</span> ${txt}` : txt;
   const e = fmtRange(t.energy, 'energy');
   const w = fmtRange(t.water.total, 'water');
   const c = fmtRange(t.co2, 'co2');
@@ -678,20 +710,20 @@ async function viewResults(seq) {
       <div class="total">
         <div class="t-label"><span class="t-name">Energy</span>${estimatedPill()}</div>
         <div class="t-value-row"><span class="t-big">${e.mid}</span><span class="t-eq">≈ ${eqNum(hMid)} h of a Philips 8 W LED bulb</span>${eqToggleHtml('energy', 'Energy comparison details')}</div>
-        <span class="t-range">${e.range}</span>
+        <span class="t-range" data-range-label="${esc(rangeLabel)}">${rangeLead(e.range)}</span>
         ${energyPanel}
       </div>
       <div class="total">
         <div class="t-label"><span class="t-name">Water</span>${estimatedPill()}</div>
         <div class="t-value-row"><span class="t-big">${w.mid}</span><span class="t-eq">≈ ${eqNum(bMid)} bottles of water</span>${eqToggleHtml('water', 'Water comparison details')}</div>
-        <span class="t-range">${w.range}</span>
+        <span class="t-range" data-range-label="${esc(rangeLabel)}">${rangeLead(w.range)}</span>
         ${waterPanel}
         <span class="t-detail">direct ${wd.mid} · indirect ${wi.mid}</span>
       </div>
       <div class="total">
         <div class="t-label"><span class="t-name">CO2</span>${estimatedPill()}</div>
         <div class="t-value-row"><span class="t-big">${c.mid}</span><span class="t-eq">≈ ${eqNum(mMid)} mi in a 2026 Honda Pilot</span>${eqToggleHtml('co2', 'CO2 comparison details')}</div>
-        <span class="t-range">${c.range}</span>
+        <span class="t-range" data-range-label="${esc(rangeLabel)}">${rangeLead(c.range)}</span>
         ${co2Panel}
       </div>
     </div>
@@ -732,6 +764,13 @@ async function viewResults(seq) {
     <div class="panel-head"><h2 class="section-title">Estimate region</h2><a class="btn btn-secondary btn-sm" href="#/regions">Open Regions</a></div>
     <p class="hint" data-estimate-region>${esc(regionLineFor(result))}</p>
   </section>`;
+  const routePanel = `<section class="panel" aria-label="Model routing" data-model-routing>
+    <div class="panel-head"><h2 class="section-title">Model routing</h2></div>
+    ${rt ? `<p class="hint" data-model-region-pair>${esc(rt.pair || '')}</p>
+    <p class="route-line" data-route-line data-model-routing-line>${esc(rt.line || '')}</p>
+    ${rt.rangeLabel ? `<p class="hint route-range" data-routing-range-label>${esc(rt.rangeLabel)}</p>` : ''}
+    ${(rt.items && rt.items.length > 1) ? `<ul class="route-items mt8">${rt.items.map((i) => `<li><span class="route-item-pair">${esc(i.pair || '')}</span> <span class="hint">${esc(i.line || '')}</span></li>`).join('')}</ul>` : ''}` : '<p class="hint" data-model-region-pair>Model routing not recorded for this saved result.</p>'}
+  </section>`;
 
   const regionCallout = `<section class="panel" aria-label="By region">
     <div class="panel-head"><h2 class="section-title">By region</h2><a class="btn btn-primary btn-sm" href="#/regions">Open Regions</a></div>
@@ -762,9 +801,11 @@ async function viewResults(seq) {
     ? ` Provider used: ${providerIds.map((p) => providerName(p)).join(', ')}${result.meta && result.meta.providerMode === 'auto' ? ' (auto route)' : ''}.`
     : '';
   const leadText = `${savedRec ? `Saved result from ${savedRec.day}. ` : ''}${range.from} to ${range.to}. ${rowCount} usage ${rowCount === 1 ? 'row' : 'rows'} went into the engine.${providerText}`;
+  const routingFoot = routingFootnoteText(rt);
   const resultNotesHtml = `<div class="result-notes mt12">
     <p class="hint range-math" data-range-arithmetic>${esc(rangeMathText)}</p>
     <p class="hint" data-confidence-note>${esc(CONFIDENCE_RAISED_NOTE)}</p>
+    ${routingFoot ? `<p class="hint" data-routing-footnote>${esc(routingFoot)}</p>` : ''}
   </div>`;
   const keysLockedNote = !savedRec && !can(getAccount(), 'apiKeys') && hasStoredKeyData()
     ? `<section class="panel lock-box" aria-label="Plan provider key limit"><p class="hint">Provider keys connect on Trial and above. Your saved keys and synced usage are hidden on ${esc(planRules(getAccount()).name)}. <a href="#/billing">See plans</a></p></section>`
@@ -788,6 +829,7 @@ async function viewResults(seq) {
     ${clampInfo.limited ? `<section class="panel lock-box" aria-label="Plan history limit"><p class="hint">Free keeps ${planRules(getAccount()).historyDays} days of history. Showing ${esc(range.from)} to ${esc(range.to)}. Longer periods are on Trial and above. <a href="${signinHref('Personal')}">Upgrade to Personal</a> <a href="#/billing">See plans</a></p></section>` : ''}
     ${saveHtml}
     ${regionPanel}
+    ${routePanel}
     ${totalsHtml}
     ${resultNotesHtml}
     ${regionCallout}

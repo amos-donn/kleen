@@ -360,7 +360,7 @@ export function createEngine(input) {
     })).sort((a, b) => b.share - a.share);
 
     const sourceIds = new Set(modelEntry.sources || []);
-    if (route.entries[0] && route.entries[0].routeSource) sourceIds.add(route.entries[0].routeSource);
+    if (route.entries[0] && route.entries[0].routeSource && sources[route.entries[0].routeSource]) sourceIds.add(route.entries[0].routeSource);
     for (const s of factorSources) if (s) sourceIds.add(s);
 
     const confidence = lowestConfidence(modelEntry.confidence, routeConfidenceToOverall(route, perArea));
@@ -400,7 +400,9 @@ export function createEngine(input) {
     const opts = {
       includeEmbodied: options.includeEmbodied === true,
       includeTraining: options.includeTraining === true,
-      forceAreas: options.forceAreas,
+      // A usage row can carry its own forced area (model plus selected region).
+      // No key or an empty list means the normal route for that row.
+      forceAreas: Array.isArray(usage.forceAreas) ? usage.forceAreas : options.forceAreas,
     };
     return entryCalc(usage, opts);
   }

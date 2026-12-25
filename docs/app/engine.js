@@ -4,7 +4,8 @@
 import { createEngine } from '../src/estimator.js';
 import { CONFIDENCE_LABEL } from '../src/constants.js';
 import { providerForModel } from './models.js';
-import { loadAreaProfile } from './areas.js';
+import { loadAreaProfile, loadRoutingMap } from './areas.js';
+import { createModelRouting, VENDOR_AVERAGE_RANGE } from './model-routing.js';
 import { fetchJsonTimeout } from '../src/base.js';
 
 let enginePromise = null;
@@ -17,11 +18,11 @@ async function loadEngine() {
       const get = async (path) => fetchJsonTimeout(new URL(path, base), {}, 8000);
       const [areaProfile, routingMap, modelEnergy, usStates] = await Promise.all([
         loadAreaProfile(),
-        get('data/routing-map.json'),
+        loadRoutingMap(),
         get('data/model-energy.json'),
         get('data/us-states.json'),
       ]);
-      rawData = { areaProfile, routingMap, modelEnergy, usStates };
+      rawData = { areaProfile, routingMap, modelEnergy, usStates, routing: createModelRouting({ areaProfile, routingMap }) };
       return createEngine(rawData);
     })().catch((err) => { enginePromise = null; throw err; });
   }
@@ -224,24 +225,110 @@ export async function estimate({ rows, period, context = {} }) {
   const list = Array.isArray(rows) ? rows.filter((r) => (r.inputTokens || 0) + (r.outputTokens || 0) > 0) : [];
   if (!list.length) throw new TypeError('No usage rows');
 
-  const usage = list.map((r) => {
+  const routing = rawData.routing;
+  const regionCode = typeof context.region === 'string' ? context.region.trim().toUpperCase() : '';
+  const preferredArea = context.area || null;
+  const usage = [];
+  const rowPlans = [];
+  const itemMap = new Map();
+  let unserved = null;
+
+  for (const r of list) {
+    const model = r.model || 'unknown';
+    const entry = engine.matchModel(model);
+    let rec = routing.recordFor(model);
+    if (rec.family === 'generic' && entry && entry.family && entry.family !== 'generic') {
+      rec = routing.recordForFamily(entry.family, model, model);
+    } else if (!entry || entry.id === 'generic') {
+      rec = routing.recordForFamily('generic', model, model);
+    }
+    const desc = routing.describe(rec, regionCode);
+    const force = [];
+    let hostRow = null;
+    if (regionCode && rec.status === 'public') {
+      if (!desc.hosted) {
+        unserved = { rec, desc };
+        break;
+      }
+      hostRow = routing.hostingArea(rec, regionCode, preferredArea);
+      if (hostRow) force.push(hostRow.id);
+    } else if (regionCode && rec.status === 'custom') {
+      hostRow = routing.genericArea(regionCode, preferredArea);
+      if (hostRow) force.push(hostRow.id);
+    }
     const u = {
-      model: r.model || 'unknown',
+      model,
       provider: engineProvider(r.provider, r.model),
       inputTokens: r.inputTokens || 0,
       outputTokens: r.outputTokens || 0,
       date: r.day || null,
     };
+    if (force.length) u.forceAreas = force;
     if (r.customEnergy && isNum(r.customEnergy.inputWhPer1k) && isNum(r.customEnergy.outputWhPer1k)) {
       u.customEnergy = { inputWhPer1k: r.customEnergy.inputWhPer1k, outputWhPer1k: r.customEnergy.outputWhPer1k };
     }
-    return u;
-  });
+    usage.push(u);
+    rowPlans.push({ record: rec, desc, hostRow });
+    const itemKey = `${rec.modelId}|${rec.modelName}`;
+    if (!itemMap.has(itemKey)) {
+      itemMap.set(itemKey, {
+        ...desc,
+        model: rec.modelId, modelName: rec.modelName, groupLabel: rec.groupLabel || null,
+        providers: rec.providers.map((p) => ({ id: p.id, label: p.label })),
+        regionCodes: (rec.regions || []).map((x) => x.code),
+        areaId: hostRow ? hostRow.id : null,
+        site: hostRow && rec.status === 'public' ? (hostRow.site || null) : null,
+        operator: hostRow && rec.status === 'public' ? (hostRow.operator || null) : null,
+        sources: [...(rec.sources || [])],
+      });
+    }
+  }
 
-  const regionCode = typeof context.region === 'string' ? context.region.trim().toUpperCase() : '';
-  const regionMeta = await regionMetaFor(regionCode, context.area || null);
-  const forceAreas = regionMeta.mode === 'selected' ? [regionMeta.areaId] : null;
-  const res = engine.estimate(usage, { includeTraining: true, ...(forceAreas ? { forceAreas } : {}) });
+  if (unserved) {
+    const { rec, desc } = unserved;
+    const nearest = desc.nearest || null;
+    const line = `Not served in ${desc.regionName}: ${rec.modelName}. Nearest region with this model: ${nearest ? nearest.name : 'none'}.`;
+    const rmeta = await regionMetaFor(regionCode, preferredArea);
+    const item = {
+      status: 'public', line: desc.line, pair: desc.pair, model: rec.modelId, modelName: rec.modelName,
+      hosted: false, nearest, regionCode, regionName: desc.regionName,
+      providers: rec.providers.map((p) => ({ id: p.id, label: p.label })),
+      regionCodes: rec.regions.map((x) => x.code), vendorAverage: false, rangeLabel: null,
+      sources: [...(rec.sources || [])],
+    };
+    return {
+      unavailable: true,
+      reason: 'model-not-served',
+      line,
+      pair: desc.pair,
+      modelId: rec.modelId,
+      modelName: rec.modelName,
+      region: rmeta,
+      nearest,
+      routing: {
+        status: 'not-served', line: desc.line, pair: desc.pair, rangeLabel: null, vendorAverage: false,
+        model: rec.modelId, modelName: rec.modelName, regionCode, regionName: desc.regionName,
+        nearest, host: null, items: [item], summary: routing.summary, sources: [...(rec.sources || [])],
+      },
+      period: period || null,
+      totals: null, byModel: [], byProvider: [], byMonth: [], grid: [], centers: [],
+      notes: [line], sources: [...(rec.sources || [])], confidence: CONFIDENCE_LABEL,
+    };
+  }
+
+  const primaryHost = rowPlans.find((p) => p.record.status === 'public' && p.hostRow);
+  let regionMeta;
+  if (regionCode) {
+    if (primaryHost && primaryHost.hostRow) {
+      regionMeta = regionMetaForArea(primaryHost.hostRow, rawData.modelEnergy);
+    } else {
+      const picked = pickProfileArea(engine.listAreas(), regionCode, preferredArea);
+      regionMeta = picked ? regionMetaForArea(picked, rawData.modelEnergy) : defaultRegionMeta();
+    }
+  } else {
+    regionMeta = defaultRegionMeta();
+  }
+  const res = engine.estimate(usage, { includeTraining: true });
 
   // ---- measured inputs ----
   const keyRows = list.filter((r) => r.source === 'key');
@@ -486,6 +573,31 @@ export async function estimate({ rows, period, context = {} }) {
     };
   });
 
+  const routingItems = [...itemMap.values()];
+  const primaryRouting = routingItems[0] || null;
+  const vendorAverage = routingItems.length > 0 && routingItems.every((i) => i.vendorAverage);
+  const routingSources = [...new Set(routingItems.flatMap((i) => i.sources || []))];
+  for (const sid of routingSources) if (!sourceIds.includes(sid)) sourceIds.push(sid);
+  const routingResult = primaryRouting ? {
+    status: primaryRouting.status,
+    line: primaryRouting.line,
+    pair: primaryRouting.pair,
+    rangeLabel: vendorAverage ? VENDOR_AVERAGE_RANGE : null,
+    vendorAverage,
+    model: primaryRouting.model,
+    modelName: primaryRouting.modelName,
+    regionCode: primaryRouting.regionCode,
+    regionName: primaryRouting.regionName,
+    host: primaryRouting.areaId ? {
+      areaId: primaryRouting.areaId, site: primaryRouting.site, operator: primaryRouting.operator,
+      providers: primaryRouting.providers,
+    } : null,
+    nearest: null,
+    items: routingItems,
+    summary: routing.summary,
+    sources: routingSources,
+  } : null;
+
   return {
     period: period || null,
     totals,
@@ -499,6 +611,7 @@ export async function estimate({ rows, period, context = {} }) {
     areaUnknown: !areaRow && !hasCoords,
     area: areaObj,
     region: regionMeta,
+    routing: routingResult,
     notes: (res.notes || []).filter((n) => !String(n).startsWith('Route forced for validation:')),
     sources: sourceIds,
     meta: {

@@ -1,6 +1,7 @@
 // Kleen UI. Static, no framework. Calls the engine through app/engine.js only.
 // Route views, map, onboarding and engine data load on demand.
-import { loadAreaProfile } from './areas.js';
+import { loadAreaProfile, loadRoutingMap } from './areas.js';
+import { createModelRouting, routingCopyText } from './model-routing.js';
 import { fmtRange, fmtMidOnly, fmtRangeOnly, sig, fmtTokens, fmtInt, fmtPct, fmtUSD, esc, todayISO, addDays, daysBetween, minISO, maxISO, isValidISO } from './format.js';
 import { fetchProvider, ProviderError } from './providers.js';
 import { MODEL_GROUPS, CUSTOM_MODEL, providerName, findModel, modelDisplayName, modelFieldLabel, providerForModel } from './models.js';
@@ -215,6 +216,7 @@ const state = {
   intTestSaved: {},
   creditsNote: '',
   openResultId: null,
+  routing: null,
   confirmClear: false,
   confirmDelete: false,
   confirmDeleteId: null,
@@ -770,8 +772,42 @@ function setEstimateRegion(code, areaId) {
 
 function regionCopyLine(result) {
   const rm = result && result.region;
-  if (rm && rm.mode === 'selected') return rm.line || `Region: ${rm.name || rm.code}.`;
-  return 'No region selected; default provider routing split.';
+  const base = rm && rm.mode === 'selected' ? (rm.line || `Region: ${rm.name || rm.code}.`) : 'No region selected; default provider routing split.';
+  const route = routingCopyText(result);
+  return route ? `${base} ${route}` : base;
+}
+
+// Routing line and model-region pair for the current picker choice and region.
+function routingView(modelId) {
+  const r = state.routing;
+  const id = modelId || 'unknown';
+  const code = state.location.country || '';
+  const name = id === CUSTOM_MODEL.id ? CUSTOM_MODEL.name : (modelDisplayName(id) || id);
+  if (!r) {
+    const regionName = code || 'Default';
+    return {
+      line: 'Hosting not published for this model; estimate uses the vendor average.',
+      pair: `Model: ${name} · Region: ${regionName}`, status: 'unpublished', hosted: null, nearest: null,
+      vendorAverage: true, rangeLabel: 'Vendor-average range', regionCode: code || null, regionName,
+    };
+  }
+  const rec = r.recordFor(id);
+  return { ...r.describe(rec, code), modelId: rec.modelId, modelName: rec.modelName };
+}
+
+function routingSummaryHtml(view) {
+  if (!view) return '<p class="hint combo-route-line" data-route-line>Choose a model to see where it runs.</p>';
+  const near = view.nearest && view.hosted === false
+    ? `<button type="button" class="btn btn-secondary btn-sm combo-route-switch" data-action="switch-model-region" data-code="${esc(view.nearest.code)}" data-name="${esc(view.nearest.name)}" data-model-id="${esc(view.modelId || '')}">Switch region to ${esc(view.nearest.name)}</button>`
+    : '';
+  return `<p class="hint combo-route-line" data-route-line>${esc(view.line)}</p><p class="hint combo-route-pair" data-route-pair>${esc(view.pair)}</p>${near}`;
+}
+
+function updateModelRoutingSummary(modelId) {
+  const el = document.getElementById('m-model-routing');
+  const view = modelId ? routingView(modelId) : null;
+  if (el) el.innerHTML = routingSummaryHtml(view);
+  return view;
 }
 function saveDash() { return saveLS(LS.dash, state.dash); }
 function saveTeam() { return saveLS(LS.team, state.team); }
@@ -1038,9 +1074,8 @@ function filterModelOptions(q) {
   const s = String(q || '').trim().toLowerCase();
   document.querySelectorAll('#m-model-listbox .combo-group').forEach((group) => {
     let any = false;
-    const isCustom = group.dataset.group === 'custom';
-    group.querySelectorAll('.combo-opt').forEach((opt) => {
-      const hit = isCustom || !s || (opt.dataset.search || '').includes(s);
+        group.querySelectorAll('.combo-opt').forEach((opt) => {
+      const hit = !s || (opt.dataset.search || '').includes(s);
       opt.hidden = !hit;
       if (hit) any = true;
     });
@@ -1098,6 +1133,7 @@ function closeModelList(input) {
 function pickModel(id) {
   const m = findModel(id);
   if (!m) return;
+  const prevFieldId = state.fields['m-model'] || '';
   state.fields['m-model'] = m.id;
   // Keep the provider the user chose. Auto stays auto and the engine reports
   // the provider it actually used on the result.
@@ -1108,8 +1144,14 @@ function pickModel(id) {
   const rateFields = document.getElementById('m-rate-fields');
   if (rateFields) rateFields.hidden = m.id !== CUSTOM_MODEL.id;
   document.querySelectorAll('#m-model-listbox .combo-opt').forEach((o) => o.setAttribute('aria-selected', o.dataset.modelId === m.id ? 'true' : 'false'));
+  const prevId = prevFieldId || '';
+  const prevView = prevId ? routingView(prevId) : null;
+  const view = updateModelRoutingSummary(m.id);
   closeModelList(input);
   if (input) input.focus();
+  if (view && (!prevView || prevView.line !== view.line || prevView.pair !== view.pair)) {
+    announce(`${view.pair}. ${view.line}`);
+  }
 }
 
 // ------------------------------------------------------------------ rows for engine
@@ -1328,12 +1370,17 @@ function viewConnect() {
   const selModelId = f['m-model'] || '';
   const selModel = findModel(selModelId);
   const modelValue = selModel ? modelFieldLabel(selModel) : (state.modelQuery || '');
+  const customRoute = routingView(CUSTOM_MODEL.id);
   const modelOptions = MODEL_GROUPS.map((g) => `<div class="combo-group" data-group="${esc(g.id)}" role="group" aria-labelledby="mg-${esc(g.id)}">
       <div class="combo-group-label" id="mg-${esc(g.id)}" role="presentation">${esc(g.label)}</div>
-      ${g.models.map((m, i) => `<div class="combo-opt" id="mo-${esc(g.id)}-${i}" role="option" data-action="pick-model" data-model-id="${esc(m.id)}" data-search="${esc((m.name + ' ' + g.label).toLowerCase())}" aria-selected="${selModelId === m.id ? 'true' : 'false'}"><span class="co-name">${esc(m.name)}</span></div>`).join('')}
+      ${g.models.map((m, i) => {
+        const rv = routingView(m.id);
+        const search = `${m.name} ${g.label} ${rv.line} ${rv.pair}`.toLowerCase();
+        return `<div class="combo-opt" id="mo-${esc(g.id)}-${i}" role="option" data-action="pick-model" data-model-id="${esc(m.id)}" data-search="${esc(search)}" aria-selected="${selModelId === m.id ? 'true' : 'false'}"><span class="co-name">${esc(m.name)}</span><span class="co-sub co-route">${esc(rv.line)}</span></div>`;
+      }).join('')}
     </div>`).join('') + `<div class="combo-group" data-group="custom" role="group" aria-labelledby="mg-custom">
       <div class="combo-group-label" id="mg-custom" role="presentation">Custom</div>
-      <div class="combo-opt" id="mo-custom" role="option" data-action="pick-model" data-model-id="${CUSTOM_MODEL.id}" data-search="custom rate" aria-selected="${selModelId === CUSTOM_MODEL.id ? 'true' : 'false'}"><span class="co-name">Custom rate</span><span class="co-sub">Enter Wh per 1k tokens</span></div>
+      <div class="combo-opt" id="mo-custom" role="option" data-action="pick-model" data-model-id="${CUSTOM_MODEL.id}" data-search="custom rate ${esc(customRoute.line.toLowerCase())}" aria-selected="${selModelId === CUSTOM_MODEL.id ? 'true' : 'false'}"><span class="co-name">Custom rate</span><span class="co-sub co-route">${esc(customRoute.line)}</span></div>
     </div>`;
   const isCustomSel = selModelId === CUSTOM_MODEL.id;
   const manualForm = `<div class="manual-form">
@@ -1347,6 +1394,7 @@ function viewConnect() {
       <div class="combo-list" id="m-model-listbox" role="listbox" aria-label="Models" hidden>${modelOptions}</div>
     </div>
     <span class="hide-sm"></span>
+    <div class="combo-route-summary span-3" id="m-model-routing" data-model-routing>${routingSummaryHtml(selModel ? routingView(selModel.id) : null)}</div>
     <div class="rate-fields span-3" id="m-rate-fields"${isCustomSel ? '' : ' hidden'}>
       <div class="rate-grid">
         <div class="rate-single"${state.rateSplit ? ' hidden' : ''}><label><span class="field-label">Wh per 1k tokens</span><input class="input mono" id="m-rate" data-field="m-rate" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 0.6" value="${esc(f['m-rate'] || '')}"></label></div>
@@ -2020,6 +2068,21 @@ document.addEventListener('click', async (e) => {
     ensureMap().then(() => render({ keepFocus: true })).catch(() => { state.mapError = 'The map could not load. Check your connection, then press Retry.'; render({ keepFocus: true }); });
   } else if (action === 'pick-model') {
     pickModel(btn.dataset.modelId);
+  } else if (action === 'switch-model-region') {
+    const code = btn.dataset.code || '';
+    const applied = setEstimateRegion(code, '');
+    if (applied) {
+      state.openResultId = null;
+      state.saveNote = '';
+      state.flash = '';
+      const name = btn.dataset.name || applied;
+      const modelId = btn.dataset.modelId || state.fields['m-model'] || '';
+      const view = modelId ? routingView(modelId) : null;
+      const line = view && view.line ? ` ${view.line}` : '';
+      render({ keepFocus: true }).then(() => {
+        announce(`Region switched to ${name}.${line}`);
+      });
+    }
   } else if (action === 'set-period') {
     const v = btn.dataset.value;
     state.openResultId = null;
@@ -2776,6 +2839,7 @@ app.addEventListener('input', (e) => {
       const rf = document.getElementById('m-rate-fields');
       if (rf) rf.hidden = true;
       document.querySelectorAll('#m-model-listbox .combo-opt[aria-selected="true"]').forEach((o) => o.setAttribute('aria-selected', 'false'));
+      updateModelRoutingSummary('');
     }
     const list = document.getElementById('m-model-listbox');
     if (!list) return;
@@ -3264,11 +3328,13 @@ const onboardingUi = {
 // ------------------------------------------------------------------ boot
 async function boot() {
   try {
-    // First paint needs only the area profile: enough for state.areas and the
-    // Connect screen's location fields. The rest of the engine data loads with Results.
-    const profile = await loadAreaProfile();
+    // First paint needs the area profile and routing map: enough for state.areas,
+    // the model picker routing lines and the region list. The rest of the engine
+    // data loads with Results.
+    const [profile, routingMap] = await Promise.all([loadAreaProfile(), loadRoutingMap()]);
     const areas = (profile && Array.isArray(profile.areas)) ? profile.areas : [];
     state.areas = areas;
+    state.routing = createModelRouting({ areaProfile: profile, routingMap });
     // Map masks load lazily when the map view renders: base 110m first, then preload the next
     // level (50m), and fetch 10m only when the user zooms toward it. The Connect start page
     // has no map, so it requests no map masks at boot.

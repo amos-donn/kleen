@@ -139,6 +139,29 @@ function regionLineText() {
   return DEFAULT_LINE;
 }
 function regionName(code, fallback) { return regName(code, fallback); }
+function routingMeta() { return (model && model.result && model.result.routing) || null; }
+function routingLineText() { const rt = routingMeta(); return rt && rt.line ? rt.line : ''; }
+function routingPairText() { const rt = routingMeta(); return rt && rt.pair ? rt.pair : ''; }
+function routingRangeText() { const rt = routingMeta(); return rt && rt.rangeLabel ? rt.rangeLabel : ''; }
+function routingFootText() {
+  const rt = routingMeta() || (base && base.result && base.result.routing) || null;
+  const s = rt && rt.summary;
+  if (!s) return '';
+  return `Hosting is public for ${s.public} of ${s.total} models. ${s.unpublished} of ${s.total} models use the vendor average because hosting is not published.`;
+}
+function unavailableHtml(res) {
+  const rt = (res && res.routing) || {};
+  const near = (res && res.nearest) || rt.nearest || null;
+  const pair = (res && res.pair) || rt.pair || '';
+  const line = (res && res.line) || 'This model is not served in the selected region.';
+  return `<div class="rg-blocked" data-rg-unavailable data-model-region-pair="${esc(pair)}" data-model-routing="${esc(rt.line || '')}">
+    <p class="rg-blocked-title">No estimate for this model and region pair</p>
+    <p class="route-blocked-line" role="status" data-route-line data-model-routing-line>${esc(line)}</p>
+    <p class="hint" data-route-pair data-model-region-pair>${esc(pair)}</p>
+    ${near ? `<div class="row-actions mt12"><button type="button" class="btn btn-primary" data-rg-action="use-nearest-region" data-code="${esc(near.code)}" data-name="${esc(near.name)}">Switch region to ${esc(near.name)}</button></div>` : ''}
+    <p class="hint mt12">No estimate is shown for this model and region pair.</p>
+  </div>`;
+}
 
 async function estimateRows(rows, range, regionCode) {
   const loc = ctx.state.location || {};
@@ -238,6 +261,7 @@ async function computeResult(eff, regionCode) {
 
 function buildModel(result) {
   const byCode = new Map();
+  if (!result || result.unavailable || !result.totals) return { byCode, result };
   for (const c of result.centers || []) {
     const ar = areaFor(c.id);
     const code = ar && ar.countryCode;
@@ -257,6 +281,9 @@ function buildModel(result) {
 
 function viewData(metric) {
   const res = model.result;
+  if (!res || res.unavailable || !res.totals) {
+    return { metric, unit: '', list: [], maxHigh: 0, totalRegions: TOTAL_REGIONS, hasGeo: !!geo, unavailable: true };
+  }
   const range = metric === 'water' ? res.totals.water.total : res.totals[metric];
   const u = unitFor(metric, range.mid);
   const list = [...model.byCode.values()].map((r) => {
@@ -419,8 +446,10 @@ function rankedHtml(data) {
 }
 
 function sourceFootHtml() {
+  const foot = routingFootText();
   return `<div class="rg-foot">
     <p class="hint" data-rg-source>Source: engine routing map. Regions are likely, not reported by the provider. Grouped by the area-profile country for each routed region; totals come from the Kleen engine estimate.</p>
+    ${foot ? `<p class="hint" data-routing-footnote>${esc(foot)}</p>` : ''}
     <p class="hint range-math" data-range-arithmetic>${esc(ctx.rangeMathText)}</p>
     <p class="hint" data-confidence-note>Confidence rises with a measured provider figure instead of a factor-based estimate.</p>
     <p class="hint">Country outlines: Natural Earth 1:50m Admin 0 countries (public domain), simplified and stored on this site. No map tile or external service is called.</p>
@@ -437,7 +466,8 @@ function contextHtml() {
   const parts = [];
   parts.push(base.saved ? `Saved result${base.saved.day ? ` from ${esc(base.saved.day)}` : ''}` : 'Current estimate');
   if (base.range) parts.push(`${esc(base.range.from)} to ${esc(base.range.to)}`);
-  parts.push(`${n} of ${total} regions with data`);
+  if (model.result && model.result.unavailable) parts.push('No estimate for this model and region pair');
+  else parts.push(`${n} of ${total} regions with data`);
   if (changed) parts.push('volume adjusted');
   parts.push(base.saved ? '<a href="#/results">Back to result</a>' : '<a href="#/results">Open Results</a>');
   return parts.join(' · ');
@@ -474,6 +504,9 @@ function regionBarHtml() {
       <button type="button" class="rg-opt rg-opt-line" data-rg-action="default-region"${estRegion ? '' : ' hidden'}>Use default region</button>
     </div>
     <p class="hint rg-region-line" id="rg-region-line" data-estimate-region>${esc(regionLineText())}</p>
+    <p class="hint rg-routing-line" id="rg-routing-line" data-rg-routing data-model-routing-line>${esc(routingLineText())}</p>
+    <p class="hint rg-routing-pair" id="rg-routing-pair" data-model-region-pair>${esc(routingPairText())}</p>
+    <p class="hint rg-range-label" id="rg-routing-range" data-routing-range-label${routingRangeText() ? '' : ' hidden'}>${esc(routingRangeText())}</p>
     <p class="hint rg-pin-line" id="rg-pin-line" role="status">${esc(pinLineText())}</p>
     <p class="hint rg-geo-line" id="rg-geo-msg" role="status">${esc(geoMsg)}</p>
     <p class="hint rg-snap-note">${esc(PIN_NOTE)}</p>
@@ -481,9 +514,10 @@ function regionBarHtml() {
 }
 
 function pageHtml() {
-  const data = viewData(st.metric);
-  const legend = st.view === 'map' ? mapLegendHtml(data) : st.view === 'bar' ? barNoteHtml() : '';
-  const chart = st.view === 'map' ? mapHtml(data) : st.view === 'bar' ? barHtml(data) : rankedHtml(data);
+  const unavailable = !!(model && model.result && model.result.unavailable);
+  const data = unavailable ? null : viewData(st.metric);
+  const legend = unavailable ? '' : (st.view === 'map' ? mapLegendHtml(data) : st.view === 'bar' ? barNoteHtml() : '');
+  const chart = unavailable ? unavailableHtml(model.result) : (st.view === 'map' ? mapHtml(data) : st.view === 'bar' ? barHtml(data) : rankedHtml(data));
   return `<div class="stack rg-page">
     <div class="page-head">
       <h1>Regions</h1>
@@ -538,6 +572,12 @@ function syncRegionBar() {
   if (defBtn) defBtn.hidden = !estRegion;
   const line = document.getElementById('rg-region-line');
   if (line) line.textContent = regionLineText();
+  const rl = document.getElementById('rg-routing-line');
+  if (rl) rl.textContent = routingLineText();
+  const rp = document.getElementById('rg-routing-pair');
+  if (rp) rp.textContent = routingPairText();
+  const rr = document.getElementById('rg-routing-range');
+  if (rr) { const t = routingRangeText(); rr.textContent = t; rr.hidden = !t; }
   const pl = document.getElementById('rg-pin-line');
   if (pl) pl.textContent = pinLineText();
   const gl = document.getElementById('rg-geo-msg');
@@ -572,9 +612,11 @@ function announceRegion() {
   const live = document.getElementById('rg-live');
   if (!live) return;
   const rm = regionMeta();
-  live.textContent = rm && rm.mode === 'selected'
+  const rt = routingMeta();
+  const base = rm && rm.mode === 'selected'
     ? `Region selected: ${(rm.line || `Region: ${rm.name}.`).replace(/^Region:\s*/, '')}`
     : 'Default region selected: provider routing split.';
+  live.textContent = rt && rt.line ? `${base} Model routing: ${rt.line}` : base;
 }
 
 function mapOptions() {
@@ -595,6 +637,18 @@ function renderChart() {
   if (!model) return;
   const ch = document.getElementById('rg-chart');
   if (!ch) return;
+  if (model.result && model.result.unavailable) {
+    ch.dataset.rgView = st.view;
+    ch.dataset.rgMetric = st.metric;
+    ch.innerHTML = unavailableHtml(model.result);
+    const lg = document.getElementById('rg-legend');
+    if (lg) lg.innerHTML = '';
+    lastHover = null;
+    redrawCount++;
+    ch.dataset.rgRedraw = String(redrawCount);
+    syncRegionBar();
+    return;
+  }
   const active = document.activeElement;
   const activeOpt = active && active.closest ? active.closest('#rg-chart [data-rg-region]') : null;
   const keepCode = activeOpt ? activeOpt.dataset.rgRegion : null;
@@ -960,6 +1014,11 @@ function onClick(e) {
     if (a === 'pin-mode') { togglePinMode(); return; }
     if (a === 'geo') { useMyLocation(); return; }
     if (a === 'default-region') { useDefaultRegion(); return; }
+    if (a === 'use-nearest-region') {
+      const code = act.dataset.code || '';
+      if (code) chooseRegion(code, { focusAfter: true });
+      return;
+    }
     if (a === 'retry-map') {
       ensureGeo().then(() => { if (model && st.view === 'map') { renderChart(); syncControls(); } }).catch(() => {});
       return;

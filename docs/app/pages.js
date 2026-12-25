@@ -275,6 +275,10 @@ export function viewDashboard(state, account) {
   const savedRows = inRange.map((r) => {
     const rm = r.result && r.result.region;
     const regionSub = rm && rm.mode === 'selected' ? ` · Region ${esc(rm.name || rm.code)}` : '';
+    const rt = (r.result && r.result.routing) || r.routing || null;
+    const routingPair = rt && rt.pair ? rt.pair : '';
+    const routingLine = rt && rt.line ? rt.line : '';
+    const periodLine = routingPair ? `Period ${esc(r.range.from)} to ${esc(r.range.to)} · ${esc(routingPair)}` : `Period ${esc(r.range.from)} to ${esc(r.range.to)}${regionSub}`;
     const e = fmtRange(r.energy, 'energy');
     const w = fmtRange(r.water, 'water');
     const c = fmtRange(r.co2, 'co2');
@@ -294,7 +298,7 @@ export function viewDashboard(state, account) {
     </tr>` : '';
     return `<tr>
       <td class="num">${esc(r.day || String(r.savedAt).slice(0, 10))}</td>
-      <td><span class="model-name">${esc(models)}</span><span class="sub">Period ${esc(r.range.from)} to ${esc(r.range.to)}${regionSub}</span></td>
+      <td><span class="model-name">${esc(models)}</span><span class="sub" data-saved-pair="${esc(routingPair)}">${periodLine}</span>${routingLine ? `<span class="sub" data-saved-routing="${esc(routingLine)}">${esc(routingLine)}</span>` : ''}</td>
       <td class="r num">${fmtTokens((r.tokens && r.tokens.total) || 0)}</td>
       <td class="r num">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></td>
       <td class="r num">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></td>

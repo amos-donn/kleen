@@ -50,22 +50,80 @@ export function exportFileName(ctx, ext) {
 }
 
 export function exportSources(result) {
-  if (result && Array.isArray(result.sources) && result.sources.length) return uniq(result.sources);
-  return uniq(((result && result.centers) || []).flatMap((c) => (c.sources || []).map((s) => (typeof s === 'string' ? s : s && s.id))));
+  const rt = result && result.routing;
+  const routingSrc = rt ? [
+    ...(Array.isArray(rt.sources) ? rt.sources : []),
+    ...((rt.items || []).flatMap((i) => (Array.isArray(i.sources) ? i.sources : []))),
+  ] : [];
+  if (result && Array.isArray(result.sources) && result.sources.length) return uniq([...result.sources, ...routingSrc]);
+  return uniq([
+    ...(((result && result.centers) || []).flatMap((c) => (c.sources || []).map((s) => (typeof s === 'string' ? s : s && s.id)))),
+    ...routingSrc,
+  ]);
+}
+
+function exportRouting(result) {
+  const rt = result && result.routing;
+  if (!rt || typeof rt !== 'object') return null;
+  const items = (Array.isArray(rt.items) ? rt.items : []).map((i) => ({
+    model: i.model || null,
+    modelName: i.modelName || null,
+    status: i.status || null,
+    line: i.line || '',
+    pair: i.pair || '',
+    rangeLabel: i.rangeLabel || null,
+    vendorAverage: i.vendorAverage === true,
+    hosted: i.hosted === true ? true : (i.hosted === false ? false : null),
+    providers: Array.isArray(i.providers) ? i.providers : [],
+    regionCodes: Array.isArray(i.regionCodes) ? i.regionCodes : [],
+    areaId: i.areaId || null,
+    site: i.site || null,
+    operator: i.operator || null,
+    sources: Array.isArray(i.sources) ? i.sources : [],
+  }));
+  return {
+    status: rt.status || null,
+    line: rt.line || '',
+    pair: rt.pair || '',
+    rangeLabel: rt.rangeLabel || null,
+    vendorAverage: rt.vendorAverage === true,
+    model: rt.model || null,
+    modelName: rt.modelName || null,
+    regionCode: rt.regionCode || null,
+    regionName: rt.regionName || null,
+    host: rt.host || null,
+    nearest: rt.nearest || null,
+    items,
+    summary: rt.summary || null,
+    sources: uniq([...(Array.isArray(rt.sources) ? rt.sources : []), ...items.flatMap((i) => i.sources || [])]),
+  };
+}
+
+function routingItemFor(routing, modelId) {
+  if (!routing || !Array.isArray(routing.items)) return null;
+  return routing.items.find((i) => i.model === modelId || i.modelName === modelId) || routing.items[0] || null;
 }
 
 export function buildExportJson(ctx) {
   const r = ctx.result;
   const range = ctx.range || (r.period || {});
-  const byModel = (r.byModel || []).map((m) => ({
-    model: m.model,
-    provider: m.provider,
-    confidence: CONFIDENCE_LABEL,
-    tokens: m.tokens,
-    energy: { ...m.energy, unit: 'kWh' },
-    water: { ...m.water, unit: 'L' },
-    co2: { ...m.co2, unit: 'g' },
-  }));
+  const routing = exportRouting(r);
+  const byModel = (r.byModel || []).map((m) => {
+    const ri = routingItemFor(routing, m.model);
+    return {
+      model: m.model,
+      provider: m.provider,
+      confidence: CONFIDENCE_LABEL,
+      tokens: m.tokens,
+      energy: { ...m.energy, unit: 'kWh' },
+      water: { ...m.water, unit: 'L' },
+      co2: { ...m.co2, unit: 'g' },
+      routingLine: ri ? ri.line : null,
+      modelRegionPair: ri ? ri.pair : null,
+      routingStatus: ri ? ri.status : null,
+      vendorAverage: ri ? ri.vendorAverage === true : false,
+    };
+  });
   const providers = uniq(byModel.map((m) => m.provider));
   const sources = exportSources(r);
   const area = r.area && r.area.label ? { area: r.area.label } : null;
@@ -93,6 +151,9 @@ export function buildExportJson(ctx) {
     period: { from: range.from || null, to: range.to || null, daysCovered: ctx.daysCovered == null ? null : ctx.daysCovered },
     location: area,
     region,
+    routing,
+    modelRoutingLine: routing ? routing.line : null,
+    modelRegionPair: routing ? routing.pair : null,
     providerMode: (r.meta && r.meta.providerMode) || 'selected',
     providers,
     models: byModel,
@@ -141,8 +202,10 @@ export function buildExportCsv(ctx) {
     'water_unit', 'water_low_l', 'water_mid_l', 'water_high_l',
     'co2_unit', 'co2_low_g', 'co2_mid_g', 'co2_high_g',
     'estimate_region_code', 'estimate_region_name', 'estimate_region_site', 'estimate_region_profile_type', 'estimate_region_profile_line',
+    'model_routing_line', 'model_region_pair', 'routing_status', 'routing_range_label', 'routing_source_ids',
   ];
   const region = exportRegion(r);
+  const routing = exportRouting(r);
   const regionCols = region.mode === 'selected'
     ? [region.code, region.name, region.site || '', region.profileType || '', region.line || '']
     : ['default', 'Default', 'provider routing split', 'default', region.line];
@@ -160,6 +223,16 @@ export function buildExportCsv(ctx) {
       'L', Number((g.water.low).toPrecision(8)), Number((g.water.mid).toPrecision(8)), Number((g.water.high).toPrecision(8)),
       'g', Number((g.co2.low).toPrecision(8)), Number((g.co2.mid).toPrecision(8)), Number((g.co2.high).toPrecision(8)),
       ...regionCols,
+      ...(() => {
+        const ri = routingItemFor(routing, g.model);
+        return [
+          ri ? ri.line : '',
+          ri ? ri.pair : '',
+          ri ? (ri.status || '') : (routing ? (routing.status || '') : ''),
+          ri ? (ri.rangeLabel || '') : (routing ? (routing.rangeLabel || '') : ''),
+          ri ? (ri.sources || []).join(' ') : (routing ? (routing.sources || []).join(' ') : ''),
+        ];
+      })(),
     ];
     lines.push(row.map(csvField).join(','));
   }
