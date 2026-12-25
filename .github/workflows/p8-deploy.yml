@@ -12,7 +12,10 @@ jobs:
           ref: main
       - name: Fetch docs archive
         run: |
-          curl -fsSL -o /tmp/kleen-p8.tar.gz "https://tmpfiles.org/dl/wMAkqDgEzG1w/kleen-p8.tar.gz"
+          curl -fsSL -o /tmp/page.html "https://tmpfiles.org/wMAkqDgEzG1w/kleen-p8.tar.gz"
+          url=$(grep -oE 'https://tmpfiles.org/dl/[^"]+' /tmp/page.html | head -1)
+          test -n "$url"
+          curl -fsSL -o /tmp/kleen-p8.tar.gz "$url"
           tar -xzf /tmp/kleen-p8.tar.gz -C docs
       - name: Commit docs
         run: |
