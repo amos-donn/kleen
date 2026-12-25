@@ -497,7 +497,7 @@ if (crBuy) {
     const receipt = addReceipt({
       kind: 'credit',
       title: `${pending.portfolioName} carbon credits test order`,
-      detail: `Test order: ${fmtSig(pending.tonnes)} tonnes of CO2 · $${pending.pricePerTonne} per tonne. No credits retired.`,
+      detail: `Test order: ${fmtSig(pending.tonnes)} ${Math.abs(pending.tonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 · $${pending.pricePerTonne} per tonne. No credits retired.`,
       amountUsd: pending.amountUsd,
       tonnes: pending.tonnes,
       portfolio: pending.portfolio,

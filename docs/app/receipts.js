@@ -55,7 +55,7 @@ export function loadReceipts() {
       ts: o.ts,
       kind: 'credit',
       title: `${o.portfolioName || o.portfolio || 'Carbon'} carbon credits`,
-      detail: `${o.tonnes} tonnes of CO2`,
+      detail: `${o.tonnes} ${Math.abs(Number(o.tonnes) - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2`,
       amountUsd: o.amountUsd,
       tonnes: o.tonnes,
       portfolio: o.portfolio,
