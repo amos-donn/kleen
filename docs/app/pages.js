@@ -925,6 +925,11 @@ export function viewSettings(state, account) {
       <p class="lead">Workspace, default region, units and the data kept in this browser.</p>
     </div>
     ${roleBanner(account)}
+    <section class="panel" aria-label="Tour">
+      <div class="panel-head"><h2 class="section-title">Tour</h2><span class="pill pill-optional">4 steps</span></div>
+      <p class="hint">Walk through your name, region, a first estimate and connections. It takes about a minute.</p>
+      <p class="mt12"><button type="button" class="btn btn-secondary" id="show-tour-btn" data-action="show-tour">Show the tour</button></p>
+    </section>
     <section class="panel" aria-label="Workspace">
       <div class="panel-head"><h2 class="section-title">Workspace name</h2><span class="pill pill-optional">${esc(rules.name)}</span></div>
       <div class="setting-row">

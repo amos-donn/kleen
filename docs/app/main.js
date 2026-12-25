@@ -3,7 +3,7 @@ import * as engine from './engine.js';
 import { fmtRange, fmtMidOnly, fmtRangeOnly, sig, fmtTokens, fmtInt, fmtPct, fmtUSD, esc, todayISO, addDays, daysBetween, minISO, maxISO, isValidISO } from './format.js';
 import { fetchProvider, ProviderError } from './providers.js';
 import { MAP_DIMS, MAP_LEVELS, renderMapSection, layoutMap, attachMap, resetMapView } from './map.js';
-import { MODEL_GROUPS, CUSTOM_MODEL, providerName, findModel, modelDisplayName, modelFieldLabel } from './models.js';
+import { MODEL_GROUPS, CUSTOM_MODEL, providerName, findModel, modelDisplayName, modelFieldLabel, providerForModel } from './models.js';
 import {
   loadAccount, saveAccount, setPlan, signOut, planRules, PLAN_RULES, PLAN_ORDER, can, canEdit,
   isOwner, canChangePlan, canManageRoles, canInvite, trialDaysLeft, trialExpired, trialEndISO,
@@ -24,6 +24,7 @@ import {
   viewDashboard, viewIntegrations, viewCarbon, viewTeam, viewBilling, viewCheckout, viewSettings, viewInbox,
 } from './pages.js';
 import { viewWrapped, initWrapped } from './wrapped.js';
+import { initOnboarding, maybeAutoStartOnboarding, openOnboarding, registerSignInEvent, clearOnboardingPending } from './onboarding.js';
 import { CONFIDENCE_LABEL, CONFIDENCE_RAISED_NOTE, RANGE_MULTIPLIERS } from '../src/constants.js';
 
 // ------------------------------------------------------------------ icons
@@ -158,6 +159,7 @@ let account = loadAccount();
 const firstSignIn = takeSignInEvent();
 saveAccount(account);
 if (firstSignIn) noteSignInEvent(firstSignIn);
+if (firstSignIn) registerSignInEvent(firstSignIn);
 
 // ------------------------------------------------------------------ inbox events
 function trialOfferNotice() {
@@ -2584,6 +2586,7 @@ async function render(opts = {}) {
   announce(state.flash || state.inboxNote || state.teamInviteNote || state.teamMemberNote || state.settingsNote || '');
   if (opts.scrollTop) window.scrollTo(0, 0);
   if (route.path === '' && state.busy) startPulse(state.busy);
+  maybeAutoStartOnboarding();
 }
 
 // ------------------------------------------------------------------ events
@@ -2714,6 +2717,8 @@ document.addEventListener('click', (e) => {
     if (panel) panel.hidden = !open;
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+  } else if (action === 'show-tour') {
+    openOnboarding({ replay: true });
   } else if (action === 'toggle-drawer') {
     setDrawer(!state.drawerOpen);
   } else if (action === 'close-drawer') {
@@ -2726,6 +2731,7 @@ document.addEventListener('click', (e) => {
   } else if (action === 'sign-out') {
     account = signOut(account);
     saveAccount(account);
+    clearOnboardingPending();
     setAccountMenu(false);
     state.openResultId = null;
     state.settingsNote = '';
@@ -3576,6 +3582,103 @@ const onMq = () => {
 };
 if (mq.addEventListener) mq.addEventListener('change', onMq); else mq.addListener(onMq);
 window.addEventListener('resize', () => layoutMap(mapUi));
+
+// ------------------------------------------------------------------ onboarding glue
+function applyOnboardingLocation(loc, resolved, centerId) {
+  if (!loc || typeof loc !== 'object') return;
+  state.location = {
+    country: typeof loc.country === 'string' ? loc.country : '',
+    area: typeof loc.area === 'string' ? loc.area : '',
+    lat: typeof loc.lat === 'number' && Number.isFinite(loc.lat) ? loc.lat : null,
+    lon: typeof loc.lon === 'number' && Number.isFinite(loc.lon) ? loc.lon : null,
+    source: typeof loc.source === 'string' ? loc.source : '',
+    place: typeof loc.place === 'string' ? loc.place : '',
+  };
+  state.locResolved = resolved || null;
+  state.geoMsg = '';
+  if (centerId) state.selectedCenter = centerId;
+  saveLocation();
+}
+
+async function estimateFirstOnboarding({ model, inputTokens, outputTokens }) {
+  const areaRow = state.location.area ? state.areas.find((a) => a.id === state.location.area) : null;
+  const row = { model, provider: providerForModel(model), inputTokens, outputTokens, day: todayISO(), source: 'manual' };
+  return engine.estimate({
+    rows: [row],
+    period: { from: todayISO(), to: todayISO() },
+    context: {
+      accountCountry: state.location.country || null,
+      area: areaRow ? areaRow.id : null,
+      areaLabel: placeText() || (areaRow ? areaRow.site : (state.location.country ? `${state.location.country} (no area set)` : null)),
+      lat: hasCoords() ? state.location.lat : null,
+      lon: hasCoords() ? state.location.lon : null,
+      locationSource: state.location.source || null,
+    },
+  });
+}
+
+async function connectOnboardingKey(providerId, key) {
+  const id = ['openai', 'anthropic', 'openrouter'].includes(providerId) ? providerId : '';
+  if (!id) return { ok: false, message: 'Choose OpenAI, Anthropic or OpenRouter.' };
+  if (!can(account, 'apiKeys')) return { ok: false, message: lockNote(account, 'apiKeys').text };
+  if (!canEdit(account)) return { ok: false, message: roleNote(account) || 'You can view only.' };
+  const cfg = PROVIDER_CFG[id];
+  const clean = String(key || '').trim();
+  if (!clean) return { ok: false, message: 'Enter an admin key.' };
+  if (!clean.startsWith(cfg.prefix)) return { ok: false, message: 'This does not look like an admin key. Check the key type, or connect an integration below.' };
+  const from = wideFetchFrom();
+  const to = todayISO();
+  const type = id === 'openrouter' ? 'management' : 'admin';
+  try {
+    const data = await fetchProvider(id, clean, from, to, type);
+    state.keys[id] = { key: clean, type: data.type || type, savedAt: new Date().toISOString(), status: 'connected' };
+    saveKeys();
+    state.usage[id] = { rows: data.rows || [], extras: data.extras || null, from, to, at: new Date().toISOString() };
+    saveUsage();
+    return { ok: true, message: `${cfg.name} connected. Usage stays in this browser.` };
+  } catch (e) {
+    const message = e instanceof ProviderError ? e.message : 'Could not reach the provider from this browser. Some providers block browser calls.';
+    return { ok: false, message };
+  }
+}
+
+function connectOnboardingIntegration(appId, target) {
+  const app = ['slack', 'sheets', 'webhook'].includes(appId) ? appId : '';
+  if (!app) return { ok: false, message: 'Choose Slack, Google Sheets or Webhook.' };
+  if (!canEdit(account)) return { ok: false, message: roleNote(account) || 'You can view only.' };
+  const val = String(target || '').trim();
+  if (!val) return { ok: false, message: app === 'slack' ? 'Enter a Slack channel first.' : app === 'sheets' ? 'Enter a spreadsheet name first.' : 'Enter an endpoint URL first.' };
+  if (app === 'webhook' && !/^https?:\/\//i.test(val)) return { ok: false, message: 'Enter a URL that starts with https://.' };
+  if (!state.integrations.apps || typeof state.integrations.apps !== 'object') state.integrations.apps = {};
+  state.integrations.apps[app] = { connected: true, target: val, when: '', at: new Date().toISOString() };
+  saveIntegrations();
+  const store = loadInbox();
+  inboxAdd(store, {
+    kind: 'integration',
+    title: `${INT_NAMES[app] || 'App'} saved in this browser`,
+    text: `${INBOX_SENTENCE} ${INT_NAMES[app] || 'App'} target: ${val}.`,
+  });
+  saveInbox(store);
+  return { ok: true, message: `${INT_NAMES[app] || 'Integration'} connected for ${val} in this browser.` };
+}
+
+const onboardingUi = {
+  getAccount: () => account,
+  patchAccount: (patch) => { account = { ...account, ...patch }; saveAccount(account); },
+  refreshShell: () => { updateTopbar(); renderSidebar(activeNav); },
+  getAreas: () => state.areas || [],
+  getLocation: () => ({ ...state.location }),
+  applyLocation: applyOnboardingLocation,
+  resolveLocation: (args) => engine.resolveLocation(args),
+  estimateFirst: estimateFirstOnboarding,
+  connectKey: connectOnboardingKey,
+  connectIntegration: connectOnboardingIntegration,
+  canUseKeys: () => can(account, 'apiKeys'),
+  signedIn: () => !!account.signedIn,
+  routePath: () => activeRoute().path,
+  announce: (text) => announce(text),
+};
+initOnboarding(onboardingUi);
 
 // ------------------------------------------------------------------ boot
 async function boot() {
