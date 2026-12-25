@@ -10,9 +10,17 @@ import { buildExportJson, buildExportCsv, exportFileName, saveLastExport } from 
 import { loadInbox, saveInbox, inboxAdd } from './inbox.js';
 import { CONFIDENCE_LABEL, CONFIDENCE_RAISED_NOTE } from '../src/constants.js';
 
+const RICON_SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const RICON = {
+  download: RICON_SVG('<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>'),
+  external: RICON_SVG('<path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+  chevronDown: RICON_SVG('<path d="m6 9 6 6 6-6"/>'),
+  chevronUp: RICON_SVG('<path d="m6 15 6-6 6 6"/>'),
+};
+
 export function createResults(ctx) {
   const {
-    state, getAccount, engine, ICON, mapUi, pill, tokenPill, confPill, estimatedPill, measuredPill, gradeOf,
+    state, getAccount, engine, mapUi, pill, tokenPill, confPill, estimatedPill, measuredPill, gradeOf,
     hasAnySource, hasStoredKeyData, periodBar, placeText, hasCoords, userRegionLabel,
     siteWaterInfo, siteEnergyInfo, factorValueHtml, providerChainHtml, buildRows, countSourceRows, rangeMathText,
   } = ctx;
@@ -113,7 +121,7 @@ function chainPanel(c, group, result) {
   const srcRows = c.sources.map((s) => {
     const info = sources[s.id] || {};
     const url = info.url ? ` href="${esc(info.url)}"` : '';
-    return `<div class="src-item">${ICON.external}<a${url} target="_blank" rel="noopener noreferrer">${esc(info.publisher || s.publisher || '')} — ${esc(info.title || s.label)} — ${esc(info.date || s.date || '')}</a></div>`;
+    return `<div class="src-item">${RICON.external}<a${url} target="_blank" rel="noopener noreferrer">${esc(info.publisher || s.publisher || '')} — ${esc(info.title || s.label)} — ${esc(info.date || s.date || '')}</a></div>`;
   }).join('');
 
   const groupNote = group.centers.length > 1
@@ -223,7 +231,7 @@ function routingGridSection(result) {
 
   const sortBtn = (key, label, right = false) => {
     const active = state.sort.key === key;
-    const icon = active ? (state.sort.dir === 'asc' ? ICON.chevronUp : ICON.chevronDown) : ICON.chevronDown;
+    const icon = active ? (state.sort.dir === 'asc' ? RICON.chevronUp : RICON.chevronDown) : RICON.chevronDown;
     return `<button type="button" class="sortbtn" data-action="sort" data-key="${key}" aria-pressed="${active}" aria-label="Sort by ${esc(label)}">${esc(label)}${icon}</button>`;
   };
 
@@ -395,7 +403,7 @@ function bottleSvg(frac) {
 // the click handler flips aria-expanded/aria-pressed and the hidden panel.
 function eqToggleHtml(key, label) {
   const open = !!state.eqOpen[key];
-  return `<button type="button" class="eq-toggle" data-action="toggle-eq" data-eq="${esc(key)}" data-focus="eq-toggle-${esc(key)}" aria-expanded="${open ? 'true' : 'false'}" aria-pressed="${open ? 'true' : 'false'}" aria-controls="eq-panel-${esc(key)}" aria-label="${esc(label)}">${ICON.chevronDown}</button>`;
+  return `<button type="button" class="eq-toggle" data-action="toggle-eq" data-eq="${esc(key)}" data-focus="eq-toggle-${esc(key)}" aria-expanded="${open ? 'true' : 'false'}" aria-pressed="${open ? 'true' : 'false'}" aria-controls="eq-panel-${esc(key)}" aria-label="${esc(label)}">${RICON.chevronDown}</button>`;
 }
 
 function eqPanelHidden(key) { return state.eqOpen[key] ? '' : ' hidden'; }
@@ -618,7 +626,7 @@ async function viewResults(seq) {
   for (let i = 0; i < bottleAllCount; i++) bottleAllIcons += bottleSvg(1);
   const bottlesOpen = !!state.eqOpen.bottles;
   const bottlesMore = bHigh > 5
-    ? `<button type="button" class="eq-more-toggle" data-action="toggle-eq" data-eq="bottles" data-focus="eq-toggle-bottles" aria-expanded="${bottlesOpen ? 'true' : 'false'}" aria-pressed="${bottlesOpen ? 'true' : 'false'}" aria-controls="eq-panel-bottles">Show every bottle (${eqNum(bottleAllCount)} at most use)<span class="eq-chev">${ICON.chevronDown}</span></button>
+    ? `<button type="button" class="eq-more-toggle" data-action="toggle-eq" data-eq="bottles" data-focus="eq-toggle-bottles" aria-expanded="${bottlesOpen ? 'true' : 'false'}" aria-pressed="${bottlesOpen ? 'true' : 'false'}" aria-controls="eq-panel-bottles">Show every bottle (${eqNum(bottleAllCount)} at most use)<span class="eq-chev">${RICON.chevronDown}</span></button>
       <div class="eq-more-panel" id="eq-panel-bottles"${bottlesOpen ? '' : ' hidden'}><div class="eq-bottles mt8">${bottleAllIcons}</div>${bHigh > 2000 ? `<p class="hint mt8">Showing the first 2,000 bottles.</p>` : ''}</div>`
     : '';
 
@@ -713,6 +721,11 @@ async function viewResults(seq) {
 
   const orNote = '';
 
+  const regionCallout = `<section class="panel" aria-label="By region">
+    <div class="panel-head"><h2 class="section-title">By region</h2><a class="btn btn-primary btn-sm" href="#/regions">Open Regions</a></div>
+    <p class="hint">See where this estimate came from: the same regions on a map, in a bar chart and in ranked rows, for CO2, water and energy. Every figure keeps its low-to-high range.</p>
+  </section>`;
+
   const mapHtml = `<div class="mt16">${ctx.mapMod.renderMapSection(result, mapUi)}</div>`;
 
   const exportHtml = can(getAccount(), 'exports')
@@ -720,8 +733,8 @@ async function viewResults(seq) {
     <div class="panel-head"><h2 class="section-title">Export</h2></div>
     <p class="hint">Exports cover the period on screen, from ${esc(range.from)} to ${esc(range.to)}. JSON holds the full result. CSV holds one row per route with tokens, units, ranges and source ids. Neither file holds a key.</p>
     <div class="export-row mt12">
-      <button type="button" class="btn btn-secondary" data-action="export" data-kind="json">${ICON.download}Export JSON</button>
-      <button type="button" class="btn btn-secondary" data-action="export" data-kind="csv">${ICON.download}Export CSV</button>
+      <button type="button" class="btn btn-secondary" data-action="export" data-kind="json">${RICON.download}Export JSON</button>
+      <button type="button" class="btn btn-secondary" data-action="export" data-kind="csv">${RICON.download}Export CSV</button>
     </div>
     <p class="export-status" role="status">${esc(state.exportStatus)}</p>
   </section>`
@@ -764,6 +777,7 @@ async function viewResults(seq) {
     ${saveHtml}
     ${totalsHtml}
     ${resultNotesHtml}
+    ${regionCallout}
     ${mveHtml}
     ${breakdownPanel(result)}
     ${mapHtml}

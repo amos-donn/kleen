@@ -433,3 +433,32 @@ Date: 25 December 2026. Scope: the live site at https://amos-donn.github.io/klee
 - Sweep excludes the preserved `/mockups/` archive snapshots by design; those files are unchanged and excluded from the deployment sync.
 - Chat replies, connectors, files, projects and styles remain local preview behaviour; style shapes scripted fallback replies only. No backend, model or training controls exist or are shown.
 - No physical phone, virtual keyboard or screen reader pass in pass 12. Touch behaviour was checked with Chromium touch emulation; keyboard behaviour was checked with keyboard events.
+
+## Pass 13: By-region data explorer
+
+The Regions explorer (chart, map geometry and explorer styles) is lazy-loaded. The Analyze first load on `/` requests no explorer, chart, map or geometry file.
+
+### Analyze first-load bytes
+
+Harness: Chromium against the local built docs in the preview proxy, fresh context per load, signed in as a Business workspace with one manual row (gpt-5, 1,000,000 input / 3,000,000 output tokens), 30-day period, 1440x900. Three cold runs each for the pass 12 build (old `index.html`, `app.7RVFCPMS.js`, `page.6ea7766c.css` swapped into the same folder) and the pass 13 build. Transfer bytes are `PerformanceResourceTiming.transferSize` for HTML, JS, CSS, fonts and `data/area-profile.json`. Decoded bytes are file sizes on disk.
+
+| Asset group | Before (pass 12) decoded | After (pass 13) decoded | Change | Before transfer (3 runs) | After transfer (3 runs) |
+|---|---:|---:|---:|---|---|
+| HTML | 23,591 B | 23,591 B | 0 | 7,675–7,731 B | 7,647–7,700 B |
+| JavaScript (app + theme + initial chunks) | 155,686 B | 153,403 B | -2,283 B | 57,048–57,295 B | 57,204–57,362 B |
+| CSS (page bundle) | 121,787 B | 121,965 B | +178 B | 27,829–28,025 B | 27,966–28,057 B |
+| Fonts | 60,868 B | 60,868 B | 0 | 61,468 B | 61,468 B |
+| Data (`area-profile.json`) | 146,459 B | 146,459 B | 0 | 25,169–25,453 B | 25,151–25,322 B |
+| **Total** | **508,391 B** | **506,286 B** | **-2,105 B (-0.4%)** | **179,807 / 180,395 / 179,953 B (median 179,953)** | **180,152 / 180,090 / 180,056 B (median 180,090)** |
+
+- The app shell file fell from 111,310 B to 109,027 B raw (`gzip -9`: 32,402 B to 32,408 B). Results-only SVG icons moved into the lazy Results chunk, the icon helper shares one prefix, and the new sidebar/route code stays small. The +178 B CSS is the rebuilt page bundle; explorer styles are a separate lazy file.
+- Median transfer bytes are 137 B higher (+0.08%) even though decoded bytes are 2,105 B lower. Per-group transfer varied by up to about 300 B between runs under the preview proxy compression, so transfer is flat within noise. The deterministic decoded total and the app shell raw file did not grow.
+- The Regions screen was opened from a cold start to measure on-demand bytes: `explorer.MYEUABDM.js` 21,371 B raw / 8,518 B transfer, `explorer.css` 10,055 B raw / 3,079 B transfer, `regions-geo.json` 138,630 B raw / 56,241 B transfer. Those three files add 67,838 B transfer and 0 B on `/`. The Regions route total was 279,670 B transfer (initial app boot plus explorer assets plus the engine data files the estimator loads for the first estimate). Geometry loads only for Map view; Bar and Ranked reuse it once fetched.
+- On `/` the resource log contained only the app, theme, initial chunks, page CSS, fonts and `area-profile.json`: zero explorer JS, zero explorer CSS, zero `regions-geo.json`.
+
+### Checks, shots and limits
+
+- Local, final build: `check-product.mjs` 8/8; `check-sources.mjs` OK (78 sources, 648 API payloads, 2 export payloads); `check-ledger.mjs` 41/41; `check-crawl.mjs` 0 issues (91 URLs checked, 89 crawled).
+- Live, same build after deploy: four checks pass with the same results; `/mockups/` and every unchanged public page stay byte-identical on the remote tree.
+- Screenshots: `perf/shots13/` has 36 base shots (Map, Bar, Ranked x CO2, Water, Energy x dark, light at 1440x900 and 360x800) plus 5 hover/tap/focus extras and `meta.json`. Horizontal overflow was 0 px at 320, 360, 390, 768 and 1440 in both themes.
+- Limits: regions are countries, not cloud-region polygons; US states roll up into the United States. Saved results have no source rows, so volume changes scale their ranges linearly by total-token ratio; current estimates re-run the engine on token-scaled rows. Touch and keyboard checks used Chromium emulation, not a physical phone or screen reader.
