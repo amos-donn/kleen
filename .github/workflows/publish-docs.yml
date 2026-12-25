@@ -1,0 +1,30 @@
+name: Publish docs
+on:
+  workflow_dispatch:
+    inputs:
+      archive_url:
+        description: docs archive
+        required: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Replace docs
+        env:
+          ARCHIVE_URL: ${{ inputs.archive_url }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' "$ARCHIVE_URL" -o /tmp/docs.tgz
+          rm -rf /tmp/newdocs && mkdir -p /tmp/newdocs
+          tar -xzf /tmp/docs.tgz -C /tmp/newdocs
+          test -f /tmp/newdocs/docs/index.html
+          rsync -a --delete --exclude '/mockups/' /tmp/newdocs/docs/ docs/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          if git diff --cached --quiet; then echo 'no docs changes'; else git commit -m "Publish performance pass 3 docs"; git push origin HEAD:main; fi
