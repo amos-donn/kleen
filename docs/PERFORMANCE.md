@@ -304,7 +304,7 @@ Date: 2026-12-25. Scope: the live site at https://amos-donn.github.io/kleen/. Pa
 
 ## Weight and requests
 
-- Built asset sizes after pass 10: `app.*.js` **111,508 B**, `chat-app.*.js` **142,966 B**, `onboarding.*.js` **36,733 B**, `ledger.*.js` **37,135 B**. Pass 9 did not record an exact byte baseline for these lazy bundles in this file, so no percentage change is claimed.
+- Built asset sizes after pass 10: `app.*.js` **111,508 B**, `chat-app.*.js` **142,974 B**, `onboarding.*.js` **36,733 B**, `ledger.*.js` **37,135 B**. Pass 9 did not record an exact byte baseline for these lazy bundles in this file, so no percentage change is claimed.
 - New shared code is small: `site/src/storage-safe.js` (storage audit and safe writes), three fetch timeout helpers in `site/src/base.js`, plus inline boot guards in `site/index.html`, the ledger template and the chat page. No new images, fonts or third-party requests were added.
 - One tiny same-origin connectivity probe (`data/model-energy.json` with `cache: 'no-store'`, 2.5 s timeout) runs on checkout confirm and chat Send, so an offline or too-slow network fails visibly even when `navigator.onLine` is wrong. Normal page loads make no extra request. No cold-load bytes or timings were re-measured in pass 10 and no speedup is claimed.
 
