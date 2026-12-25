@@ -11,7 +11,7 @@ jobs:
         with:
           ref: main
       - name: Fetch pass 11 docs archive
-        run: curl -fsSL "https://tmpfiles.org/dl/wmAtqkWkAnyj/kleen-docs-p11.tar.gz" -o /tmp/kleen-docs-p11.tar.gz
+        run: curl -fsSL "https://tmpfiles.org/dl/1798217801.3c0fec58f1294934/wmAtqkWkAnyj/kleen-docs-p11.tar.gz" -o /tmp/kleen-docs-p11.tar.gz
       - name: Unpack over docs and keep mockups
         run: |
           mkdir -p /tmp/p11docs
