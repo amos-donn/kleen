@@ -40,11 +40,11 @@
               <textarea id="input" class="composer-input" rows="1" placeholder="Ask anything, or type @ for context" autocomplete="off" spellcheck="false" enterkeyhint="send" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="mention-pop"></textarea>
               <div class="listen-bar" id="listen-bar" hidden>
                 <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-                <span class="listen-txt">Listening…</span>
-                <span class="listen-sub">Tap the mic to stop</span>
+                <span class="listen-txt">Voice input preview</span>
+                <span class="listen-sub">No speech is recorded. Tap the mic to stop.</span>
               </div>
               <div class="composer-bar">
-                <button type="button" class="icon-btn plus-btn" id="plus-btn" data-act="plus-toggle" aria-label="Add files, skills, connectors, projects or web search" aria-haspopup="dialog" aria-expanded="false" aria-controls="plus-pop"><span class="ico" data-ico="plus"></span></button>
+                <button type="button" class="icon-btn plus-btn" id="plus-btn" data-act="plus-toggle" aria-label="Add sample files, skills, connectors, projects or web search" aria-haspopup="dialog" aria-expanded="false" aria-controls="plus-pop"><span class="ico" data-ico="plus"></span></button>
                 <span class="composer-hint" aria-hidden="true"><kbd>@</kbd> context <kbd>/</kbd> skills</span>
                 <button type="button" class="ctrl-btn model-btn" id="model-btn" data-act="model-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="model-pop" aria-label="Model: Claude Sonnet 5.5"><span class="model-name" id="model-name">Claude Sonnet 5.5</span><span class="ico chev" data-ico="chevron-down"></span></button>
                 <div class="seg effort-seg" id="effort-seg" role="group" aria-label="Reasoning effort">
@@ -54,11 +54,11 @@
                   <button type="button" data-act="effort" data-effort="Extra" aria-pressed="false">Extra</button>
                 </div>
                 <button type="button" class="ctrl-btn effort-btn" id="effort-btn" data-act="effort-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="effort-pop" aria-label="Reasoning effort: High"><span class="ico" data-ico="sliders"></span><span class="effort-btn-label" id="effort-btn-label">High</span><span class="ico chev" data-ico="chevron-down"></span></button>
-                <button type="button" class="icon-btn mic-btn" id="mic-btn" data-act="mic" aria-label="Voice input (mockup)" aria-pressed="false"><span class="ico" data-ico="mic"></span></button>
+                <button type="button" class="icon-btn mic-btn" id="mic-btn" data-act="mic" aria-label="Voice input preview, does not record" aria-pressed="false"><span class="ico" data-ico="mic"></span></button>
                 <button type="button" class="send-btn" id="send-btn" data-act="send" aria-label="Send message" disabled><span class="ico" data-ico="arrow-up"></span></button>
               </div>
             </div>
-            <p class="composer-note"><span class="ico note-leaf" data-ico="leaf" aria-hidden="true"></span><span>Carbon cost is included in your plan. Kleen Chat is a paid subscription with no free plan.</span></p>
+            <p class="composer-note"><span class="ico note-leaf" data-ico="leaf" aria-hidden="true"></span><span>Preview build: replies are scripted, connectors and files are simulated, and no subscription is charged. Carbon numbers come from the real engine.</span></p>
           </div>
           <div class="starters" id="starters" aria-label="Starter prompts"></div>
         </div>

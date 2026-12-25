@@ -1076,7 +1076,7 @@ function viewConnect() {
     else keyPath = `<button type="button" class="btn btn-secondary btn-sm" data-action="goto-key" data-id="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Paste a key</button>`;
     return `<section class="panel prov-card" aria-label="${esc(pname)}" data-status="${status}">
       <div class="title-row"><h2 class="panel-title">${esc(pname)}</h2><span class="pill ${pillCls}">${pillLbl}</span></div>
-      <p class="hint">${keySupport ? 'Paste a provider key that stays in this browser, or enter tokens by hand.' : 'Enter tokens by hand. Kleen has no key reader for this provider.'}</p>
+      <p class="hint">${keySupport ? (apiAllowed ? 'Paste a provider key that stays in this browser, or enter tokens by hand.' : 'Provider key input unlocks on Trial and above. Enter tokens by hand on Free.') : 'Enter tokens by hand. Kleen has no key reader for this provider.'}</p>
       <div class="prov-actions mt12">
         <button type="button" class="btn btn-secondary btn-sm" data-action="manual-for-provider" data-provider="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Enter tokens by hand</button>
         ${keyPath}
@@ -1927,7 +1927,7 @@ function resultsEmpty() {
         <div class="page-head"><h1>Results</h1><p class="lead">Your results will show here once a source is added.</p></div>
         <section class="panel empty-state" aria-label="${hiddenKeys ? 'Provider keys locked' : 'No source yet'}">
           <h2 class="panel-title">${hiddenKeys ? 'Your provider keys are locked on Free.' : 'Nothing to show yet.'}</h2>
-          <p class="hint mt8">${hiddenKeys ? `Provider keys connect on Personal. Free keeps 30 days of history. Your saved keys and synced usage stay in this browser and come back when you upgrade. On ${esc(name)}, enter tokens by hand.` : `On ${esc(name)}, enter tokens by hand. Provider keys and exports are on Personal.`}</p>
+          <p class="hint mt8">${hiddenKeys ? `Provider keys connect on Trial and above. Free keeps 30 days of history. Your saved keys and synced usage stay in this browser and come back when you upgrade. On ${esc(name)}, enter tokens by hand.` : `On ${esc(name)}, enter tokens by hand. Provider keys and exports are on Trial and above.`}</p>
           <p class="mt16 row-actions"><button type="button" class="btn btn-primary" data-action="goto-manual">Enter tokens by hand</button>${hiddenKeys ? `<a class="btn btn-secondary" href="${signinHref('Personal')}">Upgrade to Personal</a>` : `<a class="btn btn-secondary" href="#/billing">See Personal plans</a>`}</p>
         </section>
       </div>`;
@@ -2237,7 +2237,7 @@ async function viewResults(seq) {
     <p class="hint" data-confidence-note>${esc(CONFIDENCE_RAISED_NOTE)}</p>
   </div>`;
   const keysLockedNote = !savedRec && !can(account, 'apiKeys') && hasStoredKeyData()
-    ? `<section class="panel lock-box" aria-label="Plan provider key limit"><p class="hint">Provider keys connect on Personal. Your saved keys and synced usage are hidden on ${esc(planRules(account).name)}. <a href="#/billing">See plans</a></p></section>`
+    ? `<section class="panel lock-box" aria-label="Plan provider key limit"><p class="hint">Provider keys connect on Trial and above. Your saved keys and synced usage are hidden on ${esc(planRules(account).name)}. <a href="#/billing">See plans</a></p></section>`
     : '';
   const saveHtml = `<section class="panel" aria-label="Save result">
     <div class="panel-head"><h2 class="section-title">Save result</h2><span class="pill pill-optional">${esc(range.from)} to ${esc(range.to)}</span></div>
@@ -2255,7 +2255,7 @@ async function viewResults(seq) {
     ${savedRec ? `<section class="panel saved-banner" aria-label="Saved result"><p class="hint">Viewing a saved result from ${esc(savedRec.day)}. <button type="button" class="linkbtn" data-action="close-saved">Back to current calculation</button></p></section>` : ''}
     ${keysLockedNote}
     <section aria-label="Period">${periodBar('r-')}${orNote}</section>
-    ${clampInfo.limited ? `<section class="panel lock-box" aria-label="Plan history limit"><p class="hint">Free keeps ${planRules(account).historyDays} days of history. Showing ${esc(range.from)} to ${esc(range.to)}. Longer periods are on Personal. <a href="${signinHref('Personal')}">Upgrade to Personal</a> <a href="#/billing">See plans</a></p></section>` : ''}
+    ${clampInfo.limited ? `<section class="panel lock-box" aria-label="Plan history limit"><p class="hint">Free keeps ${planRules(account).historyDays} days of history. Showing ${esc(range.from)} to ${esc(range.to)}. Longer periods are on Trial and above. <a href="${signinHref('Personal')}">Upgrade to Personal</a> <a href="#/billing">See plans</a></p></section>` : ''}
     ${saveHtml}
     ${totalsHtml}
     ${resultNotesHtml}
@@ -2967,13 +2967,13 @@ document.addEventListener('click', (e) => {
         saveIntegrations();
         if (state.intTestSaved) delete state.intTestSaved[appId];
         state.integrationSaved = { app: appId, action: 'connect' };
-        state.integrationsNote = INBOX_SENTENCE;
+        state.integrationsNote = 'Saved in this browser and added an Inbox note. Kleen sends nothing.';
         const store = loadInbox();
         const count = loadSaved().length;
         inboxAdd(store, {
           kind: 'integration',
           title: `${INT_NAMES[appId] || 'App'} saved in this browser`,
-          text: `${INBOX_SENTENCE} ${INT_NAMES[appId] || 'App'} target: ${val}${whenVal ? ` (${whenVal})` : ''}. ${count} saved ${count === 1 ? 'result' : 'results'} in this browser. Nothing was sent.`,
+          text: `Saved in this browser and added to your Inbox. Kleen sends nothing. ${INT_NAMES[appId] || 'App'} target: ${val}${whenVal ? ` (${whenVal})` : ''}. ${count} saved ${count === 1 ? 'result' : 'results'} in this browser.`,
         });
         saveInbox(store);
       }
@@ -3063,8 +3063,8 @@ document.addEventListener('click', (e) => {
       const receipt = addReceipt({
         kind: 'plan',
         plan,
-        title: `Kleen ${PLAN_RULES[plan].name} plan`,
-        detail: `Monthly plan · $${amount} per month`,
+        title: `Kleen ${PLAN_RULES[plan].name} plan test order`,
+        detail: `Test plan · $${amount} per month in this browser. No money moved.`,
         amountUsd: amount,
         cardLast4: cardDigits(card.number).slice(-4),
       });
@@ -3072,7 +3072,7 @@ document.addEventListener('click', (e) => {
       inboxAdd(store, {
         kind: 'plan',
         title: `Plan changed to ${PLAN_RULES[plan].name}`,
-        text: `You are on ${PLAN_RULES[plan].name}. ${PLAN_RULES[plan].price}. Order ${receipt.id}.`,
+        text: `You are on ${PLAN_RULES[plan].name} in this browser. ${PLAN_RULES[plan].price}. Test order ${receipt.id}. No money moved.`,
         action: { label: 'See Billing', href: '#/billing' },
       });
       saveInbox(store);
@@ -3080,7 +3080,7 @@ document.addEventListener('click', (e) => {
       for (const k of ['co-name', 'co-card', 'co-exp', 'co-cvc']) delete state.fields[k];
       state.checkout = { ...co, receiptId: receipt.id };
       state.checkoutError = '';
-      state.flash = `Order ${receipt.id} confirmed. Receipt saved in this browser.`;
+      state.flash = `Test order ${receipt.id} saved in this browser. No money moved.`;
       render({ scrollTop: true, focusMain: true });
     } else if (co.kind === 'credit') {
       const tonnes = Number(co.tonnes);
@@ -3093,8 +3093,8 @@ document.addEventListener('click', (e) => {
       const amount = Math.round(tonnes * price * 100) / 100;
       const receipt = addReceipt({
         kind: 'credit',
-        title: `${co.portfolioName || 'Carbon'} carbon credits`,
-        detail: `${sig(tonnes, 3)} tonnes of CO2 · $${price} per tonne`,
+        title: `${co.portfolioName || 'Carbon'} carbon credits test order`,
+        detail: `Test order: ${sig(tonnes, 3)} tonnes of CO2 · $${price} per tonne. No credits retired.`,
         amountUsd: amount,
         tonnes: Math.round(tonnes * 10000) / 10000,
         portfolio: co.portfolio,
@@ -3105,15 +3105,15 @@ document.addEventListener('click', (e) => {
       const store = loadInbox();
       inboxAdd(store, {
         kind: 'receipt',
-        title: 'Credit receipt saved',
-        text: `Order ${receipt.id}: ${sig(tonnes, 3)} t CO2 for ${fmtUSD(receipt.amountUsd)}. Receipt saved in this browser. Payment row added to the public ledger in this browser.`,
+        title: 'Credit test receipt saved',
+        text: `Test order ${receipt.id}: ${sig(tonnes, 3)} t CO2 for ${fmtUSD(receipt.amountUsd)}. Receipt saved in this browser. No money moved, no credits were retired, and no row was added to the public ledger.`,
         action: { label: 'See Billing', href: '#/billing' },
       });
       saveInbox(store);
       for (const k of ['co-name', 'co-card', 'co-exp', 'co-cvc']) delete state.fields[k];
       state.checkout = { ...co, receiptId: receipt.id };
       state.checkoutError = '';
-      state.flash = `Order ${receipt.id} confirmed. Receipt saved in this browser and shown in the public ledger.`;
+      state.flash = `Credit test receipt ${receipt.id} saved in this browser. No money moved. No credits retired.`;
       render({ scrollTop: true, focusMain: true });
     }
   } else if (action === 'download-receipt') {
@@ -3152,12 +3152,12 @@ document.addEventListener('click', (e) => {
       const store = loadInbox();
       inboxAdd(store, {
         kind: 'plan',
-        title: 'Renewal canceled',
-        text: `Your ${planRules(account).name} plan stays active until ${endText}. Then you move to Free and your data stays.`,
+        title: 'Test renewal canceled',
+        text: `Your ${planRules(account).name} plan stays active in this browser until ${endText}. Then it moves to Free and your data stays. No billing runs.`,
         action: { label: 'See Billing', href: '#/billing' },
       });
       saveInbox(store);
-      state.flash = `Renewal canceled. Your plan stays active until ${endText}.`;
+      state.flash = `Test renewal canceled. Your plan stays active in this browser until ${endText}.`;
     }
     render({ keepFocus: true });
   } else if (action === 'resume-renewal') {
@@ -3167,7 +3167,7 @@ document.addEventListener('click', (e) => {
       const now = Date.now();
       account = { ...account, canceled: false, accessEnds: null, exportGraceUntil: null, renewalAt: account.renewalAt && account.renewalAt > now ? account.renewalAt : now + 30 * 86400000 };
       saveAccount(account);
-      state.flash = 'Renewal resumed. Your plan renews monthly again.';
+      state.flash = 'Test renewal resumed. This changes only the preview in this browser. No billing runs.';
     }
     render({ keepFocus: true });
   } else if (action === 'downgrade-ask') {
@@ -3801,7 +3801,7 @@ function connectOnboardingIntegration(appId, target) {
     text: `${INBOX_SENTENCE} ${INT_NAMES[app] || 'App'} target: ${val}.`,
   });
   saveInbox(store);
-  return { ok: true, message: `${INT_NAMES[app] || 'Integration'} connected for ${val} in this browser.` };
+  return { ok: true, message: `${INT_NAMES[app] || 'Integration'} target saved for ${val} in this browser. Nothing was sent.` };
 }
 
 const onboardingUi = {

@@ -8,9 +8,9 @@ import { loadEngine, READ_DATE, summarize, providerForModel } from './engine-cli
 /* ============================================================ chat account + plan */
 const CHAT_PLAN_NAMES = ['Chat Plus', 'Chat Pro', 'Chat Team'];
 const CHAT_PLANS = {
-  'Chat Plus': { name: 'Chat Plus', price: 12, priceLabel: '$12 per month' },
-  'Chat Pro': { name: 'Chat Pro', price: 29, priceLabel: '$29 per month' },
-  'Chat Team': { name: 'Chat Team', price: 0, priceLabel: 'Custom terms' },
+  'Chat Plus': { name: 'Chat Plus', priceLabel: 'Preview build · no billing' },
+  'Chat Pro': { name: 'Chat Pro', priceLabel: 'Preview build · no billing' },
+  'Chat Team': { name: 'Chat Team', priceLabel: 'Preview build · no billing' },
 };
 const CHAT_STORE_KEY = 'kleen.chat.app.v1';
 const CHAT_SIDEBAR_KEY = 'kleen.chat.sidebar.v1';
@@ -144,7 +144,7 @@ const MODELS = [
     { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', note: 'Fast, efficient at volume' },
   ] },
   { id: 'xai', label: 'xAI', models: [
-    { id: 'grok-4', name: 'Grok 4', note: 'Direct style, live web access' },
+    { id: 'grok-4', name: 'Grok 4', note: 'Direct style, strong reasoning' },
   ] },
   { id: 'meta', label: 'Meta', models: [
     { id: 'llama-4-maverick', name: 'Llama 4 Maverick', note: 'Open weights, strong generalist' },
@@ -209,7 +209,7 @@ const EFFORT_ORDER = EFFORTS.map((e) => e.id);
 /* ============================================================ workspace data */
 const SKILLS = [
   { id: 'forecast', name: 'Forecast', cmd: '/forecast', icon: 'gauge', tag: 'Kleen', desc: 'Estimate energy, water and CO2 for a prompt before you send it.' },
-  { id: 'summarize-thread', name: 'Summarize thread', cmd: '/summarize-thread', icon: 'list', tag: 'Connectors', desc: 'Pull a Slack channel or chat into a short brief with decisions and owners.' },
+  { id: 'summarize-thread', name: 'Summarize thread', cmd: '/summarize-thread', icon: 'list', tag: 'Connectors', desc: 'Use the Slack sample and chats to draft a short brief with decisions and owners.' },
   { id: 'source-check', name: 'Source check', cmd: '/source-check', icon: 'shield', tag: 'Kleen', desc: 'Check every claim in a draft against Kleen sources, with links.' },
   { id: 'table-build', name: 'Table build', cmd: '/table-build', icon: 'table', tag: 'Built in', desc: 'Turn numbers or a CSV into a clean table with units and a caption.' },
   { id: 'offset-plan', name: 'Offset plan', cmd: '/offset-plan', icon: 'leaf', tag: 'Kleen', desc: 'Draft a monthly plan to cut AI footprint and offset the rest.' },
@@ -220,7 +220,7 @@ const COMMANDS = [
   { id: 'new', cmd: '/new', label: 'New chat', desc: 'Start a blank chat.', icon: 'edit' },
   { id: 'clear', cmd: '/clear', label: 'Clear input', desc: 'Remove text and chips from the composer.', icon: 'x' },
   { id: 'projects', cmd: '/projects', label: 'Open projects', desc: 'Browse projects, chats and files.', icon: 'folder' },
-  { id: 'integrations', cmd: '/integrations', label: 'Open integrations', desc: 'See connected and available apps.', icon: 'plug' },
+  { id: 'integrations', cmd: '/integrations', label: 'Open integration samples', desc: 'See integration samples that are on or off.', icon: 'plug' },
 ];
 
 const PROJECTS = [
@@ -251,18 +251,18 @@ const PROJECTS = [
 ];
 
 const CONNECTORS_SEED = [
-  { id: 'slack', name: 'Slack', icon: 'hash', connected: true, desc: 'Channels #ops, #launch and #carbon-report. Mention threads with @.', meta: 'Workspace: Northlight Studio · 3 channels' },
-  { id: 'notion', name: 'Notion', icon: 'book', connected: true, desc: 'Project notes and the Q4 sustainability review.', meta: 'Workspace: Northlight Studio · 14 pages' },
-  { id: 'linear', name: 'Linear', icon: 'linear', connected: true, desc: 'Issues and project updates, like KLE-142.', meta: 'Team: Carbon report · 2 projects' },
-  { id: 'github', name: 'GitHub', icon: 'github', connected: true, desc: 'Pull requests and issues from kleen/estimator.', meta: 'Repo: kleen/estimator · 1 open PR' },
-  { id: 'drive', name: 'Google Drive', icon: 'cloud', connected: false, desc: 'Docs, Sheets and Slides from your drive.', meta: '' },
-  { id: 'gmail', name: 'Gmail', icon: 'mail', connected: false, desc: 'Threads and attachments from your inbox.', meta: '' },
-  { id: 'calendar', name: 'Calendar', icon: 'calendar', connected: false, desc: 'Meeting notes and agendas.', meta: '' },
-  { id: 'postgres', name: 'Postgres', icon: 'database', connected: false, desc: 'Read-only queries on your warehouse.', meta: '' },
-  { id: 'webhook', name: 'Webhook', icon: 'webhook', connected: false, desc: 'Send chat summaries to your own endpoint.', meta: '' },
+  { id: 'slack', name: 'Slack (sample)', icon: 'hash', connected: true, desc: 'Sample channels and sample notes for @ mentions.', meta: 'Sample data, saved in this browser only' },
+  { id: 'notion', name: 'Notion (sample)', icon: 'book', connected: true, desc: 'Sample project notes for @ mentions.', meta: 'Sample data, saved in this browser only' },
+  { id: 'linear', name: 'Linear (sample)', icon: 'linear', connected: true, desc: 'Sample issues and project updates.', meta: 'Sample data, saved in this browser only' },
+  { id: 'github', name: 'GitHub (sample)', icon: 'github', connected: true, desc: 'Sample pull requests and issues.', meta: 'Sample data, saved in this browser only' },
+  { id: 'drive', name: 'Google Drive (sample)', icon: 'cloud', connected: false, desc: 'Sample docs and sheets.', meta: '' },
+  { id: 'gmail', name: 'Gmail (sample)', icon: 'mail', connected: false, desc: 'Sample threads and attachments.', meta: '' },
+  { id: 'calendar', name: 'Calendar (sample)', icon: 'calendar', connected: false, desc: 'Sample meeting notes and agendas.', meta: '' },
+  { id: 'postgres', name: 'Postgres (sample)', icon: 'database', connected: false, desc: 'Sample query rows.', meta: '' },
+  { id: 'webhook', name: 'Webhook (sample)', icon: 'webhook', connected: false, desc: 'Sample endpoint summary. Nothing is sent.', meta: '' },
 ];
 
-/* One record list per connector. Connected connectors feed @ mentions. */
+/* One record list per simulated connector. Saved samples feed @ mentions. */
 const CONNECTOR_RECORDS = {
   slack: [
     { id: 'rec-slack-1', icon: 'hash', label: 'Slack #ops: "Q4 numbers are in"', sub: 'Priya Nair · 4 Dec · Slack', keywords: 'slack ops priya q4 numbers output tokens' },
@@ -279,21 +279,21 @@ const CONNECTOR_RECORDS = {
 };
 
 const SOURCES = {
-  slack: { label: 'Slack #ops', icon: 'hash', kind: 'Connected app · Slack', title: 'Slack #ops', body: '<p>18 messages and 2 threads were read for this reply.</p><div class="sp-quote"><strong>Priya Nair · 4 Dec</strong><p>Q4 numbers are in. Output tokens per request grew after the summarizer launch.</p></div><div class="sp-quote"><strong>Marco Ruiz · 9 Dec</strong><p>Heads up: 11% of traffic moved to us-east-1 for capacity. Grid factor there is higher.</p></div>', actions: [{ label: 'Show Slack in Integrations', panel: 'integrations' }] },
+  slack: { label: 'Slack #ops (sample)', icon: 'hash', kind: 'Simulated sample · Slack', title: 'Slack #ops sample', body: '<p>Sample data for this preview. Two sample notes are shown below. No Slack account is linked and no messages were read.</p><div class="sp-quote"><strong>Sample note · Priya Nair · 4 Dec</strong><p>Q4 numbers are in. Output tokens per request grew after the summarizer launch.</p></div><div class="sp-quote"><strong>Sample note · Marco Ruiz · 9 Dec</strong><p>Heads up: 11% of traffic moved to us-east-1 for capacity. Grid factor there is higher.</p></div>', actions: [{ label: 'Open integration samples', panel: 'integrations' }] },
   'file-grid': { label: 'q4-regional-grid.csv', icon: 'file', kind: 'Project file · Carbon report Q4', title: 'q4-regional-grid.csv', body: '<p>276 rows across 4 regions and 3 months, with token counts for Q3 and Q4. Read for this reply: totals by region, model and month.</p>', actions: [{ label: 'Open Carbon report Q4', panel: 'projects', focus: 'carbon-q4' }] },
   method: { label: 'Kleen method', icon: 'book', kind: 'Kleen page', title: 'How Kleen estimates', body: '<p>Energy comes from model Wh per token, then PUE. Water adds direct and indirect use. CO2 uses the grid carbon factor. Every number keeps a low to high range.</p>', actions: [{ label: 'Read the method', href: '/kleen/mockup/method/' }] },
   'model-data': { label: 'Model energy table', icon: 'table', kind: 'Kleen data', title: 'Model energy table', body: '<p>Wh per 1,000 input and output tokens for each model in Kleen\'s set, with a source and year per row.</p>', actions: [{ label: 'See data center sources', href: '/kleen/mockup/carbon/sources/' }] },
   'chat-water': { label: 'Data center water notes', icon: 'chat', kind: 'Kleen Chat thread', title: 'Data center water notes', body: '<p>A chat in Carbon report Q4 about direct and indirect water use by region.</p>', actions: [{ label: 'Open chat', chat: 'water-notes' }] },
-  web: { label: 'Web results', icon: 'globe', kind: 'Web search', title: 'Web results', body: '<p>3 pages were checked for this reply. In production, each link appears here with its quote and date.</p>', actions: [{ label: 'How Kleen checks sources', href: '/kleen/mockup/method/' }] },
-  credits: { label: 'Carbon credits', icon: 'leaf', kind: 'Kleen page · Offsets', title: 'Kleen carbon credits', body: '<p>Verified carbon credits are planned and optional for AI use outside Kleen Chat. Pricing is not set yet, and nothing is charged today.</p>', actions: [{ label: 'Read about carbon credits', href: '/kleen/mockup/carbon/credits/' }] },
-  pricing: { label: 'Chat plan', icon: 'wallet', kind: 'Kleen Chat billing', title: 'Kleen Chat plan', body: `<p>Kleen Chat is a monthly subscription with no free plan. ${CHAT_PLAN.name} is ${CHAT_PLAN.priceLabel} and includes every model, skills, connectors, projects and the carbon cost of each reply.</p>`, actions: [] },
+  web: { label: 'Web results (sample)', icon: 'globe', kind: 'Simulated sample · Web search', title: 'Web results sample', body: '<p>Sample results for this preview. No live web search runs and no pages were fetched. In a live build, each link would appear here with its quote and date.</p>', actions: [{ label: 'How Kleen checks sources', href: '/kleen/mockup/method/' }] },
+  credits: { label: 'Carbon credits', icon: 'leaf', kind: 'Kleen page · Offsets', title: 'Kleen carbon credits', body: '<p>Buying carbon credits is not hosted yet. A test order in this browser saves a test receipt only. No credits are retired and no payment is taken.</p>', actions: [{ label: 'Read about carbon credits', href: '/kleen/mockup/carbon/credits/' }] },
+  pricing: { label: 'Chat plan', icon: 'wallet', kind: 'Kleen Chat preview', title: 'Kleen Chat preview plan', body: `<p>Kleen Chat preview has no billing. ${CHAT_PLAN.name} is a preview label in this browser. Replies are scripted and connectors and files are simulated. Carbon numbers come from the real engine.</p>`, actions: [] },
   brand: { label: 'Kleen look', icon: 'book', kind: 'Kleen design', title: 'Kleen look and tokens', body: '<p>Flat black #08090A, bright green #3AE374, mint #A6FAC2, hairline dividers. Inter for text and JetBrains Mono for numbers.</p>', actions: [{ label: 'See the Kleen site', href: '/kleen/mockup/' }] },
 };
 
 /* ============================================================ tool, reply and chat seeds */
 const toolSlack = (channel, messages, titleRun) => ({
-  id: 't-slack-' + channel, kind: 'slack', icon: 'hash', title: 'Read Slack #' + channel, titleRun: titleRun || ('Reading Slack #' + channel),
-  meta: messages + ' messages · 2 threads', metaRun: 'Searching for water and capacity notes', status: 'running', open: false,
+  id: 't-slack-' + channel, kind: 'slack', icon: 'hash', title: 'Read Slack sample #' + channel, titleRun: titleRun || ('Reading Slack sample #' + channel),
+  meta: 'Sample data · ' + messages + ' sample messages', metaRun: 'Loading sample notes', status: 'running', open: false,
   results: [
     { who: 'Priya Nair', when: '4 Dec', text: 'Q4 numbers are in. Output tokens per request grew after the summarizer launch.' },
     { who: 'Marco Ruiz', when: '9 Dec', text: 'Heads up: 11% of traffic moved to us-east-1 for capacity. Grid factor there is higher.' },
@@ -301,8 +301,8 @@ const toolSlack = (channel, messages, titleRun) => ({
   ],
 });
 const toolFile = () => ({
-  id: 't-grid', kind: 'file', icon: 'file', title: 'Read q4-regional-grid.csv', titleRun: 'Reading q4-regional-grid.csv',
-  meta: '276 rows · 4 regions', metaRun: 'Reading project file', status: 'running', open: false,
+  id: 't-grid', kind: 'file', icon: 'file', title: 'Read sample q4-regional-grid.csv', titleRun: 'Reading sample q4-regional-grid.csv',
+  meta: 'Sample file · 4 regions', metaRun: 'Reading sample project file', status: 'running', open: false,
   results: [
     { who: 'File', when: 'Project Carbon report Q4', text: 'Totals by region, model and month for Q3 and Q4, with token counts.' },
     { who: 'Rows', when: '276', text: 'Columns: month, region, model, requests, input tokens, output tokens.' },
@@ -317,25 +317,25 @@ const toolModelTable = () => ({
   ],
 });
 const toolProjectFiles = () => ({
-  id: 't-files', kind: 'file', icon: 'folder', title: 'Read project files', titleRun: 'Reading project files',
-  meta: 'Carbon report Q4 · 3 files', metaRun: 'Reading q4-regional-grid.csv', status: 'running', open: false,
+  id: 't-files', kind: 'file', icon: 'folder', title: 'Read sample project files', titleRun: 'Reading sample project files',
+  meta: 'Sample project · 3 files', metaRun: 'Loading sample project notes', status: 'running', open: false,
   results: [
     { who: 'q4-regional-grid.csv', when: '48 KB', text: 'Totals by region, model and month for Q3 and Q4.' },
     { who: 'Q4-footprint-notes.md', when: '12 KB', text: 'Talking points and open questions for the board deck.' },
   ],
 });
 const toolWeb = () => ({
-  id: 't-web', kind: 'web', icon: 'globe', title: 'Searched the web', titleRun: 'Searching the web',
-  meta: '3 results', metaRun: 'Looking for fresh sources', status: 'running', open: false,
+  id: 't-web', kind: 'web', icon: 'globe', title: 'Sample web results', titleRun: 'Loading sample web results',
+  meta: '3 sample results', metaRun: 'Loading sample results', status: 'running', open: false,
   results: [
-    { who: 'Result 1', when: 'Web', text: 'A grid operator note on regional carbon factors for Q4.' },
-    { who: 'Result 2', when: 'Web', text: 'A data center water report with on-site and upstream figures.' },
-    { who: 'Result 3', when: 'Web', text: 'A 2026 efficiency review of open weight models.' },
+    { who: 'Sample 1', when: 'Preview', text: 'A sample grid operator note on regional carbon factors for Q4.' },
+    { who: 'Sample 2', when: 'Preview', text: 'A sample data center water report with on-site and upstream figures.' },
+    { who: 'Sample 3', when: 'Preview', text: 'A sample 2026 efficiency review of open weight models.' },
   ],
 });
 const toolSlackOff = () => ({
-  id: 't-slack-off', kind: 'slack', icon: 'hash', title: 'Read Slack #ops', titleRun: 'Reading Slack #ops', failed: true,
-  meta: 'Slack is not connected', metaRun: 'Checking connection', status: 'running', open: false, results: [],
+  id: 't-slack-off', kind: 'slack', icon: 'hash', title: 'Read Slack #ops (sample)', titleRun: 'Checking Slack sample', failed: true,
+  meta: 'Slack sample is off', metaRun: 'Checking sample state', status: 'running', open: false, results: [],
 });
 
 /* Seeded conversation: Q4 footprint review. Turn 2 starts in the generating state. */
@@ -369,23 +369,20 @@ On paper, yes. Moving that 11% slice to us-west-2 would cut its water and carbon
 
 const OTHER_CHATS = {
   'offset-budget': {
-    title: 'Offset budget options', pinned: true, project: null, model: 'claude-sonnet-5.5', effort: 'High', thought: 4, tokensIn: 1020, tokensOut: 262,
-    thoughtText: 'The question is about offsets for Q4 AI use. Kleen Chat is a paid subscription and each reply includes its carbon cost in the plan price. Verified carbon credits for other AI use are planned and have no price yet. I should separate what works now from what is still coming.',
-    user: 'Our team asked about buying offsets for Q4 AI use. What are the options?',
-    text: `There are three paths, and only the first one works today.
+    title: 'Sample: Offset budget options', pinned: true, project: null, model: 'claude-sonnet-5.5', effort: 'High', thought: 4, tokensIn: 1020, tokensOut: 262,
+    thoughtText: 'Two FAQ answers: how Kleen Chat preview billing works, and where the carbon numbers come from. Keep both short and avoid any promise about carbon credit pricing.',
+    user: 'Draft two FAQ answers about how Kleen Chat billing works.',
+    text: `**How does Kleen Chat billing work?**
+Kleen Chat preview has no billing. Chat Plus, Chat Pro and Chat Team are preview labels in this browser, and no subscription is charged. Replies are scripted and connectors and files are simulated.
 
-### 1. Kleen Chat plan (live now)
-Kleen Chat is a monthly subscription with no free plan, and the carbon cost of each reply is part of the plan price. Every reply shows that its carbon cost is included in your plan.
+**Who pays for the carbon cost?**
+No one is charged in this preview. Every scripted reply shows carbon from the real engine, with a low to high range. Replies that use Kleen data show their sources too. Open Details under a reply to see the estimate and range.
 
-### 2. Verified carbon credits for the rest of your AI use (coming)
-Verified carbon credits are planned and optional. Pricing is not set yet, and nothing is charged today.
-
-### 3. For a budget line
-Until carbon credit pricing is published, write: "Kleen Chat carbon is included in the plan. Broader offsetting is planned." Do not put a number on it yet.`,
+Both answers use short sentences and avoid promises about carbon credit pricing.`,
     tools: [], sources: ['credits', 'method'],
   },
   'water-notes': {
-    title: 'Data center water notes', project: 'carbon-q4', model: 'claude-sonnet-5.5', effort: 'Medium', thought: 5, tokensIn: 1480, tokensOut: 234,
+    title: 'Sample: Data center water notes', project: 'carbon-q4', model: 'claude-sonnet-5.5', effort: 'Medium', thought: 5, tokensIn: 1480, tokensOut: 234,
     thoughtText: 'Pull the water rows from the Q4 regional grid, then separate direct cooling water from indirect grid water. Keep the framing practical for the report.',
     user: 'Pull together what we know about data center water use for the report.',
     text: `Here is a tight summary you can lift into the report.
@@ -399,7 +396,7 @@ If you want, I can turn this into a methods box with the formulas.`,
     tools: [toolFile()], sources: ['file-grid', 'method'],
   },
   'exec-summary': {
-    title: 'Executive summary draft', project: 'carbon-q4', model: 'gpt-6.3-astra', effort: 'High', thought: 7, tokensIn: 1620, tokensOut: 196,
+    title: 'Sample: Executive summary draft', project: 'carbon-q4', model: 'gpt-6.3-astra', effort: 'High', thought: 7, tokensIn: 1620, tokensOut: 196,
     thoughtText: 'Keep it to three sentences. Lead with the growth number, name the three drivers, then give one recommendation with the rough size of the effect.',
     user: 'Give me a three sentence executive summary of the Q4 footprint.',
     text: `**Executive summary**
@@ -410,7 +407,7 @@ Each figure carries a low to high range in the full project file.`,
     tools: [toolProjectFiles()], sources: ['file-grid'],
   },
   'chart-colors': {
-    title: 'Chart color pass', project: 'carbon-q4', model: 'gpt-6.2-sol', effort: 'Low', thought: 3, tokensIn: 720, tokensOut: 208,
+    title: 'Sample: Chart color pass', project: 'carbon-q4', model: 'gpt-6.2-sol', effort: 'Low', thought: 3, tokensIn: 720, tokensOut: 208,
     thoughtText: 'Recommend colors from the Kleen palette only. Flat fills, hairline ranges, one strong accent per chart, no gradients.',
     user: 'Suggest colors for the footprint charts that match the Kleen look.',
     text: `Keep the charts flat and quiet, and let one color carry the point.
@@ -423,20 +420,20 @@ Each figure carries a low to high range in the full project file.`,
     tools: [], sources: ['brand'],
   },
   'pricing-faq': {
-    title: 'Pricing FAQ pass', project: 'launch-week', model: 'claude-sonnet-5.5', effort: 'Medium', thought: 4, tokensIn: 1180, tokensOut: 226,
-    thoughtText: 'Two FAQ answers: how the Chat subscription works, and how carbon is included in the plan. Keep both short and avoid any promise about carbon credit pricing.',
+    title: 'Sample: Pricing FAQ pass', project: 'launch-week', model: 'claude-sonnet-5.5', effort: 'Medium', thought: 4, tokensIn: 1180, tokensOut: 226,
+    thoughtText: 'Two FAQ answers: how Kleen Chat preview billing works, and where the carbon numbers come from. Keep both short and avoid any promise about carbon credit pricing.',
     user: 'Draft two FAQ answers about how Kleen Chat billing works.',
     text: `**How does Kleen Chat billing work?**
-Kleen Chat is a monthly subscription. ${CHAT_PLAN.name} is ${CHAT_PLAN.priceLabel} and includes every model, skill, connector and project. There is no free plan.
+Kleen Chat preview has no billing. Chat Plus, Chat Pro and Chat Team are preview labels in this browser, and no subscription is charged. Replies are scripted and connectors and files are simulated.
 
 **Who pays for the carbon cost?**
-It is included in your plan. Every reply shows that its carbon cost is included, and the plan price covers it. Open Details under a reply to see the estimate and range.
+No one is charged in this preview. Every scripted reply shows carbon from the real engine, with a low to high range. Replies that use Kleen data show their sources too. Open Details under a reply to see the estimate and range.
 
 Both answers use short sentences and avoid promises about carbon credit pricing.`,
     tools: [], sources: ['pricing'],
   },
   'slack-checklist': {
-    title: 'Slack launch checklist', project: 'launch-week', model: 'claude-sonnet-5.5', effort: 'Medium', thought: 4, tokensIn: 940, tokensOut: 214,
+    title: 'Sample: Slack launch checklist', project: 'launch-week', model: 'claude-sonnet-5.5', effort: 'Medium', thought: 4, tokensIn: 940, tokensOut: 214,
     thoughtText: 'Read the pinned notes in Slack #launch, then turn them into a short checklist with times and owners left out on purpose. Keep every line short.',
     user: 'Build a short launch-day checklist for Slack #launch.',
     text: `### Launch day checklist for Slack #launch
@@ -450,7 +447,7 @@ Keep each post short, and put the carbon cost line under any AI estimates you sh
     sources: ['slack'],
   },
   'personal-weekend': {
-    title: 'Weekend footprint check', project: 'personal-offsets', model: 'mistral-large-4', effort: 'Low', thought: 3, tokensIn: 420, tokensOut: 152,
+    title: 'Sample: Weekend footprint check', project: 'personal-offsets', model: 'mistral-large-4', effort: 'Low', thought: 3, tokensIn: 420, tokensOut: 152,
     thoughtText: 'Quick back of the envelope. Use about 0.5 Wh per reply on a small model, then scale to a week and note that the model choice matters most.',
     user: 'How much energy does my weekly chat use add up to?',
     text: `Small, but not zero.
@@ -491,7 +488,7 @@ function seedChats() {
     sources: ['slack', 'file-grid', 'method'],
     streaming: null,
   }) };
-  chats.push({ id: 'q4-review', title: 'Q4 footprint review', project: 'carbon-q4', pinned: true, model: 'claude-sonnet-5.5', effort: 'High', messages: [q4m1, q4m2, q4m3, q4m4] });
+  chats.push({ id: 'q4-review', title: 'Sample: Q4 footprint review', project: 'carbon-q4', pinned: true, model: 'claude-sonnet-5.5', effort: 'High', messages: [q4m1, q4m2, q4m3, q4m4] });
   for (const id of ['offset-budget', 'water-notes', 'exec-summary', 'chart-colors', 'pricing-faq', 'slack-checklist', 'personal-weekend']) {
     const c = OTHER_CHATS[id];
     const tools = (c.tools || []).map((t) => ({ ...t, status: t.failed ? 'running' : 'done' }));
@@ -974,7 +971,7 @@ const STARTERS = [
 function renderGreeting() {
   greetingEl.innerHTML = `<div class="greet-top"><span class="mark" aria-hidden="true"></span><span>Kleen Chat</span></div>
     <h1>What are we working on?</h1>
-    <p class="greet-sub">Ask anything. Bring in context with <kbd>@</kbd> and run a skill with <kbd>/</kbd>. Carbon cost is included in your plan.</p>`;
+    <p class="greet-sub">Preview build: replies are scripted, connectors and files are simulated, and history stays in this browser. Bring in sample context with <kbd>@</kbd> and run a skill with <kbd>/</kbd>.</p>`;
   startersEl.innerHTML = STARTERS.map((s, i) => `<button type="button" class="starter" data-act="starter" data-idx="${i}">${ico(s.icon)}<span>${esc(s.label)}</span></button>`).join('');
   startersEl.hidden = false;
 }
@@ -1002,7 +999,7 @@ function renderTool(tool, msgId, running) {
   const title = running ? (tool.titleRun || tool.title) : tool.title;
   const meta = running ? (tool.metaRun || tool.meta) : tool.meta;
   const canOpen = !running && tool.results && tool.results.length > 0;
-  const status = running ? `${ico('spinner')}<span>Working</span>` : (failed ? `${ico('x')}<span>Not connected</span>` : `${ico('check')}<span>Done</span>`);
+  const status = running ? `${ico('spinner')}<span>Working</span>` : (failed ? `${ico('x')}<span>Sample off</span>` : `${ico('check')}<span>Done</span>`);
   const inner = `<span class="tool-tile">${ico(tool.icon)}</span>
     <span class="tool-main"><span class="tool-title">${esc(title)}</span><span class="tool-meta">${esc(meta)}</span></span>
     <span class="tool-status">${status}</span>
@@ -1283,7 +1280,7 @@ function renderProjects() {
     ${panelHeader('Workspace', 'Projects', 'Group chats, files and instructions. Mention a project with @ or add one from the + menu to bring its context into a chat.', `<button type="button" class="btn btn-secondary" data-act="project-new">${ico('plus')}<span>New project</span></button>`)}
     ${form}
     ${cards}
-    <p class="panel-note">${ico('info')}<span>Mockup: projects, files and instructions live in this page only. Click a file to attach it to a chat.</span></p>
+    <p class="panel-note">${ico('info')}<span>Preview: sample projects, files and instructions are demo data in this browser. Click a file to add its name as a chip. File content is not read.</span></p>
   </div>`;
 }
 function renderSkills() {
@@ -1305,10 +1302,10 @@ function renderIntegrations() {
   const connected = state.connectors.filter((c) => c.connected);
   const available = state.connectors.filter((c) => !c.connected);
   const row = (c) => {
-    const status = c.pending ? `<span class="status-pill busy">${ico('spinner')}<span>Connecting</span></span>` : c.connected ? '<span class="status-pill on"><span class="dot"></span>Connected</span>' : '<span class="status-pill off"><span class="dot"></span>Available</span>';
+    const status = c.pending ? `<span class="status-pill busy">${ico('spinner')}<span>Saving sample</span></span>` : c.connected ? '<span class="status-pill on"><span class="dot"></span>Sample on</span>' : '<span class="status-pill off"><span class="dot"></span>Sample off</span>';
     const action = c.connected
-      ? `<button type="button" class="btn btn-danger-quiet btn-sm" data-act="conn-toggle" data-id="${esc(c.id)}"${c.pending ? ' disabled' : ''}>Disconnect</button>`
-      : `<button type="button" class="btn btn-secondary btn-sm" data-act="conn-toggle" data-id="${esc(c.id)}"${c.pending ? ' disabled' : ''}>${c.pending ? 'Connecting…' : 'Connect'}</button>`;
+      ? `<button type="button" class="btn btn-danger-quiet btn-sm" data-act="conn-toggle" data-id="${esc(c.id)}"${c.pending ? ' disabled' : ''}>Remove sample</button>`
+      : `<button type="button" class="btn btn-secondary btn-sm" data-act="conn-toggle" data-id="${esc(c.id)}"${c.pending ? ' disabled' : ''}>${c.pending ? 'Saving sample…' : 'Turn on sample'}</button>`;
     return `<div class="conn-row">
       <span class="tile" aria-hidden="true">${ico(c.icon)}</span>
       <div class="conn-txt">
@@ -1320,12 +1317,12 @@ function renderIntegrations() {
     </div>`;
   };
   panelViewEl.innerHTML = `<div class="panel-wrap">
-    ${panelHeader('Workspace', 'Integrations', 'Connect the apps Kleen Chat can read and act in. Connected apps show up in @ mentions and the + menu.')}
-    <h2 class="conn-group-label">Connected <span class="side-count">${connected.length}</span></h2>
-    <div class="conn-list">${connected.length ? connected.map(row).join('') : '<div class="conn-row"><p class="conn-desc">No apps connected yet. Connect one below to add its records to @ mentions.</p></div>'}</div>
-    <h2 class="conn-group-label">Available <span class="side-count">${available.length}</span></h2>
-    <div class="conn-list">${available.length ? available.map(row).join('') : '<div class="conn-row"><p class="conn-desc">Every app in this mockup is connected.</p></div>'}</div>
-    <p class="panel-note">${ico('info')}<span>Mockup: connections are simulated in this browser. No accounts are linked and no data leaves this page.</span></p>
+    ${panelHeader('Workspace', 'Integrations preview', 'These integrations are simulated in this browser. Turn on a sample to add sample records to @ mentions and the + menu. No accounts are linked and no app is contacted.')}
+    <h2 class="conn-group-label">Saved samples <span class="side-count">${connected.length}</span></h2>
+    <div class="conn-list">${connected.length ? connected.map(row).join('') : '<div class="conn-row"><p class="conn-desc">No integration samples are on yet. Turn one on below to add sample records to @ mentions.</p></div>'}</div>
+    <h2 class="conn-group-label">Available samples <span class="side-count">${available.length}</span></h2>
+    <div class="conn-list">${available.length ? available.map(row).join('') : '<div class="conn-row"><p class="conn-desc">Every sample in this preview is on.</p></div>'}</div>
+    <p class="panel-note">${ico('info')}<span>Preview: integrations are simulated in this browser. No accounts are linked and no data leaves this page.</span></p>
   </div>`;
 }
 
@@ -1393,7 +1390,7 @@ function renderPlusMenu() {
   const proj = state.composer.chips.find((c) => c.type === 'project');
   const activeConnectors = new Set(state.composer.chips.filter((c) => c.type === 'connector').map((c) => c.id));
   const skillsHtml = state.skills.map((s) => `<button type="button" class="sub-row" data-act="plus-skill" data-id="${esc(s.id)}">${ico(s.icon)}<span class="sub-txt"><span class="sub-name">${esc(s.name)}</span><span class="sub-desc">${esc(s.desc)}</span></span><span class="sub-right mono">${esc(s.cmd)}</span></button>`).join('') + `<button type="button" class="sub-row more" data-act="plus-manage" data-panel="skills">${ico('chevron-right')}<span>See all skills</span></button>`;
-  const connHtml = connected.length ? connected.map((c) => `<button type="button" class="sub-row" role="checkbox" aria-checked="${activeConnectors.has(c.id)}" data-act="plus-connector" data-id="${esc(c.id)}">${ico(c.icon)}<span class="sub-txt"><span class="sub-name">${esc(c.name)}</span><span class="sub-desc">Connected</span></span><span class="sub-right">${activeConnectors.has(c.id) ? ico('check') : ''}</span></button>`).join('') + `<button type="button" class="sub-row more" data-act="plus-manage" data-panel="integrations">${ico('chevron-right')}<span>Manage integrations</span></button>` : `<p class="side-empty">No apps connected yet.</p><button type="button" class="sub-row more" data-act="plus-manage" data-panel="integrations">${ico('chevron-right')}<span>Open integrations</span></button>`;
+  const connHtml = connected.length ? connected.map((c) => `<button type="button" class="sub-row" role="checkbox" aria-checked="${activeConnectors.has(c.id)}" data-act="plus-connector" data-id="${esc(c.id)}">${ico(c.icon)}<span class="sub-txt"><span class="sub-name">${esc(c.name)}</span><span class="sub-desc">Sample on</span></span><span class="sub-right">${activeConnectors.has(c.id) ? ico('check') : ''}</span></button>`).join('') + `<button type="button" class="sub-row more" data-act="plus-manage" data-panel="integrations">${ico('chevron-right')}<span>Open integration samples</span></button>` : `<p class="side-empty">No samples on yet.</p><button type="button" class="sub-row more" data-act="plus-manage" data-panel="integrations">${ico('chevron-right')}<span>Open integration samples</span></button>`;
   const projHtml = state.projects.map((p) => {
     const cnt = state.chats.filter((c) => c.project === p.id).length;
     return `<button type="button" class="sub-row" role="checkbox" aria-checked="${!!proj && proj.id === p.id}" data-act="plus-project" data-id="${esc(p.id)}">${ico('folder')}<span class="sub-txt"><span class="sub-name">${esc(p.name)}</span><span class="sub-desc">${cnt} ${cnt === 1 ? 'chat' : 'chats'} · ${p.files.length} ${p.files.length === 1 ? 'file' : 'files'}</span></span><span class="sub-right">${proj && proj.id === p.id ? ico('check') : ''}</span></button>`;
@@ -1401,12 +1398,12 @@ function renderPlusMenu() {
   const op = state.plusOpen;
   const sec = (key, label, icon, hint, body) => `<button type="button" class="menu-row" data-act="plus-section" data-section="${key}" aria-expanded="${!!op[key]}" aria-controls="plus-${key}">${ico(icon)}<span>${label}</span><span class="row-hint">${hint}</span>${ico('chevron-down', 'chev')}</button><div class="menu-sub" id="plus-${key}"${op[key] ? '' : ' hidden'}>${body()}</div>`;
   $('plus-pop').innerHTML = `<p class="pop-label">Add to message</p>
-    <button type="button" class="menu-row" data-act="plus-attach">${ico('paperclip')}<span>Attach files</span><span class="row-hint">PDF, CSV, images</span></button>
-    ${sec('skills', 'Skills', 'spark', state.skills.length + ' skills', () => skillsHtml)}
-    ${sec('connectors', 'Connectors', 'plug', connected.length + ' connected', () => connHtml)}
-    ${sec('projects', 'Projects', 'folder', state.projects.length + ' projects', () => projHtml)}
+    <button type="button" class="menu-row" data-act="plus-attach">${ico('paperclip')}<span>Attach files</span><span class="row-hint">Name chip only, content not read</span></button>
+    ${sec('skills', 'Skills', 'spark', state.skills.length + ' sample skills', () => skillsHtml)}
+    ${sec('connectors', 'Connectors', 'plug', connected.length + ' samples on', () => connHtml)}
+    ${sec('projects', 'Projects', 'folder', state.projects.length + ' sample projects', () => projHtml)}
     <div class="menu-sep"></div>
-    <button type="button" class="menu-row" role="switch" aria-checked="${state.composer.webSearch}" data-act="plus-web">${ico('globe')}<span>Web search</span><span class="row-hint">Search the live web</span><span class="switch" aria-hidden="true"></span></button>`;
+    <button type="button" class="menu-row" role="switch" aria-checked="${state.composer.webSearch}" data-act="plus-web">${ico('globe')}<span>Web search</span><span class="row-hint">Sample results only, no live search</span><span class="switch" aria-hidden="true"></span></button>`;
 }
 function openPlusMenu() {
   const opened = togglePop('plus', plusBtn, 'top', renderPlusMenu);
@@ -1424,7 +1421,7 @@ function modelListHtml() {
     </div>`).join('');
 }
 function modelFooterHtml() {
-  return `<div class="pop-foot note">All models are included in ${esc(CHAT_PLAN.name)}. Carbon cost is included in your plan.</div>`;
+  return `<div class="pop-foot note">All 24 model choices are available in this preview. No plan charge is applied.</div>`;
 }
 function renderModelPop() {
   state.modelQuery = '';
@@ -1505,9 +1502,9 @@ function renderAccountPop() {
     </div>
     <hr class="hairline">
     <div class="acc-plan">
-      <div class="acc-plan-txt"><span class="pop-label" style="padding:0">Chat plan</span><strong>${esc(CHAT_PLAN.name)}</strong><small>${esc(CHAT_PLAN.priceLabel)} · carbon included on every reply</small></div>
+      <div class="acc-plan-txt"><span class="pop-label" style="padding:0">Chat preview label</span><strong>${esc(CHAT_PLAN.name)}</strong><small>${esc(CHAT_PLAN.priceLabel)} · scripted replies with real engine carbon</small></div>
     </div>
-    <div class="acc-carbon">${ico('leaf')}<span>Carbon cost is included in your plan on every reply.</span></div>
+    <div class="acc-carbon">${ico('leaf')}<span>Preview only. No billing runs and no message limits apply.</span></div>
     <hr class="hairline">
     <div class="acc-links">
       <a href="/kleen/mockup/">Kleen landing page</a>
@@ -1526,7 +1523,7 @@ function renderCarbonPop(msg) {
       <div class="cp-row"><span class="cp-k">Energy<small>Range ${esc(c.energyRange)} · model tokens x PUE</small></span><span class="cp-v mono">${esc(c.energyMid)}</span></div>
       <div class="cp-row"><span class="cp-k">Water<small>Range ${esc(c.waterRange)} · direct and grid water</small></span><span class="cp-v mono">${esc(c.waterMid)}</span></div>
     </div>
-    <div class="cp-note">${ico('leaf')}<span>Included in your ${esc(CHAT_PLAN.name)} plan. The carbon cost of this reply is part of your ${esc(CHAT_PLAN.priceLabel)} plan.</span></div>
+    <div class="cp-note">${ico('leaf')}<span>Carbon numbers come from the real Kleen engine for this scripted reply. Preview only: no billing runs and no carbon credit is retired.</span></div>
     <a class="cp-link" href="/kleen/mockup/method/" target="_blank" rel="noopener">How Kleen estimates this</a>`;
 }
 function renderSourcePop(srcId) {
@@ -1708,7 +1705,7 @@ function searchEverything(q) {
   state.chats.filter((c) => hit(c.title) || hit(projectById(c.project)?.name)).slice(0, 4).forEach((c) => out.push({ kind: 'chat', id: c.id, icon: c.pinned ? 'pin' : 'chat', group: 'Chats', name: c.title, sub: c.project ? projectById(c.project).name : 'No project' }));
   state.projects.filter((p) => hit(p.name) || hit(p.desc)).slice(0, 3).forEach((p) => out.push({ kind: 'panel', id: 'projects', icon: 'folder', group: 'Projects', name: p.name, sub: p.desc }));
   state.skills.filter((s) => hit(s.name) || hit(s.cmd) || hit(s.desc)).slice(0, 3).forEach((s) => out.push({ kind: 'panel', id: 'skills', icon: s.icon, group: 'Skills', name: s.cmd + ' ' + s.name, sub: s.desc }));
-  state.connectors.filter((c) => hit(c.name) || hit(c.desc)).slice(0, 3).forEach((c) => out.push({ kind: 'panel', id: 'integrations', icon: c.icon, group: 'Integrations', name: c.name, sub: c.connected ? 'Connected' : 'Available' }));
+  state.connectors.filter((c) => hit(c.name) || hit(c.desc)).slice(0, 3).forEach((c) => out.push({ kind: 'panel', id: 'integrations', icon: c.icon, group: 'Integration samples', name: c.name, sub: c.connected ? 'Sample on' : 'Sample off' }));
   return out;
 }
 function renderSearchPop() {
@@ -1866,30 +1863,36 @@ function stopGenerating(chatId) {
 }
 
 /* ============================================================ reply drafts (mock model output) */
-const SLACK_SUMMARY = `Here is what **Slack #ops** said about the Q4 numbers this week.
+const SLACK_SUMMARY = `**Preview sample from sample Slack data.**
+
+Here is what **Slack #ops** said about the Q4 numbers this week.
 
 - **Priya Nair (4 Dec):** Q4 numbers are in. Output tokens per request grew after the summarizer launch.
 - **Marco Ruiz (9 Dec):** 11% of traffic moved to us-east-1 for capacity. Grid factor there is higher.
 - **Priya Nair (11 Dec):** The board deck needs ranges, not single numbers.
 
 **What it means:** the jump from Q3 is a mix of longer outputs and a region shift. Priya wants the deck to show a low to high range for each figure.`;
-const SLACK_OFF = `I could not read Slack because the app is not connected right now. Open **Integrations** from the sidebar or the + menu and connect Slack, then ask again.
+const SLACK_OFF = `The Slack sample is off in this preview, and no Slack account is linked. Open **Integrations** from the sidebar or the + menu and turn on the Slack sample, then ask again.
 
-The Q4 numbers in the project file are still available if you want a summary from those.`;
-const SLACK_CHECKLIST = `### Launch day checklist for Slack #launch
+The sample Q4 numbers in the project file are still available if you want a summary from those.`;
+const SLACK_CHECKLIST = `**Preview sample from sample Slack data.**
+
+### Launch day checklist for Slack #launch
 - **09:00** Post the landing page link and pin it.
 - **09:30** Share the pricing FAQ and ask the team to keep questions in one thread.
 - **12:00** Post one short sign-up update with a number and a source.
 - **16:00** Close the day with what worked, what broke and the first fix.
 
 Keep each post short, and put the carbon cost line under any AI estimates you share.`;
-const Q4_DRAFT = `**Draft for the leadership channel**
+const Q4_DRAFT = `**Preview sample from sample project files.**
+
+**Draft for the leadership channel**
 
 Q4 AI use rose **18%** over Q3, driven by larger models, longer outputs and 11% of traffic moving to us-east-1. Energy and CO2 both grew about **20%**, and water grew **23%** because the us-east-1 grid is more water intensive. Moving that slice to us-west-2 in stages would cut its water and carbon by roughly 30%.
 
 Figures are mid values from the Q4 regional grid. Ranges and sources are in the Carbon report Q4 project.`;
 const PRICING_REPLY = OTHER_CHATS['pricing-faq'].text;
-const REGION_REPLY = `The rise is concentrated in **us-east-1**. It drove about **62%** of the water increase while carrying about a third of traffic.
+const REGION_REPLY = `**Preview sample from sample project files and Slack data.**\n\nThe rise is concentrated in **us-east-1**. It drove about **62%** of the water increase while carrying about a third of traffic.
 
 - **Water:** about 0.9 mL of the 1.4 mL rise per request is indirect water from the grid.
 - **Carbon:** us-east-1 has a higher grid carbon factor, so CO2 rose with energy.
@@ -1944,7 +1947,7 @@ function draftReply(prompt, opts) {
 | ${a.name} | ${sig(ca.energy, 3)} Wh | ${sig(ca.water, 3)} mL | ${sig(ca.co2, 3)} g |
 | ${b.name} | ${sig(cb.energy, 3)} Wh | ${sig(cb.water, 3)} mL | ${sig(cb.co2, 3)} g |
 
-**Read it this way:** ${light.m.name} is the lighter pick for everyday work. ${heavy.m.name} uses more energy and water per reply and is worth it when the task needs deeper reasoning. Both models are included in ${CHAT_PLAN.name}, and the carbon cost is included in your plan.`;
+**Read it this way:** ${light.m.name} is the lighter pick for everyday work. ${heavy.m.name} uses more energy and water per reply and is worth it when the task needs deeper reasoning. Both models are available in this preview. No plan charge applies, and the carbon line comes from the real engine.`;
     tools = [mk(toolModelTable())]; sources = ['model-data', 'method'];
   } else if (/(estimate|footprint|how much)/.test(p) || (/(energy|water|co2|carbon)/.test(p) && /(request|reply|token|prompt|footprint|estimate)/.test(p))) {
     thought = 5;
@@ -1959,7 +1962,7 @@ function draftReply(prompt, opts) {
 | Water | ${sig(c.water, 3)} mL (about ${sig(c.bottles, 2)} of a 500 mL bottle) |
 | CO2 | ${sig(c.co2, 3)} g CO2e (about ${sig(c.miles, 2)} mi in a 2026 Honda Pilot) |
 
-The carbon cost is **included in your plan**. The table shows mid values for the example request, not for this reply. Use Details under this reply to see this reply's own footprint and low to high range.`;
+Preview only: no plan charge applies. The table shows mid values for the example request, not for this reply. Use Details under this reply to see this reply's own footprint and low to high range from the real engine.`;
     tools = [mk(toolModelTable())]; sources = ['model-data', 'method'];
   } else if (/(q4|quarter)/.test(p) && /(summary|draft|brief|leadership)/.test(p)) {
     thought = 6;
@@ -1967,11 +1970,11 @@ The carbon cost is **included in your plan**. The table shows mid values for the
     text = Q4_DRAFT; tools = [mk(toolProjectFiles())]; sources = ['file-grid', 'method'];
   } else if (/offset|credit/.test(p)) {
     thought = 4;
-    thoughtText = 'Answer with what works today and what is still planned. Kleen Chat is a paid plan and each reply includes its carbon cost. Verified carbon credits have no price yet, so keep budget advice careful.';
+    thoughtText = 'Answer with what works today and what is still planned. Kleen Chat preview has no billing, connectors are simulated, and carbon credits are not hosted yet. Keep budget advice careful.';
     text = OTHER_CHATS['offset-budget'].text; sources = ['credits', 'method'];
   } else if (/pricing|billing|\bplan\b|subscription|how.*pay|price/.test(p)) {
     thought = 4;
-    thoughtText = 'Two short FAQ answers: how the Chat subscription works, and how carbon is included in the plan. Use Kleen Chat plan details and do not promise carbon credit pricing.';
+    thoughtText = 'Two short FAQ answers: how the Chat preview works, and where the carbon numbers come from. Use Kleen Chat preview details and do not promise carbon credit pricing.';
     text = PRICING_REPLY; sources = ['pricing'];
   } else if (mentionWaterOrRegion) {
     thought = 5;
@@ -1980,15 +1983,15 @@ The carbon cost is **included in your plan**. The table shows mid values for the
     else { tools = [mk(toolSlack('ops', 18))]; sources = ['slack', 'file-grid', 'method']; text = REGION_REPLY; }
   } else {
     thought = 3;
-    thoughtText = 'This is a mockup, so there is no live model to call. Reply with a short note that explains what a real reply would use: the chosen model, reasoning effort, web search and any context chips.';
+    thoughtText = 'This is a preview build, so there is no live model to call. Reply with a short note that explains what a real reply would use: the chosen model, reasoning effort, sample web results and any context chips.';
     const chips = state.composer.chips.filter((c) => c.type !== 'web');
     const ctx = chips.length ? 'the context you added (' + chips.map((c) => c.label).join(', ') + ')' : 'your prompt and the chat history';
-    text = `**Mockup reply.** No live model runs here, so this is a stand-in answer.
+    text = `**Preview reply.** No live model runs here, so this is a stand-in answer.
 
-If this were live, **${sel.name}** would answer with ${ctx} at **${effort}** reasoning effort${web ? ' and web search on' : ''}.
+If this were live, **${sel.name}** would answer with ${ctx} at **${effort}** reasoning effort${web ? ' and sample web results on' : ''}.
 
 - Try a starter prompt to see a fuller demo reply.
-- Use **@** to add files, chats, projects and connected records.
+- Use **@** to add sample files, chats, projects and records.
 - Use **/** to run a skill like /forecast.`;
     tools = []; sources = [];
   }
@@ -2136,7 +2139,7 @@ function toggleConnector(id) {
     renderChips(); updateComposerControls();
     delete state.busy[id];
     renderAll();
-    announce(c.name + ' disconnected');
+    announce(c.name + ' sample turned off');
     return;
   }
   c.pending = true;
@@ -2145,9 +2148,9 @@ function toggleConnector(id) {
     delete state.busy[id];
     const cc = connectorById(id);
     if (!cc) return;
-    cc.pending = false; cc.connected = true; cc.meta = 'Just connected in this mockup';
+    cc.pending = false; cc.connected = true; cc.meta = 'Sample saved in this browser only. No account is linked.';
     if (state.view === 'integrations') renderAll(); else renderSidebar();
-    announce(cc.name + ' connected');
+    announce(cc.name + ' sample turned on');
   }, 650);
 }
 
@@ -2325,7 +2328,7 @@ document.addEventListener('click', (e) => {
       state.composer.listening = !state.composer.listening;
       updateComposerControls();
       autoGrow();
-      announce(state.composer.listening ? 'Listening (mockup)' : 'Voice input stopped');
+      announce(state.composer.listening ? 'Voice input is a preview stand-in. No speech is recorded.' : 'Voice input stopped');
       return;
     }
     case 'send': sendOrStop(); return;
@@ -2476,7 +2479,7 @@ fileInput.addEventListener('change', () => {
   fileInput.value = '';
   renderChips(); autoGrow(); updateComposerControls();
   inputEl.focus();
-  announce(files.length === 1 ? 'Attached ' + files[0].name : 'Attached ' + files.length + ' files');
+  announce(files.length === 1 ? 'Added file name ' + files[0].name + '. File content is not read.' : 'Added ' + files.length + ' file names. File content is not read.');
 });
 
 /* ============================================================ events: keyboard */

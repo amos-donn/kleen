@@ -1,8 +1,9 @@
-// Local test receipts for the preview checkout. Nothing here moves money or
-// calls a server. Receipts stay in this browser and show on Billing under Receipts.
-import { REFERENCE_PENDING } from '../src/constants.js';
+// Local test receipts for the preview checkout. Nothing here moves money,
+// retires credits or calls a server. Receipts stay in this browser and show on
+// Billing under Receipts. They never add rows to the public ledger.
 
 export const RECEIPTS_KEY = 'kleen.receipts.v1';
+export const TEST_FIELD = 'Not issued (test order)';
 const LEGACY_CREDITS_KEY = 'kleen.credits.v1';
 
 const readLS = (key, fallback) => {
@@ -32,10 +33,10 @@ function normalize(raw) {
     portfolio: typeof raw.portfolio === 'string' ? raw.portfolio : null,
     portfolioName: typeof raw.portfolioName === 'string' ? raw.portfolioName : null,
     pricePerTonne: raw.pricePerTonne == null ? null : Number(raw.pricePerTonne),
-    referenceId: REFERENCE_PENDING,
-    projectName: REFERENCE_PENDING,
-    registryName: REFERENCE_PENDING,
-    retirementDate: REFERENCE_PENDING,
+    referenceId: TEST_FIELD,
+    projectName: TEST_FIELD,
+    registryName: TEST_FIELD,
+    retirementDate: TEST_FIELD,
   };
 }
 
@@ -129,11 +130,11 @@ export function receiptText(r) {
   if (r.cardLast4) lines.push(`Card: test card ending ${r.cardLast4}`);
   lines.push('Status: Test order in this browser. No money moved.');
   if (r.kind === 'credit') {
-    lines.push(`Reference: ${r.referenceId || REFERENCE_PENDING}`);
-    lines.push(`Project: ${r.projectName || REFERENCE_PENDING}`);
-    lines.push(`Registry: ${r.registryName || REFERENCE_PENDING}`);
-    lines.push(`Retirement date: ${r.retirementDate || REFERENCE_PENDING}`);
-    lines.push('Credits: payment row added to the public ledger in this browser.');
+    lines.push(`Reference: ${r.referenceId || TEST_FIELD}`);
+    lines.push(`Project: ${r.projectName || TEST_FIELD}`);
+    lines.push(`Registry: ${r.registryName || TEST_FIELD}`);
+    lines.push(`Retirement date: ${r.retirementDate || TEST_FIELD}`);
+    lines.push('Credits: Test order only. No credits were retired. This receipt is not in the public ledger.');
   }
   lines.push('Account and plan stay in this browser.');
   return lines.join('\n') + '\n';

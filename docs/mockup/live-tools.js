@@ -34,11 +34,11 @@ function randomKey() {
   const bytes = new Uint8Array(12);
   if (globalThis.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
   else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
-  return 'kl_live_' + [...bytes].map((b) => b.toString(36).padStart(2, '0')).join('').slice(0, 24);
+  return 'kl_preview_' + [...bytes].map((b) => b.toString(36).padStart(2, '0')).join('').slice(0, 24);
 }
 function ensureKey() {
   const cur = readLS(KEY_STORE, null);
-  if (cur && typeof cur.key === 'string' && cur.key.startsWith('kl_live_')) return cur;
+  if (cur && typeof cur.key === 'string' && (cur.key.startsWith('kl_preview_') || cur.key.startsWith('kl_live_'))) return cur;
   const next = { key: randomKey(), created: new Date().toISOString() };
   writeLS(KEY_STORE, next);
   renderKeyPanels();
@@ -55,7 +55,7 @@ function renderKeyPanels() {
     const revoke = $('[data-key-action="revoke"]', panel);
     const result = $('[data-key-result]', panel);
     if (cur) {
-      if (status) { status.textContent = 'Active'; status.classList.add('badge-accent'); }
+      if (status) { status.textContent = 'Preview key saved'; status.classList.add('badge-accent'); }
       if (box) box.hidden = false;
       if (value) value.textContent = cur.key;
       if (create) create.hidden = true;
@@ -183,15 +183,15 @@ for (const panel of sdkPanels) {
   const outEl = $('[data-sdk-out]', panel);
   const statusEl = $('[data-sdk-status]', panel);
   const jsCode = codeEl ? codeEl.textContent : '';
-  const pyCode = `from kleen import Kleen\n\nkleen = Kleen(api_key=os.environ["KLEEN_API_KEY"])\n\nestimate = kleen.estimate(\n    model="gpt-6.3-astra",\n    input_tokens=1000,\n    output_tokens=2000,\n)\n\nprint(estimate.co2)`;
+  const pyCode = `import os\nfrom kleen import Kleen\n\nkleen = Kleen(api_key=os.environ["KLEEN_API_KEY"])\n\nestimate = kleen.estimate(\n    model="gpt-6.3-astra",\n    input_tokens=1000,\n    output_tokens=2000,\n)\n\nprint(estimate.co2)`;
   let lang = 'js';
   for (const btn of $$('[data-sdk-lang] button', panel)) {
     btn.addEventListener('click', () => {
       lang = btn.dataset.lang === 'py' ? 'py' : 'js';
       for (const b of $$('[data-sdk-lang] button', panel)) b.setAttribute('aria-pressed', String(b === btn));
       if (codeEl) codeEl.textContent = lang === 'py' ? pyCode : jsCode;
-      if (installEl) installEl.textContent = lang === 'py' ? 'pip install kleen-sdk' : 'npm install @kleen/sdk';
-      if (statusEl) statusEl.textContent = lang === 'py' ? 'Python ready.' : 'JavaScript ready.';
+      if (installEl) installEl.textContent = lang === 'py' ? 'kleen (not published)' : '@kleen/sdk (not published)';
+      if (statusEl) statusEl.textContent = lang === 'py' ? 'Python example ready. The package is not published.' : 'JavaScript example ready. The package is not published.';
       if (outEl) outEl.textContent = 'Run the preview to see the result.';
     });
   }
@@ -273,7 +273,7 @@ if (intRoot) {
       if (connect) connect.hidden = !!st.connected;
       if (test) {
         test.hidden = !st.connected;
-        test.textContent = intTestSaved[id] ? INBOX_SENTENCE : 'Send test';
+        test.textContent = intTestSaved[id] ? 'Saved to Inbox (no email)' : 'Save test to Inbox';
         test.classList.toggle('btn-wrap', !!intTestSaved[id]);
       }
       if (disc) disc.hidden = !st.connected;
@@ -307,10 +307,10 @@ if (intRoot) {
       writeLS(INT_STORE, { apps: state });
       delete intTestSaved[id];
       render();
-      if (result) result.textContent = INBOX_SENTENCE;
+      if (result) result.textContent = 'Saved in this browser and added an Inbox note. Kleen sends nothing.';
       const store = loadInbox();
       const count = savedResultsCount();
-      inboxAdd(store, { kind: 'integration', title: `${INT_LABEL[id] || 'App'} saved in this browser`, text: `${INBOX_SENTENCE} ${INT_LABEL[id] || 'App'} target: ${val}${whenVal ? ` (${whenVal})` : ''}. ${count} saved ${count === 1 ? 'result' : 'results'} in this browser. Nothing was sent.` });
+      inboxAdd(store, { kind: 'integration', title: `${INT_LABEL[id] || 'App'} saved in this browser`, text: `Saved in this browser and added to your Inbox. Kleen sends nothing. ${INT_LABEL[id] || 'App'} target: ${val}${whenVal ? ` (${whenVal})` : ''}. ${count} saved ${count === 1 ? 'result' : 'results'} in this browser.` });
       saveInbox(store);
     } else if (act === 'test') {
       const st = state[id] || {};
@@ -348,15 +348,15 @@ function renderCreditAccount() {
   const count = $('[data-cr-count]', box);
   const list = $('[data-cr-receipts]', box);
   if (balance) balance.textContent = `${fmtSig(total)} t`;
-  if (count) count.textContent = `${receipts.length} ${receipts.length === 1 ? 'receipt' : 'receipts'}`;
+  if (count) count.textContent = `${receipts.length} ${receipts.length === 1 ? 'test receipt' : 'test receipts'}`;
   if (!list) return;
   if (!receipts.length) {
-    list.innerHTML = '<p class="hint">No purchases yet. Your receipts appear here and on Billing in the app.</p>';
+    list.innerHTML = '<p class="hint">No test orders yet. Test receipts appear here and on Billing in this browser.</p>';
     return;
   }
   list.innerHTML = receipts.map((r) => `<div class="receipt-row">
-      <div><strong>${esc(fmtSig(r.tonnes))} t</strong> <span class="receipt-port">${esc(r.portfolioName || r.portfolio)}</span></div>
-      <div class="receipt-meta mono">${esc(r.id)} · ${esc(fmtDate(r.ts))} · ${esc(fmtUsd(r.amountUsd))}</div>
+      <div><strong>${esc(fmtSig(r.tonnes))} t</strong> <span class="receipt-port">${esc(r.portfolioName || r.portfolio)}</span> <span class="receipt-port">Test order</span></div>
+      <div class="receipt-meta mono">${esc(r.id)} · ${esc(fmtDate(r.ts))} · ${esc(fmtUsd(r.amountUsd))} · no money moved</div>
     </div>`).join('');
 }
 const crCalc = $('[data-cr-calc]');
@@ -484,8 +484,8 @@ if (crBuy) {
     }
     const receipt = addReceipt({
       kind: 'credit',
-      title: `${pending.portfolioName} carbon credits`,
-      detail: `${fmtSig(pending.tonnes)} tonnes of CO2 · $${pending.pricePerTonne} per tonne`,
+      title: `${pending.portfolioName} carbon credits test order`,
+      detail: `Test order: ${fmtSig(pending.tonnes)} tonnes of CO2 · $${pending.pricePerTonne} per tonne. No credits retired.`,
       amountUsd: pending.amountUsd,
       tonnes: pending.tonnes,
       portfolio: pending.portfolio,
@@ -498,10 +498,10 @@ if (crBuy) {
     if (checkoutEl) checkoutEl.hidden = true;
     if (errEl) errEl.hidden = true;
     if (receiptEl) receiptEl.hidden = false;
-    if (receiptLineEl) receiptLineEl.textContent = `Order ${receipt.id} · ${fmtReceiptUsd(receipt.amountUsd)} · ${receiptDateText(receipt)}. Saved in this browser and shown in the public ledger.`;
-    if (resultEl) resultEl.textContent = `Receipt ${receipt.id} saved to your Inbox, Billing and the public ledger in this browser.`;
+    if (receiptLineEl) receiptLineEl.textContent = `Test receipt ${receipt.id} · ${fmtReceiptUsd(receipt.amountUsd)} · ${receiptDateText(receipt)}. Saved in this browser only. No money moved, no credits were retired, and nothing was added to the public ledger.`;
+    if (resultEl) resultEl.textContent = `Test receipt ${receipt.id} saved to your Inbox and Billing in this browser. No money moved and no credits were retired.`;
     const store = loadInbox();
-    inboxAdd(store, { kind: 'receipt', title: 'Credit receipt saved', text: `Order ${receipt.id}: ${fmtSig(receipt.tonnes)} t CO2 for ${fmtReceiptUsd(receipt.amountUsd)}. Receipt saved in this browser. Payment row added to the public ledger in this browser.`, action: { label: 'Open Billing', href: withBase('/#/billing') } });
+    inboxAdd(store, { kind: 'receipt', title: 'Credit test receipt saved', text: `Test order ${receipt.id}: ${fmtSig(receipt.tonnes)} t CO2 for ${fmtReceiptUsd(receipt.amountUsd)}. Receipt saved in this browser. No money moved, no credits were retired, and no row was added to the public ledger.`, action: { label: 'Open Billing', href: withBase('/#/billing') } });
     saveInbox(store);
     renderCreditAccount();
   });

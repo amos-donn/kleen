@@ -12,7 +12,7 @@ const MAP_URL = new URL('../assets/map-wide-50m.txt', import.meta.url).href;
 const TEAM_OPTIONS = [
   { value: '1', label: 'Just me', hint: 'Estimates cover your own use.' },
   { value: '2-10', label: '2 to 10', hint: 'A small team. You can invite people later on Business.' },
-  { value: '11-50', label: '11 to 50', hint: 'A growing team. Billing and seats are on Business.' },
+  { value: '11-50', label: '11 to 50', hint: 'A growing team. Team seats are on Business. Billing is a local test checkout.' },
   { value: '51-200', label: '51 to 200', hint: 'A larger team. Use roles and shared views on Business.' },
   { value: '201+', label: '201+', hint: 'A large group. Enterprise and Government add custom seats.' },
 ];
@@ -324,7 +324,7 @@ function step4Html() {
   const keyMeta = KEY_META[tour.keyProvider] || KEY_META.openai;
   const intMeta = INT_META[tour.intApp] || INT_META.slack;
   return `<div class="ob-step">
-    ${stepHead('Connect', 'Connect your work', 'Bring in provider usage, or connect an integration. You can also skip and set this up later in the app.')}
+    ${stepHead('Connect', 'Save your work setup', 'Bring in provider usage, or save an integration target in this browser. You can also skip and set this up later in the app.')}
     <div class="ob-connect-grid">
       <section class="ob-panel ob-connect-card" aria-labelledby="ob-key-title">
         <div class="ob-card-head">
@@ -342,7 +342,7 @@ function step4Html() {
             <input class="ob-input" id="ob-key-input" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="${esc(keyMeta.placeholder)}">
           </label>
         </div>
-        <p class="ob-hint">${keyLocked ? 'Provider keys connect on Trial and Personal. You can connect an integration below or skip for now.' : 'The key goes only to the provider it belongs to, not to Kleen.'}</p>
+        <p class="ob-hint">${keyLocked ? 'Provider keys connect on Trial and above. You can save an integration target below or skip for now.' : 'The key goes only to the provider it belongs to, not to Kleen.'}</p>
         <div class="ob-card-actions">
           <button type="button" class="ob-btn ob-btn-soft" id="ob-key-connect">Connect key</button>
         </div>
@@ -350,10 +350,10 @@ function step4Html() {
       </section>
       <section class="ob-panel ob-connect-card" aria-labelledby="ob-int-title">
         <div class="ob-card-head">
-          <h2 class="ob-card-title" id="ob-int-title">Connect an integration</h2>
+          <h2 class="ob-card-title" id="ob-int-title">Save an integration target</h2>
           <span class="pill pill-optional">Optional</span>
         </div>
-        <p class="ob-hint">Save an integration target in this browser so reminders and tests have somewhere to go.</p>
+        <p class="ob-hint">Saves a Slack, Sheets or webhook target in this browser. Kleen sends nothing yet.</p>
         <div class="ob-form-grid ob-form-grid-1">
           <label class="ob-field" for="ob-int-app">
             <span class="ob-label">App</span>
@@ -366,7 +366,7 @@ function step4Html() {
         </div>
         <p class="ob-hint" id="ob-int-target-hint">${esc(intMeta.hint)}</p>
         <div class="ob-card-actions">
-          <button type="button" class="ob-btn ob-btn-soft" id="ob-int-connect">Connect integration</button>
+          <button type="button" class="ob-btn ob-btn-soft" id="ob-int-connect">Save target in browser</button>
         </div>
         <p class="ob-status ${tour.intStatus ? (tour.intStatus.pending ? 'is-pending' : (tour.intStatus.ok ? 'is-ok' : 'is-err')) : ''}" id="ob-int-status" role="status">${tour.intStatus ? esc(tour.intStatus.message) : ''}</p>
       </section>
@@ -753,7 +753,7 @@ async function connectKey() {
   tour.keyProvider = provider;
   const key = keyEl ? keyEl.value.trim() : '';
   if (!key) {
-    tour.keyStatus = { ok: false, message: 'Enter an admin key, or connect an integration below.' };
+    tour.keyStatus = { ok: false, message: 'Enter an admin key, or save an integration target below.' };
     setStatus('ob-key-status', tour.keyStatus);
     if (keyEl) keyEl.focus();
     if (ctx && ctx.announce) ctx.announce(tour.keyStatus.message);
