@@ -1,0 +1,34 @@
+name: p17-deploy
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Verify and copy docs
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --retry-delay 2 "https://tmpfiles.org/dl/1798242710.42383d8b83acf77b/wnAdqMCApT7a/kleen-p17-docs.tgz" -o /tmp/kleen-p17-docs.tgz
+          echo "ba4502a2b5552b3984131db44c3eeb1f72f1cf86d5a527eb7894e83ac9345e4b  /tmp/kleen-p17-docs.tgz" | sha256sum -c -
+          rm -rf /tmp/kleen-p17-docs
+          mkdir -p /tmp/kleen-p17-docs
+          tar -xzf /tmp/kleen-p17-docs.tgz -C /tmp/kleen-p17-docs
+          test -f /tmp/kleen-p17-docs/docs/index.html
+          cp -a /tmp/kleen-p17-docs/docs/. docs/
+          git rm -q .github/workflows/p17-deploy.yml
+          git add -A docs .github
+          git status --short | head -60
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --cached --quiet; then echo nothing-to-commit; exit 0; fi
+          git commit -m "Pass 17: flat index, no cards (docs build)"
+          git push origin HEAD:main
