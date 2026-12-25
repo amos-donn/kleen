@@ -12,7 +12,9 @@ jobs:
           ref: main
       - name: Fetch build
         run: |
-          curl -fsSL "https://tmpfiles.org/dl/wrABPkNLjsfe/kleen-p7.tar.gz" -o /tmp/site.tar.gz
+          page=$(curl -fsSL -A "Mozilla/5.0" "https://tmpfiles.org/wrABPkNLjsfe/kleen-p7.tar.gz")
+          link=$(printf '%s' "$page" | grep -o 'https://tmpfiles.org/dl/[^"]*' | head -1)
+          curl -fsSL -A "Mozilla/5.0" "$link" -o /tmp/site.tar.gz
           mkdir -p /tmp/site
           tar -xzf /tmp/site.tar.gz -C /tmp/site
       - name: Update docs
