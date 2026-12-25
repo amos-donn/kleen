@@ -1,6 +1,7 @@
 /* Kleen styles. Dark only. Tokens follow docs/LAYOUT.md. */
 @font-face { font-family: "Inter"; src: url("assets/fonts/Inter.Wght400-700.UsedChars.7cfb80d1.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Kleen Serif"; src: url("assets/fonts/SourceSerif4.Wght400-700.UsedChars.121ab069.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("assets/fonts/Newsreader.Wght400.UsedChars.da249390.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("assets/fonts/Newsreader.Wght600.UsedChars.b36f33bd.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 
 :root {
   --bg: #08090A;
@@ -28,7 +29,7 @@
   --danger-hover: #351A1D;
   --danger-pressed: #432023;
   --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --serif: "Kleen Serif", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --code: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
@@ -952,3 +953,98 @@ html[data-theme="light"] .side-tip { background: var(--surface); box-shadow: 0 8
 .route-item-pair { font-weight: 500; }
 .route-blocked-line { margin: 0 0 6px; font-size: 14px; line-height: 20px; color: var(--text); overflow-wrap: anywhere; }
 .total .t-range-label { color: var(--text); font-weight: 600; }
+/* ============================================================ Pass 16: crafted app
+   One heading area per screen, Newsreader titles, neutral chrome with the accent
+   kept for the primary action and the number that matters. Flat, hairline dividers. */
+h1, h2 { font-family: var(--serif); }
+.page-kicker {
+  display: flex; align-items: center; gap: 7px; margin: 0 0 9px;
+  font-family: var(--serif); font-size: 10px; line-height: 1.4; font-weight: 500;
+  letter-spacing: .11em; text-transform: uppercase; color: var(--text-3);
+}
+.pk-sq { display: inline-block; width: 5px; height: 5px; background: var(--text-3); flex: none; }
+.page-head h1 {
+  font-family: var(--serif); font-size: clamp(2.05rem, 1.55rem + 1.7vw, 2.9rem);
+  line-height: 1.03; font-weight: 600; letter-spacing: -.035em;
+}
+.page-head .lead { margin-top: 10px; max-width: 64ch; font-size: 13.5px; line-height: 1.55; }
+.page-head .fine { margin-top: 5px; }
+.panel-head h2, .section-title { font-family: var(--serif); font-size: 21px; line-height: 27px; font-weight: 600; letter-spacing: -.02em; }
+.panel-title { font-family: var(--serif); }
+
+/* accent logic: green for primary actions and the figure that matters, not chrome */
+a:hover { color: var(--text); text-decoration-color: currentColor; }
+a:active { color: var(--text-2); }
+.btn-secondary:active, .btn-secondary.is-pressed { background: var(--surface-3); color: var(--text); }
+.btn-primary:active, .btn-primary.is-pressed { background: var(--accent-pressed); color: var(--accent-ink); }
+.seg button { position: relative; }
+.seg button::before { content: ""; width: 4px; height: 4px; background: currentColor; flex: none; opacity: 0; }
+.seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.seg button[aria-pressed="true"]::before { opacity: 1; }
+.side-link[aria-current="page"] { background: var(--surface-2); color: var(--text); font-weight: 600; }
+.side-link[aria-current="page"] .side-ico { color: var(--text); }
+.side-link[aria-current="page"] .side-label::before { content: ""; display: inline-block; width: 5px; height: 5px; background: var(--text); margin-right: 6px; vertical-align: 1px; }
+.side-link.is-locked[aria-current="page"] .side-label { color: var(--text-2); }
+.side-link.is-locked[aria-current="page"] .side-label::before { background: var(--text-3); }
+.side-link.is-locked .side-label { color: var(--text-3); }
+.side-unread { background: var(--text-2); }
+.combo-opt[aria-selected="true"] { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--text); }
+.combo-opt[aria-selected="true"] .co-name { color: var(--text); }
+.combo-opt[aria-selected="true"] .co-name::before { content: ""; display: inline-block; width: 5px; height: 5px; background: var(--text); margin-right: 6px; vertical-align: 1px; }
+.combo-opt:active, .combo-opt.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+.combo-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.search-item:active { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+.search-item.is-active, .search-item:focus { background: var(--surface-3); }
+.pill-measured, .pill-high, .pill-connected { background: var(--surface-2); color: var(--text); }
+.plan-card[aria-pressed="true"] { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.plan-card[aria-pressed="true"] .plan-name { color: var(--text); }
+.plan-card[aria-pressed="true"] .plan-name::before { content: ""; display: inline-block; width: 5px; height: 5px; background: var(--text); margin-right: 6px; vertical-align: 0; }
+.plan-card:active, .plan-card.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+.plan-card:active .plan-who, .plan-card:active .plan-price, .plan-card.is-pressed .plan-who, .plan-card.is-pressed .plan-price { color: var(--text-2); }
+.menu-plan.is-on { background: var(--surface-2); color: var(--text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.menu-plan.is-on .menu-plan-price { color: var(--text); }
+@media (hover: hover) { .menu-plan.is-on:hover { background: var(--surface-3); color: var(--text); } }
+.matrix-table th.is-current { color: var(--text); }
+.matrix-table .sub { color: var(--text-2); font-weight: 500; }
+.plan-strip .strip-link { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); }
+.inbox-item.is-unread .inbox-ico { background: var(--surface-2); color: var(--text); }
+.inbox-unread { background: var(--surface-2); color: var(--text-2); }
+.inbox-dot { background: var(--text-2); }
+.src-item a:hover { color: var(--text); }
+.combo-opt .co-route { color: var(--text-2); }
+
+/* states for rows, cards and menu items */
+.inbox-item, .usage-row, .table tbody tr, .int-card, .route-card, .prov-card, .plan-card, .search-item, .combo-opt, .menu-row, .menu-plan { transition: background-color 120ms linear, color 120ms linear, transform 70ms var(--ease); }
+@media (hover: hover) {
+  .inbox-item:hover, .usage-row:hover, .table tbody tr:hover { background: var(--surface-2); }
+}
+.inbox-item:active, .usage-row:active { background: var(--surface-3); }
+.search-item:active, .menu-row:active, .menu-plan:active { transform: translateY(1px); }
+.inbox-item :focus-visible, .usage-row :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.linkbtn:active { color: var(--text-2); }
+
+/* numbers ease in once on Results; bars and rows ease in on Regions */
+.total .t-big { animation: num-in 380ms var(--ease) backwards; }
+@keyframes num-in { from { opacity: .25; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .total .t-big { animation: none; }
+  .inbox-item, .usage-row, .table tbody tr, .int-card, .route-card, .prov-card, .plan-card, .search-item, .combo-opt, .menu-row, .menu-plan { transition: none; }
+}
+
+/* Pass 16: inline links and plan links stay neutral; accent stays on primary actions. */
+.linkbtn { color: var(--text); text-decoration-color: var(--line-strong); }
+.linkbtn:hover { color: var(--text); text-decoration-color: currentColor; }
+.linkbtn:active, .linkbtn.is-pressed { color: var(--text-2); text-decoration-color: var(--text-2); }
+.side-plan-link { color: var(--text-2); }
+.side-plan-link:hover { color: var(--text); }
+
+/* Pass 16: the number that matters on Results and Dashboard is the CO2 total. */
+.total:last-child .t-big,
+.stats:not(.stats-2) .stat:last-child .stat-big { color: var(--accent); }
+.stats:not(.stats-2) .stat-big { animation: num-in 380ms var(--ease) backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .stats:not(.stats-2) .stat-big { animation: none; }
+}
+/* Pass 16: flat buttons and controls, no inset border; selected states use fill and square marks. */
+.btn-secondary, .btn-quiet[aria-pressed="true"], .seg button[aria-pressed="true"], .combo-opt[aria-selected="true"], .plan-card[aria-pressed="true"], .menu-plan.is-on { box-shadow: none; }
+.btn-quiet[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }

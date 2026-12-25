@@ -132,6 +132,7 @@ export function viewDashboard(state, account) {
     : '';
 
   const head = `<div class="page-head">
+    <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Workspace</p>
     <h1>Dashboard</h1>
     <p class="lead">What you have used and where, from your saved results${inRange.length ? ` (${esc(from)} to ${esc(to)})` : ''}.</p>
   </div>`;
@@ -367,6 +368,7 @@ export async function viewIntegrations(state, account) {
   }).join('');
   return `<div class="stack">
     <div class="page-head">
+      <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Workspace</p>
       <h1>Integrations</h1>
       <p class="lead">Save Slack, Google Sheets and webhook targets in this browser and add a test note to your Inbox. Live delivery is not available in this release.</p>
     </div>
@@ -388,6 +390,7 @@ export const CARBON_PORTFOLIOS = [
 export async function viewCarbon(state, account) {
   const { default: ledgerPayments } = await import('../ledger/ledger-payments.js');
   const head = `<div class="page-head">
+    <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Carbon</p>
     <h1>Carbon</h1>
     <p class="lead">Estimate credits from your saved results and try a test order in this browser. Kleen does not sell or retire credits in this release.</p>
   </div>`;
@@ -492,6 +495,7 @@ function teamMembers(account, team) {
 
 export function viewTeam(state, account) {
   const head = `<div class="page-head">
+    <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Workspace</p>
     <h1>Team</h1>
     <p class="lead">Members, roles and seats in this workspace.</p>
   </div>`;
@@ -786,6 +790,7 @@ export function viewBilling(state, account) {
   const priceText = isPaid ? `${rules.price}. Test checkout; no card is charged.` : `${rules.price}.`;
   return `<div class="stack">
     <div class="page-head">
+      <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Account</p>
       <h1>Billing</h1>
       <p class="lead">Current plan, usage against plan limits, and how the plans differ.</p>
       <p class="hint mt8">Your account and plan stay in this browser. Test checkout; no card is charged.</p>
@@ -815,7 +820,7 @@ export function viewBilling(state, account) {
 export function viewCheckout(state, account) {
   const co = state.checkout;
   if (!co) {
-    return `<div class="stack"><div class="page-head"><h1>Checkout</h1></div><section class="panel"><p class="hint">No checkout is open.</p><p class="mt12"><a class="btn btn-primary" href="#/billing">Go to Billing</a></p></section></div>`;
+    return `<div class="stack"><div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Account</p><h1>Checkout</h1></div><section class="panel"><p class="hint">No checkout is open.</p><p class="mt12"><a class="btn btn-primary" href="#/billing">Go to Billing</a></p></section></div>`;
   }
   if (co.receiptId) {
     const r = findReceipt(co.receiptId);
@@ -825,7 +830,7 @@ export function viewCheckout(state, account) {
         ? `${sig(creditTonnes, 3)} ${Math.abs(creditTonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 test order (not retired)`
         : `${PLAN_RULES[r.plan || 'personal'] ? PLAN_RULES[r.plan || 'personal'].name : 'Kleen'} plan test order (this browser only)`;
       return `<div class="stack">
-        <div class="page-head"><h1>Test receipt</h1><p class="lead">Test receipt ${esc(r.id)} is saved in this browser. No card was charged.</p></div>
+        <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Account</p><h1>Test receipt</h1><p class="lead">Test receipt ${esc(r.id)} is saved in this browser. No card was charged.</p></div>
         <section class="panel" aria-label="Test receipt" data-receipt="${esc(r.id)}">
           <div class="panel-head"><h2 class="section-title">${esc(r.title)}</h2><span class="pill pill-measured">${esc(r.id)}</span></div>
           <div class="mt12">
@@ -859,6 +864,7 @@ export function viewCheckout(state, account) {
   const backHref = isCredit ? '#/carbon' : '#/billing';
   return `<div class="stack checkout">
     <div class="page-head">
+      <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Checkout</p>
       <h1>Test checkout</h1>
       <p class="lead">${esc(detail)}</p>
     </div>
@@ -932,6 +938,7 @@ export function viewSettings(state, account) {
 
   return `<div class="stack">
     <div class="page-head">
+      <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Account</p>
       <h1>Settings</h1>
       <p class="lead">Workspace, default region, units and the data kept in this browser.</p>
     </div>
@@ -1000,6 +1007,7 @@ export function viewInbox(state) {
   const items = store.items;
   const unread = inboxUnread(store);
   const head = `<div class="page-head">
+    <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Workspace</p>
     <h1>Inbox</h1>
     <p class="lead">Notifications from real events in this app, newest first. Stored in this browser.</p>
   </div>`;

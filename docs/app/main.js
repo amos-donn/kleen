@@ -1450,6 +1450,7 @@ function viewConnect() {
 
   return `<div class="stack">
     <div class="page-head">
+      <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p>
       <h1>Connect your AI use</h1>
       <p class="lead">See energy, water and CO2 for your AI use, with a range for each number.</p>
       <p class="fine">Keys stay in this browser and go only to their provider, not to Kleen.</p>
@@ -1904,7 +1905,7 @@ function announce(text) {
 }
 
 function routeErrorView(title, msg) {
-  return `<div class="stack"><div class="page-head"><h1>${esc(title)}</h1></div><section class="panel"><p class="err" role="alert">${esc(msg)}</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="retry-route">Retry</button><a class="btn btn-secondary" href="#/">Open Connect</a></p></section></div>`;
+  return `<div class="stack"><div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Kleen</p><h1>${esc(title)}</h1></div><section class="panel"><p class="err" role="alert">${esc(msg)}</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="retry-route">Retry</button><a class="btn btn-secondary" href="#/">Open Connect</a></p></section></div>`;
 }
 function clearKleenStorage(keepTheme) {
   try {

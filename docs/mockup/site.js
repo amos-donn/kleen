@@ -593,5 +593,43 @@ function initSteppers() {
   }
 }
 
+// Product tabs on the landing page: roving tabindex, arrow keys, one visible panel.
+function initProductTabs() {
+  for (const root of document.querySelectorAll('[data-ptabs]')) {
+    const tabs = [...root.querySelectorAll('[role="tab"]')];
+    const panels = [...root.querySelectorAll('[role="tabpanel"]')];
+    if (!tabs.length || !panels.length) continue;
+    const select = (idx, focus = false) => {
+      const next = Math.max(0, Math.min(tabs.length - 1, idx));
+      tabs.forEach((t, i) => {
+        const on = i === next;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach((p, i) => {
+        const on = i === next;
+        p.hidden = !on;
+        p.classList.toggle('is-active', on);
+        if (on) {
+          p.classList.remove('is-entering');
+          void p.offsetWidth;
+          p.classList.add('is-entering');
+        }
+      });
+      if (focus) tabs[next].focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select((i + 1) % tabs.length, true); }
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); select((i - 1 + tabs.length) % tabs.length, true); }
+        else if (e.key === 'Home') { e.preventDefault(); select(0, true); }
+        else if (e.key === 'End') { e.preventDefault(); select(tabs.length - 1, true); }
+      });
+    });
+  }
+}
+
 initMotion();
 initSteppers();
+initProductTabs();

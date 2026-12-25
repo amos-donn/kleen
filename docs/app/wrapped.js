@@ -878,7 +878,7 @@ export function initWrapped(root) {
     ctx.fillStyle = text;
     ctx.font = '600 36px Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
     ctx.fillText('Kleen', 114, 92);
-    ctx.font = '500 24px "Kleen Serif", Georgia, "Times New Roman", serif';
+    ctx.font = '500 24px "Newsreader", Georgia, "Times New Roman", serif';
     ctx.fillStyle = text2;
     ctx.textAlign = 'right';
     ctx.fillText('WRAPPED', 1008, 90);
@@ -886,7 +886,7 @@ export function initWrapped(root) {
     ctx.fillStyle = line;
     ctx.fillRect(72, 140, 936, 2);
     ctx.fillStyle = green;
-    ctx.font = '600 188px "Kleen Serif", Georgia, "Times New Roman", serif';
+    ctx.font = '600 188px "Newsreader", Georgia, "Times New Roman", serif';
     ctx.fillText(String(data && data.year ? data.year : ''), 64, 338);
     ctx.fillStyle = text;
     ctx.font = '600 44px Inter, system-ui, sans-serif';
@@ -903,7 +903,7 @@ export function initWrapped(root) {
       const x = 72 + col * 486;
       const y = startY + row * rowH;
       ctx.fillStyle = text2;
-      ctx.font = '500 20px "Kleen Serif", Georgia, "Times New Roman", serif';
+      ctx.font = '500 20px "Newsreader", Georgia, "Times New Roman", serif';
       ctx.fillText(String(s.k || '').toUpperCase(), x, y);
       ctx.fillStyle = text;
       drawFittedText(ctx, String(s.v || ''), x, y + 66, 440, 46, 22, 600);

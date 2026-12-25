@@ -520,6 +520,7 @@ function pageHtml() {
   const chart = unavailable ? unavailableHtml(model.result) : (st.view === 'map' ? mapHtml(data) : st.view === 'bar' ? barHtml(data) : rankedHtml(data));
   return `<div class="stack rg-page">
     <div class="page-head">
+      <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p>
       <h1>Regions</h1>
       <p class="lead">See the current estimate by region: CO2, water and energy on a map, in a bar chart and in ranked rows.</p>
     </div>
@@ -539,7 +540,7 @@ function pageHtml() {
 
 function emptyHtml(range) {
   return `<div class="stack rg-page">
-    <div class="page-head"><h1>Regions</h1><p class="lead">See the current estimate by region on a map, in a bar chart and in ranked rows.</p></div>
+    <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Regions</h1><p class="lead">See the current estimate by region on a map, in a bar chart and in ranked rows.</p></div>
     <section class="panel rg-explorer" aria-labelledby="rg-heading">
       <div class="panel-head"><h2 class="section-title" id="rg-heading">Estimate by region</h2></div>
       <p class="hint">There is no usage in ${esc(range.from)} to ${esc(range.to)} yet. Add a usage row or connect a provider, then the regions appear here with their ranges.</p>
@@ -550,7 +551,7 @@ function emptyHtml(range) {
 
 function errorHtml(msg) {
   return `<div class="stack rg-page">
-    <div class="page-head"><h1>Regions</h1></div>
+    <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Regions</h1></div>
     <section class="panel rg-explorer"><p class="err" role="alert">${esc(msg)}</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="retry-route">Retry</button><a class="btn btn-secondary" href="#/">Open Connect</a></p></section>
   </div>`;
 }

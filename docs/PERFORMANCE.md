@@ -522,3 +522,47 @@ Decoded bytes are file sizes on disk in the final build. Compression is `gzip -9
 - Screenshots: `perf/shots15/` has 66 PNG shots and `meta.json`: 1440 px picker open and selected, Results, Regions and Dashboard; 768, 390, 360 and 320 px picker open and selected, Results routed/blocked/vendor-average, Regions routed/blocked/vendor-average and 320 Dashboard, all in dark and light. The impossible pair is GPT-5 + Germany; the vendor-average case is Kimi K2 + Netherlands. Horizontal overflow was 0 px at 320, 360, 390, 768 and 1440 in both themes across all measured states. The picker has 25 options in 10 groups with routing lines in every option and fits at 320 px.
 - Model routing counts: 19 of 24 models route with public hosting; 5 of 24 fall back to the vendor average because hosting is not published. `Custom rate` is the 25th option and is outside the 24. Public hosting counts direct routes only; dynamic OpenRouter routes are excluded. The vendor average is the existing engine default estimate with no forced region. A blocked pair shows no estimate and offers one nearest-region switch.
 - Limits: nearest region is chosen by haversine distance between area rows, ties by name. The hosting row is the first area row for the country unless a preferred area is saved. Keyboard, touch and phone-width checks used Chromium emulation; no physical phone or screen reader pass. The Cloudflare Worker remains undeployed because there is no Worker token.
+## Pass 16: Newsreader and design pass
+
+Pass 16 replaces Source Serif 4 with Newsreader (SIL Open Font License) as the self-hosted serif, and applies the landing and app design pass. No page, copy line, claim, source row, plan rule or estimator number changed. Source count stays 78, the public ledger totals stay the same, and `check-crawl` finds 0 outside references.
+
+### Font face and weight
+
+- Removed face: `SourceSerif4.Wght400-700.UsedChars.121ab069.woff2` — 19,860 B raw, 19,933 B `gzip -9`. One preload on each page that preloaded a serif.
+- New faces: `Newsreader.Wght400.UsedChars.da249390.woff2` — 14,572 B raw, 14,639 B `gzip -9`, static 400 at `opsz 16`; `Newsreader.Wght600.UsedChars.b36f33bd.woff2` — 15,636 B raw, 15,703 B `gzip -9`, static 600 at `opsz 36`. Total 30,208 B raw and 30,342 B `gzip -9`. `Newsreader.OFL.txt` (4,394 B) ships beside them.
+- Font byte delta: **+10,348 B raw (+10,409 B `gzip -9`)** on every page that preloads both faces. Newsreader 400 is 5,288 B smaller than Source Serif 4; the 600 face adds 15,636 B. Font request count is +1: two Newsreader faces replace one Source Serif 4 face.
+- Both faces use the existing self-hosted pattern: subset WOFF2 under `assets/fonts/`, same-origin `@font-face`, `font-display: swap`, no outside host. Inter stays for body copy, buttons, controls, tables and forms. JetBrains Mono Code stays only for real code samples on API and SDK pages. The preserved `/mockups/` archive is excluded from deployment and keeps its old asset on the remote tree.
+
+### File weight
+
+Decoded bytes are file sizes in the final build. Compression is `gzip -9 -c` on the same files. Values are before (pass 15) and after (pass 16). Shared chunks and hashed CSS names changed in this pass, so old and new names are paired.
+
+| File | Pass 15 raw | Pass 16 raw | Raw change | Pass 15 gzip -9 | Pass 16 gzip -9 | Gzip change |
+|---|---:|---:|---:|---:|---:|---:|
+| Serif fonts (1 face → 2 faces) | 19,860 B | 30,208 B | +10,348 B | 19,933 B | 30,342 B | +10,409 B |
+| Landing HTML | 37,972 B | 52,734 B | +14,762 B | 9,114 B | 10,721 B | +1,607 B |
+| Landing CSS `page.1c17015f.css` | 61,146 B | 78,799 B | +17,653 B | 12,259 B | 15,510 B | +3,251 B |
+| `site.f20872b6.js` | 14,497 B | 15,391 B | +894 B | 5,174 B | 5,399 B | +225 B |
+| `mockup.8d6ad370.js` | 33,086 B | 33,156 B | +70 B | 13,089 B | 13,105 B | +16 B |
+| App HTML | 23,224 B | 23,350 B | +126 B | 6,242 B | 6,249 B | +7 B |
+| App CSS `page.9cec9e18.css` | 123,114 B | 128,841 B | +5,727 B | 22,040 B | 22,810 B | +770 B |
+| App JS `app.WQMUJA7U.js` | 111,533 B | 111,698 B | +165 B | 33,285 B | 33,326 B | +41 B |
+| Explorer CSS `explorer.css` (lazy) | 13,106 B | 16,517 B | +3,411 B | 2,953 B | 3,563 B | +610 B |
+| Explorer JS `explorer.RVUM64BK.js` (lazy) | 33,002 B | 33,249 B | +247 B | 10,788 B | 10,822 B | +34 B |
+| **Landing total (HTML + CSS + JS + fonts)** | **234,068 B** | **277,795 B** | **+43,727 B** | — | — | **+15,508 B** |
+| **App boot total (HTML + CSS + JS + fonts)** | **557,367 B** | **573,733 B** | **+16,366 B** | — | — | **+11,227 B** |
+
+- Page weight delta, measured cold-cache in Chromium at 1440 against pass 15 live and the pass 16 final files, as a sum of decoded file bytes for the navigation document and same-origin Kleen resources (preview-proxy HTML injection excluded): landing `/mockup/` **234,068 → 277,795 B (+43,727 B, +18.7%)**, requests 9 → 10; app root `/` **557,367 → 573,733 B (+16,366 B, +2.9%)**, requests 19 → 20. The extra request is the second Newsreader face.
+- Landing breakdown: +10,348 B fonts, +14,762 B HTML (tabs, tinted tiles, ticker, stats and proof markup), +17,653 B CSS, +894 B `site.js` (tab switcher), +70 B `mockup.js`. The dotted paper grid is one CSS `radial-gradient`; no image request and no new runtime library.
+- App boot breakdown: +10,348 B fonts, +126 B HTML, +5,727 B CSS, +165 B app JS. No explorer CSS, explorer JS, `regions-geo.json`, image or new host loads on `/`. Regions still loads `explorer.css` (16,517 B raw) and `explorer.RVUM64BK.js` (33,249 B raw) on demand, and geometry only in Map view.
+- The capped, heavy parts are the two static Newsreader subsets rather than one variable face; both are preloaded so display titles do not swap late.
+
+### Checks, contrast, type and widths
+
+- Local, final build: `check-product.mjs` 8/8; `check-sources.mjs` OK (78 source rows, 78 ids resolved, 648 API payloads, 2 export payloads; model routing 19 public hosting, 5 vendor-average); `check-ledger.mjs` 41/41; `check-crawl.mjs` 0 issues (92 URLs checked, 90 crawled, 36 HTML pages, 54 assets, 0 outside references). Live, same build after deploy: the same four checks against https://amos-donn.github.io/kleen/.
+- Computed-style sweep, 78 states at 1440 in dark and light: 27 public URLs × 2 themes, 11 signed-in Analyze app routes × 2 themes, and Chat app mode × 2 themes. 0 visible UI elements resolve to a monospace or Source Serif 4 face; 0 serif elements resolve to a face other than Newsreader; every page has at least 8 Newsreader elements; monospace resolves only inside real code blocks. The preserved `/mockups/` archive is excluded.
+- Contrast (WCAG 2.1 relative luminance, all visible text nodes and effective backgrounds, including revealed tiles and all five tab panels): 0 AA failures in dark or light. Landing lowest ratio 6.25:1 dark and 5.29:1 light; ledger hero green `1,150.0001 kg CO2 paid off.` 11.79:1 dark and 5.45:1 light; Results and Regions lowest 6.05:1 dark and 5.29:1 light; Chat app lowest 5.62:1 dark and 5.07:1 light (inline model code). All body text passes 4.5:1 and all large text passes 3:1.
+- Width sweep in Chromium at 320, 360, 390, 768 and 1440 px in dark and light: 0 px horizontal overflow on all 27 public routes (270 checks) and on all 11 signed-in Analyze app routes plus Chat app mode (120 checks): 390 states, 0 failures.
+- Keyboard and motion: landing tabs have 5 buttons and 5 panels; ArrowRight, End and Home move focus and selection, with 4 panels hidden. With `prefers-reduced-motion: reduce`, the page has 0 running animations and 0 transitions and the ticker stops.
+- Screenshots: `perf/shots16/` holds 12 before shots in `before/`, after shots in `after/` and `meta.json`. Shots cover landing 1440 and 390 in dark and light (full page and sections), tabs, proof, ticker and stats; 320, 360 and 768 width examples; Analyze, Results, Regions (Map, Bar, Ranked), Dashboard, Connect, Inbox, Integrations, Billing, Team, Settings, Chat app mode at 1440 and 390, Chat preview, Ledger and plan pages in dark and light.
+- Limits: same Newsreader substitution as [CLAIMS.md](CLAIMS.md); touch, keyboard and width checks use Chromium emulation, not a physical phone or screen reader. The Cloudflare Worker remains undeployed because there is no Worker token.

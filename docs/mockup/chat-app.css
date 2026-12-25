@@ -3,7 +3,8 @@
    Tokens match the Kleen app (styles.css) and landing (mockup.css). */
 
 @font-face { font-family: "Inter"; src: url("../assets/fonts/Inter.Wght400-700.UsedChars.7cfb80d1.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Kleen Serif"; src: url("../assets/fonts/SourceSerif4.Wght400-700.UsedChars.121ab069.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("../assets/fonts/Newsreader.Wght400.UsedChars.da249390.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("../assets/fonts/Newsreader.Wght600.UsedChars.b36f33bd.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 
 :root {
   --bg: #08090A;
@@ -27,7 +28,7 @@
   --danger: #FF6B6B;
   --danger-bg: #2A1416;
   --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --serif: "Kleen Serif", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --code: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --ease: cubic-bezier(.2, .7, .2, 1);
   --side-w: 282px;
@@ -1144,3 +1145,45 @@ html[data-theme="light"] .settings-modal { box-shadow: 0 24px 60px rgba(11, 12, 
   .app.is-rail .chat-row-wrap .chat-row-txt { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .app.is-rail .chat-row-wrap .convo-btn { display: none; }
 }
+/* ============================================================ Pass 16: Chat craft layer */
+.greeting h2 { font-family: var(--serif); }
+.greet-top span:last-child { font-family: var(--serif); }
+.chat-row[aria-current="page"], .side-row[aria-current="page"] { background: var(--surface-2); color: var(--text); font-weight: 640; }
+.chat-row[aria-current="page"] .ico, .side-row[aria-current="page"] .ico { color: var(--text); }
+.chat-row[aria-current="page"] .chat-title::before, .side-row[aria-current="page"] .row-label::before { content: ""; display: inline-block; width: 5px; height: 5px; background: var(--text); margin-right: 6px; vertical-align: 1px; }
+.pick-row:active, .model-opt:active { background: var(--surface-3); transform: translateY(1px); }
+.pick-row.is-active .pick-ico { color: var(--text); }
+.model-opt[aria-selected="true"] .mo-name { color: var(--text); }
+.model-opt[aria-selected="true"] .mo-name::before { content: ""; display: inline-block; width: 5px; height: 5px; background: var(--text); margin-right: 6px; vertical-align: 1px; }
+.model-opt .mo-check { color: var(--text); }
+.menu-row[aria-expanded="true"] .ico, .menu-row[aria-checked="true"] > .ico { color: var(--text); }
+.pick-row:focus-visible, .model-opt:focus-visible, .chat-row:focus-visible, .side-row:focus-visible, .group-head:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: -2px;
+}
+.msg-ava { background: var(--surface-2); }
+@media (prefers-reduced-motion: reduce) {
+  .chat-row, .side-row, .pick-row, .model-opt { transition: none; }
+}
+
+h1, h2 { font-family: var(--serif); }
+
+/* Pass 16: chat chrome stays neutral; green stays on the primary send/new-chat action and carbon figures. */
+.chat-row-wrap.is-current, .chat-row-wrap.is-current:hover { background: var(--surface-2); }
+.chat-row-wrap.is-current:has(.chat-row:active) { background: var(--surface-3); }
+.chat-row-wrap.is-current .chat-row { color: var(--text); font-weight: 640; }
+.chat-row-wrap.is-current .chat-row > .ico { color: var(--text); }
+.chat-row-wrap.is-current .chat-row:active { background: transparent; }
+.brand-chip { background: var(--surface-2); color: var(--text-2); }
+.icon-btn[aria-pressed="true"], .mic-btn[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
+.seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.sub-row[aria-checked="true"] .sub-name, .sub-row[aria-pressed="true"] .sub-name,
+.sub-row[aria-checked="true"] .ico, .sub-row[aria-pressed="true"] .ico,
+.sub-row[aria-checked="true"] .sub-right, .sub-row[aria-pressed="true"] .sub-right { color: var(--text); }
+.effort-opt[aria-selected="true"] .eo-name { color: var(--text); }
+.effort-opt[aria-selected="true"] .mo-check { color: var(--text); }
+.effort-opt:active { background: var(--surface-3); }
+.search-row.is-active .pick-ico { color: var(--text); }
+.act-btn[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
+/* Pass 16: flat buttons and segmented controls, no inset border. */
+.btn-secondary, .seg button[aria-pressed="true"], .btn-quiet[aria-pressed="true"] { box-shadow: none; }
+.btn-quiet[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }

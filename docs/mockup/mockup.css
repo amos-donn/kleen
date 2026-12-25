@@ -2,7 +2,8 @@
    Tokens match the Kleen app (styles.css): black bg, bright green accent, hairlines. */
 
 @font-face { font-family: "Inter"; src: url("../assets/fonts/Inter.Wght400-700.UsedChars.7cfb80d1.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Kleen Serif"; src: url("../assets/fonts/SourceSerif4.Wght400-700.UsedChars.121ab069.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("../assets/fonts/Newsreader.Wght400.UsedChars.da249390.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("../assets/fonts/Newsreader.Wght600.UsedChars.b36f33bd.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 
 :root {
   /* colour */
@@ -28,7 +29,7 @@
 
   /* type */
   --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --serif: "Kleen Serif", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --code: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* layout + motion */
@@ -60,11 +61,12 @@ button, input, select { font: inherit; color: inherit; }
 .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
 
 .eyebrow {
-  display: flex; align-items: center; gap: 8px; margin: 0 0 16px;
-  font-family: var(--serif); font-size: 11.5px; line-height: 1.4; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 7px; margin: 0 0 16px; padding: 6px 10px 5px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+  font-family: var(--serif); font-size: 10.5px; line-height: 1.4; font-weight: 500;
   letter-spacing: .1em; text-transform: uppercase; color: var(--text-2);
 }
-.sq { width: 7px; height: 7px; border-radius: 2px; background: var(--accent); flex: none; }
+.sq { width: 6px; height: 6px; border-radius: 1px; background: var(--accent); flex: none; }
 
 /* ============================================================ buttons
    No borders and no outlines on buttons. State comes from fill, weight and a 1px press. */
@@ -296,6 +298,7 @@ button, input, select { font: inherit; color: inherit; }
 .hero { padding: clamp(48px, 6.5vw, 92px) 0 clamp(56px, 7.5vw, 100px); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); gap: clamp(32px, 4vw, 56px); align-items: center; }
 h1 {
+  font-family: var(--serif);
   font-size: clamp(2.15rem, 1.5rem + 3.3vw, 4.15rem); line-height: 1.03; letter-spacing: -0.038em;
   font-weight: 640; color: var(--text); text-wrap: balance;
 }
@@ -317,6 +320,7 @@ h1 {
 .section { padding: clamp(60px, 8vw, 104px) 0; border-top: 1px solid var(--line); }
 .sec-head { max-width: 680px; margin-bottom: clamp(28px, 4vw, 44px); }
 h2 {
+  font-family: var(--serif);
   font-size: clamp(1.75rem, 1.25rem + 1.9vw, 2.65rem); line-height: 1.08; letter-spacing: -0.03em;
   font-weight: 630; color: var(--text); text-wrap: balance;
 }
@@ -382,7 +386,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .door { display: flex; flex-direction: column; align-items: flex-start; padding-right: 36px; }
 .door + .door { padding-left: 36px; padding-right: 0; border-left: 1px solid var(--line); }
 .door .eyebrow { margin-bottom: 10px; }
-.door h3 { font-size: clamp(1.3rem, 1.1rem + .8vw, 1.75rem); line-height: 1.15; letter-spacing: -0.025em; font-weight: 620; }
+.door h3 { font-family: var(--serif); font-size: clamp(1.3rem, 1.1rem + .8vw, 1.75rem); line-height: 1.15; letter-spacing: -0.025em; font-weight: 620; }
 .door p:not(.eyebrow) { margin: 10px 0 18px; max-width: 36ch; color: var(--text-2); font-size: 15px; line-height: 1.6; }
 
 /* plans */
@@ -510,3 +514,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 @media (hover: hover) { .acc-chat-link:hover { background: var(--surface-2); } }
 .acc-chat-link:active { background: var(--surface-3); transform: translateY(1px); }
 .acc-chat-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Pass 16: flat buttons, no inset border; pressed/selected states use fill and marks. */
+.btn-secondary, .btn-quiet[aria-pressed="true"] { box-shadow: none; }
+.btn-quiet[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }

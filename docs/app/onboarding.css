@@ -439,3 +439,6 @@ html[data-theme="light"] .ob-btn-primary:active, html[data-theme="light"] .ob-bt
   .ob, .ob-stage.ob-in-initial, .ob-stage.ob-in-next, .ob-stage.ob-in-back { animation: none; }
   .ob-bar, .ob-btn, .ob-choice, .ob-region, .ob-input { transition: none; }
 }
+
+/* Pass 16: onboarding titles use Newsreader */
+.ob-title, .ob-card-title { font-family: var(--serif); }

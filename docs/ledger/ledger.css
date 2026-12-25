@@ -125,3 +125,16 @@
   .recon-t { font-size: 11px; }
   .ledger-legend { font-size: 11px; gap: 6px 12px; }
 }
+
+/* ============================================================ Pass 16: one focal figure
+   The paid-off total in the hero is the green number. Chrome stays neutral. */
+.ledger-hero h1 { color: var(--accent); }
+.lh-big { color: var(--text); }
+.recon-paidOff { border-color: var(--line-strong); }
+.recon-paidOff .recon-kg { color: var(--text); }
+.ref-link { color: var(--text); text-decoration-color: var(--line-strong); }
+@media (hover: hover) { .ref-link:hover { color: var(--text); text-decoration-color: currentColor; } }
+.ld-pill.is-paid { background: var(--surface-2); color: var(--text-2); }
+.ld-count.is-counted { background: var(--surface-2); color: var(--text-2); }
+.ld-table tbody tr { transition: background-color 120ms linear; }
+@media (hover: hover) { .ld-table tbody tr:hover { background: var(--surface-2); } }

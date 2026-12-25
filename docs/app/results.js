@@ -439,7 +439,7 @@ function resultsEmpty() {
     if (!apiAllowed) {
       const hiddenKeys = hasStoredKeyData();
       return `<div class="stack">
-        <div class="page-head"><h1>Results</h1><p class="lead">Your results will show here once a source is added.</p></div>
+        <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">Your results will show here once a source is added.</p></div>
         <section class="panel empty-state" aria-label="${hiddenKeys ? 'Provider keys locked' : 'No source yet'}">
           <h2 class="panel-title">${hiddenKeys ? 'Your provider keys are locked on Free.' : 'Nothing to show yet.'}</h2>
           <p class="hint mt8">${hiddenKeys ? `Provider keys connect on Trial and above. Free keeps 30 days of history. Your saved keys and synced usage stay in this browser and come back when you upgrade. On ${esc(name)}, enter tokens by hand.` : `On ${esc(name)}, enter tokens by hand. Provider keys and exports are on Trial and above.`}</p>
@@ -448,7 +448,7 @@ function resultsEmpty() {
       </div>`;
     }
     return `<div class="stack">
-      <div class="page-head"><h1>Results</h1><p class="lead">Your results will show here once a source is added.</p></div>
+      <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">Your results will show here once a source is added.</p></div>
       <section class="panel empty-state" aria-label="No source yet">
         <h2 class="panel-title">Nothing to show yet.</h2>
         <p class="hint mt8">Add a key on Connect, or add a manual row.</p>
@@ -457,7 +457,7 @@ function resultsEmpty() {
     </div>`;
   }
   return `<div class="stack">
-    <div class="page-head"><h1>Results</h1><p class="lead">Nothing matched the current period.</p></div>
+    <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">Nothing matched the current period.</p></div>
     <section aria-label="Period">${periodBar('r-')}</section>
     <section class="panel empty-state">
       <h2 class="panel-title">No usage found for this period.</h2>
@@ -499,7 +499,7 @@ function historyEmpty(range) {
     ? `The selected period ends ${esc(range.to)}, before the ${days} day window from ${esc(min)} to ${esc(today)}.`
     : `You have usage${b.oldest && b.newest ? ` from ${esc(b.oldest)} to ${esc(b.newest)}` : ''}, which is outside the ${days} day window ending ${esc(today)}.`;
   return `<div class="stack">
-    <div class="page-head"><h1>Results</h1><p class="lead">Your usage is older than the history on ${esc(rules.name)}.</p></div>
+    <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">Your usage is older than the history on ${esc(rules.name)}.</p></div>
     <section aria-label="Period">${periodBar('r-')}</section>
     <section class="panel lock-box" aria-label="Plan history limit">
       <div class="lock-head"><h2 class="section-title">${esc(rules.name)} keeps ${days} days of history</h2><span class="pill pill-optional">History limit</span></div>
@@ -518,7 +518,7 @@ function blockedResultHtml(result, range, savedRec) {
   const line = result.line || 'This model is not served in the selected region.';
   const routeLine = (result.routing && result.routing.line) || '';
   return `<div class="stack">
-    <div class="page-head"><h1>Results</h1><p class="lead">${esc(range.from)} to ${esc(range.to)}.</p></div>
+    <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">${esc(range.from)} to ${esc(range.to)}.</p></div>
     ${savedRec ? `<section class="panel saved-banner" aria-label="Saved result"><p class="hint">Viewing a saved result from ${esc(savedRec.day)}. <button type="button" class="linkbtn" data-action="close-saved">Back to current calculation</button></p></section>` : ''}
     <section class="panel route-blocked" aria-label="Model not served in this region" data-model-unavailable data-model-routing="${esc(routeLine)}">
       <div class="panel-head"><h2 class="section-title">Model not served in this region</h2></div>
@@ -591,7 +591,7 @@ async function viewResults(seq) {
       });
     } catch (e) {
       const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-      return `<div class="stack"><div class="page-head"><h1>Results</h1></div><section class="panel"><p class="err" role="alert">${offline ? 'Kleen could not load the estimate data while this browser is offline. Check your connection, then try again.' : 'Kleen could not build the estimate from these rows. Check the data and try again.'}</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="retry-route">Retry</button><a class="btn btn-secondary" href="#/">Open Connect</a></p></section></div>`;
+      return `<div class="stack"><div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1></div><section class="panel"><p class="err" role="alert">${offline ? 'Kleen could not load the estimate data while this browser is offline. Check your connection, then try again.' : 'Kleen could not build the estimate from these rows. Check the data and try again.'}</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="retry-route">Retry</button><a class="btn btn-secondary" href="#/">Open Connect</a></p></section></div>`;
     }
     if (seq !== ctx.getRenderSeq()) return null;
     if (result && result.unavailable) return blockedResultHtml(result, range, savedRec);
@@ -773,7 +773,7 @@ async function viewResults(seq) {
   </section>`;
 
   const regionCallout = `<section class="panel" aria-label="By region">
-    <div class="panel-head"><h2 class="section-title">By region</h2><a class="btn btn-primary btn-sm" href="#/regions">Open Regions</a></div>
+    <div class="panel-head"><h2 class="section-title">By region</h2><a class="btn btn-secondary btn-sm" href="#/regions">Open Regions</a></div>
     <p class="hint">See where this estimate came from: the same regions on a map, in a bar chart and in ranked rows, for CO2, water and energy. Every figure keeps its low-to-high range.</p>
   </section>`;
 
@@ -820,6 +820,7 @@ async function viewResults(seq) {
   </section>`;
   return `<div class="stack">
     <div class="page-head">
+      <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p>
       <h1>Results</h1>
       <p class="lead">${esc(leadText)}</p>
     </div>
