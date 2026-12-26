@@ -2,8 +2,9 @@
 // Shared chrome, panels, reveals, count-ups and walkthrough steppers live in site.js.
 
 import { initPixelMap, WORLD_BOUNDS } from './pixel-map.js';
-import { loadEngine, READ_DATE, summarize, providerForModel, modelOptionsHtml } from './engine-client.js';
+import { loadEngine, loadEngineFile, READ_DATE, summarize, providerForModel, modelOptionsHtml } from './engine-client.js';
 import { MODEL_CATALOG } from '../app/models.js';
+import { createModelRouting } from '../app/model-routing.js';
 import { checkPair } from '../app/tokens.js';
 import { withBase } from '../src/base.js';
 
@@ -74,15 +75,36 @@ function initReveal() {
 
 /* ============================================================ live calc calculator (real engine, loaded near the screen) */
 const dModel = $('d-model');
+const dRegion = $('d-region');
 const dIn = $('d-in');
 const dOut = $('d-out');
 const dMeta = $('calc-meta');
+let calcHasParams = false;
 
 // The select lists the same 24 models as the app, from the app catalog.
 if (dModel) {
   const current = dModel.value || 'gpt-6.3-astra';
   if (dModel.options.length !== MODEL_CATALOG.length) dModel.innerHTML = modelOptionsHtml();
   if (MODEL_CATALOG.some((m) => m.id === current)) dModel.value = current;
+  let params = null;
+  try { params = new URLSearchParams(location.search); } catch (e) { params = null; }
+  const wantModel = params ? String(params.get('model') || '').trim().toLowerCase() : '';
+  if (wantModel) {
+    const match = [...dModel.options].find((o) => o.value.toLowerCase() === wantModel || o.textContent.toLowerCase() === wantModel || o.textContent.toLowerCase().startsWith(wantModel + ' ('));
+    if (match) { dModel.value = match.value; calcHasParams = true; }
+  }
+  if (dRegion) {
+    const wantRegion = params ? String(params.get('region') || '').trim().toLowerCase() : '';
+    if (wantRegion) {
+      const match = [...dRegion.options].find((o) => o.value && (o.value.toLowerCase() === wantRegion || o.textContent.toLowerCase() === wantRegion));
+      if (match) {
+        dRegion.value = match.value;
+        const field = dRegion.closest('.field');
+        if (field) field.hidden = false;
+        calcHasParams = true;
+      }
+    }
+  }
 }
 
 function setTotal(kind, value, mid) {
@@ -108,6 +130,15 @@ function setMeta(text, withLink = false) {
 }
 let calcSeq = 0;
 let calcTimer = 0;
+let calcRoutingPromise = null;
+function loadCalcRouting() {
+  if (!calcRoutingPromise) {
+    calcRoutingPromise = Promise.all([loadEngineFile('area-profile.json'), loadEngineFile('routing-map.json')])
+      .then(([areaProfile, routingMap]) => createModelRouting({ areaProfile, routingMap }))
+      .catch((err) => { calcRoutingPromise = null; throw err; });
+  }
+  return calcRoutingPromise;
+}
 async function updateCalc() {
   const seq = ++calcSeq;
   if (!dModel || !dIn || !dOut) return;
@@ -123,14 +154,45 @@ async function updateCalc() {
   try {
     const engine = await loadEngine();
     if (seq !== calcSeq) return;
-    const res = engine.estimate([{ model: dModel.value, provider: providerForModel(dModel.value), inputTokens, outputTokens, date: READ_DATE }]);
+    const row = { model: dModel.value, provider: providerForModel(dModel.value), inputTokens, outputTokens, date: READ_DATE };
+    const regionField = dRegion ? dRegion.closest('.field') : null;
+    const regionCode = dRegion && regionField && !regionField.hidden ? dRegion.value : '';
+    let regionNote = '';
+    let includeTraining = false;
+    if (regionCode) {
+      const routing = await loadCalcRouting();
+      if (seq !== calcSeq) return;
+      const rec = routing.recordFor(dModel.value);
+      const desc = routing.describe(rec, regionCode);
+      let host = null;
+      let vendorAverage = false;
+      if (rec.status === 'public') {
+        if (!desc.hosted) {
+          clearTotals();
+          setMeta(`Not served in ${desc.regionName}: ${rec.modelName}. ${desc.nearest ? `Nearest region with this model: ${desc.nearest.name}.` : 'No nearest region is listed.'}`);
+          return;
+        }
+        host = routing.hostingArea(rec, regionCode, null);
+      } else if (rec.status === 'custom') {
+        host = routing.genericArea(regionCode, null);
+      } else {
+        vendorAverage = true;
+      }
+      if (host) row.forceAreas = [host.id];
+      regionNote = vendorAverage ? `Region: ${desc.regionName}. Vendor-average estimate for this model. ` : `Region: ${desc.regionName}. `;
+      includeTraining = true;
+    }
+    const res = engine.estimate([row], includeTraining ? { includeTraining: true } : undefined);
     if (seq !== calcSeq) return;
     const s = summarize(res);
     setTotal('energy', s.energy.range, s.energy.mid);
     setTotal('water', s.water.range, s.water.mid);
     setTotal('co2', s.co2.range, s.co2.mid);
     const rounded = pair.notes.length ? pair.notes.join(' ') + ' ' : '';
-    setMeta(`${rounded}${s.regions} possible regions · ${s.sources.length} sources · confidence ${s.confidence}. Route: automatic for this model's provider.`);
+    const tail = regionCode
+      ? `${rounded}${s.sources.length} sources · confidence ${s.confidence}. Route: automatic for this model's provider.`
+      : `${rounded}${s.regions} possible regions · ${s.sources.length} sources · confidence ${s.confidence}. Route: automatic for this model's provider.`;
+    setMeta(regionNote + tail);
   } catch (err) {
     if (seq !== calcSeq) return;
     clearTotals();
@@ -143,6 +205,7 @@ function queueCalc(delay = 140) {
 }
 if (dModel && dIn && dOut) {
   dModel.addEventListener('change', () => updateCalc());
+  if (dRegion) dRegion.addEventListener('change', () => updateCalc());
   for (const input of [dIn, dOut]) {
     input.addEventListener('input', () => queueCalc(140));
     input.addEventListener('change', () => updateCalc());
@@ -155,12 +218,13 @@ if (dModel && dIn && dOut) {
   let calcStarted = false;
   const startCalc = () => { if (calcStarted) return; calcStarted = true; updateCalc(); };
   const calcSection = $('calc');
-  if (calcSection && 'IntersectionObserver' in window) {
+  if (calcSection && 'IntersectionObserver' in window && !calcHasParams) {
     const calcIo = new IntersectionObserver((entries) => {
       if (entries.some((en) => en.isIntersecting)) { calcIo.disconnect(); startCalc(); }
     }, { rootMargin: '0px 0px -40% 0px' });
     calcIo.observe(calcSection);
   } else {
+    // No URL values: load lazily. A URL with a model or region opens ready to read.
     startCalc();
   }
 }
@@ -182,6 +246,7 @@ function initDiagrams() {
     const detailEl = root.querySelector('[data-hub-readout-detail]');
     const pauseBtn = root.querySelector('[data-diagram-pause]');
     const pauseLabel = pauseBtn ? pauseBtn.querySelector('[data-pause-label]') : null;
+    const connectors = root.querySelector('.hub-connectors');
     const diagramName = (root.querySelector('h3') || {}).textContent || 'diagram';
     const items = cards.map((c) => ({
       title: c.dataset.title || c.getAttribute('aria-label') || '',
@@ -191,11 +256,16 @@ function initDiagrams() {
     const CYCLE = 3000;
     let active = 0;
     let paused = false;
+    let connectorIo = null;
+    let connectorsStarted = false;
+    let connectorAnims = [];
 
     function paint() {
       cards.forEach((c, i) => {
         const on = i === active;
         c.classList.toggle('is-active', on);
+        const cell = c.closest('.hub-card-cell');
+        if (cell) cell.classList.toggle('is-active', on);
         c.setAttribute('aria-pressed', String(on));
       });
       lines.forEach((l, i) => l.classList.toggle('is-on', i === active));
@@ -222,11 +292,75 @@ function initDiagrams() {
       active = Math.max(0, Math.min(cards.length - 1, i));
       paint();
     }
+    function finishConnectors() {
+      connectorsStarted = true;
+      if (connectorIo) { connectorIo.disconnect(); connectorIo = null; }
+      connectorAnims.forEach(({ anim, mask }) => {
+        try { anim.cancel(); } catch (e) { /* ignore */ }
+        mask.style.strokeDasharray = '';
+        mask.style.strokeDashoffset = '';
+      });
+      connectorAnims = [];
+      root.dataset.hubDraw = 'done';
+      if (connectors) connectors.dataset.hubDraw = 'done';
+    }
+    function drawConnectors() {
+      if (!connectors || getComputedStyle(connectors).display === 'none') {
+        window.setTimeout(() => { if (root.dataset.hubDraw === 'run') finishConnectors(); }, 400);
+        return;
+      }
+      const masks = [...connectors.querySelectorAll('.hub-mask-path')];
+      connectorAnims = masks.map((mask) => {
+        const len = mask.getTotalLength();
+        if (!len || !Number.isFinite(len) || typeof mask.animate !== 'function') return null;
+        mask.style.strokeDasharray = String(len);
+        mask.style.strokeDashoffset = String(len);
+        const anim = mask.animate(
+          [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+          { duration: 380, easing: 'cubic-bezier(.2, .65, .25, 1)', fill: 'both' }
+        );
+        return { anim, mask };
+      }).filter(Boolean);
+      if (!connectorAnims.length) { finishConnectors(); return; }
+      Promise.all(connectorAnims.map(({ anim }) => anim.finished.catch(() => {}))).then(() => {
+        if (connectors.dataset.hubDraw === 'run') finishConnectors();
+      });
+      window.setTimeout(() => { if (connectors.dataset.hubDraw === 'run') finishConnectors(); }, 500);
+    }
+    function startConnectors() {
+      if (!connectors || connectorsStarted) return;
+      connectorsStarted = true;
+      if (!('IntersectionObserver' in window)) { finishConnectors(); return; }
+      root.dataset.hubDraw = 'pending';
+      connectors.dataset.hubDraw = 'pending';
+      const stage = root.querySelector('.hub-stage') || connectors;
+      connectorIo = new IntersectionObserver((entries) => {
+        if (!entries.some((en) => en.isIntersecting)) return;
+        if (connectorIo) { connectorIo.disconnect(); connectorIo = null; }
+        root.dataset.hubDraw = 'run';
+        connectors.dataset.hubDraw = 'run';
+        drawConnectors();
+      }, { threshold: 0.2 });
+      connectorIo.observe(stage);
+    }
     if (pauseBtn) pauseBtn.addEventListener('click', () => setPaused(!paused));
     cards.forEach((c, i) => {
+      const cell = c.closest('.hub-card-cell');
       c.addEventListener('click', () => { select(i); setPaused(true); });
       c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; select(i); setPaused(true); });
       c.addEventListener('focus', () => { select(i); setPaused(true); });
+      if (cell) {
+        cell.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; select(i); setPaused(true); });
+        cell.addEventListener('focusin', () => { select(i); setPaused(true); });
+      }
+    });
+    root.querySelectorAll('[data-hub-link]').forEach((link) => {
+      link.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          link.click();
+        }
+      });
     });
     root.addEventListener('keydown', (e) => {
       const t = e.target && e.target.closest ? e.target.closest('[data-hub-card]') : null;
@@ -250,11 +384,13 @@ function initDiagrams() {
         root.classList.add('is-reduced');
         if (pauseBtn) pauseBtn.hidden = true;
         select(0);
+        finishConnectors();
         return;
       }
       root.classList.remove('is-reduced');
       if (pauseBtn) pauseBtn.hidden = false;
       setPaused(false);
+      startConnectors();
     }
     applyMotion();
     onReduce(applyMotion);
