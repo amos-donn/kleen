@@ -28,3 +28,14 @@
 - Filter work is DOM class/hidden toggling over 40 existing option rows plus two buttons; no re-render of the chart. Model/token host refresh keeps active filter state without extra assets. 320 all 24 models: 0 header/bar/row/body overflow. 390/320 map 343 x 135.8 / 273 x 108.1, readout 42 px unchanged; section +23 px at rest and selected vs Pass 26.
 - Build and local checks: build-pages OK (57 files, 29 pages, 28 CSS bundles, 9 JS assets; plans 6, ledger paid 1,150.0001 kg, public paths 27); check-product 8/8; check-sources OK (78 rows, 78 ids, 648 API payloads, 2 export payloads, 19 public hosting / 5 vendor-average); check-ledger 41/41; check-crawl issueCount 0 (93 crawled, 37 HTML, 34 public, 56 assets, 95 URLs, 27 sitemap URLs, 0 outside references).
 - Verified with 67 screenshots in perf/shots27; fresh-eyes critic first FAILed a filter reset on host re-render, then PASS after the fix (spec 8, design 4, correctness 8, quality 6). Non-blocking caveat: 46 core + 19 early extras were captured on the pre-fix build and are pixel-identical; final-build extras cover the model-change filter state.
+
+## Pass 28 - 44 px tablet targets, first-paint readout, clear light filter and instrument styling (26 December 2026)
+
+- Bundle sizes before (Pass 27 live) -> after (Pass 28 final), Node zlib level 9 gzip and brotli, same method for both: Analyze bundle mockup 118,363 -> 122,238 raw (+3,875, +3.27%), 39,833 -> 40,933 gzip (+1,100, +2.76%), 34,228 -> 35,165 brotli (+937, +2.74%).
+- Regions chunk explorer 47,461 -> 51,338 raw (+3,877, +8.17%), 14,813 -> 15,945 gzip (+1,132, +7.64%), 13,071 -> 14,088 brotli (+1,017, +7.78%).
+- Stylesheet explorer.css 31,057 -> 33,406 raw (+2,349, +7.56%), 6,072 -> 6,553 gzip (+481, +7.92%), 5,222 -> 5,621 brotli (+399, +7.64%).
+- App shell app.LPPIEOY7.js: 111,734 raw and 33,578 gzip unchanged; brotli 28,870 -> 28,871; only the lazy chunk hash reference changed.
+- Runtime cost: layoutMapHits() reads one SVG width and updates 40 rect attributes after map paint and on view paint; overlay resolution tests at most 40 rects on a tablet tap/click; no new network request, no new dependency, no new map geometry or asset. Overlay rects are emitted only in the embedded map and are display:none outside 521-899.
+- Build: build-pages OK (57 files, 29 pages, 28 CSS bundles, 9 JS assets; plans 6; ledger paid 1,150.0001 kg; 27 public paths).
+- Checks: check-product 8/8; check-sources OK (78 rows, 78 ids, 648 API payloads, 2 export payloads); check-ledger 41/41; check-crawl issueCount 0. Browser: 0 page errors and 0 console errors across final-build capture, tap, readout, keyboard, AX and host re-render contexts (Chromium only).
+- No speed claim is made: this pass trades about 1 KB gzip in the map bundle for larger touch targets and first-paint readout markup.

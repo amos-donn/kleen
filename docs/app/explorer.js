@@ -9,6 +9,7 @@ const LS_KEY = 'kleen.regions.v1';
 const VOL_MAX = 1000000000000;
 const PIN_FAR_KM = 1500;
 const TOTAL_REGIONS = 40;
+const HIT_TARGET_PX = 44.1;
 const PIN_NOTE = 'Pins snap to the nearest covered region. A pin more than 1,500 km from the nearest engine site is marked far.';
 const PRIV_NOTE = 'Your location stays in this browser. Only the chosen region is saved.';
 const DEFAULT_LINE = 'No region selected. Kleen uses the default provider routing split.';
@@ -65,6 +66,7 @@ let resizeTimer = 0;
 let activeSeq = 0;
 let listenersAttached = false;
 let lastHover = null;
+let lastTouchTapAt = 0;
 let lastPickCode = null;
 let pickFilter = 'all';
 let embedded = false;
@@ -456,6 +458,30 @@ function pathFor(entry) {
   return d;
 }
 
+// Pass 28: visual center of a region in map units. The largest polygon wins so
+// overseas parts do not pull the center away from the main land shape.
+function regionCenterSvg(entry, projX, projY) {
+  if (Array.isArray(entry.d) && entry.d.length >= 2) {
+    const x = projX(entry.d[0]), y = projY(entry.d[1]);
+    if (Number.isFinite(x) && Number.isFinite(y)) return { x, y };
+  }
+  let best = null;
+  for (const flat of entry.p || []) {
+    let x1 = Infinity, x2 = -Infinity, y1 = Infinity, y2 = -Infinity;
+    for (let i = 0; i + 1 < flat.length; i += 2) {
+      const x = projX(flat[i]), y = projY(flat[i + 1]);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      if (x < x1) x1 = x; if (x > x2) x2 = x;
+      if (y < y1) y1 = y; if (y > y2) y2 = y;
+    }
+    if (x2 < x1 || y2 < y1) continue;
+    const area = (x2 - x1) * (y2 - y1);
+    if (!best || area > best.area) best = { area, x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+  }
+  if (!best) return null;
+  return { x: Math.round(best.x * 10) / 10, y: Math.round(best.y * 10) / 10 };
+}
+
 function pinSvg() {
   if (!pin || !geo) return '';
   const view = mapView();
@@ -509,17 +535,61 @@ function mapHtml(data) {
     return `<circle class="rg-hit rg-hit-top" data-rg-hitfor="${esc(code)}" cx="${projX(entry.d[0])}" cy="${projY(entry.d[1])}" r="13"/>`;
   }).join('');
   const hasSelection = !!(estRegion && geo.regions[estRegion]);
+  // Pass 28: one transparent overlay target per region for the tablet map
+  // (521-899 px). layoutMapHits() sizes each to 44 x 44 CSS px. The group is
+  // aria-hidden and the visible land shapes do not change.
+  const targets = embedded ? order.map((code) => {
+    const entry = geo.regions[code];
+    if (!entry) return '';
+    const c = regionCenterSvg(entry, projX, projY);
+    if (!c) return '';
+    const half = HIT_TARGET_PX * 1.4;
+    return `<rect class="rg-hit-44" data-rg-hit44="${esc(code)}" data-rg-cx="${c.x}" data-rg-cy="${c.y}" x="${(c.x - half).toFixed(1)}" y="${(c.y - half).toFixed(1)}" width="${(half * 2).toFixed(1)}" height="${(half * 2).toFixed(1)}"/>`;
+  }).join('') : '';
+  const detail = hasSelection ? detailHtml(estRegion) : '';
   return `<div class="rg-map-wrap">
     <div class="rg-map${pinMode ? ' is-pinmode' : ''}${hasSelection ? ' has-selection' : ''}">
       <svg class="rg-map-svg" viewBox="0 0 ${W} ${H}" role="listbox" aria-label="Covered countries, 40 engine regions" aria-describedby="rg-map-help" preserveAspectRatio="xMidYMid meet">
         <g class="rg-regions">${paths}</g>
         ${hits ? `<g class="rg-hits" aria-hidden="true">${hits}</g>` : ''}
+        ${targets ? `<g class="rg-hits rg-hits-44" aria-hidden="true">${targets}</g>` : ''}
         ${pinSvg()}
       </svg>
     </div>
     <p class="sr-only" id="rg-map-help">Map of 40 covered countries. Use arrow keys to move through the list. Press Enter or Space to select the estimate region.</p>
-    <div class="rg-detail pos-bl" id="rg-detail" hidden></div>
+    <div class="rg-detail pos-bl" id="rg-detail" data-rg-detail="${hasSelection ? esc(estRegion) : ''}" data-rg-pinned="${hasSelection ? 'true' : 'false'}"${hasSelection ? '' : ' hidden'}>${detail}</div>
   </div>`;
+}
+
+function layoutMapHits() {
+  const svg = document.querySelector('#rg-chart .rg-map-svg');
+  if (!svg) return;
+  const rects = [...svg.querySelectorAll('.rg-hit-44')];
+  if (!rects.length) return;
+  const width = svg.getBoundingClientRect().width;
+  if (!(width > 0)) return;
+  const vb = svg.viewBox && svg.viewBox.baseVal;
+  const vw = vb && vb.width ? vb.width : 1000;
+  const size = (HIT_TARGET_PX * vw) / width;
+  for (const r of rects) {
+    const cx = Number(r.dataset.rgCx), cy = Number(r.dataset.rgCy);
+    if (!Number.isFinite(cx) || !Number.isFinite(cy)) continue;
+    r.setAttribute('x', (cx - size / 2).toFixed(3));
+    r.setAttribute('y', (cy - size / 2).toFixed(3));
+    r.setAttribute('width', size.toFixed(3));
+    r.setAttribute('height', size.toFixed(3));
+  }
+}
+
+function finishMapPaint() {
+  if (st.view !== 'map' || !model) return;
+  layoutMapHits();
+  const el = document.getElementById('rg-detail');
+  if (!el) return;
+  if (estRegion && geo && geo.regions[estRegion]) {
+    if (el.hidden || el.dataset.rgDetail !== estRegion) showDetail(estRegion, true);
+    else { el.dataset.rgPinned = 'true'; placeDetail(estRegion); }
+  } else if (!el.hidden) hideDetail();
 }
 
 function mapLegendHtml(data) {
@@ -596,7 +666,7 @@ function pickerHtml() {
     <span class="rg-pick-title" id="rg-pick-label">Pick a region</span>
     <div class="rg-pick-bar"><span class="rg-pick-count" id="rg-pick-count">${p.codes.size} of ${p.total} with engine data</span><div class="rg-pick-filter" role="group" aria-label="Filter regions"><button type="button" class="rg-pick-f${allOn ? ' is-on' : ''}" data-rg-pick-filter="all" aria-pressed="${allOn}">All ${p.total}</button><button type="button" class="rg-pick-f${allOn ? '' : ' is-on'}" data-rg-pick-filter="data" aria-pressed="${!allOn}">With data ${p.codes.size}</button></div></div>
   </div>
-  <ul class="rg-pick-list" id="rg-pick-list" role="listbox" aria-labelledby="rg-pick-label" aria-describedby="rg-pick-count">${rows}</ul>`;
+  <ul class="rg-pick-list" id="rg-pick-list" role="listbox" aria-label="Pick a region" aria-describedby="rg-pick-count">${rows}</ul>`;
 }
 function pickOptions() {
   return [...document.querySelectorAll('#rg-pick [data-rg-pick]')].filter((el) => !el.hidden);
@@ -700,8 +770,14 @@ function contextHtml() {
   const total = Math.max(n, geo ? Object.keys(geo.regions || {}).length : TOTAL_REGIONS, TOTAL_REGIONS);
   if (embedded) {
     const parts = [];
+    const sep = '<span class="rg-ctx-sep"> · </span>';
+    const countPart = (text) => `<span class="rg-ctx-count">${text}</span>`;
     const label = ctx.requestLabel ? ctx.requestLabel() : '';
-    if (label) parts.push(esc(label));
+    if (label) {
+      const bits = label.split(' · ');
+      parts.push(`<span class="rg-ctx-model">${esc(bits[0])}</span>`);
+      if (bits.length > 1) parts.push(`<span class="rg-ctx-req">${esc(bits.slice(1).join(' · '))}</span>`);
+    }
     // Pass 25: count the engine's data regions for the request, not the single
     // selected region, so selected and default states never contradict each other.
     const dataCount = base && Number.isFinite(base.engineRegionCount) ? base.engineRegionCount : n;
@@ -711,18 +787,18 @@ function contextHtml() {
       const name = (rm && rm.name) || regName(selected, selected);
       const hasData = !(model.result && model.result.unavailable) && model.byCode.has(selected);
       if (hasData) {
-        parts.push(dataCount === 1
+        parts.push(countPart(dataCount === 1
           ? `${esc(name)} is the only region with engine data (${total} regions total)`
-          : `${esc(name)} is 1 of the ${dataCount} regions with engine data (${total} regions total)`);
+          : `${esc(name)} is 1 of the ${dataCount} regions with engine data (${total} regions total)`));
       } else if (dataCount === 1) {
-        parts.push(`${esc(name)} is not among the regions with engine data (only 1 of ${total} regions has data)`);
+        parts.push(countPart(`${esc(name)} is not among the regions with engine data (only 1 of ${total} regions has data)`));
       } else {
-        parts.push(`${esc(name)} is not among the ${dataCount} regions with engine data (${total} regions total)`);
+        parts.push(countPart(`${esc(name)} is not among the ${dataCount} regions with engine data (${total} regions total)`));
       }
     } else {
-      parts.push(`${dataCount} of ${total} engine regions with data`);
+      parts.push(countPart(`${dataCount} of ${total} engine regions with data`));
     }
-    return parts.join(' · ');
+    return parts.join(sep);
   }
   const bt = baseTokens();
   const eff = effVolume();
@@ -764,9 +840,10 @@ function pinLineText() {
 }
 
 function regionBarHtml() {
+  const selCls = regionMeta() && regionMeta().mode === 'selected' ? ' is-selected' : '';
   if (embedded) {
     return `<div class="rg-regionbar rg-embed-bar" aria-label="Estimate region controls">
-    <p class="hint rg-region-line" id="rg-region-line" data-estimate-region>${esc(regionLineText())}</p>
+    <p class="hint rg-region-line${selCls}" id="rg-region-line" data-estimate-region>${esc(regionLineText())}</p>
     <button type="button" class="rg-opt rg-opt-line" data-rg-action="default-region"${estRegion ? '' : ' hidden'}>Use default region</button>
     <p class="hint rg-geo-line" id="rg-geo-msg" role="status">${esc(geoMsg)}</p>
   </div>`;
@@ -780,7 +857,7 @@ function regionBarHtml() {
       </span>
       <button type="button" class="rg-opt rg-opt-line" data-rg-action="default-region"${estRegion ? '' : ' hidden'}>Use default region</button>
     </div>
-    <p class="hint rg-region-line" id="rg-region-line" data-estimate-region>${esc(regionLineText())}</p>
+    <p class="hint rg-region-line${selCls}" id="rg-region-line" data-estimate-region>${esc(regionLineText())}</p>
     <p class="hint rg-routing-line" id="rg-routing-line" data-rg-routing data-model-routing-line>${esc(routingLineText())}</p>
     <p class="hint rg-routing-pair" id="rg-routing-pair" data-model-region-pair>${esc(routingPairText())}</p>
     <p class="hint rg-range-label" id="rg-routing-range" data-routing-range-label${routingRangeText() ? '' : ' hidden'}>${esc(routingRangeText())}</p>
@@ -869,7 +946,11 @@ function syncRegionBar() {
   const defBtn = root.querySelector('[data-rg-action="default-region"]');
   if (defBtn) defBtn.hidden = !estRegion;
   const line = document.getElementById('rg-region-line');
-  if (line) line.textContent = regionLineText();
+  if (line) {
+    line.textContent = regionLineText();
+    const rm = regionMeta();
+    line.classList.toggle('is-selected', !!(rm && rm.mode === 'selected'));
+  }
   const rl = document.getElementById('rg-routing-line');
   if (rl) rl.textContent = routingLineText();
   const rp = document.getElementById('rg-routing-pair');
@@ -1038,6 +1119,7 @@ function renderChart() {
     if (keepCode) focusMapOption(keepCode);
     else if (estRegion && geo && geo.regions[estRegion]) showDetail(estRegion, true);
     else hideDetail();
+    layoutMapHits();
   }
   syncRegionBar();
   syncPicker();
@@ -1399,13 +1481,52 @@ function hitRegionForTarget(t) {
   if (!hit) return null;
   return mapOptions().find((g) => g.dataset.rgRegion === hit.dataset.rgHitfor) || null;
 }
-function regionForTarget(t) {
+function overlayMapActive() {
+  return !!(window.matchMedia && window.matchMedia('(min-width: 521px) and (max-width: 899px)').matches && document.querySelector('#rg-chart .rg-hit-44'));
+}
+function isTouchDerived(e) {
+  const sc = e && e.sourceCapabilities;
+  if (sc && typeof sc.firesTouchEvents === 'boolean') return sc.firesTouchEvents;
+  return Date.now() - lastTouchTapAt < 700;
+}
+function overlayRegionAt(x, y) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  if (!overlayMapActive()) return null;
+  const targets = document.querySelectorAll('#rg-chart .rg-hit-44');
+  if (!targets.length) return null;
+  let best = '', bestD = Infinity;
+  for (const el of targets) {
+    const r = el.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0)) continue;
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+    const dx = x - (r.left + r.right) / 2, dy = y - (r.top + r.bottom) / 2;
+    const d = dx * dx + dy * dy;
+    if (d < bestD) { bestD = d; best = el.dataset.rgHit44 || ''; }
+  }
+  if (!best) return null;
+  return mapOptions().find((g) => g.dataset.rgRegion === best) || null;
+}
+function regionForTarget(t, x, y) {
   if (!t || !t.closest) return null;
+  if (t.closest('#rg-chart .rg-hit-44, #rg-chart .rg-hits-44')) return overlayRegionAt(Number(x), Number(y));
   const g = t.closest('#rg-chart [data-rg-region]');
   return g || hitRegionForTarget(t);
 }
 function clearHitHover() {
   document.querySelectorAll('#rg-chart .rg-region.is-hover').forEach((g) => g.classList.remove('is-hover'));
+}
+
+function onPointerUp(e) {
+  if (!e || e.pointerType !== 'touch' || pinMode || !overlayMapActive()) return;
+  const t = e.target;
+  if (!t || !t.closest || !t.closest('#rg-chart .rg-map')) return;
+  lastTouchTapAt = Date.now();
+  let g = null;
+  if (t.closest('#rg-chart .rg-hit-44, #rg-chart .rg-hits-44')) g = overlayRegionAt(e.clientX, e.clientY);
+  else g = regionForTarget(t, e.clientX, e.clientY);
+  if (!g || !g.closest('#rg-chart')) { showHomeDetail(); return; }
+  e.preventDefault();
+  chooseRegion(g.dataset.rgRegion, { focusAfter: true });
 }
 
 function onClick(e) {
@@ -1447,7 +1568,8 @@ function onClick(e) {
     if (pick.dataset.rgPick !== estRegion) chooseRegion(pick.dataset.rgPick, { focusAfter: false });
     return;
   }
-  const g = regionForTarget(t);
+  if (overlayMapActive() && isTouchDerived(e) && t.closest('#rg-chart .rg-map')) { e.preventDefault(); return; }
+  const g = regionForTarget(t, e.clientX, e.clientY);
   if (g && g.closest('#rg-chart')) { e.preventDefault(); chooseRegion(g.dataset.rgRegion, { focusAfter: true }); return; }
   const bar = t.closest('[data-rg-bar]');
   if (bar && bar.closest('#rg-chart')) {
@@ -1462,7 +1584,7 @@ function onClick(e) {
     return;
   }
   if (st.view === 'map' && t.closest && t.closest('.rg-map')) {
-    if (!regionForTarget(t)) showHomeDetail();
+    if (!regionForTarget(t, e.clientX, e.clientY)) showHomeDetail();
   }
 }
 
@@ -1550,27 +1672,27 @@ function onKeydown(e) {
   }
 }
 function onPointerOver(e) {
+  if (overlayMapActive() && isTouchDerived(e)) return;
   const hit = e.target && e.target.closest && e.target.closest('#rg-chart [data-rg-hitfor]');
-  const g = regionForTarget(e.target);
+  const overlay = e.target && e.target.closest && e.target.closest('#rg-chart .rg-hit-44, #rg-chart .rg-hits-44');
+  const g = regionForTarget(e.target, e.clientX, e.clientY);
   if (!g || !g.closest('#rg-chart')) return;
-  if (hit) {
-    clearHitHover();
-    g.classList.add('is-hover');
-  } else {
-    clearHitHover();
-  }
+  clearHitHover();
+  if (hit || overlay) g.classList.add('is-hover');
   const code = g.dataset.rgRegion;
   if (lastHover === code) return;
   lastHover = code;
   showDetail(code, code === estRegion);
 }
 function onPointerOut(e) {
+  if (overlayMapActive() && isTouchDerived(e)) return;
   const hit = e.target && e.target.closest && e.target.closest('#rg-chart [data-rg-hitfor]');
-  const g = regionForTarget(e.target);
+  const overlay = e.target && e.target.closest && e.target.closest('#rg-chart .rg-hit-44, #rg-chart .rg-hits-44');
+  const g = regionForTarget(e.target, e.clientX, e.clientY);
   if (!g || !g.closest('#rg-chart')) return;
-  const to = regionForTarget(e.relatedTarget);
+  const to = regionForTarget(e.relatedTarget, e.clientX, e.clientY);
   if (to === g) return;
-  if (hit) g.classList.remove('is-hover');
+  if (hit || overlay) g.classList.remove('is-hover');
   lastHover = null;
   showHomeDetail();
 }
@@ -1605,6 +1727,7 @@ function attach() {
   document.addEventListener('keydown', onKeydown);
   document.addEventListener('mouseover', onPointerOver);
   document.addEventListener('mouseout', onPointerOut);
+  document.addEventListener('pointerup', onPointerUp);
   document.addEventListener('focusin', onFocusIn);
   document.addEventListener('focusout', onFocusOut);
   window.addEventListener('resize', onResize);
@@ -1670,8 +1793,11 @@ async function view(opts = {}) {
   if (urlCode) syncRegionUrl(estRegion);
   redrawCount = 0;
   attach();
-  if (embedded) setTimeout(() => { if (document.getElementById('rg-pick')) syncPicker(); }, 0);
-  return embedded ? panelHtml() : pageHtml();
+  const html = embedded ? panelHtml() : pageHtml();
+  const afterPaint = () => { if (document.getElementById('rg-pick')) syncPicker(); finishMapPaint(); };
+  setTimeout(afterPaint, 0);
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(afterPaint));
+  return html;
 }
 
 async function viewRegions() { return view({ panel: false }); }

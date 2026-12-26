@@ -780,8 +780,9 @@ html[data-theme="light"] .rg-embed { --rg-land: #C5CBC3; }
     white-space: nowrap;
     cursor: pointer;
   }
-  .rg-pick-f.is-on { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+  .rg-pick-f.is-on { color: var(--accent); background: var(--accent-tint); box-shadow: inset 0 -3px 0 var(--accent); }
   .rg-pick-f:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; color: var(--text); }
+  .rg-pick-f.is-on:focus-visible { color: var(--accent); }
   .rg-pick-list {
     list-style: none;
     margin: 0;
@@ -849,13 +850,13 @@ html[data-theme="light"] .rg-embed { --rg-land: #C5CBC3; }
   .rg-pick-opt:hover { background: var(--surface-2); }
   .rg-pick-opt.is-on:hover { background: var(--accent-tint); }
   .rg-pick-f:hover { color: var(--text); background: var(--surface-2); }
-  .rg-pick-f.is-on:hover { color: var(--text); background: var(--accent-tint); }
+  .rg-pick-f.is-on:hover { color: var(--accent); background: var(--accent-tint); }
 }
 @media (max-width: 520px) {
   .rg-pick-opt:active { background: var(--surface-3); }
   .rg-pick-opt.is-on:active { background: var(--accent-tint); }
   .rg-pick-f:active { color: var(--text); background: var(--surface-3); transform: translateY(1px); }
-  .rg-pick-f.is-on:active { background: var(--accent-tint); }
+  .rg-pick-f.is-on:active { color: var(--accent); background: var(--accent-tint); }
 }
 
 /* ============================================================ Pass 27: tablet map control
@@ -864,5 +865,48 @@ html[data-theme="light"] .rg-embed { --rg-land: #C5CBC3; }
 @media (min-width: 521px) and (max-width: 899px) {
   .rg-embed[data-rg-view="map"] > .rg-regionbar { min-height: 40px; }
   .rg-embed .rg-map-svg { touch-action: manipulation; }
+}
+
+/* ============================================================ Pass 28: tablet hit targets + instrument polish
+   A transparent 44 x 44 CSS px overlay per region at 521-899 px. Hidden on
+   phone and desktop so those controls do not change. Visible land shapes,
+   colors and map size stay the same. */
+.rg-hit-44 { display: none; fill: transparent; stroke: none; }
+.rg-hits-44 { pointer-events: none; }
+@media (min-width: 521px) and (max-width: 899px) {
+  .rg-embed[data-rg-view="map"] .rg-hit-44 { display: inline; pointer-events: all; cursor: pointer; }
+  .rg-embed[data-rg-view="map"] .rg-map.is-pinmode .rg-hit-44 { cursor: crosshair; }
+}
+
+/* Instrument layer: one accent language across status, controls, readout and key.
+   No layout change: inline type, existing boxes, zero added height. */
+.rg-embed-context { font-variant-numeric: tabular-nums; }
+.rg-embed-context .rg-ctx-model { color: var(--text); font-weight: 600; }
+.rg-embed-context .rg-ctx-req, .rg-embed-context .rg-ctx-count { color: var(--text-2); }
+.rg-embed-context .rg-ctx-sep { color: var(--text-3); }
+.rg-embed .rg-opt.is-on::before { background: var(--accent); }
+.rg-embed .rg-region-line { position: relative; }
+.rg-embed .rg-region-line::before {
+  content: ""; position: absolute; left: -12px; top: 6px;
+  width: 5px; height: 5px; background: var(--line-strong);
+}
+.rg-embed .rg-region-line.is-selected::before { background: var(--accent); }
+.rg-embed .rg-region-line:not(.is-selected) { color: var(--text-2); }
+.rg-embed .rg-legend-row { gap: 6px 16px; }
+.rg-embed .rg-leg-item {
+  font-family: var(--sans); font-size: 10px; line-height: 16px; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); gap: 6px;
+}
+.rg-embed .rg-sw { width: 9px; height: 9px; }
+.rg-embed .rg-detail { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); }
+@media (min-width: 900px) {
+  .rg-embed[data-rg-view="map"] > #rg-chart::after {
+    content: ""; position: absolute; top: 0; bottom: 0; right: -14px; width: 1px;
+    background: var(--line); pointer-events: none;
+  }
+}
+.rg-embed .rg-pick-title {
+  color: var(--text-2); font-size: 11px; line-height: 16px;
+  letter-spacing: .08em; text-transform: uppercase;
 }
 
