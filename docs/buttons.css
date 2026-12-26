@@ -246,6 +246,7 @@ html[data-theme="light"] .btn-primary[aria-disabled="true"] { opacity: 1; backgr
   .linkbtn, a.linkbtn, button.linkbtn { display: inline-flex; align-items: center; min-height: 44px; }
   .input-wrap .btn-icon { position: static; transform: none; flex: none; }
   .input-wrap .btn-icon:active { transform: translateY(1px); }
+  .ledger-check { height: 44px !important; min-height: 44px; padding: 0 14px; }
 }
 
 /* ============================================================ ledger check */
@@ -274,4 +275,5 @@ html[data-theme="light"] .btn-primary[aria-disabled="true"] { opacity: 1; backgr
   body.landing-home a.btn-secondary:active,
   body.landing-home .sig-panel-foot a.btn-secondary:hover,
   body.landing-home .sig-panel-foot a.btn-secondary:active { transform: none; }
+  .ledger-check { transition: none; }
 }

@@ -147,7 +147,6 @@
 }
 .ld-pill.is-paid { color: var(--accent); }
 .ref-link { background: transparent; }
-@media (prefers-reduced-motion: reduce) { .ledger-check { transition: none; } }
 
 /* Pass 17: eyebrows plain, reconciliation figures and equation as hairline rows. */
 .eyebrow {

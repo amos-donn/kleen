@@ -145,7 +145,6 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
   .chat-plus-menu.is-static .chat-menu-item { min-height: 44px; padding: 8px; font-size: 12px; }
 
   /* ledger */
-  .ledger-check { height: 44px !important; min-height: 44px; padding: 0 14px; }
   .ref-link {
     min-height: 44px; min-width: 44px; padding: 0 6px; margin: 4px 8px 4px 0; justify-content: center;
     line-height: 1.2;
