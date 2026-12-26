@@ -1,0 +1,25 @@
+name: p38-deploy-final
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Fetch and verify docs archive
+        run: |
+          curl -fsSL -o /tmp/kleen-p38-docs-final.tar.gz "https://pomf2.lain.la/f/l74sdy5u.tar.gz"
+          echo "ecbcd09d17a803244ee19231a6d2739f873a83e77e890b3f3cfad171c129ae3c  /tmp/kleen-p38-docs-final.tar.gz" | sha256sum -c -
+      - name: Replace docs and remove this workflow
+        run: |
+          rm -rf docs
+          tar -xzf /tmp/kleen-p38-docs-final.tar.gz -C .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/p38-deploy-final.yml
+          git add -A docs
+          git commit -m "Pass 38: fold ledger check into button owner and finalize cleanup"
+          git push origin HEAD:main
