@@ -1,0 +1,657 @@
+{
+  "meta": {
+    "title": "Kleen sourced data",
+    "file": "kleen-data-gaps.json",
+    "readDate": "2026-12-26",
+    "notes": [
+      "Validated data set for Pass 35. Region grid carbon, provider PUE and WUE, and model routing."
+    ]
+  },
+  "regions": [
+    {
+      "code": "AE",
+      "name": "United Arab Emirates",
+      "gridCarbon": 469.7,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://files.ember-energy.org/public-downloads/generation/outputs/release_generation_yearly_global.csv"
+    },
+    {
+      "code": "AT",
+      "name": "Austria",
+      "gridCarbon": 116.9,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "AU",
+      "name": "Australia",
+      "gridCarbon": 525.2,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "BE",
+      "name": "Belgium",
+      "gridCarbon": 149.8,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "BH",
+      "name": "Bahrain",
+      "gridCarbon": 902.5,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2024,
+      "gridSource": "https://files.ember-energy.org/public-downloads/generation/outputs/release_generation_yearly_global.csv"
+    },
+    {
+      "code": "BR",
+      "name": "Brazil",
+      "gridCarbon": 110,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "CA",
+      "name": "Canada",
+      "gridCarbon": 190.7,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "CH",
+      "name": "Switzerland",
+      "gridCarbon": 39.2,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "CL",
+      "name": "Chile",
+      "gridCarbon": 289.5,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "CN",
+      "name": "China",
+      "gridCarbon": 525.3,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "DE",
+      "name": "Germany",
+      "gridCarbon": 329.6,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "DK",
+      "name": "Denmark",
+      "gridCarbon": 114.4,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "ES",
+      "name": "Spain",
+      "gridCarbon": 153.6,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "FI",
+      "name": "Finland",
+      "gridCarbon": 57.5,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "FR",
+      "name": "France",
+      "gridCarbon": 41.4,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "GB",
+      "name": "United Kingdom",
+      "gridCarbon": 217.4,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "HK",
+      "name": "Hong Kong",
+      "gridCarbon": 672.9,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2024,
+      "gridSource": "https://files.ember-energy.org/public-downloads/generation/outputs/release_generation_yearly_global.csv"
+    },
+    {
+      "code": "ID",
+      "name": "Indonesia",
+      "gridCarbon": 705.3,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://files.ember-energy.org/public-downloads/generation/outputs/release_generation_yearly_global.csv"
+    },
+    {
+      "code": "IE",
+      "name": "Ireland",
+      "gridCarbon": 256.5,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "IL",
+      "name": "Israel",
+      "gridCarbon": 492.7,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "IN",
+      "name": "India",
+      "gridCarbon": 670.1,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "IS",
+      "name": "Iceland",
+      "gridCarbon": 27.8,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://files.ember-energy.org/public-downloads/generation/outputs/release_generation_yearly_global.csv"
+    },
+    {
+      "code": "IT",
+      "name": "Italy",
+      "gridCarbon": 284.8,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "JP",
+      "name": "Japan",
+      "gridCarbon": 477.3,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "KR",
+      "name": "South Korea",
+      "gridCarbon": 417.1,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "MX",
+      "name": "Mexico",
+      "gridCarbon": 474,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "MY",
+      "name": "Malaysia",
+      "gridCarbon": 602,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "NL",
+      "name": "Netherlands",
+      "gridCarbon": 253.6,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "NO",
+      "name": "Norway",
+      "gridCarbon": 28.1,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "NZ",
+      "name": "New Zealand",
+      "gridCarbon": 92.8,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "PL",
+      "name": "Poland",
+      "gridCarbon": 588.6,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "PT",
+      "name": "Portugal",
+      "gridCarbon": 127.9,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "RO",
+      "name": "Romania",
+      "gridCarbon": 250.8,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "SA",
+      "name": "Saudi Arabia",
+      "gridCarbon": 675.6,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://files.ember-energy.org/public-downloads/generation/outputs/release_generation_yearly_global.csv"
+    },
+    {
+      "code": "SE",
+      "name": "Sweden",
+      "gridCarbon": 35.3,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "SG",
+      "name": "Singapore",
+      "gridCarbon": 497.1,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "TH",
+      "name": "Thailand",
+      "gridCarbon": 545.7,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "TW",
+      "name": "Taiwan",
+      "gridCarbon": 633.2,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "US",
+      "name": "United States",
+      "gridCarbon": 384.4,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    },
+    {
+      "code": "ZA",
+      "name": "South Africa",
+      "gridCarbon": 699.3,
+      "gridCarbonUnit": "g CO2e/kWh",
+      "gridYear": 2025,
+      "gridSource": "https://ourworldindata.org/grapher/electricity-mix.csv?csvType=full&frequency=annual&metric=carbon_intensity&source=total&useColumnShortNames=false&v=1"
+    }
+  ],
+  "providers": [
+    {
+      "name": "OpenAI",
+      "pue": null,
+      "pueYear": null,
+      "pueSource": null,
+      "pueNote": "not found in this review",
+      "wue": null,
+      "wueNote": "not found in this review"
+    },
+    {
+      "name": "Anthropic",
+      "pue": null,
+      "pueYear": null,
+      "pueSource": null,
+      "pueNote": "not found in this review",
+      "wue": null,
+      "wueNote": "not found in this review"
+    },
+    {
+      "name": "Google",
+      "pue": 1.09,
+      "pueYear": 2025,
+      "pueSource": "https://datacenters.google/efficiency/",
+      "wue": 1.15,
+      "wueNote": "2024; source: https://services.google.com/fh/files/misc/measuring_the_environmental_impact_of_delivering_ai_at_google_scale.pdf ; data centres supporting LLM models; consumptive, ISO WUE Category 2. 2025 fleet WUE not found."
+    },
+    {
+      "name": "xAI",
+      "pue": null,
+      "pueYear": null,
+      "pueSource": null,
+      "pueNote": "not found in this review",
+      "wue": null,
+      "wueNote": "not found in this review"
+    },
+    {
+      "name": "Meta",
+      "pue": 1.08,
+      "pueYear": 2025,
+      "pueSource": "https://sustainability.atmeta.com/wp-content/uploads/2026/08/Meta-2026-Sustainability-Report.pdf",
+      "wue": 0.14,
+      "wueNote": "2025; source: https://sustainability.atmeta.com/wp-content/uploads/2026/08/Meta-2026-Sustainability-Report.pdf ; consumption per IT kWh; the 2026 report wording differs from the 2025 edition."
+    },
+    {
+      "name": "Mistral AI",
+      "pue": null,
+      "pueYear": null,
+      "pueSource": null,
+      "pueNote": "not found in this review",
+      "wue": null,
+      "wueNote": "not found in this review"
+    },
+    {
+      "name": "DeepSeek",
+      "pue": null,
+      "pueYear": null,
+      "pueSource": null,
+      "pueNote": "not found in this review",
+      "wue": null,
+      "wueNote": "not found in this review"
+    },
+    {
+      "name": "Alibaba Cloud",
+      "pue": null,
+      "pueYear": null,
+      "pueSource": null,
+      "pueNote": "not found in this review",
+      "wue": null,
+      "wueNote": "not found in this review"
+    },
+    {
+      "name": "Moonshot AI (Kimi)",
+      "pue": null,
+      "pueYear": null,
+      "pueSource": null,
+      "pueNote": "not found in this review",
+      "wue": null,
+      "wueNote": "not found in this review"
+    },
+    {
+      "name": "Z.ai (GLM)",
+      "pue": null,
+      "pueYear": null,
+      "pueSource": null,
+      "pueNote": "not found in this review",
+      "wue": null,
+      "wueNote": "not found in this review"
+    },
+    {
+      "name": "MiniMax",
+      "pue": null,
+      "pueYear": null,
+      "pueSource": null,
+      "pueNote": "not found in this review",
+      "wue": null,
+      "wueNote": "not found in this review"
+    },
+    {
+      "name": "Amazon Web Services",
+      "pue": 1.14,
+      "pueYear": 2025,
+      "pueSource": "https://sustainability.aboutamazon.com/content/dam/sustainability-marketing-site/12-the-cloud/aws-pue-wue.csv",
+      "wue": 0.12,
+      "wueNote": "2025; source: https://sustainability.aboutamazon.com/products-services/aws-cloud ; withdrawal per IT kWh, not consumption. Consumption not published."
+    },
+    {
+      "name": "Microsoft",
+      "pue": 1.17,
+      "pueYear": "FY25",
+      "pueSource": "https://datacenters.microsoft.com/sustainability/efficiency/",
+      "wue": 0.27,
+      "wueNote": "FY25 (1 Jul 2024 - 30 Jun 2025); source: https://datacenters.microsoft.com/sustainability/efficiency/ ; litres for cooling and humidification per IT kWh; source does not clearly state withdrawal or consumption."
+    },
+    {
+      "name": "Equinix",
+      "pue": 1.37,
+      "pueYear": 2025,
+      "pueSource": "https://delivery-p112322-e1154416.adobeaemcloud.com/adobe/assets/deliver/urn:aaid:aem:116e6fc1-6217-4132-8fcf-1dc7096396df/Equinix-Inc_2025_Sustainability-Report.pdf",
+      "wue": 0.91,
+      "wueNote": "2025; source: https://delivery-p112322-e1154416.adobeaemcloud.com/adobe/assets/deliver/urn:aaid:aem:39ee2b33-ca04-460f-a97b-1e92ef62ec05/Equinix-Inc_2025_Data-Summary.pdf ; whole portfolio; source does not state whether WUE uses withdrawal or consumption."
+    },
+    {
+      "name": "Digital Realty",
+      "pue": 1.38,
+      "pueYear": 2025,
+      "pueSource": "https://investor.digitalrealty.com/static-files/8e2cfc9f-e0a7-4ee0-a7a6-c6a2ea182fa5",
+      "wue": 0.59,
+      "wueNote": "2025; source: https://investor.digitalrealty.com/static-files/8e2cfc9f-e0a7-4ee0-a7a6-c6a2ea182fa5 ; global portfolio; unit follows report's WUE target basis (L/kWh IT)."
+    }
+  ],
+  "routing": [
+    {
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 19 areas in 7 countries (AE, IE, JP, NL, NO, SG, US). EU and US regional endpoints exist; caller chooses.",
+      "sourceUrl": "https://developers.openai.com/api/docs/guides/data-residency"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "provider": "OpenAI",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 19 areas in 7 countries (AE, IE, JP, NL, NO, SG, US). EU and US regional endpoints exist; caller chooses.",
+      "sourceUrl": "https://developers.openai.com/api/docs/guides/data-residency"
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "provider": "OpenAI",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 19 areas in 7 countries (AE, IE, JP, NL, NO, SG, US). EU and US regional endpoints exist; caller chooses.",
+      "sourceUrl": "https://developers.openai.com/api/docs/guides/data-residency"
+    },
+    {
+      "model": "gpt-6-luna",
+      "provider": "OpenAI",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 19 areas in 7 countries (AE, IE, JP, NL, NO, SG, US). EU and US regional endpoints exist; caller chooses.",
+      "sourceUrl": "https://developers.openai.com/api/docs/guides/data-residency"
+    },
+    {
+      "model": "gpt-5",
+      "provider": "OpenAI",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 19 areas in 7 countries (AE, IE, JP, NL, NO, SG, US). EU and US regional endpoints exist; caller chooses.",
+      "sourceUrl": "https://developers.openai.com/api/docs/guides/data-residency"
+    },
+    {
+      "model": "gpt-5-mini",
+      "provider": "OpenAI",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 19 areas in 7 countries (AE, IE, JP, NL, NO, SG, US). EU and US regional endpoints exist; caller chooses.",
+      "sourceUrl": "https://developers.openai.com/api/docs/guides/data-residency"
+    },
+    {
+      "model": "gpt-oss-120b",
+      "provider": "OpenAI",
+      "hostKnown": "no",
+      "endpoint": "unknown",
+      "note": "No direct provider identified; OpenRouter hosts only, with assumed shares.",
+      "sourceUrl": "https://github.com/amos-donn/kleen/blob/main/data/routing-map.json"
+    },
+    {
+      "model": "claude-opus-5.5",
+      "provider": "Anthropic",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 66 areas in 19 countries. Global default; optional US pin via inference_geo; no EU inference pin.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/data-residency"
+    },
+    {
+      "model": "claude-sonnet-5.5",
+      "provider": "Anthropic",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 66 areas in 19 countries. Global default; optional US pin via inference_geo; no EU inference pin.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/data-residency"
+    },
+    {
+      "model": "claude-haiku-5.5",
+      "provider": "Anthropic",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 66 areas in 19 countries. Global default; optional US pin via inference_geo; no EU inference pin.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/data-residency"
+    },
+    {
+      "model": "claude-fable-5",
+      "provider": "Anthropic",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 66 areas in 19 countries. Global default; optional US pin via inference_geo; no EU inference pin. Check Fable-specific cloud availability.",
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/data-residency"
+    },
+    {
+      "model": "gemini-4-neon",
+      "provider": "Google",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 43 areas in 14 countries. Vertex has global, US and EU multi-region; Gemini API has one global host.",
+      "sourceUrl": "https://docs.cloud.google.com/gemini/platform/resources/data-residency"
+    },
+    {
+      "model": "gemini-3.8-flash",
+      "provider": "Google",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 43 areas in 14 countries. Vertex has global, US and EU multi-region; Gemini API has one global host.",
+      "sourceUrl": "https://docs.cloud.google.com/gemini/platform/resources/data-residency"
+    },
+    {
+      "model": "grok-4",
+      "provider": "xAI",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 4 areas in US. No EU endpoint. US endpoint serves grok-4.7 and grok-4.6 only; no exact grok-4 slug in OpenRouter list at read date.",
+      "sourceUrl": "https://docs.grok.com/developers/advanced-api-usage/regions"
+    },
+    {
+      "model": "llama-4-maverick",
+      "provider": "Meta",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 33 areas in 6 countries (CA, DK, IE, SE, SG, US). No EU or US inference-geo control documented.",
+      "sourceUrl": "https://github.com/amos-donn/kleen/blob/main/data/routing-map.json"
+    },
+    {
+      "model": "llama-4-scout",
+      "provider": "Meta",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 33 areas in 6 countries (CA, DK, IE, SE, SG, US). No EU or US inference-geo control documented.",
+      "sourceUrl": "https://github.com/amos-donn/kleen/blob/main/data/routing-map.json"
+    },
+    {
+      "model": "mistral-large-4",
+      "provider": "Mistral AI",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 7 areas in 4 countries (FR, NL, SG, US). Global default; EU and US regional endpoints exist at 10% surcharge; caller chooses.",
+      "sourceUrl": "https://docs.mistral.ai/inference/regional-inference"
+    },
+    {
+      "model": "mistral-small-4",
+      "provider": "Mistral AI",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Same footprint and endpoints as Mistral Large 4. No exact mistral-small-4 slug in OpenRouter list at read date.",
+      "sourceUrl": "https://docs.mistral.ai/inference/regional-inference"
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "provider": "DeepSeek",
+      "hostKnown": "no",
+      "endpoint": "unknown",
+      "note": "No identified public direct site; OpenRouter hosts listed. No direct EU/US endpoint documented. US in-region eligibility cited for V4.1 Flash, not confirmed for V4 Pro.",
+      "sourceUrl": "https://openrouter.ai/blog/insights/run-deepseek-us-eu-servers/"
+    },
+    {
+      "model": "qwen3.5-max",
+      "provider": "Alibaba Cloud",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 3 areas in CN and SG. No EU/US endpoint found. No exact qwen3.5-max slug in OpenRouter list at read date.",
+      "sourceUrl": "https://github.com/amos-donn/kleen/blob/main/data/routing-map.json"
+    },
+    {
+      "model": "qwen3-coder",
+      "provider": "Alibaba Cloud",
+      "hostKnown": "yes",
+      "endpoint": "unknown",
+      "note": "Public direct footprint: 3 areas in CN and SG. No EU/US endpoint found.",
+      "sourceUrl": "https://github.com/amos-donn/kleen/blob/main/data/routing-map.json"
+    },
+    {
+      "model": "kimi-k2",
+      "provider": "Moonshot AI (Kimi)",
+      "hostKnown": "no",
+      "endpoint": "unknown",
+      "note": "No direct provider identified; OpenRouter hosts only. No exact kimi-k2 slug at read date; newer K2 versions exist.",
+      "sourceUrl": "https://github.com/amos-donn/kleen/blob/main/data/routing-map.json"
+    },
+    {
+      "model": "glm-5",
+      "provider": "Z.ai (GLM)",
+      "hostKnown": "no",
+      "endpoint": "unknown",
+      "note": "No direct provider identified; OpenRouter hosts only. No EU/US endpoint found.",
+      "sourceUrl": "https://github.com/amos-donn/kleen/blob/main/data/routing-map.json"
+    },
+    {
+      "model": "minimax-m2",
+      "provider": "MiniMax",
+      "hostKnown": "no",
+      "endpoint": "unknown",
+      "note": "No direct provider identified; OpenRouter hosts only. No exact minimax-m2 slug at read date; M2.5 and M2.7 exist.",
+      "sourceUrl": "https://github.com/amos-donn/kleen/blob/main/data/routing-map.json"
+    }
+  ]
+}
