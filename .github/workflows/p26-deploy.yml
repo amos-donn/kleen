@@ -1,0 +1,25 @@
+name: p26-deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch, verify and apply Pass 26 patch
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 -o /tmp/p26-patch.tar.gz https://pomf2.lain.la/f/6cnaz3jg.tar.gz
+          echo "b52af32861309c51cb875ce4496657ee74645c09cd3576fe42b00e8f5b8355ab  /tmp/p26-patch.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/p26-patch.tar.gz -C .
+          rm -f docs/assets/app.UI7NYUIM.js docs/assets/explorer.LBFE7N3T.js docs/assets/mockup.9bfbd0bc.js .github/workflows/p26-deploy.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs .github/workflows
+          git status --short
+          git commit -m "Pass 26: mobile region picker"
+          git push origin main
