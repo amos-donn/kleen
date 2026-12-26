@@ -205,17 +205,19 @@ html[data-theme="light"] .rg-explorer {
 .rg-region.is-est path, .rg-region.is-est .rg-micro { fill: var(--rg-selected); stroke: var(--rg-selected); stroke-width: 1.6px; }
 .rg-map.has-selection .rg-region:not(.is-est) { opacity: .6; }
 .rg-hit { fill: none; stroke: none; pointer-events: all; }
+.rg-hit-top { cursor: pointer; }
+.rg-map.is-pinmode .rg-hit-top { cursor: crosshair; }
 @media (hover: hover) {
-  .rg-region:hover path { stroke: var(--text); stroke-width: 1.8px; }
-  .rg-region:hover .rg-micro { stroke: var(--text); stroke-width: 1.4px; }
-  .rg-map.has-selection .rg-region:hover { opacity: 1; }
+  .rg-region:hover path, .rg-region.is-hover path { stroke: var(--text); stroke-width: 1.8px; }
+  .rg-region:hover .rg-micro, .rg-region.is-hover .rg-micro { stroke: var(--text); stroke-width: 1.4px; }
+  .rg-map.has-selection .rg-region:hover, .rg-map.has-selection .rg-region.is-hover { opacity: 1; }
 }
 .rg-region:focus-visible { outline: none; }
 .rg-region:focus-visible path { stroke: var(--text); stroke-width: 2.6px; }
 .rg-region:focus-visible .rg-micro { stroke: var(--text); stroke-width: 2px; }
 @media (hover: hover) {
-  .rg-region.is-est:hover path { stroke: var(--rg-selected); stroke-width: 2.4px; }
-  .rg-region.is-est:hover .rg-micro { stroke: var(--rg-selected); stroke-width: 2px; }
+  .rg-region.is-est:hover path, .rg-region.is-est.is-hover path { stroke: var(--rg-selected); stroke-width: 2.4px; }
+  .rg-region.is-est:hover .rg-micro, .rg-region.is-est.is-hover .rg-micro { stroke: var(--rg-selected); stroke-width: 2px; }
 }
 .rg-region.is-est:focus-visible path { stroke: var(--rg-selected); stroke-width: 2.8px; }
 .rg-region.is-est:focus-visible .rg-micro { stroke: var(--rg-selected); stroke-width: 2.2px; }
@@ -226,8 +228,8 @@ html[data-theme="light"] .rg-explorer {
 .rg-pin-dot { fill: var(--rg-pin-dot); }
 .rg-map.is-pinmode, .rg-map.is-pinmode .rg-region { cursor: crosshair; }
 @media (hover: hover) {
-  .rg-map.is-pinmode .rg-region:hover path { stroke: var(--bg); stroke-width: .6px; }
-  .rg-map.is-pinmode .rg-region:hover .rg-micro { stroke: var(--bg); stroke-width: 1px; }
+  .rg-map.is-pinmode .rg-region:hover path, .rg-map.is-pinmode .rg-region.is-hover path { stroke: var(--bg); stroke-width: .6px; }
+  .rg-map.is-pinmode .rg-region:hover .rg-micro, .rg-map.is-pinmode .rg-region.is-hover .rg-micro { stroke: var(--bg); stroke-width: 1px; }
 }
 
 .rg-detail {
@@ -596,6 +598,7 @@ html[data-theme="light"] .rg-explorer {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   padding: clamp(36px, 5vw, 56px) 0;
+  scroll-margin-top: 96px;
 }
 .rg-embed-section + #features { border-top: 0; }
 .rg-embed-title {
@@ -619,16 +622,16 @@ html[data-theme="light"] .rg-explorer {
 .rg-embed .rg-set { background: transparent; padding: 0; gap: 2px; }
 .rg-embed .rg-regionbar {
   border: 0;
-  padding: 0;
+  padding: 6px 0 4px;
   margin: 0 0 4px;
   background: transparent;
   flex-direction: row;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 2px 14px;
+  gap: 4px 14px;
 }
-.rg-embed .rg-region-line { flex: 1 1 220px; min-width: 0; }
+.rg-embed .rg-region-line { flex: 1 1 220px; min-width: 0; font-size: 12px; line-height: 17px; }
 .rg-embed .rg-embed-bar .rg-opt-line {
   min-height: 32px;
   padding: 4px 0;
@@ -660,8 +663,51 @@ html[data-theme="light"] .rg-explorer {
   margin-top: 8px;
 }
 .rg-embed .rg-foot .hint { font-size: 11.5px; line-height: 16px; color: var(--text-3); }
-@media (max-width: 520px) {
-  .rg-embed .rg-regionbar { margin-bottom: 6px; }
-  .rg-embed .rg-embed-bar .rg-opt-line { min-height: 44px; }
-  .rg-embed .rg-detail { margin-top: 8px; }
+/* ============================================================ Pass 24: tighter map embed
+   Crop viewBox to land bounds, raise dark land one step, drop duplicate legend
+   count, hide the no-op default button, and shorten the panel at 1440 and 390. */
+.rg-embed { --rg-land: #343A40; }
+.rg-embed .rg-regionbar { scroll-margin-top: 88px; align-items: center; }
+.rg-embed-section + #features { padding-top: clamp(32px, 4vw, 48px); }
+.rg-embed #rg-legend { min-height: 18px; }
+@media (min-width: 900px) {
+  .rg-embed[data-rg-view="map"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 344px;
+    grid-template-areas:
+      "chart context"
+      "chart controls"
+      "chart regionbar"
+      "chart legend"
+      "chart foot";
+    column-gap: 28px;
+    align-items: start;
+  }
+  .rg-embed[data-rg-view="map"] > #rg-chart { grid-area: chart; }
+  .rg-embed[data-rg-view="map"] > #rg-context { grid-area: context; margin: 0; }
+  .rg-embed[data-rg-view="map"] > .rg-bar-controls { grid-area: controls; margin: 12px 0 0; }
+  .rg-embed[data-rg-view="map"] > .rg-regionbar { grid-area: regionbar; margin: 10px 0 0; padding: 8px 0 0; }
+  .rg-embed[data-rg-view="map"] > #rg-legend { grid-area: legend; margin-top: 14px; }
+  .rg-embed[data-rg-view="map"] > .rg-foot { grid-area: foot; margin-top: 12px; }
 }
+@media (max-width: 899px) {
+  .rg-embed .rg-bar-controls { margin-bottom: 4px; }
+  .rg-embed .rg-regionbar { padding: 5px 0 3px; margin-bottom: 4px; }
+  .rg-embed #rg-legend { margin-top: 6px; }
+  .rg-embed .rg-foot { margin-top: 4px; }
+}
+@media (max-width: 520px) {
+  .rg-embed-section { padding: 12px 0 8px; }
+  .rg-embed-title { margin-bottom: 0; line-height: 1.04; }
+  .rg-embed-context { margin: 0 0 4px; font-size: 12px; line-height: 16px; }
+  .rg-embed .rg-opt { min-height: 30px; padding: 4px 9px; }
+  .rg-embed .rg-bar-controls { margin-bottom: 2px; }
+  .rg-embed .rg-regionbar { padding: 5px 0 4px; margin-bottom: 4px; }
+  .rg-embed .rg-region-line { font-size: 12px; line-height: 17px; }
+  .rg-embed .rg-embed-bar .rg-opt-line { min-height: 36px; padding: 4px 0; }
+  .rg-embed #rg-legend { margin-top: 2px; }
+  .rg-embed .rg-foot { margin-top: 2px; }
+  .rg-embed .rg-foot .hint { font-size: 11px; line-height: 14px; }
+  .rg-embed .rg-detail { margin-top: 6px; }
+}
+

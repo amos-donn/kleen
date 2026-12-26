@@ -86,6 +86,32 @@ const regionPanelHost = $('region-panel');
 let calcHasParams = false;
 let regionExplorer = null;
 let regionExplorerPromise = null;
+const initialRegionsHash = /^#regions(?:$|-)/.test(location.hash);
+let regionsLanded = !initialRegionsHash;
+let regionsLandingStyle = false;
+if (initialRegionsHash) {
+  // Deep link landing: skip smooth scrolling and stale scroll targets while the
+  // estimate and map load; the landing is aligned once the panels settle.
+  document.documentElement.style.scrollBehavior = 'auto';
+  regionsLandingStyle = true;
+}
+function finishRegionsLanding() {
+  if (!regionsLandingStyle) return;
+  regionsLandingStyle = false;
+  document.documentElement.style.scrollBehavior = '';
+}
+function alignRegionsLanding(final) {
+  if (regionsLanded) return;
+  if (!/^#regions(?:$|-)/.test(location.hash)) { regionsLanded = true; finishRegionsLanding(); return; }
+  const sec = document.getElementById('regions');
+  if (!sec) return;
+  const root = document.documentElement;
+  if (!regionsLandingStyle) root.style.scrollBehavior = 'auto';
+  const top = sec.getBoundingClientRect().top + (window.scrollY || 0) - 96;
+  window.scrollTo(0, Math.max(0, top));
+  if (!regionsLandingStyle) root.style.scrollBehavior = '';
+  if (final) { regionsLanded = true; finishRegionsLanding(); }
+}
 let regionPanelSeq = 0;
 let regionPanelChain = Promise.resolve();
 let regionPanelRendering = false;
@@ -165,6 +191,7 @@ function refreshRegionPanel() {
     try { html = await regionExplorer.viewPanel(); } finally { regionPanelRendering = false; }
     if (seq !== regionPanelSeq) return;
     regionPanelHost.innerHTML = html;
+    alignRegionsLanding(false);
   }).catch(() => {
     if (seq === regionPanelSeq) regionPanelHost.innerHTML = '<p class="hint rg-empty">The region map could not load here.</p>';
   });
@@ -236,6 +263,7 @@ async function updateCalc(opts = {}) {
     clearTotals();
     setMeta(pair.error);
     if (!opts.skipPanel) refreshRegionPanel();
+    alignRegionsLanding(true);
     return;
   }
   const inputTokens = pair.input;
@@ -261,6 +289,7 @@ async function updateCalc(opts = {}) {
           clearTotals();
           setMeta(`Not served in ${desc.regionName}: ${rec.modelName}. ${desc.nearest ? `Nearest region with this model: ${desc.nearest.name}.` : 'No nearest region is listed.'}`);
           if (!opts.skipPanel) refreshRegionPanel();
+          alignRegionsLanding(true);
           return;
         }
         host = routing.hostingArea(rec, regionCode, null);
@@ -285,11 +314,13 @@ async function updateCalc(opts = {}) {
       : `${rounded}${s.regions} possible regions · ${s.sources.length} sources · confidence ${s.confidence}. Route: automatic for this model's provider.`;
     setMeta(regionNote + tail);
     if (!opts.skipPanel) refreshRegionPanel();
+    alignRegionsLanding(true);
   } catch (err) {
     if (seq !== calcSeq) return;
     clearTotals();
     setMeta('The engine could not load here.', true);
     if (!opts.skipPanel) refreshRegionPanel();
+    alignRegionsLanding(true);
   }
 }
 function queueCalc(delay = 140, opts = {}) {
@@ -316,6 +347,10 @@ if (dModel && dIn && dOut) {
     input.addEventListener('input', () => queueCalc(140));
     input.addEventListener('change', () => updateCalc());
   }
+  window.addEventListener('load', () => alignRegionsLanding(false));
+  window.addEventListener('hashchange', () => {
+    if (/^#regions(?:$|-)/.test(location.hash)) { regionsLanded = false; alignRegionsLanding(true); }
+  });
   const calcForm = $('calc-form');
   if (calcForm) calcForm.addEventListener('submit', (e) => { e.preventDefault(); queueCalc(0); });
 
@@ -324,7 +359,8 @@ if (dModel && dIn && dOut) {
   let calcStarted = false;
   const startCalc = () => { if (calcStarted) return; calcStarted = true; updateCalc(); refreshRegionPanel(); };
   const calcSection = $('calc');
-  if (calcSection && 'IntersectionObserver' in window && !calcHasParams) {
+  const landedOnRegions = /^#regions(?:$|-)/.test(location.hash);
+  if (calcSection && 'IntersectionObserver' in window && !calcHasParams && !landedOnRegions) {
     const calcIo = new IntersectionObserver((entries) => {
       if (entries.some((en) => en.isIntersecting)) { calcIo.disconnect(); startCalc(); }
     }, { rootMargin: '0px 0px -40% 0px' });

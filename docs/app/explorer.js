@@ -103,10 +103,40 @@ function ensureGeo() {
   if (geo) return Promise.resolve(geo);
   if (!geoPromise) {
     geoPromise = fetchJsonTimeout(new URL('../assets/regions-geo.json', import.meta.url), { cache: 'force-cache' }, 8000)
-      .then((g) => { geo = g; return g; })
+      .then((g) => { geo = g; landView = null; return g; })
       .catch((err) => { geoPromise = null; throw err; });
   }
   return geoPromise;
+}
+
+// Pass 24: embedded map crops the viewBox to the land bounds (small pad keeps
+// strokes off the edge). The app Regions page keeps the full geo.view.
+let landView = null;
+function tightLandView() {
+  if (landView) return landView;
+  const fallback = (geo && geo.view) || [-180, 78, 180, -58];
+  let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+  const add = (lon, lat) => {
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) return;
+    if (lon < minLon) minLon = lon;
+    if (lon > maxLon) maxLon = lon;
+    if (lat < minLat) minLat = lat;
+    if (lat > maxLat) maxLat = lat;
+  };
+  for (const code of Object.keys((geo && geo.regions) || {})) {
+    const entry = geo.regions[code] || {};
+    for (const flat of entry.p || []) {
+      for (let i = 0; i + 1 < flat.length; i += 2) add(Number(flat[i]), Number(flat[i + 1]));
+    }
+    if (Array.isArray(entry.d) && entry.d.length >= 2) add(Number(entry.d[0]), Number(entry.d[1]));
+  }
+  if (!Number.isFinite(minLon) || !Number.isFinite(maxLon) || maxLon <= minLon || maxLat <= minLat) return fallback;
+  const padLon = 1.5, padLat = 1.5;
+  landView = [minLon - padLon, maxLat + padLat, maxLon + padLon, minLat - padLat];
+  return landView;
+}
+function mapView() {
+  return embedded ? tightLandView() : ((geo && geo.view) || [-180, 78, 180, -58]);
 }
 
 const zero = () => ({ low: 0, mid: 0, high: 0 });
@@ -406,7 +436,7 @@ function stepOf(high, maxHigh) {
 }
 
 function pathFor(entry) {
-  const view = geo.view || [-180, 78, 180, -58];
+  const view = mapView();
   const W = 1000, H = Math.round(W * (view[1] - view[3]) / (view[2] - view[0]));
   const proj = (lon, lat) => {
     const x = ((lon - view[0]) / (view[2] - view[0])) * W;
@@ -426,7 +456,7 @@ function pathFor(entry) {
 
 function pinSvg() {
   if (!pin || !geo) return '';
-  const view = geo.view || [-180, 78, 180, -58];
+  const view = mapView();
   const W = 1000, H = Math.round(W * (view[1] - view[3]) / (view[2] - view[0]));
   const lx = Math.round((((pin.lon - view[0]) / (view[2] - view[0])) * W) * 10) / 10;
   const ly = Math.round((((view[1] - pin.lat) / (view[1] - view[3])) * H) * 10) / 10;
@@ -439,7 +469,7 @@ function pinSvg() {
 
 function mapHtml(data) {
   if (!geo) return `<p class="hint rg-empty">The map outlines could not load. <button type="button" class="btn btn-secondary btn-sm" data-rg-action="retry-map">Retry</button></p>`;
-  const view = geo.view || [-180, 78, 180, -58];
+  const view = mapView();
   const W = 1000, H = Math.round(W * (view[1] - view[3]) / (view[2] - view[0]));
   const projX = (lon) => Math.round((((lon - view[0]) / (view[2] - view[0])) * W) * 10) / 10;
   const projY = (lat) => Math.round((((view[1] - lat) / (view[1] - view[3])) * H) * 10) / 10;
@@ -469,11 +499,19 @@ function mapHtml(data) {
     const dot = entry.d ? `<circle class="rg-micro" cx="${projX(entry.d[0])}" cy="${projY(entry.d[1])}" r="6" vector-effect="non-scaling-stroke"/><circle class="rg-hit" cx="${projX(entry.d[0])}" cy="${projY(entry.d[1])}" r="13"/>` : '';
     return `<g class="${cls}" data-rg-region="${esc(code)}" data-rg-name="${esc(name)}" role="option" aria-selected="${estRegion === code}" aria-label="${esc(label)}" tabindex="${code === roving ? '0' : '-1'}"><path d="${pathFor(entry)}" vector-effect="non-scaling-stroke"/>${dot}</g>`;
   }).join('');
+  // Pass 24: tiny marker regions keep a hit target above every country path, so
+  // later-drawn neighbours cannot cover it (Singapore at 390 and 320).
+  const hits = order.map((code) => {
+    const entry = geo.regions[code];
+    if (!entry || !entry.d) return '';
+    return `<circle class="rg-hit rg-hit-top" data-rg-hitfor="${esc(code)}" cx="${projX(entry.d[0])}" cy="${projY(entry.d[1])}" r="13"/>`;
+  }).join('');
   const hasSelection = !!(estRegion && geo.regions[estRegion]);
   return `<div class="rg-map-wrap">
     <div class="rg-map${pinMode ? ' is-pinmode' : ''}${hasSelection ? ' has-selection' : ''}">
       <svg class="rg-map-svg" viewBox="0 0 ${W} ${H}" role="listbox" aria-label="Covered countries, 40 engine regions" aria-describedby="rg-map-help" preserveAspectRatio="xMidYMid meet">
         <g class="rg-regions">${paths}</g>
+        ${hits ? `<g class="rg-hits" aria-hidden="true">${hits}</g>` : ''}
         ${pinSvg()}
       </svg>
     </div>
@@ -483,10 +521,11 @@ function mapHtml(data) {
 }
 
 function mapLegendHtml(data) {
+  const hint = embedded ? '' : `<span class="hint rg-legend-hint">${data.list.length} of ${data.totalRegions} engine regions have data in this estimate.</span>`;
   return `<div class="rg-legend-row rg-legend-keys">
     <span class="rg-leg-item"><span class="rg-sw rg-sw-land" aria-hidden="true"></span>Land</span>
     <span class="rg-leg-item"><span class="rg-sw rg-sw-selected" aria-hidden="true"></span>Selected region</span>
-    <span class="hint rg-legend-hint">${data.list.length} of ${data.totalRegions} engine regions have data in this estimate.</span>
+    ${hint}
   </div>`;
 }
 
@@ -599,7 +638,7 @@ function regionBarHtml() {
   if (embedded) {
     return `<div class="rg-regionbar rg-embed-bar" aria-label="Estimate region controls">
     <p class="hint rg-region-line" id="rg-region-line" data-estimate-region>${esc(regionLineText())}</p>
-    <button type="button" class="rg-opt rg-opt-line" data-rg-action="default-region">Use default region</button>
+    <button type="button" class="rg-opt rg-opt-line" data-rg-action="default-region"${estRegion ? '' : ' hidden'}>Use default region</button>
     <p class="hint rg-geo-line" id="rg-geo-msg" role="status">${esc(geoMsg)}</p>
   </div>`;
   }
@@ -698,7 +737,7 @@ function syncRegionBar() {
     if (geoBusy) geoBtn.setAttribute('aria-busy', 'true'); else geoBtn.removeAttribute('aria-busy');
   }
   const defBtn = root.querySelector('[data-rg-action="default-region"]');
-  if (defBtn) defBtn.hidden = embedded ? false : !estRegion;
+  if (defBtn) defBtn.hidden = !estRegion;
   const line = document.getElementById('rg-region-line');
   if (line) line.textContent = regionLineText();
   const rl = document.getElementById('rg-routing-line');
@@ -780,7 +819,41 @@ function focusSelectedControl(code) {
 function detailOverlapsRegion(g) {
   const el = document.getElementById('rg-detail');
   if (!el || el.hidden || !g) return false;
-  const r = g.getBoundingClientRect(), d = el.getBoundingClientRect();
+  const d = el.getBoundingClientRect();
+  // Pass 24: test each polygon of a multi-part region separately. A single
+  // path can hold mainland France plus overseas polygons, and its union bbox
+  // would block every corner even when the corner is over open ocean.
+  const svg = document.querySelector('#rg-chart .rg-map-svg');
+  const entry = geo && geo.regions && geo.regions[g.dataset.rgRegion];
+  const ctm = svg && svg.getScreenCTM ? svg.getScreenCTM() : null;
+  if (entry && entry.p && ctm && ctm.inverse) {
+    const inv = ctm.inverse();
+    const a = new DOMPoint(d.left, d.top).matrixTransform(inv);
+    const c = new DOMPoint(d.right, d.bottom).matrixTransform(inv);
+    const view = mapView();
+    const W = 1000, H = Math.round(W * (view[1] - view[3]) / (view[2] - view[0]));
+    const px = (lon) => (((lon - view[0]) / (view[2] - view[0])) * W);
+    const py = (lat) => (((view[1] - lat) / (view[1] - view[3])) * H);
+    const x1 = Math.min(a.x, c.x), x2 = Math.max(a.x, c.x), y1 = Math.min(a.y, c.y), y2 = Math.max(a.y, c.y);
+    const pad = 2;
+    for (const flat of entry.p) {
+      let bx1 = Infinity, bx2 = -Infinity, by1 = Infinity, by2 = -Infinity;
+      for (let i = 0; i + 1 < flat.length; i += 2) {
+        const x = px(Number(flat[i])), y = py(Number(flat[i + 1]));
+        if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+        if (x < bx1) bx1 = x; if (x > bx2) bx2 = x;
+        if (y < by1) by1 = y; if (y > by2) by2 = y;
+      }
+      if (bx2 < bx1 || by2 < by1) continue;
+      if (x2 + pad > bx1 && x1 - pad < bx2 && y2 + pad > by1 && y1 - pad < by2) return true;
+    }
+    if (Array.isArray(entry.d) && entry.d.length >= 2) {
+      const mx = px(Number(entry.d[0])), my = py(Number(entry.d[1]));
+      if (x2 + pad > mx - 6 && x1 - pad < mx + 6 && y2 + pad > my - 6 && y1 - pad < my + 6) return true;
+    }
+    return false;
+  }
+  const r = g.getBoundingClientRect();
   return !(d.right <= r.left || d.left >= r.right || d.bottom <= r.top || d.top >= r.bottom);
 }
 function placeDetail(code) {
@@ -1025,7 +1098,7 @@ function syncBarSelection() {
 
 function mapPointToLatLon(svg, e) {
   if (!svg || !geo) return null;
-  const view = geo.view || [-180, 78, 180, -58];
+  const view = mapView();
   const W = 1000, H = Math.round(W * (view[1] - view[3]) / (view[2] - view[0]));
   try {
     const ctm = svg.getScreenCTM();
@@ -1188,6 +1261,20 @@ function onVolumeCommit(inp) {
   applyVolumeInput();
 }
 
+function hitRegionForTarget(t) {
+  const hit = t && t.closest && t.closest('#rg-chart [data-rg-hitfor]');
+  if (!hit) return null;
+  return mapOptions().find((g) => g.dataset.rgRegion === hit.dataset.rgHitfor) || null;
+}
+function regionForTarget(t) {
+  if (!t || !t.closest) return null;
+  const g = t.closest('#rg-chart [data-rg-region]');
+  return g || hitRegionForTarget(t);
+}
+function clearHitHover() {
+  document.querySelectorAll('#rg-chart .rg-region.is-hover').forEach((g) => g.classList.remove('is-hover'));
+}
+
 function onClick(e) {
   const t = e.target;
   if (!t || !t.closest) return;
@@ -1215,7 +1302,7 @@ function onClick(e) {
     if (ll) { e.preventDefault(); placePinAt(ll.lat, ll.lon, 'pin'); }
     return;
   }
-  const g = t.closest('[data-rg-region]');
+  const g = regionForTarget(t);
   if (g && g.closest('#rg-chart')) { e.preventDefault(); chooseRegion(g.dataset.rgRegion, { focusAfter: true }); return; }
   const bar = t.closest('[data-rg-bar]');
   if (bar && bar.closest('#rg-chart')) {
@@ -1230,7 +1317,7 @@ function onClick(e) {
     return;
   }
   if (st.view === 'map' && t.closest && t.closest('.rg-map')) {
-    if (!t.closest('[data-rg-region]')) showHomeDetail();
+    if (!regionForTarget(t)) showHomeDetail();
   }
 }
 
@@ -1291,18 +1378,27 @@ function onKeydown(e) {
   }
 }
 function onPointerOver(e) {
-  const g = e.target && e.target.closest && e.target.closest('[data-rg-region]');
+  const hit = e.target && e.target.closest && e.target.closest('#rg-chart [data-rg-hitfor]');
+  const g = regionForTarget(e.target);
   if (!g || !g.closest('#rg-chart')) return;
+  if (hit) {
+    clearHitHover();
+    g.classList.add('is-hover');
+  } else {
+    clearHitHover();
+  }
   const code = g.dataset.rgRegion;
   if (lastHover === code) return;
   lastHover = code;
   showDetail(code, code === estRegion);
 }
 function onPointerOut(e) {
-  const g = e.target && e.target.closest && e.target.closest('[data-rg-region]');
+  const hit = e.target && e.target.closest && e.target.closest('#rg-chart [data-rg-hitfor]');
+  const g = regionForTarget(e.target);
   if (!g || !g.closest('#rg-chart')) return;
-  const to = e.target && e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('[data-rg-region]') : null;
+  const to = regionForTarget(e.relatedTarget);
   if (to === g) return;
+  if (hit) g.classList.remove('is-hover');
   lastHover = null;
   showHomeDetail();
 }

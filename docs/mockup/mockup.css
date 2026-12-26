@@ -315,6 +315,7 @@ h1 {
 /* Shared pixel map canvas rule: homepage hero and /signin both use .pixel-canvas. */
 .pixel-canvas { display: block; image-rendering: pixelated; }
 #calc, #about, #proof, #plans, .doors-section { scroll-margin-top: 88px; }
+#regions { scroll-margin-top: 96px; }
 
 /* ============================================================ sections */
 .section { padding: clamp(60px, 8vw, 104px) 0; border-top: 1px solid var(--line); }
