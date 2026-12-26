@@ -75,3 +75,10 @@
 - 390 layout: no text clipped in recaptured pages; chat composer, scripted-reply note and Method notes readable at 390. Locked Team item on 390 shows "Team Locked" as separate words; free billing stacks cleanly.
 - Property to verify if map or pickers change again: Regions populated map renders at 390 with 1,000/2,000 volume inputs above; Results populated map loads after scrolling into view; full-page shots use reduced motion and hidden scrollbar to avoid reveal artifacts.
 - Remote screenshots were taken through an HTTPS tunnel to the local built site because the preview browser cannot reach 127.0.0.1 directly; all final public shots are in a clean context (no seeded account). Limits: Chromium via Playwright only; no physical devices, Safari or Firefox.
+
+## Pass 34 - Landing 3D anchor buttons and spacing cleanup (26 December 2026)
+
+- 390 landing: section bands all 52px; hero keys wrap on one row (Analyze a request 188.8px, See the ledger 140.2px) with edges visible; plans gap 14px; chat preview Open Kleen Chat full width with 4px edge; sourced numbers 2x2 equal 157.5px columns, pixel glyph right-aligned to grid right (345) with 31px clear gap; footer 2x2 columns Product 6/Developer 5 and Carbon 5/Kleen 6; no horizontal overflow (scrollWidth 375 = clientWidth).
+- Topbar at 390: nav hidden as before; Start free and menu toggle fit; page still uses mobile menu.
+- Chat preview at 390: Open Kleen Chat full width and caption centered beneath; shared footer balanced; no layout change to composer.
+- Proof: `perf/shots34/landing-390-{dark,light}.png`, `chat-390-{dark,light}.png`, and `state34-rest-hero-390-{dark,light}.png`. All 26 public pages were checked in Chromium at 390 for horizontal overflow and footer link bounds with zero failures. Limits: Chromium only, no physical mobile touch test.

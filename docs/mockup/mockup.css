@@ -138,10 +138,10 @@ button, input, select { font: inherit; color: inherit; }
 .mark { width: 9px; height: 9px; border-radius: 2.5px; background: var(--accent); display: inline-block; flex: none; }
 @media (hover: hover) { .brand:hover .mark { background: var(--accent-hover); } }
 
-.topnav { display: flex; align-items: center; gap: 2px; margin-left: 6px; }
+.topnav { display: flex; align-items: center; gap: 8px; margin-left: 4px; }
 .navlink {
   appearance: none; -webkit-appearance: none; border: 0; background: transparent; text-decoration: none;
-  display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 12px; border-radius: 9px;
+  display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 11px; border-radius: 9px;
   font-family: var(--sans); font-size: 14px; line-height: 1; font-weight: 520; color: var(--text-2);
   cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent;
   transition: background-color 120ms linear, color 120ms linear, transform 70ms var(--ease);

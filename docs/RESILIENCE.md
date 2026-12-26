@@ -72,3 +72,10 @@
 - Copy move: nothing removed from Method facts; limits/sourcing moved into `#notes` rows. Source rows, payloads and ledger data unchanged; `check-sources` resolved 78 rows / 78 ids, `check-ledger` 41 checks, `check-crawl` exit 0, `check-product` 8/8.
 - Standalone Regions note: `PIN_NOTE` is now an empty constant and the snap/far sentence was removed from the region bar; pin status on a far pin reads "Nearest covered region: <name> (<km> km). Far." The Method notes explain the snap and 1,500 km rule. No error path removed.
 - Known non-blocking quality debt (critic): copy still lives across `build-pages.mjs`, `landing-src/*.raw.html`, `site/app/*` and `site/mockup/*`; dead helpers/imports remain after the purge. Limits: exports download events verified but file bytes not re-read in browser (format covered by `check-product`); plan checkout and onboarding completion not fully exercised this pass.
+
+## Pass 34 - Landing 3D anchor buttons and spacing cleanup (26 December 2026)
+
+- If box-shadow is unsupported, anchor buttons remain filled buttons with 0 border and normal hover/active fills; no layout depends on the edge. The 4px edge is outside layout flow so button boxes do not move; hover/active translate only the visual button into the edge space.
+- Reduced motion: transitions removed for landing anchor buttons; rest edge, flat hover, pressed state and focus ring remain. Touch: `:active` is not wrapped in a hover media query and a `@media (hover: none)` transition rule is present; not verified on physical hardware.
+- Shared header/footer: all 26 public pages checked at 1440/390 for horizontal overflow, footer link bounds, 6/5/5/6 column counts and 30px nav text gaps, zero failures. Chat page keeps 0 self-links and composer focus after the shared CSS change.
+- Quality debt (critic, non-blocking): landing spacing/3D rules live in an appended block in `site/mockup/pages.css` while base buttons live in `mockup.css`; older band rules remain; Product footer contains pre-existing Kleen Analyze and Analyze plans links to the same destination; dead `PIN_NOTE` and old `state-*` proof files remain.

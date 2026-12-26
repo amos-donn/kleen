@@ -71,3 +71,9 @@
 - No new libraries, fonts, images or requests. Copy removal reduced HTML and JS string weight only. Build still reports 29 pages optimized, 28 CSS bundles, 9 JS assets; docs build rewrote 57 files for base `/kleen`.
 - Runtime: chat self-link handling is a small DOM pass at startup (`fixSelfLinks`); CTA focus uses `scrollIntoView` plus `focus()`; no timers, observers or animation added. Method notes add static rows only.
 - Maps and charts: full-page proof captures load lazy maps by scrolling them into view; map sizes and data unchanged from Pass 32. Exports remain client-side JSON/CSV downloads.
+
+## Pass 34 - Landing 3D anchor buttons and spacing cleanup (26 December 2026)
+
+- No new libraries, fonts, images or requests. 3D edges use one box-shadow per anchor button and CSS transforms; transitions are 140ms for transform/shadow and 70ms for press, disabled under prefers-reduced-motion without removing state changes.
+- Build still reports 29 pages optimized, 28 CSS bundles, 9 JS assets, 57 docs files rewritten. Landing vertical length reduced because section band padding dropped from 104-132px to 74.88px at 1440 and 52px at 390.
+- No runtime JS added for the landing pass. Shared footer reorder and topbar gap are pure CSS/markup.
