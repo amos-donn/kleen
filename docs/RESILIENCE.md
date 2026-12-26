@@ -85,3 +85,14 @@ Date: 2026-12-25. Scope: the live site at https://amos-donn.github.io/kleen/. Pa
 - Verified with 152 full-page screenshots in perf/shots19 (38 pages at 1440 and 390 in dark and light, after real wheel scrolling) and Chromium sweeps at 1440, 768, 390 and 320 in dark and light: 0 px horizontal overflow, flat backgrounds, no texture or gradients, readable controls and visible hover, active and focus states.
 - Fresh-eyes critic: first round failed on the dark Chat "New chat" button and the 390 Integrations overlap. Both were fixed and re-shot. Recheck verdict: PASS.
 - Checks: check-product 8/8, check-sources OK (78 source rows), check-ledger 41/41, check-crawl 0 issues (local, then repeated on live). Light theme is stored as the raw string `light` under localStorage key `kleen.theme.v1`.
+
+## Pass 20 - static label strip and tighter ledger flow (26 December 2026)
+
+- Replaced the moving ledger ticker under the diagrams with a static wrapped label strip. All eight labels stay complete at 1440, 390 and 320, in dark and light. No animation, no clipped edges, no half letters or cut words. The copy is unchanged.
+- Tightened the ledger flow on small screens (760 px and below): step padding is smaller, the gap from each figure to the next label drops from 46 px to 15 px, and each dotted connector runs from its figure row to the next label. The flow is 264 px tall at 390 and 320 instead of 354 px.
+- Checked the request hub and ledger flow at 320: every label and value fits without clipping or overflow.
+- Kept the diagram pause controls, arrow and Home/End key selection, screen-reader text alternatives and reduced-motion end state unchanged.
+- Kept Pass 19 wins: flat solid backgrounds, no texture, tabs panel with glyphs, real engine example in app empty states, Kleen wordmark, plain 3D rise, serif titles, page count and copy.
+- Verified with 18 full-page and detail screenshots in perf/shots20 (landing at 1440/390/320 in dark and light after real wheel scrolling) and Chromium sweeps at 1440, 768, 390 and 320 in both themes: 0 px overflow, 0 clipped ticker labels, 0 clipped diagram labels, flat backgrounds, 0 bad controls.
+- Fresh-eyes critic inspected all 18 screenshots and returned PASS. No clipped, cut, dim, invisible, boxier or worse issues found.
+- Checks: check-product 8/8, check-sources OK (78 source rows), check-ledger 41/41, check-crawl 0 issues (local, then repeated on live). Light theme is stored as the raw string `light` under localStorage key `kleen.theme.v1`.
