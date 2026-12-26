@@ -1,0 +1,33 @@
+name: Publish Pass 21 docs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify payload
+        run: |
+          curl -fsSL --retry 3 "https://tmpfiles.org/dl/1798256551.4f14b0b7334504b3/wqATqNxkWNbP/kleen-p21-docs.tar.gz" -o /tmp/payload.tar.gz
+          echo "9df0cfebd180641624a6f91d944d72f3c1011724c58fb0ae0f2647826f8a5f80  /tmp/payload.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/p21-payload
+          tar -xzf /tmp/payload.tar.gz -C /tmp/p21-payload
+      - name: Replace docs and keep preserved mockups
+        run: |
+          find docs -mindepth 1 -maxdepth 1 ! -name mockups -exec rm -rf {} +
+          cp -a /tmp/p21-payload/. docs/
+          rm -f .github/workflows/p21-deploy.yml
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish Pass 21 docs"
+          git push origin HEAD:main
