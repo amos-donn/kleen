@@ -42,9 +42,9 @@ body.signin-body { min-height: 100dvh; overflow-x: clip; background: var(--bg); 
 .signin-form-wrap h1 {
   margin: 0;
   font-size: clamp(2rem, 1.45rem + 1.5vw, 2.65rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  font-weight: 630;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  font-weight: 400;
   color: var(--text);
   text-wrap: balance;
 }
@@ -65,7 +65,7 @@ body.signin-body { min-height: 100dvh; overflow-x: clip; background: var(--bg); 
   font-weight: 600;
 }
 .signin-plan-label {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 10.5px;
   line-height: 1.2;
   font-weight: 500;

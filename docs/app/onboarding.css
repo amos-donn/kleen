@@ -79,7 +79,7 @@ body.ob-open { overflow: hidden; }
 .ob-bar.is-done { background: #A6FAC2; }
 .ob-bar.is-current { background: #3AE374; }
 .ob-step-text {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 10.5px;
   line-height: 1;
   letter-spacing: 0.06em;
@@ -120,7 +120,7 @@ body.ob-open { overflow: hidden; }
 .ob-head { margin-bottom: 24px; }
 .ob-kicker {
   margin: 0 0 10px;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 10.5px;
   line-height: 1.2;
   font-weight: 500;
@@ -223,10 +223,10 @@ html[data-theme="light"] .ob-choice:active, html[data-theme="light"] .ob-choice.
 .ob-map-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .ob-map-head .ob-label { margin: 0; }
 .ob-map-hint {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 10px;
   line-height: 14px;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-3);
   white-space: nowrap;
@@ -288,7 +288,7 @@ html[data-theme="light"] .ob-region:active, html[data-theme="light"] .ob-region.
 .ob-detail-site { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; }
 .ob-detail-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; line-height: 1.4; color: var(--text-2); }
 .ob-detail-meta span { overflow-wrap: anywhere; }
-.ob-detail-k { display: block; margin-bottom: 2px; font-family: var(--serif); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+.ob-detail-k { display: block; margin-bottom: 2px; font-family: var(--sans); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
 .ob-detail-v { color: var(--text-2); }
 
 /* ---------- step 3: estimate ---------- */
@@ -305,18 +305,18 @@ html[data-theme="light"] .ob-region:active, html[data-theme="light"] .ob-region.
   font-family: var(--serif);
   font-variant-numeric: tabular-nums;
   font-size: clamp(30px, 6vw, 46px);
-  line-height: 1.08;
-  font-weight: 500;
-  letter-spacing: -0.04em;
+  line-height: 1.04;
+  font-weight: 400;
+  letter-spacing: -0.02em;
   color: var(--text);
   overflow-wrap: anywhere;
 }
 .ob-result-co2 { font-family: var(--sans); font-size: 0.4em; font-weight: 500; letter-spacing: 0; color: var(--text-2); }
-.ob-result-range { margin: 6px 0 0; font-family: var(--serif); font-variant-numeric: tabular-nums; font-size: 12.5px; line-height: 1.45; color: var(--text-2); overflow-wrap: anywhere; }
+.ob-result-range { margin: 6px 0 0; font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 12.5px; line-height: 1.45; color: var(--text-2); overflow-wrap: anywhere; }
 .ob-result-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .ob-result-cell { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .ob-result-k { font-size: 10.5px; line-height: 14px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
-.ob-result-v { font-family: var(--serif); font-variant-numeric: tabular-nums; font-size: 15px; line-height: 1.4; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.ob-result-v { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 15px; line-height: 1.4; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .ob-result-sub { font-size: 11.5px; line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; }
 .ob-result-note { margin: 14px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-2); }
 
@@ -440,8 +440,8 @@ html[data-theme="light"] .ob-btn-primary:active, html[data-theme="light"] .ob-bt
   .ob-bar, .ob-btn, .ob-choice, .ob-region, .ob-input { transition: none; }
 }
 
-/* Pass 16: onboarding titles use Newsreader */
-.ob-title, .ob-card-title { font-family: var(--serif); }
+/* Pass 16: onboarding titles use Instrument Serif */
+.ob-title, .ob-card-title { font-family: var(--serif); font-weight: 400; letter-spacing: -0.012em; line-height: 1.08; }
 
 /* Pass 17: flat index, no cards. Panels become hairline sections on the page background. */
 .ob-panel {

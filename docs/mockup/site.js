@@ -633,3 +633,24 @@ function initProductTabs() {
 initMotion();
 initSteppers();
 initProductTabs();
+
+/* ============================================================ anchor landing after fonts settle
+   Instrument Serif and Inter swap in after first paint. A deep link can land under the sticky topbar
+   when fallback metrics shift the page, so re-apply the target scroll after load, fonts and layout settle. */
+function settleHashScroll() {
+  if (!location.hash || location.hash.length < 2) return;
+  let id = location.hash.slice(1);
+  try { id = decodeURIComponent(id); } catch (err) { /* keep raw id */ }
+  const el = document.getElementById(id) || document.getElementsByName(id)[0];
+  if (!el) return;
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  const top = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - margin));
+  window.scrollTo({ top, behavior: 'instant' });
+}
+if (location.hash) {
+  const resettle = () => requestAnimationFrame(settleHashScroll);
+  window.addEventListener('load', resettle, { once: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resettle).catch(() => {});
+  window.setTimeout(resettle, 350);
+  window.setTimeout(resettle, 900);
+}

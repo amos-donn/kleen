@@ -274,7 +274,19 @@ function initChat(rootEl) {
       ico.innerHTML = LEAF;
       const main = document.createElement('span');
       main.className = 'chat-carbon-main';
-      main.textContent = `CO2 ${s.co2.range} · ${s.energy.range} · ${s.water.range}`;
+      [`CO2 ${s.co2.range}`, s.energy.range, s.water.range].forEach((text, i) => {
+        if (i) {
+          const sep = document.createElement('span');
+          sep.className = 'chat-carbon-sep';
+          sep.setAttribute('aria-hidden', 'true');
+          sep.textContent = '·';
+          main.append(sep);
+        }
+        const fig = document.createElement('span');
+        fig.className = 'chat-carbon-fig';
+        fig.textContent = text;
+        main.append(fig);
+      });
       const inc = document.createElement('span');
       inc.className = 'chat-included';
       inc.textContent = 'Engine estimate';

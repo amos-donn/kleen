@@ -80,7 +80,7 @@ html[data-theme="light"] .rg-explorer {
   min-width: 0;
 }
 .rg-vol-lab {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 12px;
   line-height: 16px;
   color: var(--text-2);
@@ -89,7 +89,7 @@ html[data-theme="light"] .rg-explorer {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 12px;
   line-height: 16px;
   color: var(--text-2);
@@ -106,7 +106,7 @@ html[data-theme="light"] .rg-explorer {
   border-radius: 4px;
   background: var(--surface);
   color: var(--text);
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   line-height: 16px;
@@ -155,7 +155,7 @@ html[data-theme="light"] .rg-explorer {
 }
 .rg-region-line {
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 13px;
   line-height: 18px;
   font-weight: 600;
@@ -258,7 +258,7 @@ html[data-theme="light"] .rg-explorer {
 .rg-detail.pos-below { position: static; left: auto; right: auto; top: auto; bottom: auto; width: auto; max-width: none; margin-top: 8px; }
 .rg-detail[hidden] { display: none; }
 .rg-d-name {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 13px;
   line-height: 17px;
   font-weight: 600;
@@ -275,7 +275,7 @@ html[data-theme="light"] .rg-explorer {
 }
 .rg-d-k { color: var(--text-2); white-space: nowrap; }
 .rg-d-v {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   line-height: 16px;
@@ -294,7 +294,7 @@ html[data-theme="light"] .rg-explorer {
   min-width: 0;
 }
 .rg-leg-lab {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 12px;
   line-height: 16px;
   color: var(--text-2);
@@ -304,7 +304,7 @@ html[data-theme="light"] .rg-explorer {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-variant-numeric: tabular-nums;
   font-size: 11.5px;
   line-height: 16px;
@@ -344,7 +344,7 @@ html[data-theme="light"] .rg-explorer {
 .rg-bar-row:active, .rg-bar-row.is-pressed { transform: translateY(1px); background: var(--surface-3); }
 .rg-bar-row.is-on { background: var(--surface-2); }
 .rg-bar-name {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 12.5px;
   line-height: 16px;
   color: var(--text);
@@ -385,7 +385,7 @@ html[data-theme="light"] .rg-explorer {
   border-radius: 1px;
 }
 .rg-bar-val {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-variant-numeric: tabular-nums;
   font-size: 11.5px;
   line-height: 16px;
@@ -417,7 +417,7 @@ html[data-theme="light"] .rg-explorer {
   color: var(--text);
 }
 .rg-rank thead th {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 11px;
   line-height: 14px;
   letter-spacing: .06em;
@@ -428,12 +428,12 @@ html[data-theme="light"] .rg-explorer {
   padding-top: 4px;
 }
 .rg-rank tbody th {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-weight: 500;
   overflow-wrap: anywhere;
 }
 .rg-rank td.num {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   font-size: 12.5px;
@@ -608,9 +608,9 @@ html[data-theme="light"] .rg-explorer {
   margin: 0 0 6px;
   font-family: var(--serif);
   font-size: clamp(1.45rem, 1.15rem + 1vw, 1.9rem);
-  line-height: 1.12;
-  letter-spacing: -.025em;
-  font-weight: 630;
+  line-height: 1.08;
+  letter-spacing: -.012em;
+  font-weight: 400;
   color: var(--text);
 }
 .rg-embed { min-width: 0; }
@@ -820,7 +820,7 @@ html[data-theme="light"] .rg-embed { --rg-land: #C5CBC3; }
   .rg-pick-name {
     flex: 1 1 auto;
     min-width: 0;
-    font-family: var(--serif);
+    font-family: var(--sans);
     font-size: 13px;
     line-height: 17px;
     overflow-wrap: anywhere;

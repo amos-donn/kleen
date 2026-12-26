@@ -298,3 +298,144 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
   .route-items { padding-left: 16px; }
   .rg-routing-line, .rg-routing-pair { overflow-wrap: anywhere; }
 }
+
+
+/* ============================================================ Pass 32: Kleen Chat page fixes
+   Sticky topbar anchor clearance, one live composer with a real input box, tidy control rows,
+   Inter carbon line and label sweep. Flat surfaces only. */
+#chat-live-sec, #chat-plans { scroll-margin-top: 88px; }
+@media (max-width: 900px) {
+  #chat-live-sec, #chat-plans { scroll-margin-top: 76px; }
+}
+
+/* Idle hero: copy only, one clear entry into the composer. */
+.chat-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 0; align-items: start; }
+.chat-hero-grid .hero-copy { max-width: 900px; }
+.chat-hero-grid .page-hero h1, .chat-hero-grid h1 {
+  max-width: 13em;
+  font-size: clamp(2.5rem, 1.65rem + 3.4vw, 4.6rem);
+  line-height: .96;
+  letter-spacing: -.02em;
+}
+.chat-hero-grid .lede { max-width: 42em; }
+.chat-hero-sec { padding-bottom: clamp(44px, 5.5vw, 72px); }
+
+/* Live chat labels: Inter, even tracking. */
+.chat-side-label, .chat-menu-label, .chat-menu-item small, .chat-chip, .mock-bar, .mock-kicker,
+.mock-chip, .mock-total .lbl, .mock-source em, .ui-menu li.ui-more, .ui-row small, .ui-menu li small {
+  font-family: var(--sans);
+}
+.chat-side-label { font-size: 9.5px; line-height: 1.5; letter-spacing: .085em; }
+.chat-menu-label { font-size: 9.5px; line-height: 1.5; letter-spacing: .085em; }
+.chat-included {
+  display: inline-flex; align-items: center; min-height: 18px; height: auto; padding: 0;
+  border-radius: 0; background: transparent; color: var(--text-3);
+  font-family: var(--sans); font-size: 10px; font-weight: 600; line-height: 1.5;
+  letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
+
+/* Carbon line: Inter, tabular figures, clear gaps between figures and the label. */
+.chat-carbon {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px;
+  font-family: var(--sans); font-size: 11px; line-height: 1.5; letter-spacing: 0;
+  color: var(--text-2); font-variant-numeric: tabular-nums;
+}
+.chat-carbon-main { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; }
+.chat-carbon-fig { white-space: nowrap; }
+.chat-carbon-sep { color: var(--text-3); }
+.chat-carbon-ico { width: 13px; height: 13px; }
+.chat-carbon-ico svg { width: 13px; height: 13px; }
+
+/* Composer: a real box with a filled input field, distinct from the chat panel. */
+.chat-live .chat-composer {
+  margin: 0 12px 12px; padding: 10px; gap: 10px;
+  border: 1px solid var(--line-strong); border-radius: 14px;
+  background: var(--surface-2);
+}
+.chat-live .chat-input {
+  width: 100%; height: 44px; min-height: 44px; padding: 10px 12px;
+  border: 1px solid var(--line-strong); border-radius: 10px;
+  background: var(--field); color: var(--text);
+  font-family: var(--sans); font-size: 13.5px; line-height: 1.5;
+}
+.chat-live .chat-input::placeholder { color: var(--text-3); opacity: 1; }
+@media (hover: hover) { .chat-live .chat-input:hover { border-color: var(--edge); } }
+.chat-live .chat-input:focus, .chat-live .chat-input:focus-visible {
+  border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px;
+}
+
+/* Composer controls: one tidy row; equal heights, no orphan send button. */
+.chat-live .chat-composer .chat-bar { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; min-width: 0; }
+.chat-live .chat-composer .chat-ic {
+  width: 32px; height: 32px; min-width: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 8px;
+  background: var(--surface-3); color: var(--text); font-size: 16px; font-weight: 500;
+}
+@media (hover: hover) { .chat-live .chat-composer button.chat-ic:hover { background: var(--surface-4); color: var(--text); } }
+.chat-live .chat-composer button.chat-ic:active { background: var(--accent-tint); color: var(--accent); transform: translateY(1px); }
+.chat-live .chat-composer .chat-ic[aria-expanded="true"] { background: var(--surface-4); color: var(--text); }
+.chat-live .chat-composer .chat-pop { min-width: 0; flex: 0 1 auto; }
+.chat-live .chat-composer .chat-model {
+  height: 32px; max-width: 172px; padding: 0 8px; border: 0; border-radius: 8px;
+  background: var(--surface-3); color: var(--text); font-family: var(--sans); font-size: 12px; font-weight: 550;
+}
+@media (hover: hover) { .chat-live .chat-composer button.chat-model:hover { background: var(--surface-4); } }
+.chat-live .chat-composer button.chat-model:active { background: var(--surface-4); transform: translateY(1px); }
+.chat-live .chat-composer .chat-model[aria-expanded="true"] { background: var(--surface-4); }
+.chat-live .chat-composer .chat-effort {
+  display: inline-flex; align-items: center; gap: 1px; height: 32px; padding: 2px; flex: none;
+  border-radius: 9px; background: var(--field);
+}
+.chat-live .chat-composer .chat-effort-opt {
+  height: 28px; min-height: 0; min-width: 0; padding: 0 8px; border: 0; border-radius: 7px;
+  font-family: var(--sans); font-size: 11px; font-weight: 550; line-height: 1;
+}
+@media (hover: hover) { .chat-live .chat-composer button.chat-effort-opt:hover { color: var(--text); background: var(--surface-2); } }
+.chat-live .chat-composer button.chat-effort-opt:active { background: var(--surface-4); color: var(--text); transform: translateY(1px); }
+.chat-live .chat-composer .chat-effort-opt[aria-pressed="true"] { background: var(--surface-3); color: var(--text); }
+.chat-live .chat-composer .chat-send {
+  width: 32px; height: 32px; min-width: 32px; min-height: 32px; margin-left: auto; padding: 0;
+  border: 0; border-radius: 9px; background: var(--accent); color: var(--accent-ink); box-shadow: none;
+}
+@media (hover: hover) { .chat-live .chat-composer button.chat-send:hover { background: var(--accent-hover); } }
+.chat-live .chat-composer button.chat-send:active { background: var(--accent-pressed); color: var(--accent-ink); transform: translateY(1px); }
+.chat-live .chat-composer button.chat-send:disabled { opacity: .55; transform: none; }
+.chat-live .chat-composer .chat-send svg { width: 15px; height: 15px; }
+
+/* Touch tablet: keep 44 px targets on the same single row. */
+@media (pointer: coarse) and (min-width: 561px) {
+  .chat-live .chat-composer .chat-ic,
+  .chat-live .chat-composer .chat-send { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .chat-live .chat-composer .chat-model { height: 44px; }
+  .chat-live .chat-composer .chat-effort { height: 44px; padding: 0; gap: 2px; }
+  .chat-live .chat-composer .chat-effort-opt { height: 44px; min-width: 44px; padding: 0 10px; }
+}
+
+/* Phones (390 and below 560): two clean full rows. Row 1: + @ model send. Row 2: effort group. */
+@media (max-width: 560px) {
+  .chat-live .chat-composer { margin: 0 8px 8px; padding: 8px; gap: 8px; }
+  .chat-live .chat-composer .chat-bar {
+    display: grid; grid-template-columns: 44px 44px minmax(0, 1fr) 44px;
+    grid-template-areas: "plus at model send" "effort effort effort effort";
+    gap: 6px; align-items: center;
+  }
+  .chat-live .chat-composer .chat-ic-plus { grid-area: plus; }
+  .chat-live .chat-composer .chat-ic-at { grid-area: at; }
+  .chat-live .chat-composer .chat-pop { grid-area: model; width: 100%; min-width: 0; }
+  .chat-live .chat-composer .chat-model { width: 100%; max-width: none; height: 44px; justify-content: space-between; padding: 0 9px; font-size: 12px; }
+  .chat-live .chat-composer .chat-effort { grid-area: effort; width: 100%; height: 44px; padding: 0; gap: 2px; }
+  .chat-live .chat-composer .chat-effort-opt { flex: 1 1 0; height: 44px; min-width: 0; min-height: 0; padding: 0 6px; font-size: 11px; }
+  .chat-live .chat-composer .chat-ic,
+  .chat-live .chat-composer .chat-send { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .chat-live .chat-composer .chat-send { margin-left: 0; }
+  .chat-live .chat-input { height: 44px; min-height: 44px; padding: 10px 12px; font-size: 13.5px; }
+  .chat-live .chat-composer > .chat-menu { left: 0; }
+}
+
+
+/* Pass 32: signed-in chat phone bar keeps the full model name visible at 390.
+   Tighter gaps free 16 px for the model button; the bar still fits on one row. */
+@media (max-width: 560px) {
+  #chat-app-root .composer-bar { gap: 4px; flex-wrap: nowrap; }
+  #chat-app-root .model-btn { padding: 0 6px; gap: 3px; }
+  #chat-app-root .model-name { overflow: visible; text-overflow: clip; }
+}

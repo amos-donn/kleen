@@ -200,7 +200,7 @@ html[data-theme="light"] .wr-ring-track { stroke: var(--wr-line); }
 .site-footer .footer-line { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-2); }
 .site-footer .footer-nav { display: flex; gap: clamp(28px, 5vw, 64px); flex-wrap: wrap; }
 .site-footer .footer-col { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 118px; }
-.site-footer .footer-col h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 10.5px; line-height: 1.4; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+.site-footer .footer-col h3 { margin: 0 0 8px; font-family: var(--sans); font-size: 10.5px; line-height: 1.4; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
 .site-footer .footer-col a, .site-footer .footer-col .linkbtn {
   appearance: none; border: 0; background: none; padding: 5px 0; border-radius: 4px;
   color: var(--text-2); font-family: var(--sans); font-size: 14px; line-height: 1.4; text-align: left;
@@ -241,3 +241,21 @@ html[data-theme="light"] .wr-ring-track { stroke: var(--wr-line); }
   .account-btn .account-label,
   .account-btn .plan-chip { display: none; }
 }
+
+/* ============================================================ Pass 32: Instrument Serif + Inter label sweep
+   Instrument Serif (SIL OFL, one 400 weight) carries display titles and big numbers.
+   Inter carries all body, controls and small labels. No synthetic bold on the single display weight. */
+html { font-synthesis: none; }
+h1, h2 { font-weight: 400; letter-spacing: -0.014em; }
+h1 { line-height: 1.0; }
+h2 { line-height: 1.05; }
+.eyebrow, .page-kicker, .badge, .badge-accent, .plan-chip, .plan-tag, .menu-label, .menu-sec-title,
+.footer-col h3, .site-footer .footer-col h3, .index-label, .total-label, .stat-cap, .hero-proof-label,
+.mock-kicker, .mock-total .lbl, .illus-label, .illus-tag, .illus-sub, .tile-badge, .flow-step-k,
+.hub-card-k, .hub-engine-name, .proof-term > span, .mock-bar, .pill, .pill-measured, .pill-high,
+.pill-connected, .pill-medium, .pill-low, .pill-estimated, .pill-off, .pill-rejected, .pill-optional {
+  font-family: var(--sans);
+  letter-spacing: .085em;
+}
+/* Keep the legend LAND mark exactly as fixed in Pass 30. */
+.rg-embed .rg-leg-item { letter-spacing: 0; }
