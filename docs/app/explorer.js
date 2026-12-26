@@ -3,13 +3,15 @@
 // with the low-to-high range kept. Geometry is a lazy local Natural Earth asset.
 // The selected region is stored in the app location setting (country code and
 // optional area row); Regions actions store only the chosen region, not
-// coordinates. No static imports: the shell passes helpers in.
+// coordinates. The shell passes app helpers in; map hit geometry comes from the
+// local region-hits.js module (Pass 29 split).
+
+import { isTabletWidth, buildRegionGeometry, hitLayerHtml, layoutHitLayer, hitRegionAt } from './region-hits.js';
 
 const LS_KEY = 'kleen.regions.v1';
 const VOL_MAX = 1000000000000;
 const PIN_FAR_KM = 1500;
 const TOTAL_REGIONS = 40;
-const HIT_TARGET_PX = 44.1;
 const PIN_NOTE = 'Pins snap to the nearest covered region. A pin more than 1,500 km from the nearest engine site is marked far.';
 const PRIV_NOTE = 'Your location stays in this browser. Only the chosen region is saved.';
 const DEFAULT_LINE = 'No region selected. Kleen uses the default provider routing split.';
@@ -67,9 +69,13 @@ let activeSeq = 0;
 let listenersAttached = false;
 let lastHover = null;
 let lastTouchTapAt = 0;
+let pendingMapTouchClick = false;
 let lastPickCode = null;
 let pickFilter = 'all';
 let embedded = false;
+let hitGeo = null;
+let hitGeoRef = null;
+let hitGeoKey = '';
 
 function loadState() {
   const d = { metric: 'co2', view: 'map', inTok: null, outTok: null };
@@ -141,6 +147,17 @@ function tightLandView() {
 }
 function mapView() {
   return embedded ? tightLandView() : ((geo && geo.view) || [-180, 78, 180, -58]);
+}
+function getHitGeometry() {
+  if (!geo) return null;
+  const view = mapView();
+  const key = view.join(',');
+  if (!hitGeo || hitGeoRef !== geo || hitGeoKey !== key) {
+    hitGeo = buildRegionGeometry(geo, view);
+    hitGeoRef = geo;
+    hitGeoKey = key;
+  }
+  return hitGeo;
 }
 
 const zero = () => ({ low: 0, mid: 0, high: 0 });
@@ -458,30 +475,6 @@ function pathFor(entry) {
   return d;
 }
 
-// Pass 28: visual center of a region in map units. The largest polygon wins so
-// overseas parts do not pull the center away from the main land shape.
-function regionCenterSvg(entry, projX, projY) {
-  if (Array.isArray(entry.d) && entry.d.length >= 2) {
-    const x = projX(entry.d[0]), y = projY(entry.d[1]);
-    if (Number.isFinite(x) && Number.isFinite(y)) return { x, y };
-  }
-  let best = null;
-  for (const flat of entry.p || []) {
-    let x1 = Infinity, x2 = -Infinity, y1 = Infinity, y2 = -Infinity;
-    for (let i = 0; i + 1 < flat.length; i += 2) {
-      const x = projX(flat[i]), y = projY(flat[i + 1]);
-      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-      if (x < x1) x1 = x; if (x > x2) x2 = x;
-      if (y < y1) y1 = y; if (y > y2) y2 = y;
-    }
-    if (x2 < x1 || y2 < y1) continue;
-    const area = (x2 - x1) * (y2 - y1);
-    if (!best || area > best.area) best = { area, x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
-  }
-  if (!best) return null;
-  return { x: Math.round(best.x * 10) / 10, y: Math.round(best.y * 10) / 10 };
-}
-
 function pinSvg() {
   if (!pin || !geo) return '';
   const view = mapView();
@@ -506,6 +499,7 @@ function mapHtml(data) {
     .filter((c) => !dataBy.has(c))
     .sort((a, b) => geo.regions[a].n.localeCompare(geo.regions[b].n));
   const order = [...data.list.map((r) => r.code), ...noData];
+  const hitGeom = getHitGeometry();
   const roving = order.includes(focusCode) ? focusCode : (order.includes(estRegion) ? estRegion : order[0]);
   const paths = order.map((code) => {
     const entry = geo.regions[code];
@@ -524,35 +518,23 @@ function mapHtml(data) {
     }
     label += `, grid carbon ${carbonTxt}, water stress ${waterTxt}`;
     const cls = `rg-region${r ? '' : ' is-nodata'}${estRegion === code ? ' is-est' : ''}`;
-    const dot = entry.d ? `<circle class="rg-micro" cx="${projX(entry.d[0])}" cy="${projY(entry.d[1])}" r="6" vector-effect="non-scaling-stroke"/><circle class="rg-hit" cx="${projX(entry.d[0])}" cy="${projY(entry.d[1])}" r="13"/>` : '';
+    // Pass 29: marker dots are visual only; the single hit layer below owns
+    // every target, including the three marker regions.
+    const dot = entry.d ? `<circle class="rg-micro" cx="${projX(entry.d[0])}" cy="${projY(entry.d[1])}" r="6" vector-effect="non-scaling-stroke"/>` : '';
     return `<g class="${cls}" data-rg-region="${esc(code)}" data-rg-name="${esc(name)}" role="option" aria-selected="${estRegion === code}" aria-label="${esc(label)}" tabindex="${code === roving ? '0' : '-1'}"><path d="${pathFor(entry)}" vector-effect="non-scaling-stroke"/>${dot}</g>`;
   }).join('');
-  // Pass 24: tiny marker regions keep a hit target above every country path, so
-  // later-drawn neighbours cannot cover it (Singapore at 390 and 320).
-  const hits = order.map((code) => {
-    const entry = geo.regions[code];
-    if (!entry || !entry.d) return '';
-    return `<circle class="rg-hit rg-hit-top" data-rg-hitfor="${esc(code)}" cx="${projX(entry.d[0])}" cy="${projY(entry.d[1])}" r="13"/>`;
-  }).join('');
   const hasSelection = !!(estRegion && geo.regions[estRegion]);
-  // Pass 28: one transparent overlay target per region for the tablet map
-  // (521-899 px). layoutMapHits() sizes each to 44 x 44 CSS px. The group is
-  // aria-hidden and the visible land shapes do not change.
-  const targets = embedded ? order.map((code) => {
-    const entry = geo.regions[code];
-    if (!entry) return '';
-    const c = regionCenterSvg(entry, projX, projY);
-    if (!c) return '';
-    const half = HIT_TARGET_PX * 1.4;
-    return `<rect class="rg-hit-44" data-rg-hit44="${esc(code)}" data-rg-cx="${c.x}" data-rg-cy="${c.y}" x="${(c.x - half).toFixed(1)}" y="${(c.y - half).toFixed(1)}" width="${(half * 2).toFixed(1)}" height="${(half * 2).toFixed(1)}"/>`;
-  }).join('') : '';
+  // Pass 29: one aria-hidden target layer replaces the old marker circles and
+  // the Pass 28 44 px rectangles. Tablet embedded maps emit all 40 targets so
+  // any tap inside a target resolves through shape geometry; other widths emit
+  // only marker targets, which keeps marker picking on phone and desktop.
+  const targets = hitGeom ? hitLayerHtml(hitGeom, order, embedded && isTabletWidth()) : '';
   const detail = hasSelection ? detailHtml(estRegion) : '';
   return `<div class="rg-map-wrap">
     <div class="rg-map${pinMode ? ' is-pinmode' : ''}${hasSelection ? ' has-selection' : ''}">
       <svg class="rg-map-svg" viewBox="0 0 ${W} ${H}" role="listbox" aria-label="Covered countries, 40 engine regions" aria-describedby="rg-map-help" preserveAspectRatio="xMidYMid meet">
         <g class="rg-regions">${paths}</g>
-        ${hits ? `<g class="rg-hits" aria-hidden="true">${hits}</g>` : ''}
-        ${targets ? `<g class="rg-hits rg-hits-44" aria-hidden="true">${targets}</g>` : ''}
+        ${targets ? `<g class="rg-hits" aria-hidden="true">${targets}</g>` : ''}
         ${pinSvg()}
       </svg>
     </div>
@@ -563,22 +545,7 @@ function mapHtml(data) {
 
 function layoutMapHits() {
   const svg = document.querySelector('#rg-chart .rg-map-svg');
-  if (!svg) return;
-  const rects = [...svg.querySelectorAll('.rg-hit-44')];
-  if (!rects.length) return;
-  const width = svg.getBoundingClientRect().width;
-  if (!(width > 0)) return;
-  const vb = svg.viewBox && svg.viewBox.baseVal;
-  const vw = vb && vb.width ? vb.width : 1000;
-  const size = (HIT_TARGET_PX * vw) / width;
-  for (const r of rects) {
-    const cx = Number(r.dataset.rgCx), cy = Number(r.dataset.rgCy);
-    if (!Number.isFinite(cx) || !Number.isFinite(cy)) continue;
-    r.setAttribute('x', (cx - size / 2).toFixed(3));
-    r.setAttribute('y', (cy - size / 2).toFixed(3));
-    r.setAttribute('width', size.toFixed(3));
-    r.setAttribute('height', size.toFixed(3));
-  }
+  if (svg) layoutHitLayer(svg);
 }
 
 function finishMapPaint() {
@@ -675,6 +642,21 @@ function scrollPick(el, center) {
   const list = el.closest('.rg-pick-list');
   if (!list || !list.clientHeight) return;
   if (center) {
+    // Pass 30: at tablet the list shows six whole 34 px rows. Align the
+    // selected row to a whole row so no neighbour is half clipped.
+    const rowH = el.offsetHeight || 0;
+    const rows = rowH > 0 ? Math.round(list.clientHeight / rowH) : 0;
+    const wholeRows = rows >= 2 && Math.abs(rows * rowH - list.clientHeight) < 1 && window.matchMedia && window.matchMedia('(min-width: 521px) and (max-width: 899px)').matches;
+    if (wholeRows) {
+      const opts = pickOptions();
+      const idx = opts.indexOf(el);
+      if (idx >= 0) {
+        const maxTop = Math.max(0, opts.length - rows);
+        const topIdx = Math.max(0, Math.min(idx - Math.floor(rows / 2), maxTop));
+        list.scrollTop = topIdx * rowH;
+        return;
+      }
+    }
     list.scrollTop = Math.max(0, el.offsetTop - (list.clientHeight - el.offsetHeight) / 2);
     return;
   }
@@ -1476,41 +1458,25 @@ function onVolumeCommit(inp) {
   applyVolumeInput();
 }
 
-function hitRegionForTarget(t) {
-  const hit = t && t.closest && t.closest('#rg-chart [data-rg-hitfor]');
-  if (!hit) return null;
-  return mapOptions().find((g) => g.dataset.rgRegion === hit.dataset.rgHitfor) || null;
-}
 function overlayMapActive() {
-  return !!(window.matchMedia && window.matchMedia('(min-width: 521px) and (max-width: 899px)').matches && document.querySelector('#rg-chart .rg-hit-44'));
+  return !!(embedded && isTabletWidth() && document.querySelector('#rg-chart .rg-map-svg'));
 }
 function isTouchDerived(e) {
   const sc = e && e.sourceCapabilities;
   if (sc && typeof sc.firesTouchEvents === 'boolean') return sc.firesTouchEvents;
   return Date.now() - lastTouchTapAt < 700;
 }
-function overlayRegionAt(x, y) {
-  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-  if (!overlayMapActive()) return null;
-  const targets = document.querySelectorAll('#rg-chart .rg-hit-44');
-  if (!targets.length) return null;
-  let best = '', bestD = Infinity;
-  for (const el of targets) {
-    const r = el.getBoundingClientRect();
-    if (!(r.width > 0 && r.height > 0)) continue;
-    if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
-    const dx = x - (r.left + r.right) / 2, dy = y - (r.top + r.bottom) / 2;
-    const d = dx * dx + dy * dy;
-    if (d < bestD) { bestD = d; best = el.dataset.rgHit44 || ''; }
-  }
-  if (!best) return null;
-  return mapOptions().find((g) => g.dataset.rgRegion === best) || null;
-}
 function regionForTarget(t, x, y) {
   if (!t || !t.closest) return null;
-  if (t.closest('#rg-chart .rg-hit-44, #rg-chart .rg-hits-44')) return overlayRegionAt(Number(x), Number(y));
-  const g = t.closest('#rg-chart [data-rg-region]');
-  return g || hitRegionForTarget(t);
+  if (overlayMapActive()) {
+    if (!t.closest('#rg-chart .rg-map')) return null;
+    const svg = document.querySelector('#rg-chart .rg-map-svg');
+    const code = hitRegionAt(getHitGeometry(), svg, Number(x), Number(y));
+    return code ? (mapOptions().find((g) => g.dataset.rgRegion === code) || null) : null;
+  }
+  const hit = t.closest('#rg-chart .rg-hit-target');
+  if (hit) return mapOptions().find((g) => g.dataset.rgRegion === hit.dataset.rgHit) || null;
+  return t.closest('#rg-chart [data-rg-region]') || null;
 }
 function clearHitHover() {
   document.querySelectorAll('#rg-chart .rg-region.is-hover').forEach((g) => g.classList.remove('is-hover'));
@@ -1521,17 +1487,29 @@ function onPointerUp(e) {
   const t = e.target;
   if (!t || !t.closest || !t.closest('#rg-chart .rg-map')) return;
   lastTouchTapAt = Date.now();
-  let g = null;
-  if (t.closest('#rg-chart .rg-hit-44, #rg-chart .rg-hits-44')) g = overlayRegionAt(e.clientX, e.clientY);
-  else g = regionForTarget(t, e.clientX, e.clientY);
+  // The tap commits on pointerup. Swallow the trailing synthetic click in
+  // onClick so a blocked result that shrinks the chart cannot land that click
+  // on a picker row that moved up under the finger.
+  pendingMapTouchClick = true;
+  const g = regionForTarget(t, e.clientX, e.clientY);
   if (!g || !g.closest('#rg-chart')) { showHomeDetail(); return; }
   e.preventDefault();
   chooseRegion(g.dataset.rgRegion, { focusAfter: true });
 }
 
+function onPointerDown() {
+  // A new touch or mouse press starts a new gesture; do not let a stale map
+  // guard consume its click if the browser did not send a trailing click.
+  if (pendingMapTouchClick) pendingMapTouchClick = false;
+}
+
 function onClick(e) {
   const t = e.target;
   if (!t || !t.closest) return;
+  if (pendingMapTouchClick) {
+    pendingMapTouchClick = false;
+    if (isTouchDerived(e)) { e.preventDefault(); return; }
+  }
   const act = t.closest('[data-rg-action]');
   if (act && act.closest('#region-explorer')) {
     const a = act.dataset.rgAction;
@@ -1673,8 +1651,8 @@ function onKeydown(e) {
 }
 function onPointerOver(e) {
   if (overlayMapActive() && isTouchDerived(e)) return;
-  const hit = e.target && e.target.closest && e.target.closest('#rg-chart [data-rg-hitfor]');
-  const overlay = e.target && e.target.closest && e.target.closest('#rg-chart .rg-hit-44, #rg-chart .rg-hits-44');
+  const hit = e.target && e.target.closest && e.target.closest('#rg-chart .rg-hit-target');
+  const overlay = overlayMapActive() && e.target && e.target.closest && !!e.target.closest('#rg-chart .rg-map');
   const g = regionForTarget(e.target, e.clientX, e.clientY);
   if (!g || !g.closest('#rg-chart')) return;
   clearHitHover();
@@ -1686,8 +1664,8 @@ function onPointerOver(e) {
 }
 function onPointerOut(e) {
   if (overlayMapActive() && isTouchDerived(e)) return;
-  const hit = e.target && e.target.closest && e.target.closest('#rg-chart [data-rg-hitfor]');
-  const overlay = e.target && e.target.closest && e.target.closest('#rg-chart .rg-hit-44, #rg-chart .rg-hits-44');
+  const hit = e.target && e.target.closest && e.target.closest('#rg-chart .rg-hit-target');
+  const overlay = overlayMapActive() && e.target && e.target.closest && !!e.target.closest('#rg-chart .rg-map');
   const g = regionForTarget(e.target, e.clientX, e.clientY);
   if (!g || !g.closest('#rg-chart')) return;
   const to = regionForTarget(e.relatedTarget, e.clientX, e.clientY);
@@ -1722,6 +1700,7 @@ function attach() {
   if (listenersAttached) return;
   listenersAttached = true;
   document.addEventListener('click', onClick);
+  document.addEventListener('pointerdown', onPointerDown, true);
   document.addEventListener('input', onInput);
   document.addEventListener('change', onChange);
   document.addEventListener('keydown', onKeydown);

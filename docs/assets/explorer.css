@@ -204,9 +204,12 @@ html[data-theme="light"] .rg-explorer {
 }
 .rg-region.is-est path, .rg-region.is-est .rg-micro { fill: var(--rg-selected); stroke: var(--rg-selected); stroke-width: 1.6px; }
 .rg-map.has-selection .rg-region:not(.is-est) { opacity: .6; }
-.rg-hit { fill: none; stroke: none; pointer-events: all; }
-.rg-hit-top { cursor: pointer; }
-.rg-map.is-pinmode .rg-hit-top { cursor: crosshair; }
+/* Pass 29: one unified hit layer. Markers are the only visible targets at
+   phone and desktop widths; the tablet block below enables all region targets. */
+.rg-hit-target { display: none; fill: transparent; stroke: none; }
+.rg-hit-target.is-marker { display: inline; pointer-events: all; cursor: pointer; }
+.rg-map.is-pinmode .rg-hit-target { cursor: crosshair; }
+.rg-hits { pointer-events: none; }
 @media (hover: hover) {
   .rg-region:hover path, .rg-region.is-hover path { stroke: var(--text); stroke-width: 1.8px; }
   .rg-region:hover .rg-micro, .rg-region.is-hover .rg-micro { stroke: var(--text); stroke-width: 1.4px; }
@@ -741,11 +744,12 @@ html[data-theme="light"] .rg-embed { --rg-land: #C5CBC3; }
 @media (max-width: 380px) {
   .rg-embed .rg-detail { padding-left: 5px; padding-right: 5px; column-gap: 6px; }
 }
-/* ============================================================ Pass 26: mobile region picker
-   A compact flat listbox under the map at 390 and 320. Hidden at wider widths.
+/* ============================================================ Pass 26: compact region picker
+   A compact flat listbox under the map. Pass 29 enables it through tablet
+   widths (521-899 px) as well as phones; it stays hidden at 900 px and up.
    Data regions carry a word plus the real count; the selected row carries a word. */
 .rg-pick { display: none; }
-@media (max-width: 520px) {
+@media (max-width: 899px) {
   .rg-embed[data-rg-view="map"] .rg-pick:not(:empty) {
     display: block;
     margin: 4px 0 0;
@@ -846,13 +850,13 @@ html[data-theme="light"] .rg-embed { --rg-land: #C5CBC3; }
   }
   .rg-pick-opt.is-on:focus-visible { background: var(--accent-tint); }
 }
-@media (max-width: 520px) and (hover: hover) {
+@media (max-width: 899px) and (hover: hover) {
   .rg-pick-opt:hover { background: var(--surface-2); }
   .rg-pick-opt.is-on:hover { background: var(--accent-tint); }
   .rg-pick-f:hover { color: var(--text); background: var(--surface-2); }
   .rg-pick-f.is-on:hover { color: var(--accent); background: var(--accent-tint); }
 }
-@media (max-width: 520px) {
+@media (max-width: 899px) {
   .rg-pick-opt:active { background: var(--surface-3); }
   .rg-pick-opt.is-on:active { background: var(--accent-tint); }
   .rg-pick-f:active { color: var(--text); background: var(--surface-3); transform: translateY(1px); }
@@ -860,23 +864,41 @@ html[data-theme="light"] .rg-embed { --rg-land: #C5CBC3; }
 }
 
 /* ============================================================ Pass 27: tablet map control
-   At 521-899 px there is no picker; the map is the control. Hold the region bar
-   height so a map selection does not move the map under the pointer. */
+   At 521-899 px the map and the compact picker are both controls. Hold the
+   region bar height so a map selection does not move the map under the pointer. */
 @media (min-width: 521px) and (max-width: 899px) {
   .rg-embed[data-rg-view="map"] > .rg-regionbar { min-height: 40px; }
   .rg-embed .rg-map-svg { touch-action: manipulation; }
 }
 
-/* ============================================================ Pass 28: tablet hit targets + instrument polish
-   A transparent 44 x 44 CSS px overlay per region at 521-899 px. Hidden on
-   phone and desktop so those controls do not change. Visible land shapes,
-   colors and map size stay the same. */
-.rg-hit-44 { display: none; fill: transparent; stroke: none; }
-.rg-hits-44 { pointer-events: none; }
+/* ============================================================ Pass 29: tablet aim + compact picker
+   The unified hit targets become 44.1 CSS px squares at 521-899 px. On phone
+   and desktop only marker targets are emitted, so those controls do not change.
+   Visible land shapes, colours and map geometry stay the same. */
 @media (min-width: 521px) and (max-width: 899px) {
-  .rg-embed[data-rg-view="map"] .rg-hit-44 { display: inline; pointer-events: all; cursor: pointer; }
-  .rg-embed[data-rg-view="map"] .rg-map.is-pinmode .rg-hit-44 { cursor: crosshair; }
+  .rg-embed[data-rg-view="map"] .rg-hit-target { display: inline; pointer-events: all; cursor: pointer; }
+  .rg-embed[data-rg-view="map"] .rg-map.is-pinmode .rg-hit-target { cursor: crosshair; }
 }
+
+/* Tablet picker layout: one calm header row and six 34 px rows (204 px).
+   Reuses the phone listbox and existing colours, borders and states. */
+@media (min-width: 521px) and (max-width: 899px) {
+  .rg-embed[data-rg-view="map"] .rg-pick:not(:empty) { margin-top: 6px; }
+  .rg-pick-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 32px;
+    padding: 4px 0 3px;
+  }
+  .rg-pick-bar { flex: 1 1 auto; justify-content: flex-start; gap: 12px; }
+  .rg-pick-filter { margin-left: auto; }
+  .rg-pick-list { max-height: 204px; }
+}
+
+/* ============================================================ Pass 28: instrument polish
+   One accent language across status, controls, readout and key. */
 
 /* Instrument layer: one accent language across status, controls, readout and key.
    No layout change: inline type, existing boxes, zero added height. */
