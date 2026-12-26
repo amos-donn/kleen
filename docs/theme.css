@@ -17,8 +17,7 @@
 html[data-theme="light"] .theme-toggle .ico-sun { display: block; }
 html[data-theme="light"] .theme-toggle .ico-moon { display: none; }
 .topbar .theme-toggle { margin: 0 2px; }
-.signin-theme { position: fixed; top: 16px; right: 16px; z-index: 6; background: var(--surface); }
-@media (hover: hover) { .signin-theme:hover { background: var(--surface-2); } }
+@media (hover: hover) { }
 
 /* ============================================================ light theme tokens */
 html[data-theme="light"] {
@@ -55,22 +54,12 @@ html[data-theme="light"] ::selection { background: #CDEFD9; color: #0B0C0D; }
 /* Pass 17: panels and cards stay flat in light theme; hairlines come from the base layer. */
 
 /* Bright green stays for fills and marks; text and focus use the darker green token. */
-html[data-theme="light"] .btn-primary { background: #3AE374; color: #04140A; box-shadow: none; }
-@media (hover: hover) { html[data-theme="light"] .btn-primary:hover { background: #5AF08F; color: #04140A; } }
-html[data-theme="light"] .btn-primary:active,
-html[data-theme="light"] .btn-primary.is-pressed,
-html[data-theme="light"] .signin-form .btn-primary:active { background: #2CC963; color: #04140A; }
-html[data-theme="light"] .btn-primary:disabled,
-html[data-theme="light"] .btn-primary[aria-disabled="true"] { opacity: 1; background: #C9F2D9; color: #33513F; }
 html[data-theme="light"] .skip { background: #3AE374; color: #04140A; }
 html[data-theme="light"] .mark,
 html[data-theme="light"] .sq { background: #3AE374; }
 html[data-theme="light"] .ledger-bar .paid,
 html[data-theme="light"] .ledger-legend i { background: #3AE374; }
 html[data-theme="light"] .wr-seg-fill { background: #3AE374; }
-html[data-theme="light"] .wr-btn-primary { background: #3AE374; color: #04140A; box-shadow: none; }
-@media (hover: hover) { html[data-theme="light"] .wr-deck a.wr-btn-primary:hover, html[data-theme="light"] .wr-btn-primary:hover { background: #5AF08F; color: #04140A; } }
-html[data-theme="light"] .wr-btn-primary:active, html[data-theme="light"] .wr-btn-primary.is-pressed { background: #2CC963; color: #04140A; }
 
 /* light surfaces and hairlines where dark rules were hardcoded */
 html[data-theme="light"] .app-mock,
@@ -91,7 +80,6 @@ html[data-theme="light"] .matrix-table .cmp-mark { color: #12813F; }
 html[data-theme="light"] .compare .cmp-mark.is-no,
 html[data-theme="light"] .matrix-table .cmp-mark.is-no { color: #C0261F; }
 html[data-theme="light"] .ld-pill.is-failed { background: transparent; color: var(--text-2); }
-html[data-theme="light"] .review-dot,
 html[data-theme="light"] .ld-table tbody tr:first-child td { color: var(--text); }
 html[data-theme="light"] .ledger-bar { background: var(--surface-2); }
 html[data-theme="light"] .ledger-bar .pending,
@@ -160,24 +148,20 @@ html[data-theme="light"] .wr-ring-track { stroke: var(--wr-line); }
 .code, .tool-pre, pre { max-width: 100%; }
 .code { white-space: pre; overflow-x: auto; overflow-wrap: normal; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
 .tool-pre { white-space: pre; overflow-x: auto; overflow-wrap: normal; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
-.code-card, .code-grid > *, .code-block, .api-out, .tool-panel, .endpoint, .split > *, .grid-2 > *, .grid-3 > *, .grid-4 > * { min-width: 0; }
-.code-inline-wrap, .endpoint-path, .tool-key, .recipe-url, .api-url { overflow-wrap: anywhere; }
+.api-out, .tool-panel, .endpoint, .split > *, .grid-2 > *, .grid-3 > * { min-width: 0; }
+.tool-key { overflow-wrap: anywhere; }
 .tool-pre code, .code code { white-space: inherit; }
 
 /* keep the code blocks from clipping on the narrowest screens */
 @media (max-width: 480px) {
   .code { padding: 12px 12px 14px; font-size: 11.5px; }
   .tool-pre { padding: 12px; font-size: 11.5px; }
-  .code-head { padding: 9px 12px; }
 }
 
 /* checkout step on public tool pages */
 .checkout-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
 .checkout-panel[hidden] { display: none; }
 .checkout-panel .field { display: grid; gap: 6px; }
-
-/* long button labels wrap instead of clipping (honest outcome text) */
-.btn-wrap { white-space: normal; height: auto; min-height: 30px; padding-top: 6px; padding-bottom: 6px; line-height: 1.35; text-align: center; }
 
 /* ============================================================ small screen safety */
 @media (max-width: 359.98px) {
@@ -249,11 +233,7 @@ html { font-synthesis: none; }
 h1, h2 { font-weight: 400; letter-spacing: -0.014em; }
 h1 { line-height: 1.0; }
 h2 { line-height: 1.05; }
-.eyebrow, .page-kicker, .badge, .badge-accent, .plan-chip, .plan-tag, .menu-label, .menu-sec-title,
-.footer-col h3, .site-footer .footer-col h3, .index-label, .total-label, .stat-cap, .hero-proof-label,
-.mock-kicker, .mock-total .lbl, .illus-label, .illus-tag, .illus-sub, .tile-badge, .flow-step-k,
-.hub-card-k, .hub-engine-name, .proof-term > span, .mock-bar, .pill, .pill-measured, .pill-high,
-.pill-connected, .pill-medium, .pill-low, .pill-estimated, .pill-off, .pill-rejected, .pill-optional {
+.eyebrow, .page-kicker, .badge, .badge-accent, .plan-chip, .menu-label, .menu-sec-title, .footer-col h3, .site-footer .footer-col h3, .index-label, .total-label, .stat-cap, .hero-proof-label, .mock-total .lbl, .flow-step-k, .hub-card-k, .hub-engine-name, .proof-term > span, .mock-bar, .pill, .pill-measured, .pill-connected, .pill-medium, .pill-estimated, .pill-off, .pill-rejected, .pill-optional {
   font-family: var(--sans);
   letter-spacing: .085em;
 }

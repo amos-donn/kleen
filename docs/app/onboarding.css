@@ -333,7 +333,6 @@ html[data-theme="light"] .ob-region:active, html[data-theme="light"] .ob-region.
 .ob-status.is-ok { color: var(--accent); font-weight: 500; }
 .ob-status.is-err { color: var(--danger); font-weight: 500; }
 .ob-status.is-pending { color: var(--text-2); }
-.ob-skip-note { margin: 14px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-3); }
 
 /* ---------- buttons ---------- */
 .ob-btn {

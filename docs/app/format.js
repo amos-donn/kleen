@@ -55,14 +55,6 @@ export function fmtMidOnly(range, kind) {
   return `${sig(mid, wide ? 2 : 3)} ${u.unit}`;
 }
 
-export function fmtRangeOnly(range, kind) {
-  if (!range || typeof range.mid !== 'number') return '—';
-  const u = unitFor(kind, range.mid);
-  const low = range.low * u.factor;
-  const high = range.high * u.factor;
-  return `${sig(low, 2)} – ${sig(high, 2)} ${u.unit}`;
-}
-
 export function fmtNum(n, digits = 2) {
   const x = Number(n);
   if (!Number.isFinite(x)) return '—';
@@ -118,7 +110,4 @@ export function daysBetween(a, b) {
 export function minISO(a, b) { return a && b ? (a < b ? a : b) : (a || b); }
 export function maxISO(a, b) { return a && b ? (a > b ? a : b) : (a || b); }
 export function isValidISO(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
-export function unix(dt, iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return Math.floor(new Date(y, m - 1, d).getTime() / 1000);
-}
+

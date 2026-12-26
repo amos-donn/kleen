@@ -1,0 +1,226 @@
+import { DAY_MS, fmtDay } from './shared.js';
+import { signinHref, withBase } from '../../src/base.js';
+import { loadSaved } from '../analytics.js';
+import { loadLastExport } from '../export.js';
+import { esc } from '../format.js';
+import { PLAN_ORDER, PLAN_RULES, SIGNIN_HREF, canChangePlan, effectivePlanId, exportGraceActive, lockNote, planRules, rawPlanRules, roleNote, seatsUsed, trialDaysLeft, trialEndISO, trialExpired, visibleResults } from '../plans.js';
+import { fmtReceiptUsd, loadReceipts, receiptDateText } from '../receipts.js';
+
+export function viewBilling(state, account) {
+  const rules = planRules(account);
+  const raw = rawPlanRules(account);
+  const planId = effectivePlanId(account);
+  const allSaved = loadSaved();
+  const savedUsed = visibleResults(account, allSaved).length;
+  const keysUsed = Object.keys(state.keys || {}).filter((k) => state.keys[k]).length;
+  const usedSeats = seatsUsed(account, state.team);
+  const owner = canChangePlan(account);
+  const expired = trialExpired(account);
+  const days = trialDaysLeft(account);
+  const trialNote = account.plan === 'trial'
+    ? (expired
+      ? `<section class="panel lock-box" aria-label="Trial ended"><p class="hint">Trial ended ${esc(trialEndISO(account))}. You are on Free.</p></section>`
+      : `<section class="panel trial-panel" aria-label="Trial countdown"><p class="hint"><strong class="k-inline">Trial:</strong> ${days} ${days === 1 ? 'day' : 'days'} left, ends ${esc(trialEndISO(account))}.</p></section>`)
+    : '';
+
+  const signinFor = (planName) => signinHref(planName, '/#/billing');
+  const isPaid = planId === 'personal' || planId === 'business';
+  const canceled = !!account.canceled;
+  const renewalMs = account.renewalAt || (account.purchasedAt ? account.purchasedAt + 30 * DAY_MS : null);
+  const accessMs = account.accessEnds || renewalMs;
+  const accessText = fmtDay(accessMs);
+  const renewalText = fmtDay(renewalMs);
+  const currentRank = PLAN_ORDER.indexOf(planId);
+  const downgradeTarget = planId === 'business' ? 'personal' : ((planId === 'personal' || planId === 'trial') ? 'free' : '');
+  const planCards = PLAN_ORDER.map((id) => {
+    const p = PLAN_RULES[id];
+    const on = planId === id;
+    let foot = '';
+    if (on) foot = '';
+    else if (id === 'trial') foot = planId !== 'free' ? '' : (account.signedIn
+      ? `<button type="button" class="btn btn-secondary btn-sm mt8" data-action="start-trial">Start 14 day trial</button>`
+      : `<a class="btn btn-secondary btn-sm mt8" href="${signinFor('Trial')}">Start 14 day trial</a>`);
+    else if (id === 'personal') foot = planId === 'business'
+      ? `<button type="button" class="btn btn-secondary btn-sm mt8" data-action="downgrade-ask" data-plan="personal">Downgrade to Personal</button>`
+      : `<button type="button" class="btn btn-secondary btn-sm mt8" data-action="checkout-plan" data-plan="personal">Choose Personal</button>`;
+    else if (id === 'business') foot = `<button type="button" class="btn btn-secondary btn-sm mt8" data-action="checkout-plan" data-plan="business">Choose Business</button>`;
+    else if (id === 'free') foot = account.signedIn && currentRank > PLAN_ORDER.indexOf('free')
+      ? `<button type="button" class="btn btn-secondary btn-sm mt8" data-action="downgrade-ask" data-plan="free">Switch to Free</button>`
+      : '';
+    else foot = `<a class="btn btn-secondary btn-sm mt8" href="${withBase('/contact/')}">Contact Kleen</a>`;
+    return `<div class="plan-card" role="group" aria-label="${esc(p.name)} plan${on ? ', current plan' : ''}">
+      <span class="plan-top"><span class="plan-name">${esc(p.name)}</span>${on ? '<span class="pill pill-measured">Current</span>' : ''}</span>
+      <span class="plan-who">${esc(p.who)}</span>
+      <span class="plan-price">${esc(p.price)}</span>
+      ${foot}
+    </div>`;
+  }).join('');
+  const planNote = account.signedIn && account.role !== 'owner'
+    ? (roleNote(account) || 'Only an owner can change the plan.')
+    : 'Choose a plan.';
+
+  function meter(label, used, limit, note = '', unlimitedLabel = 'No limit', override = '') {
+    const numeric = typeof limit === 'number';
+    const pct = numeric ? Math.min(100, Math.round((used / limit) * 100)) : (limit === false || limit === 0 ? 0 : 100);
+    const valueText = override || (limit === false ? 'Locked' : `${used} / ${numeric ? limit : unlimitedLabel}`);
+    return `<div class="usage-row">
+      <div class="usage-top"><span class="usage-name">${esc(label)}</span><span class="usage-val num">${esc(valueText)}</span></div>
+      <div class="meter-track" aria-hidden="true"><span class="meter-fill" style="width:${pct}%"></span></div>
+      ${note ? `<p class="hint mt8">${note}</p>` : ''}
+    </div>`;
+  }
+
+  const savedLimit = rules.maxSavedResults;
+  const apiNote = rules.apiKeys ? '' : esc(lockNote(account, 'apiKeys').text);
+  const grace = exportGraceActive(account);
+  const exportNote = rules.exports ? '' : (grace ? `Last export available until ${esc(fmtDay(account.exportGraceUntil))}.` : esc(lockNote(account, 'exports').text));
+  const exportMeterVal = rules.exports ? 'On' : (grace ? 'Last export only' : 'Locked');
+  const usageHtml = `<section class="panel" aria-label="Usage against plan limits">
+    <div class="panel-head"><h2 class="section-title">Usage against plan limits</h2></div>
+    ${meter('Saved results', savedUsed, savedLimit, '', 'Unlimited')}
+    ${meter('History kept', 1, 1, '', 'Full', rules.historyDays ? `${rules.historyDays} days` : 'Full history')}
+    ${rules.teamDashboard
+      ? meter('Seats in team list', usedSeats, rules.seats, '', 'Custom seats')
+      : meter('Seats in team list', 0, false, '', '', 'Locked')}
+    ${meter('Provider keys', keysUsed, rules.apiKeys ? true : false, apiNote, 'Unlimited', rules.apiKeys ? `${keysUsed} connected` : 'Locked')}
+    ${meter('Exports', rules.exports ? 1 : 0, rules.exports ? true : false, exportNote, 'On', exportMeterVal)}
+  </section>`;
+
+  const markYes = '<svg class="cmp-mark" role="img" aria-label="Yes" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  const markNo = '<svg class="cmp-mark is-no" role="img" aria-label="No" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6l12 12M18 6l-12 12"/></svg>';
+  const yes = (b) => (b ? markYes : markNo);
+  const matrixRows = [
+    ['Who it is for', (p) => esc(p.who)],
+    ['Price', (p) => esc(p.price)],
+    ['Account', (p) => esc(p.account)],
+    ['Enter tokens by hand', () => yes(true)],
+    ['Provider keys', (p) => yes(p.apiKeys)],
+    ['History kept', (p) => esc(p.historyDays ? `${p.historyDays} days` : 'Full')],
+    ['Saved results', (p) => esc(p.maxSavedResults ? String(p.maxSavedResults) : 'Unlimited')],
+    ['Exports (JSON and CSV)', (p) => yes(p.exports)],
+    ['API and SDK', () => markNo],
+    ['Integrations', () => markNo],
+    ['Carbon credit purchase', () => markNo],
+    ['Seats in team list', (p) => esc(!p.teamDashboard ? 'No team list' : (typeof p.seats === 'number' ? (p.id === 'business' ? `${p.seats} seats included` : String(p.seats)) : 'Custom seats'))],
+    ['Team workspace and dashboard', (p) => yes(p.teamDashboard)],
+  ];
+  const matrixHtml = `<section class="panel" aria-label="Plan matrix">
+    <div class="panel-head"><h2 class="section-title">Compare plans</h2><span class="pill pill-optional">Prices</span></div>
+    <div class="table-wrap matrix-wrap">
+      <table class="table matrix-table">
+        <caption class="sr-only">Compare plans</caption>
+        <thead><tr><th scope="col">Feature</th>${PLAN_ORDER.map((id) => `<th scope="col" class="${id === planId ? 'is-current' : ''}">${esc(PLAN_RULES[id].name)}${id === planId ? '<span class="sub">Current</span>' : ''}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${matrixRows.map(([label, fn]) => `<tr><th scope="row">${esc(label)}</th>${PLAN_ORDER.map((id) => `<td class="${id === planId ? 'is-current' : ''}" data-plan="${esc(PLAN_RULES[id].name)}">${fn(PLAN_RULES[id])}</td>`).join('')}</tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </section>`;
+
+  const downgradeRows = (targetId) => {
+    const from = rules;
+    const to = PLAN_RULES[targetId];
+    if (!to) return '';
+    const onoff = (b) => (b ? 'On' : 'Locked');
+    const rows = [];
+    if (from.price !== to.price) rows.push(['Price', `${from.price} -> ${to.price}`]);
+    if (from.historyDays !== to.historyDays) rows.push(['History kept', `${from.historyDays ? `${from.historyDays} days` : 'Full'} -> ${to.historyDays ? `${to.historyDays} days` : 'Full'}`]);
+    rows.push(['Saved results', `${typeof from.maxSavedResults === 'number' ? from.maxSavedResults : 'Unlimited'} -> ${typeof to.maxSavedResults === 'number' ? to.maxSavedResults : 'Unlimited'}`]);
+    if (from.exports !== to.exports) rows.push(['Exports (JSON and CSV)', `${onoff(from.exports)} -> ${onoff(to.exports)}`]);
+    if (from.apiKeys !== to.apiKeys) rows.push(['Provider keys', `${onoff(from.apiKeys)} -> ${onoff(to.apiKeys)}`]);
+    if (from.teamDashboard !== to.teamDashboard) rows.push(['Team workspace and dashboard', `${onoff(from.teamDashboard)} -> ${onoff(to.teamDashboard)}`]);
+    if (from.seats !== to.seats) rows.push(['Seats', `${typeof from.seats === 'number' ? from.seats : 'Custom'} -> ${typeof to.seats === 'number' ? to.seats : 'Custom'}`]);
+    if (from.support !== to.support) rows.push(['Support', `${from.support} -> ${to.support}`]);
+    return rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+  };
+  const targetValid = state.downgrade && PLAN_RULES[state.downgrade] && state.downgrade !== planId && PLAN_ORDER.indexOf(state.downgrade) < currentRank;
+  const downgradeHtml = targetValid ? (() => {
+    const to = PLAN_RULES[state.downgrade];
+    const explainsLock = !to.exports && rules.exports
+      ? 'Last export stays available for 30 days.'
+      : '';
+    return `<section class="panel lock-box" aria-label="Downgrade preview">
+      <div class="lock-head"><h2 class="section-title">Downgrade to ${esc(to.name)}?</h2><span class="pill pill-optional">Before you confirm</span></div>
+      <p class="hint mt8">What changes:</p>
+      <div class="table-wrap mt12" tabindex="0" role="region" aria-label="Downgrade changes">
+        <table class="table"><caption class="sr-only">Plan changes after downgrade</caption><thead><tr><th scope="col">Feature</th><th scope="col">Now -> After</th></tr></thead><tbody>${downgradeRows(state.downgrade)}</tbody></table>
+      </div>
+      <p class="hint mt8">${explainsLock}${explainsLock ? ' Older or over-limit data stays hidden.' : ''}</p>
+      <div class="row-actions mt12">
+        <button type="button" class="btn btn-primary" data-action="downgrade-confirm" data-plan="${esc(state.downgrade)}">Confirm downgrade to ${esc(to.name)}</button>
+        <button type="button" class="btn btn-secondary" data-action="downgrade-cancel">Keep ${esc(rules.name)}</button>
+      </div>
+    </section>`;
+  })() : '';
+
+  const receipts = loadReceipts();
+  const receiptRows = receipts.map((r) => `<tr>
+      <td class="num">${esc(receiptDateText(r))}</td>
+      <td><span class="model-name">${esc(r.id)}</span><span class="sub">${esc(r.title)}</span></td>
+      <td class="r num">${esc(fmtReceiptUsd(r.amountUsd))}</td>
+      <td class="r"><button type="button" class="btn btn-secondary btn-sm" data-action="download-receipt" data-id="${esc(r.id)}">Download receipt</button></td>
+    </tr>`).join('');
+  const receiptsHtml = `<section class="panel" aria-label="Receipts">
+    <div class="panel-head"><h2 class="section-title">Receipts</h2><span class="pill pill-measured">${receipts.length}</span></div>
+    ${receipts.length === 0
+      ? '<p class="hint mt8">No receipts yet.</p>'
+      : `<div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><caption class="sr-only">Plan and credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">Amount</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
+  </section>`;
+  const lastExp = loadLastExport();
+  const lastExportHtml = grace ? `<section class="panel" aria-label="Last export">
+    <div class="panel-head"><h2 class="section-title">Last export</h2><span class="pill pill-optional">30 day access</span></div>
+    <p class="hint">Available until ${esc(fmtDay(account.exportGraceUntil))}.</p>
+    ${lastExp ? `<p class="hint mt8">${esc(lastExp.name)} · saved ${esc(String(lastExp.at || '').slice(0, 10))}</p><p class="mt12"><button type="button" class="btn btn-secondary btn-sm" data-action="export-last">Download last export</button></p>` : '<p class="hint mt8">No export file saved before the downgrade.</p>'}
+  </section>` : '';
+
+  const accountLine = account.signedIn
+    ? `<p class="hint mt8">Signed in as ${esc(account.email || 'Account')}.</p>`
+    : (account.email
+      ? `<p class="hint mt8">Signed out. ${esc(account.email)}. <a href="${SIGNIN_HREF}">Sign in</a></p>`
+      : '<p class="hint mt8">No account.</p>');
+  const renewalHtml = isPaid ? `<div class="mt12">
+    ${canceled
+      ? `<p class="hint"><strong class="k-inline">Renewal canceled.</strong> ${esc(rules.name)} stays active until ${esc(accessText)}.</p>
+         <p class="mt8"><button type="button" class="btn btn-secondary btn-sm" data-action="resume-renewal">Resume renewal</button></p>`
+      : `<p class="hint"><strong class="k-inline">Renewal:</strong> ${renewalText ? esc(renewalText) : 'not set'}.</p>`}
+    <div class="row-actions mt12">
+      ${!canceled ? '<button type="button" class="btn btn-secondary btn-sm" data-action="cancel-renewal">Cancel renewal</button>' : ''}
+      ${downgradeTarget ? `<button type="button" class="btn btn-secondary btn-sm" data-action="downgrade-ask" data-plan="${esc(downgradeTarget)}">Downgrade to ${esc(PLAN_RULES[downgradeTarget].name)}</button>` : ''}
+    </div>
+  </div>` : (planId === 'trial' && downgradeTarget ? `<div class="row-actions mt12"><button type="button" class="btn btn-secondary btn-sm" data-action="downgrade-ask" data-plan="free">Downgrade to Free</button></div>` : '');
+
+  const chatSignin = (plan) => withBase(`/signin?plan=${encodeURIComponent(plan)}&return=${encodeURIComponent(withBase('/mockup/chat/'))}`);
+  const chatHtml = `<section class="panel" aria-label="Kleen Chat preview">
+    <div class="panel-head"><h2 class="section-title">Kleen Chat</h2><span class="pill pill-optional">Preview</span></div>
+    <p class="mt12"><a class="btn btn-secondary btn-sm" href="${chatSignin('Chat Plus')}">Open Kleen Chat</a></p>
+  </section>`;
+
+  const priceText = `${rules.price}.`;
+  return `<div class="stack">
+    <div class="page-head">
+      <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Account</p>
+      <h1>Billing</h1>
+      <p class="lead">Current plan, usage and limits.</p>
+    </div>
+    ${trialNote}
+    <section class="panel" aria-label="Current plan">
+      <div class="panel-head"><h2 class="section-title">Current plan</h2><span class="pill pill-measured">${esc(rules.name)}</span></div>
+      <p class="hint"><strong class="k-inline">${esc(rules.name)}</strong> · ${esc(priceText)}</p>
+      ${accountLine}
+      ${renewalHtml}
+      ${downgradeHtml}
+    </section>
+    ${lastExportHtml}
+    ${receiptsHtml}
+    <section class="panel" aria-label="Change plan">
+      <div class="panel-head"><h2 class="section-title">Change plan</h2><span class="pill pill-optional">Plans</span></div>
+      <p class="hint">${esc(planNote)}</p>
+      <div class="plan-grid mt12">${planCards}</div>
+    </section>
+    ${usageHtml}
+    ${chatHtml}
+    ${matrixHtml}
+  </div>`;
+}
+
+// ------------------------------------------------------------------ Checkout

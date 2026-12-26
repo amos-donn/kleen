@@ -1,0 +1,262 @@
+import { statCard } from './shared.js';
+import { withBase } from '../../src/base.js';
+import { aggregate, filterByPeriod, loadSaved, nonOverlappingSaved, trendBuckets } from '../analytics.js';
+import { exampleEstimateHtml } from '../example.js';
+import { addDays, esc, fmtInt, fmtPct, fmtRange, fmtTokens, isValidISO, todayISO } from '../format.js';
+import { modelDisplayName, providerName } from '../models.js';
+import { can, historyStartISO, planRules, visibleResults } from '../plans.js';
+
+// ------------------------------------------------------------------ Dashboard
+export async function viewDashboard(state, account, engine) {
+  const rules = planRules(account);
+  const today = todayISO();
+  const allSaved = loadSaved();
+  const saved = visibleResults(account, allSaved);
+  const dash = state.dash || { preset: '30d', trend: 'day' };
+  let from = addDays(today, -29);
+  let to = today;
+  if (dash.preset === '7d') from = addDays(today, -6);
+  else if (dash.preset === 'all') from = '0000-01-01';
+  else if (dash.preset === 'custom') {
+    from = isValidISO(dash.from) ? dash.from : addDays(today, -29);
+    to = isValidISO(dash.to) ? dash.to : today;
+    if (from > to) { const x = from; from = to; to = x; }
+    if (to > today) to = today;
+  }
+  let clamped = false;
+  if (rules.historyDays) {
+    const min = historyStartISO(account);
+    if (from < min) { from = min; clamped = true; }
+  }
+  const inRange = filterByPeriod(saved, from, to);
+  // Totals count the newest non-overlapping periods only. Each saved row below
+  // still shows its own period totals.
+  const countedSaved = nonOverlappingSaved(inRange);
+  const skippedOverlap = inRange.length - countedSaved.length;
+  const agg = aggregate(countedSaved);
+  const trendMode = dash.trend === 'week' ? 'week' : 'day';
+  const buckets = trendBuckets(countedSaved, trendMode);
+  const hiddenByPlan = allSaved.length - saved.length;
+  const showClipped = clamped || hiddenByPlan > 0;
+
+  const periodBar = `<div class="period-row">
+    <div class="seg" role="group" aria-label="Dashboard period">
+      <button type="button" data-action="dash-period" data-value="7d" aria-pressed="${dash.preset === '7d'}">7 days</button>
+      <button type="button" data-action="dash-period" data-value="30d" aria-pressed="${dash.preset === '30d'}">30 days</button>
+      <button type="button" data-action="dash-period" data-value="all" aria-pressed="${dash.preset === 'all'}">All</button>
+      <button type="button" data-action="dash-period" data-value="custom" aria-pressed="${dash.preset === 'custom'}">Custom</button>
+    </div>
+    <div class="seg" role="group" aria-label="Trend by">
+      <button type="button" data-action="dash-trend" data-value="day" aria-pressed="${trendMode === 'day'}">By day</button>
+      <button type="button" data-action="dash-trend" data-value="week" aria-pressed="${trendMode === 'week'}">By week</button>
+    </div>
+    ${dash.preset === 'custom' ? `<div class="custom-dates">
+      <label><span class="field-label">From</span><input class="input" type="date" id="dash-from" data-dash-date="from" value="${esc(dash.from || addDays(today, -29))}" max="${today}"></label>
+      <label><span class="field-label">To</span><input class="input" type="date" id="dash-to" data-dash-date="to" value="${esc(dash.to || today)}" max="${today}"></label>
+    </div>` : ''}
+  </div>`;
+
+  const shownClause = inRange.length === 0
+    ? ''
+    : ` Showing ${inRange.length} of ${allSaved.length} saved ${allSaved.length === 1 ? 'result' : 'results'}${rules.historyDays ? ` from ${esc(from)} to ${esc(to)}` : ''}.`;
+  const clipNote = showClipped
+    ? `<section class="panel lock-box" aria-label="Plan history limits">
+        <p class="hint">${rules.historyDays ? `Free keeps ${rules.historyDays} days of history and ${rules.maxSavedResults} saved results.` : ''}${shownClause} <a href="#/billing">See plans</a></p>
+      </section>`
+    : '';
+
+  const head = `<div class="page-head">
+    <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Workspace</p>
+    <h1>Dashboard</h1>
+    <p class="lead">Usage from saved results${inRange.length ? ` (${esc(from)} to ${esc(to)})` : ''}.</p>
+  </div>`;
+
+  const wrappedCard = new Date().getMonth() === 11
+    ? `<section class="panel wrapped-card" aria-label="Wrapped">
+        <div class="panel-head"><h2 class="section-title">Your ${new Date().getFullYear()} wrapped</h2><span class="pill pill-optional">December</span></div>
+        <p class="hint">Your year in saved results.</p>
+        <p class="mt12"><a class="btn btn-primary" href="#/wrapped/${new Date().getFullYear()}" data-focus="open-wrapped">Open Wrapped ${new Date().getFullYear()}</a></p>
+      </section>`
+    : '';
+
+  if (saved.length === 0) {
+    const hiddenAll = allSaved.length > 0;
+    const limitLine = hiddenAll
+      ? `${allSaved.length} saved ${allSaved.length === 1 ? 'result' : 'results'} outside your plan limits.${rules.historyDays ? ` Free keeps the newest ${rules.maxSavedResults} from the last ${rules.historyDays} days.` : ''}`
+      : 'No saved results yet.';
+    const note = state.savedNote ? `${limitLine} ${state.savedNote}` : limitLine;
+    const actions = `<a class="btn btn-primary" href="#/">${hiddenAll ? 'Open the calculator' : 'Run your first calculation'}</a>${hiddenAll ? '<a class="btn btn-secondary" href="#/billing">See plans</a>' : ''}`;
+    const example = await exampleEstimateHtml(engine, { note, actions });
+    return `<div class="stack">
+      ${head}
+      ${hiddenAll ? clipNote : ''}
+      ${example}
+      ${wrappedCard}
+    </div>`;
+  }
+
+  if (inRange.length === 0) {
+    return `<div class="stack">
+      ${head}
+      <section aria-label="Dashboard period">${periodBar}</section>
+      ${clipNote}
+      <section class="panel empty-state" aria-label="No saved results in period">
+        <h2 class="panel-title">No saved results in this period.</h2>
+        <p class="hint mt8">${saved.length} saved ${saved.length === 1 ? 'result' : 'results'} in total.</p>
+        <p class="mt16 row-actions"><button type="button" class="btn btn-secondary" data-action="dash-period" data-value="all">Show all saved results</button><a class="btn btn-primary" href="#/">Open the calculator</a></p>
+      </section>
+      ${wrappedCard}
+    </div>`;
+  }
+
+  const totals = agg.totals;
+  const totalsHtml = `<section class="panel" aria-label="Totals for the chosen period">
+    <div class="panel-head"><h2 class="section-title">Totals</h2><span class="pill pill-measured">${totals.count} counted</span></div>
+    <div class="stats">
+      ${statCard('Energy', 'energy', totals.energy, '')}
+      ${statCard('Water', 'water', totals.water, '')}
+      ${statCard('CO2', 'co2', totals.co2, '')}
+    </div>
+    <p class="hint mt12">Counted: ${fmtTokens(totals.tokens.total)} tokens (in ${fmtTokens(totals.tokens.in)}, out ${fmtTokens(totals.tokens.out)})${totals.requests != null ? `, ${fmtInt(totals.requests)} measured requests` : ''}.${skippedOverlap > 0 ? ` ${skippedOverlap} overlapping ${skippedOverlap === 1 ? 'result counts' : 'results count'} once.` : ''} <a class="inline-link" href="${withBase('/mockup/method/')}">Method</a></p>
+  </section>`;
+
+  const maxMid = Math.max(...buckets.map((b) => b.energy.mid), 0);
+  const bars = buckets.map((b) => {
+    const f = fmtRange(b.energy, 'energy');
+    const h = maxMid > 0 ? Math.max(3, Math.round((b.energy.mid / maxMid) * 100)) : 3;
+    const label = trendMode === 'week' ? `Week of ${b.key}` : b.key;
+    return `<span class="bar" style="height:${h}%" title="${esc(`${label}: ${f.mid}, range ${f.range}, ${b.count} saved`)}"></span>`;
+  }).join('');
+  const trendRows = buckets.map((b) => {
+    const e = fmtRange(b.energy, 'energy');
+    const w = fmtRange(b.water, 'water');
+    const c = fmtRange(b.co2, 'co2');
+    const label = trendMode === 'week' ? `Week of ${b.key}` : b.key;
+    return `<tr>
+      <td class="num">${esc(label)}</td>
+      <td class="r num">${b.count}</td>
+      <td class="r num">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></td>
+      <td class="r num">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></td>
+      <td class="r num">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></td>
+    </tr>`;
+  }).join('');
+  const trendHtml = `<section class="panel" aria-label="Trend">
+    <div class="panel-head"><h2 class="section-title">Trend by ${trendMode}</h2><span class="pill pill-estimated">Estimated</span></div>
+    <div class="bar-scroll" aria-hidden="true"><div class="bars">${bars}</div></div>
+    <div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Trend by ${trendMode} table, scroll sideways if needed">
+      <table class="table">
+        <caption class="sr-only">Saved results trend by ${trendMode}</caption>
+        <thead><tr><th scope="col">${trendMode === 'week' ? 'Week starting' : 'Day'}</th><th scope="col" class="r">Saved</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th></tr></thead>
+        <tbody>${trendRows}</tbody>
+      </table>
+    </div>
+  </section>`;
+
+  const modelRows = agg.models.slice(0, 5).map((m) => {
+    const e = fmtRange(m.energy, 'energy');
+    const w = fmtRange(m.water, 'water');
+    const c = fmtRange(m.co2, 'co2');
+    return `<tr>
+      <td><span class="model-name">${esc(modelDisplayName(m.model))}</span><span class="sub">${esc(providerName(m.provider))}</span></td>
+      <td class="r num">${fmtTokens(m.tokens)}<span class="range">${fmtPct(m.share)} of tokens</span></td>
+      <td class="r num">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></td>
+      <td class="r num">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></td>
+      <td class="r num">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></td>
+    </tr>`;
+  }).join('');
+  const modelsHtml = `<section class="panel" aria-label="Top models">
+    <div class="panel-head"><h2 class="section-title">Top models</h2><span class="pill pill-estimated">Estimated</span></div>
+    ${agg.models.length === 0 ? '<p class="hint">No model rows in these saved results.</p>' : `<div class="table-wrap scroll" tabindex="0" role="region" aria-label="Top models table, scroll sideways if needed">
+      <table class="table">
+        <caption class="sr-only">Top models by energy use</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col" class="r">Tokens</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th></tr></thead>
+        <tbody>${modelRows}</tbody>
+      </table>
+    </div>`}
+  </section>`;
+
+  const regionRows = agg.regions.slice(0, 5).map((c) => {
+    const e = fmtRange(c.energy, 'energy');
+    const w = fmtRange(c.water, 'water');
+    const co = fmtRange(c.co2, 'co2');
+    return `<tr>
+      <td><span class="model-name">${esc(c.name)}</span><span class="sub">${esc(c.operator)} · ${esc(c.region || c.country)}</span></td>
+      <td class="r num">${fmtPct(c.share)}<span class="range">of tokens</span></td>
+      <td class="r num">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></td>
+      <td class="r num">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></td>
+      <td class="r num">${co.mid}<span class="range">${co.rangeNum} ${co.unit}</span></td>
+    </tr>`;
+  }).join('');
+  const regionsHtml = `<section class="panel" aria-label="Top regions">
+    <div class="panel-head"><h2 class="section-title">Top regions</h2><span class="pill pill-estimated">Likely</span></div>
+    ${agg.regions.length === 0 ? '<p class="hint">No region rows in these saved results.</p>' : `<div class="table-wrap scroll" tabindex="0" role="region" aria-label="Top regions table, scroll sideways if needed">
+      <table class="table">
+        <caption class="sr-only">Top data centers by energy use</caption>
+        <thead><tr><th scope="col">Data center</th><th scope="col" class="r">Token share</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th></tr></thead>
+        <tbody>${regionRows}</tbody>
+      </table>
+    </div>`}
+  </section>`;
+
+  const savedRows = inRange.map((r) => {
+    const rm = r.result && r.result.region;
+    const regionSub = rm && rm.mode === 'selected' ? ` · Region ${esc(rm.name || rm.code)}` : '';
+    const rt = (r.result && r.result.routing) || r.routing || null;
+    const routingPair = rt && rt.pair ? rt.pair : '';
+    const routingLine = rt && rt.line ? rt.line : '';
+    const periodLine = routingPair ? `Period ${esc(r.range.from)} to ${esc(r.range.to)} · ${esc(routingPair)}` : `Period ${esc(r.range.from)} to ${esc(r.range.to)}${regionSub}`;
+    const e = fmtRange(r.energy, 'energy');
+    const w = fmtRange(r.water, 'water');
+    const c = fmtRange(r.co2, 'co2');
+    const models = (r.models || []).map((m) => modelDisplayName(m)).join(', ') || 'Unknown model';
+    const confirming = state.confirmDeleteId === r.id;
+    const confirmRow = confirming ? `<tr class="confirm-row">
+      <td colspan="7">
+        <div class="confirm-row-in">
+          <p class="hint grow">Delete this saved result (${esc(r.range.from)} to ${esc(r.range.to)})? This cannot be undone.</p>
+          <div class="row-actions">
+            ${can(account, 'exports') ? `<button type="button" class="btn btn-secondary btn-sm" data-action="export-saved" data-kind="json" data-id="${esc(r.id)}">Export first (JSON)</button><button type="button" class="btn btn-secondary btn-sm" data-action="export-saved" data-kind="csv" data-id="${esc(r.id)}">Export first (CSV)</button>` : ''}
+            <button type="button" class="btn btn-danger btn-sm" data-action="delete-saved-confirm" data-id="${esc(r.id)}">Delete</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="delete-saved-cancel">Cancel</button>
+          </div>
+        </div>
+      </td>
+    </tr>` : '';
+    return `<tr>
+      <td class="num">${esc(r.day || String(r.savedAt).slice(0, 10))}</td>
+      <td><span class="model-name">${esc(models)}</span><span class="sub" data-saved-pair="${esc(routingPair)}">${periodLine}</span>${routingLine ? `<span class="sub" data-saved-routing="${esc(routingLine)}">${esc(routingLine)}</span>` : ''}</td>
+      <td class="r num">${fmtTokens((r.tokens && r.tokens.total) || 0)}</td>
+      <td class="r num">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></td>
+      <td class="r num">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></td>
+      <td class="r num">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></td>
+      <td class="r"><div class="row-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="open-saved" data-id="${esc(r.id)}">Open</button><button type="button" class="btn btn-quiet btn-sm" data-action="delete-saved-ask" data-id="${esc(r.id)}">Delete</button></div></td>
+    </tr>${confirmRow}`;
+  }).join('');
+  const savedHtml = `<section class="panel" aria-label="Saved results">
+    <div class="panel-head"><h2 class="section-title">Saved results</h2><span class="pill pill-measured">${inRange.length}</span></div>
+    ${state.savedNote ? `<p class="hint mt8" role="status">${esc(state.savedNote)}</p>` : ''}
+    <div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Saved results table, scroll sideways if needed">
+      <table class="table saved-table">
+        <caption class="sr-only">Saved results</caption>
+        <thead><tr><th scope="col">Saved</th><th scope="col">Model</th><th scope="col" class="r">Tokens</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>${savedRows}</tbody>
+      </table>
+    </div>
+  </section>`;
+
+  return `<div class="stack">
+    ${head}
+    <section aria-label="Dashboard period">${periodBar}</section>
+    ${clipNote}
+    ${totalsHtml}
+    ${trendHtml}
+    <div class="dash-cols">
+      ${modelsHtml}
+      ${regionsHtml}
+    </div>
+    ${savedHtml}
+    ${wrappedCard}
+  </div>`;
+}
+
+// ------------------------------------------------------------------ Integrations

@@ -23,9 +23,6 @@ function zero() { return { low: 0, mid: 0, high: 0 }; }
 function addRange(a, b) {
   return { low: a.low + (b.low || 0), mid: a.mid + (b.mid || 0), high: a.high + (b.high || 0) };
 }
-function scaleRange(a, k) {
-  return { low: a.low * k, mid: a.mid * k, high: a.high * k };
-}
 
 function fingerprint(result, range) {
   const t = result.totals;
@@ -136,13 +133,6 @@ export function removeSaved(id) {
   return next;
 }
 
-export function filterByDay(list, from, to) {
-  return (list || []).filter((r) => {
-    const day = r.day || String(r.savedAt || '').slice(0, 10);
-    return day >= from && day <= to;
-  });
-}
-
 // Period presets filter the Dashboard view only. A saved snapshot belongs to a
 // whole period, so include it only when that whole period sits inside the window.
 export function filterByPeriod(list, from, to) {
@@ -159,12 +149,6 @@ export function weekStart(iso) {
   const back = (wd + 6) % 7; // Monday start
   dt.setUTCDate(dt.getUTCDate() - back);
   return dt.toISOString().slice(0, 10);
-}
-
-export function monthLabel(month) {
-  const [y, m] = month.split('-').map(Number);
-  const names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  return `${names[m - 1] || month} ${y}`;
 }
 
 export function aggregate(list) {
@@ -235,39 +219,6 @@ export function trendBuckets(list, mode) {
     b.tokens += (r.tokens && r.tokens.total) || 0;
   }
   return [...map.values()].sort((a, b) => (a.key < b.key ? -1 : 1));
-}
-
-export function busiestMonth(list) {
-  const map = new Map();
-  for (const r of list || []) {
-    const day = r.day || String(r.savedAt || '').slice(0, 10);
-    const month = day.slice(0, 7);
-    let b = map.get(month);
-    if (!b) { b = { key: month, count: 0, energy: zero(), water: zero(), co2: zero() }; map.set(month, b); }
-    b.count += 1;
-    b.energy = addRange(b.energy, r.energy);
-    b.water = addRange(b.water, r.water);
-    b.co2 = addRange(b.co2, r.co2);
-  }
-  return [...map.values()].sort((a, b) => b.energy.mid - a.energy.mid || (a.key < b.key ? 1 : -1))[0] || null;
-}
-
-export function busiestWeek(list) {
-  const buckets = trendBuckets(list, 'week');
-  return [...buckets].sort((a, b) => b.energy.mid - a.energy.mid || (a.key < b.key ? 1 : -1))[0] || null;
-}
-
-export function topProvider(agg) {
-  const map = new Map();
-  for (const m of agg.models) {
-    let p = map.get(m.provider);
-    if (!p) { p = { provider: m.provider, tokens: 0, energy: zero(), water: zero(), co2: zero() }; map.set(m.provider, p); }
-    p.tokens += m.tokens;
-    p.energy = addRange(p.energy, m.energy);
-    p.water = addRange(p.water, m.water);
-    p.co2 = addRange(p.co2, m.co2);
-  }
-  return [...map.values()].sort((a, b) => b.energy.mid - a.energy.mid)[0] || null;
 }
 
 export function yearResults(list, year) {

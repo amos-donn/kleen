@@ -171,13 +171,6 @@ html[data-theme="light"] .rg-explorer {
 }
 .rg-geo-line { color: var(--text-2); }
 .rg-pin-line:empty, .rg-geo-line:empty { display: none; }
-.rg-snap-note {
-  margin: 0;
-  font-size: 11px;
-  line-height: 15px;
-  color: var(--text-3);
-  overflow-wrap: anywhere;
-}
 .rg-chart { position: relative; min-width: 0; }
 .rg-empty { padding: 14px 0; text-align: center; margin: 0; }
 
@@ -296,13 +289,6 @@ html[data-theme="light"] .rg-explorer {
   gap: 6px 10px;
   min-width: 0;
 }
-.rg-leg-lab {
-  font-family: var(--sans);
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--text-2);
-  white-space: nowrap;
-}
 .rg-leg-item {
   display: inline-flex;
   align-items: center;
@@ -321,7 +307,6 @@ html[data-theme="light"] .rg-explorer {
 .rg-legend-hint { margin: 0; flex: 1 1 220px; min-width: 0; }
 
 /* Bar chart */
-.rg-note { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
 .rg-note .hint { margin: 0; }
 .rg-bars { display: flex; flex-direction: column; gap: 2px; padding-top: 2px; min-width: 0; }
 .rg-bar-row {

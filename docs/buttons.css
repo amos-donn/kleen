@@ -1,0 +1,262 @@
+/* Kleen buttons: one source of truth for the button system.
+   Base button, primary, secondary, quiet link and every shared hover, active,
+   is-pressed and focus-ring state. Context variants are scoped with :where()
+   so they keep the original specificity. Loaded first on app and public pages,
+   before layout files so page visibility rules keep their original order. */
+
+/* Landing 3D key colours. */
+body.landing-home {
+  --btn-key-green: #1E8D48;
+  --btn-key-neutral: #3C434A;
+}
+html[data-theme="light"] body.landing-home { --btn-key-green: #0E7337; --btn-key-neutral: #8F938A; }
+
+/* ============================================================ base button */
+.btn {
+  appearance: none; -webkit-appearance: none; border: 0; outline: 0; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn[hidden] { display: none; }
+
+/* ============================================================ public pages and landing */
+:where(body:not(.kleen-app)) .btn {
+  gap: 8px; height: 40px; padding: 0 16px; border-radius: 9px;
+  font-family: var(--sans); font-size: 14px; line-height: 1; font-weight: 560;
+  transition: background-color 120ms linear, color 120ms linear, transform 70ms var(--ease);
+}
+:where(body:not(.kleen-app)) .btn svg {
+  width: 18px; height: 18px; flex: none;
+  stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+:where(body:not(.kleen-app)) .btn-lg { height: 48px; padding: 0 22px; font-size: 15px; border-radius: 11px; }
+:where(body:not(.kleen-app)) .btn-sm { height: 34px; padding: 0 13px; font-size: 13.5px; border-radius: 8px; }
+:where(body:not(.kleen-app)) .btn-block { width: 100%; }
+:where(body:not(.kleen-app)) .btn-icon { width: 38px; height: 38px; padding: 0; }
+
+:where(body:not(.kleen-app)) .btn-primary { background: var(--accent); color: var(--accent-ink); font-weight: 640; }
+@media (hover: hover) {
+  :where(body:not(.kleen-app)) .btn-primary:hover { background: var(--accent-hover); color: var(--accent-ink); }
+}
+:where(body:not(.kleen-app)) .btn-primary:active,
+:where(body:not(.kleen-app)) .btn-primary.is-pressed { background: var(--accent-pressed); color: var(--accent-ink); transform: translateY(1px); }
+
+:where(body:not(.kleen-app)) .btn-secondary { background: var(--surface-2); color: var(--text); font-weight: 600; box-shadow: none; }
+@media (hover: hover) {
+  :where(body:not(.kleen-app)) .btn-secondary:hover { background: var(--surface-3); color: var(--text); }
+}
+:where(body:not(.kleen-app)) .btn-secondary:active,
+:where(body:not(.kleen-app)) .btn-secondary.is-pressed { background: var(--accent-tint); color: var(--accent); transform: translateY(1px); }
+
+:where(body:not(.kleen-app)) .btn-quiet { background: transparent; color: var(--text-2); font-weight: 520; padding: 0 12px; }
+@media (hover: hover) {
+  :where(body:not(.kleen-app)) .btn-quiet:hover { background: var(--surface-2); color: var(--text); }
+}
+:where(body:not(.kleen-app)) .btn-quiet:active,
+:where(body:not(.kleen-app)) .btn-quiet.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+:where(body:not(.kleen-app)) .btn-quiet.btn-icon { padding: 0; }
+:where(body:not(.kleen-app)) .btn-quiet[aria-pressed="true"] { background: var(--surface-2); color: var(--text); box-shadow: none; }
+
+:where(body:not(.kleen-app)) .btn:disabled,
+:where(body:not(.kleen-app)) .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+:where(body:not(.kleen-app)) .btn:disabled:active,
+:where(body:not(.kleen-app)) .btn[aria-disabled="true"]:active { transform: none; }
+@media (hover: hover) {
+  :where(body:not(.kleen-app)) .btn:disabled:hover,
+  :where(body:not(.kleen-app)) .btn[aria-disabled="true"]:hover { background: var(--surface-2); }
+}
+
+/* Component-level button sizing on public pages. */
+:where(body:not(.kleen-app)) .chat-preview-cta .btn { width: 100%; white-space: nowrap; }
+:where(body:not(.kleen-app)) .chat-account-note .btn { flex: none; }
+:where(body:not(.kleen-app)) .hero-craft .btn-lg { border-radius: 0; height: 46px; padding: 0 20px; }
+:where(body:not(.kleen-app)) .hero-craft .btn-quiet { padding: 0 14px; }
+:where(body:not(.kleen-app)) .btn-arrow .mark-arrow { width: 14px; height: 14px; }
+@media (hover: hover) { :where(body:not(.kleen-app)) .btn-arrow:hover .mark-arrow { transform: translate(2px, -2px); } }
+@media (max-width: 760px) {
+  :where(body:not(.kleen-app)) .chat-preview-cta .btn { width: 100%; white-space: normal; }
+}
+@media (max-width: 560px) {
+  :where(body:not(.kleen-app)) .hero-craft .btn-lg { flex: 1 1 auto; padding: 0 14px; }
+}
+
+/* Square corners on the public site. */
+:where(body:not(.kleen-app)) .btn,
+:where(body:not(.kleen-app)) .btn-lg,
+:where(body:not(.kleen-app)) .btn-sm { border-radius: 2px; }
+
+/* Landing: primary keeps the green 3D key. */
+body.landing-home a.btn-primary {
+  --btn-key-edge: var(--btn-key-green);
+  border: 0;
+  box-shadow: 0 4px 0 0 var(--btn-key-edge);
+  transform: translateY(0);
+  transition: transform 140ms var(--ease), box-shadow 140ms var(--ease), background-color 120ms linear, color 120ms linear;
+}
+@media (hover: hover) {
+  body.landing-home a.btn-primary:hover {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 0 var(--btn-key-edge);
+  }
+}
+body.landing-home a.btn-primary:active,
+body.landing-home a.btn-primary.is-pressed {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 0 var(--btn-key-edge);
+  transition-duration: 70ms;
+}
+
+/* Landing: secondary is a flat tonal fill, no bottom rule. */
+body.landing-home a.btn-secondary {
+  --btn-key-edge: transparent;
+  background: var(--surface-2); color: var(--text); font-weight: 600;
+  box-shadow: none; transform: translateY(0);
+  transition: transform 140ms var(--ease), box-shadow 140ms var(--ease), background-color 120ms linear, color 120ms linear;
+}
+@media (hover: hover) {
+  body.landing-home a.btn-secondary:hover {
+    background: var(--surface-3); color: var(--text);
+    transform: translateY(-1px); box-shadow: none;
+  }
+}
+body.landing-home a.btn-secondary:active,
+body.landing-home a.btn-secondary.is-pressed {
+  background: var(--accent-tint); color: var(--accent);
+  transform: translateY(1px); box-shadow: none; transition-duration: 70ms;
+}
+
+/* Landing estimate panel CTA: tonal fill, then solid green on press. */
+body.landing-home .sig-panel-foot a.btn-secondary {
+  background: var(--accent-tint); color: var(--accent); font-weight: 600; box-shadow: none;
+}
+@media (hover: hover) {
+  body.landing-home .sig-panel-foot a.btn-secondary:hover {
+    background: var(--accent); color: var(--accent-ink); transform: translateY(-1px); box-shadow: none;
+  }
+}
+body.landing-home .sig-panel-foot a.btn-secondary:active,
+body.landing-home .sig-panel-foot a.btn-secondary.is-pressed {
+  background: var(--accent-pressed); color: var(--accent-ink); transform: translateY(1px); box-shadow: none;
+}
+
+body.landing-home a.btn-primary:focus-visible,
+body.landing-home a.btn-secondary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+@media (hover: none) {
+  body.landing-home a.btn-primary,
+  body.landing-home a.btn-secondary { transition: transform 70ms var(--ease), box-shadow 70ms var(--ease), background-color 100ms linear; }
+}
+
+/* ============================================================ app */
+:where(body.kleen-app) .btn {
+  gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 6px;
+  font-family: var(--sans); font-size: 13px; line-height: 20px; font-weight: 500;
+  transition: background-color 130ms linear, color 130ms linear, transform 130ms var(--ease), box-shadow 130ms var(--ease);
+}
+:where(body.kleen-app) .btn[disabled],
+:where(body.kleen-app) .btn[aria-busy="true"] { cursor: default; }
+:where(body.kleen-app) .btn[disabled],
+:where(body.kleen-app) .btn[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+:where(body.kleen-app) .btn[disabled]:active,
+:where(body.kleen-app) .btn[aria-disabled="true"]:active { transform: none; }
+:where(body.kleen-app) .btn svg { width: 16px; height: 16px; flex: none; }
+.input-wrap .btn-icon { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); }
+.input-wrap .btn-icon:active { transform: translateY(calc(-50% + 1px)); }
+
+:where(body.kleen-app) .btn-primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+@media (hover: hover) {
+  :where(body.kleen-app) .btn-primary:hover { background: var(--accent-hover); color: var(--accent-ink); }
+}
+:where(body.kleen-app) .btn-primary:active,
+:where(body.kleen-app) .btn-primary.is-pressed { background: var(--accent-pressed); color: var(--accent-ink); transform: translateY(1px); }
+
+:where(body.kleen-app) .btn-secondary { background: var(--surface-2); color: var(--text); box-shadow: none; }
+@media (hover: hover) {
+  :where(body.kleen-app) .btn-secondary:hover { background: var(--surface-3); color: var(--text); }
+}
+:where(body.kleen-app) .btn-secondary:active,
+:where(body.kleen-app) .btn-secondary.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+
+:where(body.kleen-app) .btn-quiet { background: transparent; color: var(--text-2); padding: 0 8px; }
+@media (hover: hover) {
+  :where(body.kleen-app) .btn-quiet:hover { background: var(--surface-2); color: var(--text); }
+}
+:where(body.kleen-app) .btn-quiet:active,
+:where(body.kleen-app) .btn-quiet.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+:where(body.kleen-app) .btn-quiet[aria-pressed="true"] { background: var(--surface-2); color: var(--text); box-shadow: none; }
+:where(body.kleen-app) .btn-icon { padding: 0; width: 36px; min-height: 36px; }
+:where(body.kleen-app) .btn-sm { min-height: 30px; padding: 0 10px; font-size: 12px; line-height: 16px; }
+@media (hover: hover) { .pin-list-toggle.btn-quiet:hover { background: var(--surface-2); color: var(--accent-hover); } }
+
+:where(body.kleen-app) .btn-danger { background: var(--danger-bg); color: var(--danger); }
+@media (hover: hover) {
+  :where(body.kleen-app) .btn-danger:hover { background: var(--danger-hover); color: var(--danger); }
+}
+:where(body.kleen-app) .btn-danger:active,
+:where(body.kleen-app) .btn-danger.is-pressed { background: var(--danger-pressed); color: var(--danger); transform: translateY(1px); }
+:where(body.kleen-app) .btn[aria-busy="true"] { background: var(--surface-2); color: var(--text-2); transform: none; }
+
+:where(body.kleen-app) .linkbtn {
+  appearance: none; background: none; border: 0; outline: 0; padding: 0;
+  color: var(--text); font-weight: 500; cursor: pointer; text-decoration: underline;
+  text-decoration-color: var(--line-strong); text-underline-offset: 3px; border-radius: 2px;
+}
+@media (hover: hover) {
+  :where(body.kleen-app) .linkbtn:hover { color: var(--text); text-decoration-color: currentColor; }
+}
+:where(body.kleen-app) .linkbtn:active,
+:where(body.kleen-app) .linkbtn.is-pressed { color: var(--text-2); text-decoration-color: var(--text-2); transform: translateY(1px); }
+:where(body.kleen-app) .linkbtn:disabled { opacity: 0.5; cursor: default; }
+
+@media (hover: hover) {
+  :where(body.kleen-app) .btn:not([disabled]):not([aria-disabled="true"]):hover { transform: translateY(-1px); }
+}
+:where(body.kleen-app) .btn:not([disabled]):not([aria-disabled="true"]):active,
+:where(body.kleen-app) .btn.is-pressed { transform: translateY(1px); transition-duration: 70ms; }
+:where(body.kleen-app) .linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ============================================================ sign-in */
+.signin-form .btn-primary:active { background: var(--accent-pressed); color: var(--accent-ink); transform: translateY(1px); }
+.signin-form .btn-quiet:active { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+
+/* ============================================================ light theme */
+html[data-theme="light"] .btn-primary { background: #3AE374; color: #04140A; box-shadow: none; }
+@media (hover: hover) {
+  html[data-theme="light"] .btn-primary:hover { background: #5AF08F; color: #04140A; }
+}
+html[data-theme="light"] .btn-primary:active,
+html[data-theme="light"] .btn-primary.is-pressed { background: #2CC963; color: #04140A; }
+html[data-theme="light"] .btn-primary:disabled,
+html[data-theme="light"] .btn-primary[aria-disabled="true"] { opacity: 1; background: #C9F2D9; color: #33513F; }
+
+/* Long button labels wrap instead of clipping. */
+.btn-wrap { white-space: normal; height: auto; min-height: 30px; padding-top: 6px; padding-bottom: 6px; line-height: 1.35; text-align: center; }
+
+/* ============================================================ touch targets */
+@media (max-width: 719.98px) {
+  :where(body.kleen-app) .btn-sm { padding: 0 12px; }
+}
+@media (pointer: coarse), (max-width: 767.98px) {
+  .btn { min-height: 44px; }
+  .btn-sm { height: auto; min-height: 44px; }
+  .btn-icon { width: 44px; height: 44px; min-width: 44px; }
+  .btn-lg { height: auto; min-height: 48px; }
+  .linkbtn, a.linkbtn, button.linkbtn { display: inline-flex; align-items: center; min-height: 44px; }
+  .input-wrap .btn-icon { position: static; transform: none; flex: none; }
+  .input-wrap .btn-icon:active { transform: translateY(1px); }
+}
+
+/* ============================================================ reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  :where(body.kleen-app) .btn { transition: none !important; }
+  :where(body.kleen-app) .btn:hover,
+  :where(body.kleen-app) .btn:active { transform: none !important; }
+  body.landing-home a.btn-primary,
+  body.landing-home a.btn-secondary { transition: none; }
+  body.landing-home a.btn-secondary:hover,
+  body.landing-home a.btn-secondary:active,
+  body.landing-home .sig-panel-foot a.btn-secondary:hover,
+  body.landing-home .sig-panel-foot a.btn-secondary:active { transform: none; }
+}

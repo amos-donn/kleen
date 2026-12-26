@@ -1,5 +1,5 @@
 // Results screen, extracted from the app shell so it loads only on the Results route.
-import { fmtRange, fmtMidOnly, fmtRangeOnly, sig, fmtNum, fmtTokens, fmtInt, fmtPct, fmtUSD, esc, todayISO, daysBetween } from './format.js';
+import { fmtRange, fmtMidOnly, fmtNum, fmtTokens, fmtInt, fmtPct, fmtUSD, esc, todayISO, daysBetween } from './format.js';
 import { providerName } from './models.js';
 import {
   planRules, can, lockNote, visibleResults, clampHistoryRange, historyStartISO, exportGraceActive,
@@ -850,7 +850,6 @@ async function viewResults(seq) {
     ${exportHtml}
   </div>`;
 }
-
 
   return {
     viewResults,

@@ -151,7 +151,7 @@ export const FEATURE_INFO = {
 };
 
 export const ACCOUNT_KEY = 'kleen.account.v1';
-export const TEAM_KEY = 'kleen.team.v1';
+
 export const SIGNIN_HREF = signinHref('Free', '/#/billing');
 // The sign-in page (/signin) stores its session payload here. Keep the two in sync.
 export const MOCK_ACCOUNT_KEY = 'kleen.mock.account.v1';
@@ -332,27 +332,6 @@ export function saveAccount(account) {
   return true;
 }
 
-export function setPlan(account, planId) {
-  if (!PLAN_ORDER.includes(planId)) return account;
-  const rules = PLAN_RULES[planId];
-  const next = { ...account, plan: planId };
-  next.signedIn = !!account.signedIn || planId !== 'free';
-  next.role = rules.workspace ? (['owner', 'member', 'viewer'].includes(account.role) ? account.role : 'owner') : 'owner';
-  if (planId === 'trial') {
-    next.trialStart = Date.now();
-    next.trialEnd = next.trialStart + (rules.trialDays || 14) * DAY_MS;
-  } else {
-    next.trialStart = null;
-    next.trialEnd = null;
-  }
-  if (planId === 'free') {
-    next.canceled = false;
-    next.renewalAt = null;
-    next.accessEnds = null;
-  }
-  return next;
-}
-
 // Sign out ends the session only. The stored plan, email and data stay.
 export function signOut(account) {
   return { ...account, signedIn: false };
@@ -404,9 +383,6 @@ export function exportGraceActive(account) {
   if (can(account, 'exports')) return false;
   return !!(account.exportGraceUntil && Date.now() < account.exportGraceUntil);
 }
-export function canExport(account) {
-  return can(account, 'exports') || exportGraceActive(account);
-}
 
 export function canEdit(account) {
   return account.role !== 'viewer';
@@ -438,12 +414,6 @@ export function roleNote(account) {
   if (account.role === 'viewer') return 'Viewer: view only.';
   if (account.role === 'member') return 'Member: edit and invite. Owner: plan, roles and workspace.';
   return '';
-}
-
-export function unlockPlanName(feature) {
-  const info = FEATURE_INFO[feature];
-  const p = info && PLAN_RULES[info.unlock];
-  return p ? p.name : 'Personal';
 }
 
 // Returns { text, ctaPlan, ctaLabel } for a locked feature, or null if allowed.

@@ -21,7 +21,6 @@
 .recon-kg { display: block; font-family: var(--serif); font-size: clamp(1.05rem, .88rem + .8vw, 1.5rem); line-height: 1.1; font-weight: 400; letter-spacing: -0.012em; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .recon-t { display: block; margin-top: 5px; font-family: var(--sans); font-size: 11.5px; line-height: 1.4; color: var(--text-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .recon-rule { display: block; margin-top: 8px; font-size: 11.5px; line-height: 1.4; color: var(--text-3); }
-.recon-paidOff { border-color: var(--accent); }
 .recon-paidOff .recon-kg { color: var(--accent); }
 
 .recon-equations { display: grid; gap: 7px; margin-top: 10px; }
@@ -131,7 +130,6 @@
    The paid-off total in the hero is the green number. Chrome stays neutral. */
 .ledger-hero h1 { color: var(--accent); }
 .lh-big { color: var(--text); }
-.recon-paidOff { border-color: var(--line-strong); }
 .recon-paidOff .recon-kg { color: var(--text); }
 .ref-link { color: var(--text); text-decoration-color: var(--line-strong); }
 @media (hover: hover) { .ref-link:hover { color: var(--text); text-decoration-color: currentColor; } }
@@ -173,7 +171,6 @@
   border-radius: 0; padding: 14px 16px;
 }
 .recon-fig:first-child { padding-left: 0; border-left: 0; }
-.recon-paidOff { border-color: var(--line); }
 .recon-eq {
   background: transparent; border-radius: 0; border-bottom: 1px solid var(--line); padding: 9px 0;
 }

@@ -1,0 +1,107 @@
+import { displayField, fmtISODay } from './shared.js';
+import { withBase } from '../../src/base.js';
+import { aggregate, loadSaved, nonOverlappingSaved } from '../analytics.js';
+import { esc, fmtRange, fmtUSD, sig } from '../format.js';
+import { visibleResults } from '../plans.js';
+import { TEST_FIELD, loadReceipts, receiptDateText } from '../receipts.js';
+
+export const CARBON_PORTFOLIOS = [
+  ['value', 'Value', 12],
+  ['impactLite', 'Impact Lite', 16],
+  ['impact', 'Impact', 20],
+];
+export async function viewCarbon(state, account) {
+  const { default: ledgerPayments } = await import('../../ledger/ledger-payments.js');
+  const head = `<div class="page-head">
+    <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Carbon</p>
+    <h1>Carbon</h1>
+    <p class="lead">Estimate credits from saved results.</p>
+  </div>`;
+  const allSaved = visibleResults(account, loadSaved());
+  const countedSaved = nonOverlappingSaved(allSaved);
+  const agg = aggregate(countedSaved);
+  const t = agg.totals;
+  const co2 = fmtRange(t.co2, 'co2');
+  const tonnesMid = t.co2.mid / 1e6;
+  const tonnesLow = t.co2.low / 1e6;
+  const tonnesHigh = t.co2.high / 1e6;
+  const fmtTonnes = (v) => sig(v, 3);
+  const savedHtml = t.count === 0
+    ? `<section class="panel empty-state" aria-label="No saved usage">
+        <h2 class="panel-title">No saved results yet.</h2>
+        <p class="mt16"><a class="btn btn-primary" href="#/">Open the calculator</a></p>
+      </section>`
+    : `<section class="panel" aria-label="Saved usage">
+        <div class="panel-head"><h2 class="section-title">CO2 from saved results</h2><span class="pill pill-estimated">Estimated</span></div>
+        <div class="stats stats-2">
+          <div class="stat">
+            <div class="stat-head"><span class="stat-name">CO2 from saved results</span></div>
+            <div class="stat-big">${co2.mid}</div>
+            <div class="stat-range">Range ${co2.range}</div>
+          </div>
+          <div class="stat">
+            <div class="stat-head"><span class="stat-name">Credits to pay it off</span><span class="pill pill-optional">1 credit = 1,000 kg CO2</span></div>
+            <div class="stat-big">${fmtTonnes(tonnesMid)} ${Math.abs(tonnesMid - 1) < 0.0005 ? 'credit' : 'credits'}</div>
+            <div class="stat-range">Range ${fmtTonnes(tonnesLow)} – ${fmtTonnes(tonnesHigh)} credits</div>
+          </div>
+        </div>
+      </section>`;
+  const receipts = loadReceipts().filter((r) => r.kind === 'credit');
+  const totalTonnes = receipts.reduce((a, r) => a + (Number(r.tonnes) || 0), 0);
+  const totalUsd = receipts.reduce((a, r) => a + (Number(r.amountUsd) || 0), 0);
+  const f = state.fields || {};
+  const port = f['cr-portfolio'] || 'value';
+  const tonnesDraft = f['cr-tonnes'] !== undefined ? f['cr-tonnes'] : '1';
+  const current = CARBON_PORTFOLIOS.find((x) => x[0] === port) || CARBON_PORTFOLIOS[0];
+  const liveUsd = Number(tonnesDraft) > 0 ? Number(tonnesDraft) * current[2] : 0;
+  const receiptRows = receipts.map((r) => `<tr>
+      <td class="num">${esc(receiptDateText(r))}</td>
+      <td><span class="model-name">${esc(r.id)}</span><span class="sub">${esc(r.portfolioName || r.portfolio)}</span></td>
+      <td class="r num">${esc(sig(Number(r.tonnes) || 0, 3))} t</td>
+      <td class="r num">${esc(fmtUSD(Number(r.amountUsd) || 0))}</td>
+      <td>${esc(r.referenceId || TEST_FIELD)}</td>
+      <td>${esc(r.projectName || TEST_FIELD)}</td>
+      <td>${esc(r.registryName || TEST_FIELD)}</td>
+      <td>${esc(r.retirementDate || TEST_FIELD)}</td>
+      <td class="r"><button type="button" class="btn btn-secondary btn-sm" data-action="download-receipt" data-id="${esc(r.id)}">Download receipt</button></td>
+    </tr>`).join('');
+  const retiredRows = ledgerPayments.filter((p) => p.status === 'paid').map((p) => `<tr>
+      <td class="num">${esc(fmtISODay(p.ts))}</td>
+      <td><span class="model-name">${esc(p.id)}</span><span class="sub">${esc(p.portfolioName || p.portfolio)}</span></td>
+      <td class="r num">${esc(Number(p.paidOffKg || p.kg || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }))} kg</td>
+      <td>${esc(displayField(p.referenceId))}</td>
+      <td>${esc(displayField(p.projectName))}</td>
+      <td>${esc(displayField(p.registryName))}</td>
+      <td>${esc(displayField(p.retirementDate, 'Not published'))}</td>
+    </tr>`).join('');
+  return `<div class="stack">
+    ${head}
+    ${savedHtml}
+    <div class="dash-cols">
+      <section class="panel" aria-label="Test order">
+        <div class="panel-head"><h2 class="section-title">Test order</h2><span class="pill pill-optional">1 credit = 1 tonne CO2</span></div>
+        <div class="int-form">
+          <label><span class="field-label">Portfolio</span><select class="input" id="cr-portfolio" data-field="cr-portfolio">${CARBON_PORTFOLIOS.map(([id, name, price]) => `<option value="${id}"${port === id ? ' selected' : ''}>${name} · $${price} per tonne</option>`).join('')}</select></label>
+          <label><span class="field-label">Tonnes of CO2</span><input class="input mono" id="cr-tonnes" data-field="cr-tonnes" type="number" inputmode="decimal" enterkeyhint="done" autocomplete="off" min="0.01" step="0.01" value="${esc(tonnesDraft)}"></label>
+        </div>
+        <p class="hint mt8">Test total: <strong class="mono" id="cr-total">${esc(fmtUSD(liveUsd))}</strong></p>
+        <p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="credits-buy">Start test order</button></p>
+        ${state.creditsNote ? `<p class="hint mt8" role="status">${esc(state.creditsNote)}</p>` : ''}
+      </section>
+      <section class="panel" aria-label="Test receipts">
+        <div class="panel-head"><h2 class="section-title">Test receipts</h2><span class="pill pill-measured">${receipts.length}</span></div>
+        <p class="hint">Test tonnes: <strong class="mono">${esc(sig(totalTonnes, 3))} t</strong>${receipts.length ? ` · ${esc(fmtUSD(totalUsd))}` : ''}.</p>
+        ${receipts.length === 0
+          ? '<p class="hint mt8">No test orders yet.</p>'
+          : `<div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><caption class="sr-only">Carbon credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">CO2</th><th scope="col" class="r">Amount</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
+      </section>
+    </div>
+    <section class="panel" aria-label="Carbon ledger">
+      <div class="panel-head"><h2 class="section-title">Public ledger retired batches</h2><span class="pill pill-measured">${ledgerPayments.filter((p) => p.status === 'paid').length} paid</span></div>
+      ${retiredRows ? `<div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Public ledger retired batches, scroll sideways if needed"><table class="table"><caption class="sr-only">Public ledger retired batches</caption><thead><tr><th scope="col">Date</th><th scope="col">Batch</th><th scope="col" class="r">CO2</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th></tr></thead><tbody>${retiredRows}</tbody></table></div>` : ''}
+      <p class="mt12"><a class="btn btn-secondary btn-sm" href="${withBase('/ledger/')}">View the public ledger</a></p>
+    </section>
+  </div>`;
+}
+
+// ------------------------------------------------------------------ Team

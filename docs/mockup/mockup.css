@@ -68,41 +68,7 @@ button, input, select { font: inherit; color: inherit; }
 .sq { width: 6px; height: 6px; border-radius: 1px; background: var(--accent); flex: none; }
 
 /* ============================================================ buttons
-   No borders and no outlines on buttons. State comes from fill, weight and a 1px press. */
-.btn {
-  appearance: none; -webkit-appearance: none; border: 0; outline: 0; margin: 0;
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 40px; padding: 0 16px; border-radius: 9px;
-  font-family: var(--sans); font-size: 14px; line-height: 1; font-weight: 560;
-  cursor: pointer; text-decoration: none; white-space: nowrap;
-  -webkit-tap-highlight-color: transparent; user-select: none;
-  transition: background-color 120ms linear, color 120ms linear, transform 70ms var(--ease);
-}
-.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.btn svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.btn-lg { height: 48px; padding: 0 22px; font-size: 15px; border-radius: 11px; }
-.btn-sm { height: 34px; padding: 0 13px; font-size: 13.5px; border-radius: 8px; }
-.btn-block { width: 100%; }
-.btn-icon { width: 38px; height: 38px; padding: 0; }
-.btn[hidden] { display: none; }
-
-.btn-primary { background: var(--accent); color: var(--accent-ink); font-weight: 640; }
-@media (hover: hover) { .btn-primary:hover { background: var(--accent-hover); color: var(--accent-ink); } }
-.btn-primary:active, .btn-primary.is-pressed { background: var(--accent-pressed); color: var(--accent-ink); transform: translateY(1px); }
-
-.btn-secondary { background: var(--surface-2); color: var(--text); font-weight: 600; box-shadow: none; }
-@media (hover: hover) { .btn-secondary:hover { background: var(--surface-3); color: var(--text); } }
-.btn-secondary:active, .btn-secondary.is-pressed { background: var(--accent-tint); color: var(--accent); transform: translateY(1px); }
-
-.btn-quiet { background: transparent; color: var(--text-2); font-weight: 520; padding: 0 12px; }
-@media (hover: hover) { .btn-quiet:hover { background: var(--surface-2); color: var(--text); } }
-.btn-quiet:active, .btn-quiet.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
-.btn-quiet.btn-icon { padding: 0; }
-
-@media (pointer: coarse) {
-  .btn { min-height: 44px; }
-  .btn-sm { min-height: 40px; }
-}
+   Button rules live in site/buttons.css. */
 
 /* ============================================================ top bar */
 .topbar {
@@ -288,7 +254,6 @@ button, input, select { font: inherit; color: inherit; }
 @media (hover: hover) { .mobile-link:hover { background: var(--surface-2); } }
 .mobile-link:active { background: var(--surface-3); transform: translateY(1px); }
 .mobile-account { gap: 8px; padding-top: 14px; margin-top: 4px; }
-.mobile-account .btn { min-height: 44px; }
 .mobile-acc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 4px 4px; }
 .mobile-acc-row strong { font-size: 14px; font-weight: 600; display: block; }
 .mobile-acc-row small { color: var(--text-2); font-size: 12.5px; }
@@ -313,7 +278,7 @@ h1 {
 }
 /* Shared pixel map canvas rule: homepage hero and /signin both use .pixel-canvas. */
 .pixel-canvas { display: block; image-rendering: pixelated; }
-#calc, #about, #proof, #plans, .doors-section { scroll-margin-top: 88px; }
+#calc, #about, #proof, #plans { scroll-margin-top: 88px; }
 #regions { scroll-margin-top: 96px; }
 
 /* ============================================================ sections */
@@ -368,7 +333,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
 .step { padding: 24px 28px 2px 0; }
 .step + .step { padding-left: 28px; padding-right: 0; border-left: 1px solid var(--line); }
-.step-num { display: block; margin-bottom: 14px; font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: .08em; color: var(--accent); }
 .step h3 { margin-bottom: 8px; }
 .step p { max-width: 32ch; color: var(--text-2); font-size: 15px; line-height: 1.6; }
 
@@ -381,7 +345,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .fact p { max-width: 40ch; color: var(--text-2); font-size: 15px; line-height: 1.6; }
 
 /* two doors */
-.doors-section { padding-top: clamp(48px, 6vw, 80px); }
 .doors { display: grid; grid-template-columns: 1fr 1fr; }
 .door { display: flex; flex-direction: column; align-items: flex-start; padding-right: 36px; }
 .door + .door { padding-left: 36px; padding-right: 0; border-left: 1px solid var(--line); }
@@ -393,7 +356,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
 .plan { display: flex; flex-direction: column; padding: 22px 20px 20px; background: var(--surface); border-radius: 16px; min-width: 0; }
 .plan-head { display: flex; flex-direction: column; gap: 3px; }
-.plan-tag { font-family: var(--sans); font-size: 10.5px; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
 .plan h3 { font-size: 20px; line-height: 1.2; letter-spacing: -0.02em; }
 .plan-price { margin-top: 18px; font-size: 16px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
 .plan-sub { margin: 4px 0 16px; font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
@@ -514,10 +476,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 @media (hover: hover) { .acc-chat-link:hover { background: var(--surface-2); } }
 .acc-chat-link:active { background: var(--surface-3); transform: translateY(1px); }
 .acc-chat-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-
-/* Pass 16: flat buttons, no inset border; pressed/selected states use fill and marks. */
-.btn-secondary, .btn-quiet[aria-pressed="true"] { box-shadow: none; }
-.btn-quiet[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
 
 /* Pass 17: eyebrow labels are plain text, not pills. */
 .eyebrow {

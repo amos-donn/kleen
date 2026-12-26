@@ -85,19 +85,6 @@ export function isOnboardingDone() {
   return !!(v && typeof v === 'object' && v.done === true);
 }
 
-export function registerSignInEvent(ev) {
-  if (!ev || typeof ev !== 'object') return;
-  if (ev.restored) return;
-  // Chat-only plans use Kleen Chat, not the Analyze app. Skip the Analyze tour for them.
-  if (ev.chatPlan && ev.plan === 'free' && !ev.prevSignedIn) return;
-  if (isOnboardingDone()) return;
-  writeLS(PENDING_KEY, { at: Date.now() });
-}
-
-export function clearOnboardingPending() {
-  removeLS(PENDING_KEY);
-}
-
 function hasPending() {
   const p = readLS(PENDING_KEY, null);
   return !!(p && typeof p === 'object' && !isOnboardingDone());
@@ -175,12 +162,6 @@ function stepHead(kicker, title, lead) {
 
 function errorHtml(text) {
   return `<p class="ob-error" id="ob-error" role="alert"${text ? '' : ' hidden'}>${esc(text || '')}</p>`;
-}
-
-function statusHtml(status) {
-  if (!status) return '';
-  const cls = status.pending ? 'is-pending' : (status.ok ? 'is-ok' : 'is-err');
-  return `<p class="ob-status ${cls}" role="status">${esc(status.message)}</p>`;
 }
 
 function step1Html() {
@@ -1178,6 +1159,3 @@ function closeOverlay() {
   }
 }
 
-export function onboardingDebugState() {
-  return tour ? { open, step: tour.step, name: tour.name, teamSize: tour.teamSize, region: tour.region, model: tour.model, hasEstimate: !!tour.estimate, connected: tour.connected } : { open };
-}

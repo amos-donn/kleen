@@ -155,11 +155,6 @@ function pickProfileArea(allAreas, code, preferredId) {
   })[0];
 }
 
-function opKeyFor(area, ops) {
-  const op = String(area.operator || '');
-  return Object.keys(ops || {}).find((k) => op === k || op.startsWith(k + ' ')) || '';
-}
-
 function regionMetaForArea(area, modelEnergy) {
   const pOk = !!(area.pue && isNum(area.pue.value));
   const wOk = !!(area.wue && isNum(area.wue.value));
@@ -727,11 +722,6 @@ export async function listAreas() {
 export async function getSources() {
   const engine = await loadEngine();
   return engine.sources;
-}
-
-export async function getMeta() {
-  const engine = await loadEngine();
-  return engine.meta;
 }
 
 export async function getArea(id) {

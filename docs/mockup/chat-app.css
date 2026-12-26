@@ -164,19 +164,8 @@ kbd {
 .crumb-proj .ico { width: 13px; height: 13px; }
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 4px; flex: none; }
 .top-new { display: none; }
-.mock-pill {
-  font-family: var(--sans); font-size: 10px; line-height: 1; letter-spacing: .08em; text-transform: uppercase;
-  background: var(--surface-2); color: var(--text-2); padding: 6px 8px; border-radius: 999px; white-space: nowrap;
-}
-.mock-short { display: none; }
-.top-app {
-  display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 9px; border-radius: 9px;
-  color: var(--text-2); font-size: 12.5px; font-weight: 550; text-decoration: none; white-space: nowrap; flex: none;
-  transition: background-color 120ms linear, color 120ms linear, transform 70ms var(--ease);
-}
 .top-app .ico { width: 14px; height: 14px; }
-@media (hover: hover) { .top-app:hover { background: var(--surface-2); color: var(--text); } }
-.top-app:active { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+@media (hover: hover) { }
 
 .content { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; position: relative; }
 
@@ -789,16 +778,12 @@ button.tool-head:active { background: var(--surface-3); }
 @media (max-width: 760px) {
   .proj-grid { grid-template-columns: minmax(0, 1fr); }
   .proj-col + .proj-col { border-left: 0; border-top: 1px solid var(--line); }
-  .top-app-label { display: none; }
-  .top-app { padding: 0 8px; }
 }
 @media (max-width: 700px) {
   .effort-seg { display: none; }
   .effort-btn { display: inline-flex; }
   .model-btn { margin-left: auto; max-width: 178px; }
   .composer-bar { gap: 3px; }
-  .mock-long { display: none; }
-  .mock-short { display: inline; }
 }
 @media (max-width: 560px) {
   :root { --top-h: 50px; }
@@ -836,7 +821,6 @@ button.tool-head:active { background: var(--surface-3); }
   .effort-btn .chev { display: none; }
   .composer-bar .plus-btn { margin-right: 0; }
   .top-brand-word { display: none; }
-  .mock-pill { padding: 6px 6px; font-size: 9.5px; }
   .greeting h2 { font-size: 1.5rem; }
   .starter { font-size: 11.5px; padding: 0 10px; gap: 6px; }
   .composer-note { font-size: 11px; padding-left: 2px; padding-right: 2px; }
@@ -939,7 +923,6 @@ html[data-theme="light"] .sidebar { background: var(--surface); }
   .chat-account-chip .avatar { width: 23px; height: 23px; font-size: 10px; }
   .chat-account-chip .chat-plan-label { max-width: 64px; }
   .chat-theme.theme-toggle { width: 32px; height: 32px; }
-  .top-app { display: none; }
   .topbar .top-new { width: 32px; height: 32px; }
   .composer-dock { padding-left: 8px; padding-right: 8px; }
   .chat-center { padding-left: 10px; padding-right: 10px; }
@@ -1021,7 +1004,6 @@ html[data-theme="light"] .sidebar { background: var(--surface); }
 .convo-confirm { padding: 8px 8px 5px; font-size: 13px; line-height: 1.45; font-weight: 560; color: var(--text); overflow-wrap: anywhere; }
 .convo-confirm span { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.45; font-weight: 400; color: var(--text-2); }
 .convo-back { color: var(--text-2); }
-.convo-foot { margin-top: 4px; }
 .convo-newproj { display: flex; flex-direction: column; gap: 8px; padding: 8px 6px 6px; }
 .convo-newproj input { width: 100%; height: 36px; background: var(--field); border: 1px solid var(--edge); border-radius: 8px; padding: 0 10px; font-size: 13px; color: var(--text); outline: none; }
 .convo-newproj input::placeholder { color: var(--text-3); }
@@ -1190,7 +1172,7 @@ h1, h2 { font-family: var(--serif); }
 /* ============================================================ Pass 17: flat index, no cards
    Messages, tools, starters and source chips sit on the page background with
    hairlines; no tinted card fills or pill labels. */
-.crumb-proj, .mock-pill {
+.crumb-proj {
   display: inline; height: auto; padding: 0; border-radius: 0; background: transparent;
   color: var(--text-2); font-family: var(--sans); font-size: 10.5px; line-height: 1.5;
   letter-spacing: .08em; text-transform: uppercase; white-space: normal;

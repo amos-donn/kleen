@@ -462,12 +462,6 @@ function viewData(metric) {
   return { metric, unit: u.unit, list, maxHigh, totalRegions: totalRegions(), hasGeo: !!geo };
 }
 
-function stepOf(high, maxHigh) {
-  if (!(maxHigh > 0)) return 0;
-  const i = Math.floor((high / maxHigh) * 5);
-  return Math.max(0, Math.min(4, i));
-}
-
 function pathFor(entry) {
   const view = mapView();
   const W = 1000, H = Math.round(W * (view[1] - view[3]) / (view[2] - view[0]));
@@ -1285,21 +1279,6 @@ async function selectView(v) {
   }
   renderChart();
   syncControls();
-}
-
-function syncBarSelection() {
-  document.querySelectorAll('#rg-chart [data-rg-bar]').forEach((b) => {
-    const on = b.dataset.rgBar === estRegion;
-    b.classList.toggle('is-on', on);
-    b.setAttribute('aria-pressed', String(on));
-  });
-  document.querySelectorAll('#rg-chart [data-rg-rank]').forEach((b) => {
-    const on = b.dataset.rgRank === estRegion;
-    b.classList.toggle('is-on', on);
-    b.setAttribute('aria-pressed', String(on));
-    const row = b.closest('tr');
-    if (row) row.classList.toggle('is-on', on);
-  });
 }
 
 function mapPointToLatLon(svg, e) {

@@ -218,7 +218,6 @@ body.wr-open .app { max-width: none; margin: 0; padding: 0; }
 .wr-flip-cue { font-family: var(--sans); font-size: 10px; line-height: 14px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wr-mint); }
 .wr-flip-range { max-width: 100%; font-family: var(--serif); font-variant-numeric: tabular-nums; font-size: clamp(20px, 3vw, 28px); line-height: 1.12; letter-spacing: -0.01em; color: var(--wr-green); overflow-wrap: anywhere; }
 .wr-flip-detail { max-width: 38ch; font-size: clamp(12px, 1.4vw, 14px); line-height: 1.45; color: var(--wr-text); }
-.wr-flip-source { max-width: 42ch; font-size: 11px; line-height: 1.45; color: var(--wr-2); }
 
 /* CO2 road line */
 .wr-road { position: relative; width: 100%; max-width: 560px; height: 14px; display: flex; align-items: center; }
@@ -318,9 +317,11 @@ body.wr-open .app { max-width: none; margin: 0; padding: 0; }
 .wr-btn-secondary { background: var(--wr-surface-2); color: var(--wr-text); box-shadow: inset 0 0 0 1px var(--wr-edge); }
 @media (hover: hover) { .wr-deck a.wr-btn-secondary:hover, .wr-btn-secondary:hover { background: var(--wr-surface-3); color: var(--wr-text); } }
 .wr-btn-secondary:active, .wr-btn-secondary.is-pressed { background: var(--wr-tint); color: var(--wr-green); transform: translateY(1px); }
-.wr-btn-quiet { background: transparent; color: var(--wr-2); padding: 0 10px; }
-@media (hover: hover) { .wr-deck a.wr-btn-quiet:hover, .wr-btn-quiet:hover { background: var(--wr-surface-2); color: var(--wr-text); } }
-.wr-btn-quiet:active, .wr-btn-quiet.is-pressed { background: var(--wr-surface-3); color: var(--wr-text); transform: translateY(1px); }
+@media (hover: hover) { .wr-deck a.wr-btn-quiet:hover { background: var(--wr-surface-2); color: var(--wr-text); } }
+.wr-btn-quiet.is-pressed { background: var(--wr-surface-3); color: var(--wr-text); transform: translateY(1px); }
+html[data-theme="light"] .wr-btn-primary { background: #3AE374; color: #04140A; box-shadow: none; }
+@media (hover: hover) { html[data-theme="light"] .wr-deck a.wr-btn-primary:hover, html[data-theme="light"] .wr-btn-primary:hover { background: #5AF08F; color: #04140A; } }
+html[data-theme="light"] .wr-btn-primary:active, html[data-theme="light"] .wr-btn-primary.is-pressed { background: #2CC963; color: #04140A; }
 .wr-btn:focus-visible, .wr-back:focus-visible, .wr-toggle:focus-visible, .wr-icon-btn:focus-visible, .wr-seg:focus-visible, .wr-guess-btn:focus-visible, .wr-flip:focus-visible { outline: 2px solid var(--wr-green); outline-offset: 2px; }
 
 .wr-footer {
@@ -328,7 +329,6 @@ body.wr-open .app { max-width: none; margin: 0; padding: 0; }
   min-height: 48px; padding: 6px clamp(12px, 3vw, 24px); padding-bottom: max(8px, env(safe-area-inset-bottom));
 }
 .wr-count { flex: none; font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 11px; line-height: 16px; color: var(--wr-2); }
-.wr-nav-hint { flex: 1 1 auto; text-align: center; font-size: 11px; line-height: 16px; color: var(--wr-3); }
 .wr-nav { flex: none; display: flex; align-items: center; gap: 4px; }
 .wr-icon-btn {
   display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; color: var(--wr-2);
@@ -363,7 +363,6 @@ body.wr-open .app { max-width: none; margin: 0; padding: 0; }
 
 /* small screens */
 @media (max-width: 639.98px) {
-  .wr-nav-hint { display: none; }
   .wr-top { gap: 4px; padding-left: 8px; padding-right: 8px; }
   .wr-back, .wr-toggle { gap: 4px; padding: 0 6px; min-height: 44px; }
   .wr-progress { gap: 2px; }

@@ -180,6 +180,4 @@ export function validateCardDetails(card) {
   if (digits === '4000000000000002') return { error: 'Card declined. Try test card 4242 4242 4242 4242.', field: 'number' };
   return { error: '', field: '' };
 }
-export function validateCard(card) {
-  return validateCardDetails(card).error;
-}
+

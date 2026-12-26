@@ -35,10 +35,6 @@ html { -webkit-text-size-adjust: 100%; }
   padding-right: max(20px, env(safe-area-inset-right, 0px));
   padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
 }
-.signin-theme {
-  top: max(16px, calc(env(safe-area-inset-top, 0px) + 8px));
-  right: max(16px, calc(env(safe-area-inset-right, 0px) + 8px));
-}
 .ob-top {
   padding-top: max(18px, env(safe-area-inset-top, 0px));
   padding-left: max(24px, env(safe-area-inset-left, 0px));
@@ -66,26 +62,18 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
   .skip { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; }
   .brand, .site-footer .brand, .top-brand { min-height: 44px; }
   .brand:active, .site-footer .brand:active, .top-brand:active { transform: translateY(1px); }
-  .theme-toggle, .chat-theme.theme-toggle, .signin-theme, #topbar .theme-toggle {
+  .theme-toggle, .chat-theme.theme-toggle, #topbar .theme-toggle {
     width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0;
   }
-  .btn { min-height: 44px; }
-  .btn-sm { height: auto; min-height: 44px; }
-  .btn-icon { width: 44px; height: 44px; min-width: 44px; }
-  .btn-lg { height: auto; min-height: 48px; }
-  .linkbtn, a.linkbtn, button.linkbtn { display: inline-flex; align-items: center; min-height: 44px; }
   .seg { gap: 8px; padding: 4px; }
   .seg button { min-height: 44px; min-width: 44px; padding: 0 10px; }
   .arrow-link { min-height: 44px; padding: 10px 12px; }
   .input, select.input, .input-sm, .combo-input, .search-input { min-height: 44px; }
-  .source-title a, .source-row dt a.inline-link { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; }
+  .source-row dt a.inline-link { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; }
   .row dd > a.inline-link:only-child { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; }
   .toc { gap: 8px; }
-  .toc-link { min-height: 44px; }
-  .tour-steps { gap: 8px; }
   .tour-step { min-height: 44px; }
-  .qa + .qa { margin-top: 8px; }
-  details > summary, .qa summary { min-height: 44px; }
+  details > summary { min-height: 44px; }
 
   /* mobile top bar + sheet */
   .topbar-in, .topbar-right { gap: 8px; }
@@ -108,7 +96,6 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
   }
   .site-footer .footer-nav { gap: 20px 28px; }
   .site-footer .footer-base { align-items: center; gap: 8px 20px; }
-  .footer-links { gap: 8px; }
 
   /* Analyze app shell and menus */
   #topbar .topbar-in { gap: 8px; row-gap: 8px; padding: 6px 10px 8px; }
@@ -118,13 +105,11 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
     #topbar .topbar-in .avatar-btn { order: 11; }
   }
   .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
-  .avatar-btn, .menu-btn.btn-icon { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .avatar-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
   .account-btn { min-height: 44px; }
   .side-nav { gap: 8px; }
   .side-link, .side-toggle { min-height: 44px; }
   .side-plan-link, .plan-strip .strip-link, .menu-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
-  .menu-plans { gap: 8px; }
-  .menu-plan { min-height: 44px; }
   .menu-links { gap: 0 12px; }
   .account-menu { padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
   .search-panel { display: flex; flex-direction: column; gap: 8px; padding: 8px; max-height: min(360px, 60dvh); }
@@ -135,8 +120,6 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
   .combo-group + .combo-group { margin-top: 8px; padding-top: 8px; }
   .input-wrap { display: flex; gap: 8px; align-items: center; }
   .input-wrap .input { flex: 1 1 auto; min-width: 0; padding-right: 10px; }
-  .input-wrap .btn-icon { position: static; transform: none; flex: none; }
-  .input-wrap .btn-icon:active { transform: translateY(1px); }
   .eq-toggle { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
   .rate-check, .eq-more-toggle, .m-details summary { min-height: 44px; }
   .m-details summary { display: inline-flex; align-items: center; min-width: 44px; }
@@ -321,8 +304,7 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
 .chat-hero-sec { padding-bottom: clamp(44px, 5.5vw, 72px); }
 
 /* Live chat labels: Inter, even tracking. */
-.chat-side-label, .chat-menu-label, .chat-menu-item small, .chat-chip, .mock-bar, .mock-kicker,
-.mock-chip, .mock-total .lbl, .mock-source em, .ui-menu li.ui-more, .ui-row small, .ui-menu li small {
+.chat-side-label, .chat-menu-label, .chat-menu-item small, .chat-chip, .mock-bar, .mock-total .lbl {
   font-family: var(--sans);
 }
 .chat-side-label { font-size: 9.5px; line-height: 1.5; letter-spacing: .085em; }
