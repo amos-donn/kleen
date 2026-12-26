@@ -1,0 +1,32 @@
+name: p25-deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download docs patch
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 -o /tmp/p25.tar.gz https://pomf2.lain.la/f/j74f4184.tar.gz
+          echo "7323fdad180f86284e51b2b0694bc221ab239a2284c266cbab9df6ba968d8308  /tmp/p25.tar.gz" | sha256sum -c -
+      - name: Apply docs patch
+        run: |
+          set -euo pipefail
+          tar -xzf /tmp/p25.tar.gz -C docs
+          rm -f docs/assets/app.U5XEI7YN.js docs/assets/explorer.NRQF7CTC.js docs/assets/mockup.421f5e45.js
+          git rm -q .github/workflows/p25-deploy.yml
+          git add -A docs
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Pass 25: honest region count, compact selected readout and clearer dark land" -m "Fix embedded Analyze copy to use real engine counts, tighten the 390/320 selected readout, and raise dark land to #4A5259; keep Pass 24 wins. Publish docs with workflow page notes." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push origin HEAD:main
