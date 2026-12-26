@@ -591,8 +591,26 @@ function contextHtml() {
     const parts = [];
     const label = ctx.requestLabel ? ctx.requestLabel() : '';
     if (label) parts.push(esc(label));
-    if (model.result && model.result.unavailable) parts.push('No estimate for this model and region pair');
-    else parts.push(`${n} of ${total} engine regions with data`);
+    // Pass 25: count the engine's data regions for the request, not the single
+    // selected region, so selected and default states never contradict each other.
+    const dataCount = base && Number.isFinite(base.engineRegionCount) ? base.engineRegionCount : n;
+    const rm = regionMeta();
+    const selected = estRegion || (rm && rm.mode === 'selected' ? rm.code : '');
+    if (selected) {
+      const name = (rm && rm.name) || regName(selected, selected);
+      const hasData = !(model.result && model.result.unavailable) && model.byCode.has(selected);
+      if (hasData) {
+        parts.push(dataCount === 1
+          ? `${esc(name)} is the only region with engine data (${total} regions total)`
+          : `${esc(name)} is 1 of the ${dataCount} regions with engine data (${total} regions total)`);
+      } else if (dataCount === 1) {
+        parts.push(`${esc(name)} is not among the regions with engine data (only 1 of ${total} regions has data)`);
+      } else {
+        parts.push(`${esc(name)} is not among the ${dataCount} regions with engine data (${total} regions total)`);
+      }
+    } else {
+      parts.push(`${dataCount} of ${total} engine regions with data`);
+    }
     return parts.join(' · ');
   }
   const bt = baseTokens();
@@ -1471,6 +1489,13 @@ async function view(opts = {}) {
   }
   if (loaded.empty) { base = null; model = null; return embedded ? embedMessageHtml('Enter tokens to see this request by region.') : await emptyHtml(loaded.range); }
   base = loaded;
+  if (embedded && !base.saved && Array.isArray(base.rows) && base.rows.length) {
+    try {
+      base.engineRegionCount = buildModel(await estimateRows(base.rows, base.range, '')).byCode.size;
+    } catch (e) {
+      base.engineRegionCount = null;
+    }
+  }
   estRegion = urlCode || base.regionCode || resultRegionCode(base.result);
   focusCode = estRegion || null;
   const eff = effVolume();
