@@ -1,0 +1,30 @@
+name: pass33-deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pass33-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify patch
+        run: |
+          curl -fsSL --retry 3 -o /tmp/p33-patch.tar.gz "https://pomf2.lain.la/f/eoms0aqf.tar.gz"
+          echo "b6416015d328a94cb24a9b62ad7f8e53fbf9038be68ee97a42ff9a569b95900a  /tmp/p33-patch.tar.gz" | sha256sum -c -
+          find docs -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+          tar -xzf /tmp/p33-patch.tar.gz -C docs
+          git status --short | head -30
+      - name: Commit docs and remove workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          git rm .github/workflows/p33-deploy.yml
+          git commit -m "Pass 33: copy purge and two live defect fixes" -m "Shortens copy sitewide, moves limits and sourcing to Method notes, removes source footnotes and narration, fixes chat self-links and the Team Locked nav label."
+          git push origin HEAD:main
