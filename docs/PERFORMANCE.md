@@ -84,3 +84,9 @@
 - Runtime: engine fetches `assets/regions-geo.json` once at load for pin coverage (point-in-polygon) in addition to the existing three JSON files. Provider PUE/WUE and routed host metadata come from the already-loaded files, so no extra network request per estimate.
 - Build: exit 0; 29 pages optimized, 28 CSS bundles, 9 JS assets, 57 docs files; plans=6, ledger paid=1,150.0001 kg, public paths=27. Mobile Data centers page is taller (full stacked rows) by design; desktop tables need no horizontal scroll. Results map still lazy-loads 50m tiles after 110m; screenshots waited for the 50m grid.
 - No speedup is claimed; no performance regression was measured beyond bundle/asset counts and data sizes. Checks: check-product 8/8 (79 external links), check-sources OK, check-ledger 41/41, check-crawl exit 0.
+
+## Pass 36 - Design pass (26 December 2026)
+
+- No new images, fonts, libraries or network requests; same build output scale (29 pages optimized, 28 CSS bundles, 9 JS assets). Landing signature diagrams are static HTML/CSS; numbers count once via rAF only when a result total changes (480ms max, gated by route hash + total text so breakdown toggles and same-route repaints do not restart it). Signature panel transitions are 140ms out + 240ms in; app route transitions 120ms out + 240ms in; both are CSS transform/opacity only and disabled under prefers-reduced-motion.
+- Removed dead weight: old product-tab markup/data in build-pages.mjs, initProductTabs in site.js, .ptabs/.ptab/.illus* CSS in pages.css, pause/timer/visibility code in initDiagrams. Hub/flow diagram timers no longer run; connector draw is a one-time 380ms animation on intersection; no infinite timers remain on public pages.
+- Checks on final build: build exit 0; check-product 8/8; check-sources OK (78 rows/ids, 648 API payloads, 2 exports); check-ledger 41/41; check-crawl exit 0. Limits: Chromium/Playwright only, no physical devices; no bundle-size claim beyond build output counts.

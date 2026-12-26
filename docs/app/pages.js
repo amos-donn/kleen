@@ -343,16 +343,21 @@ export async function viewIntegrations(state, account) {
     const val = on ? st.target : (draft !== undefined ? draft : d.def);
     const when = on ? (st.when || d.opts[0][0]) : (f[`int-${d.id}-when`] || d.opts[0][0]);
     const noteHere = state.integrationSaved && state.integrationSaved.app === d.id ? state.integrationsNote : '';
-    return `<section class="panel int-card" aria-label="${esc(d.name)}">
-        <div class="lock-head"><h2 class="panel-title">${esc(d.name)}</h2><span class="pill ${on ? 'pill-connected' : 'pill-off'}">${on ? 'Saved' : 'Not saved'}</span></div>
-        <div class="int-form mt12">
+    return `<section class="int-row" aria-label="${esc(d.name)}" data-status="${on ? 'saved' : 'not saved'}">
+        <div class="int-id">
+          <span class="row-mark" aria-hidden="true"></span>
+          <div><h2 class="int-name">${esc(d.name)}</h2><span class="int-state">${on ? 'Saved' : 'Not saved'}</span></div>
+        </div>
+        <div class="int-form">
           <label><span class="field-label">${esc(d.label)}</span><input class="input" id="int-${d.id}-target" type="${d.id === 'webhook' ? 'url' : 'text'}" inputmode="${d.id === 'webhook' ? 'url' : 'text'}" enterkeyhint="done" value="${esc(val)}" autocomplete="off"${on ? ' disabled' : ''}></label>
           <label><span class="field-label">When</span><select class="input" id="int-${d.id}-when"${on ? ' disabled' : ''}>${d.opts.map(([v, l]) => `<option value="${v}"${when === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         </div>
-        <p class="mt12 row-actions">${on
-          ? `<button type="button" class="btn btn-secondary btn-sm${testSaved[d.id] ? ' btn-wrap' : ''}" data-action="int-test" data-id="${d.id}">${testSaved[d.id] ? 'Saved to Inbox' : 'Save test to Inbox'}</button><button type="button" class="btn btn-quiet btn-sm" data-action="int-disconnect" data-id="${d.id}">Remove</button>`
-          : `<button type="button" class="btn btn-primary btn-sm" data-action="int-connect" data-id="${d.id}">Save in browser</button>`}</p>
-        ${noteHere ? `<p class="hint mt8" data-int-result role="status">${esc(noteHere)}</p>` : ''}
+        <div class="int-act">
+          <p class="row-actions">${on
+            ? `<button type="button" class="btn btn-secondary btn-sm${testSaved[d.id] ? ' btn-wrap' : ''}" data-action="int-test" data-id="${d.id}">${testSaved[d.id] ? 'Saved to Inbox' : 'Save test to Inbox'}</button><button type="button" class="btn btn-quiet btn-sm" data-action="int-disconnect" data-id="${d.id}">Remove</button>`
+            : `<button type="button" class="btn btn-primary btn-sm" data-action="int-connect" data-id="${d.id}">Save in browser</button>`}</p>
+          ${noteHere ? `<p class="hint mt8" data-int-result role="status">${esc(noteHere)}</p>` : ''}
+        </div>
       </section>`;
   }).join('');
   return `<div class="stack">
@@ -361,7 +366,7 @@ export async function viewIntegrations(state, account) {
       <h1>Integrations</h1>
       <p class="lead">Slack, Google Sheets and webhook settings.</p>
     </div>
-    <div class="card-grid">${cardsHtml}</div>
+    <div class="int-list">${cardsHtml}</div>
     <p><a class="btn btn-secondary btn-sm" href="${withBase('/mockup/integrations/')}">View integrations</a></p>
   </div>`;
 }

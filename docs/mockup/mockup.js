@@ -374,14 +374,13 @@ if (dModel && dIn && dOut) {
   }
 }
 
-/* ============================================================ Pass 18: landing diagrams */
+/* ============================================================ Pass 18: landing diagrams (manual, no loops) */
 function initDiagrams() {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const onReduce = (fn) => {
     if (reduce.addEventListener) reduce.addEventListener('change', fn);
     else if (reduce.addListener) reduce.addListener(fn);
   };
-  const stopTimer = (state) => { if (state.timer) { window.clearInterval(state.timer); state.timer = 0; } };
 
   for (const root of document.querySelectorAll('[data-diagram="hub"]')) {
     const cards = [...root.querySelectorAll('[data-hub-card]')];
@@ -389,18 +388,12 @@ function initDiagrams() {
     const lines = [...root.querySelectorAll('[data-hub-line]')];
     const titleEl = root.querySelector('[data-hub-readout-title]');
     const detailEl = root.querySelector('[data-hub-readout-detail]');
-    const pauseBtn = root.querySelector('[data-diagram-pause]');
-    const pauseLabel = pauseBtn ? pauseBtn.querySelector('[data-pause-label]') : null;
     const connectors = root.querySelector('.hub-connectors');
-    const diagramName = (root.querySelector('h3') || {}).textContent || 'diagram';
     const items = cards.map((c) => ({
       title: c.dataset.title || c.getAttribute('aria-label') || '',
       detail: c.dataset.detail || '',
     }));
-    const state = { timer: 0 };
-    const CYCLE = 3000;
     let active = 0;
-    let paused = false;
     let connectorIo = null;
     let connectorsStarted = false;
     let connectorAnims = [];
@@ -416,22 +409,6 @@ function initDiagrams() {
       lines.forEach((l, i) => l.classList.toggle('is-on', i === active));
       if (titleEl) titleEl.textContent = items[active].title;
       if (detailEl) detailEl.textContent = items[active].detail;
-    }
-    function syncBtn() {
-      if (!pauseBtn) return;
-      if (pauseLabel) pauseLabel.textContent = paused ? 'Play' : 'Pause';
-      pauseBtn.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' diagram: ' + diagramName);
-    }
-    function start() {
-      stopTimer(state);
-      if (paused || reduce.matches || document.hidden) return;
-      state.timer = window.setInterval(() => { active = (active + 1) % cards.length; paint(); }, CYCLE);
-    }
-    function setPaused(next) {
-      paused = !!next;
-      root.classList.toggle('is-paused', paused);
-      syncBtn();
-      if (paused) stopTimer(state); else start();
     }
     function select(i) {
       active = Math.max(0, Math.min(cards.length - 1, i));
@@ -488,15 +465,14 @@ function initDiagrams() {
       }, { threshold: 0.2 });
       connectorIo.observe(stage);
     }
-    if (pauseBtn) pauseBtn.addEventListener('click', () => setPaused(!paused));
     cards.forEach((c, i) => {
       const cell = c.closest('.hub-card-cell');
-      c.addEventListener('click', () => { select(i); setPaused(true); });
-      c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; select(i); setPaused(true); });
-      c.addEventListener('focus', () => { select(i); setPaused(true); });
+      c.addEventListener('click', () => select(i));
+      c.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') select(i); });
+      c.addEventListener('focus', () => select(i));
       if (cell) {
-        cell.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; select(i); setPaused(true); });
-        cell.addEventListener('focusin', () => { select(i); setPaused(true); });
+        cell.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') select(i); });
+        cell.addEventListener('focusin', () => select(i));
       }
     });
     root.querySelectorAll('[data-hub-link]').forEach((link) => {
@@ -519,30 +495,20 @@ function initDiagrams() {
       if (next < 0) return;
       e.preventDefault();
       select(next);
-      setPaused(true);
       cards[next].focus();
     });
     function applyMotion() {
       if (reduce.matches) {
-        stopTimer(state);
-        paused = true;
         root.classList.add('is-reduced');
-        if (pauseBtn) pauseBtn.hidden = true;
-        select(0);
         finishConnectors();
-        return;
+      } else {
+        root.classList.remove('is-reduced');
+        startConnectors();
       }
-      root.classList.remove('is-reduced');
-      if (pauseBtn) pauseBtn.hidden = false;
-      setPaused(false);
-      startConnectors();
     }
+    paint();
     applyMotion();
     onReduce(applyMotion);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stopTimer(state);
-      else if (!paused && !reduce.matches) start();
-    });
   }
 
   for (const root of document.querySelectorAll('[data-diagram="flow"]')) {
@@ -551,15 +517,9 @@ function initDiagrams() {
     const nums = steps.map((s) => s.querySelector('[data-flow-num]'));
     const values = steps.map((s) => Number(s.dataset.value));
     const buttons = steps.map((s) => s.querySelector('[data-flow-btn]'));
-    const pauseBtn = root.querySelector('[data-diagram-pause]');
-    const pauseLabel = pauseBtn ? pauseBtn.querySelector('[data-pause-label]') : null;
-    const diagramName = (root.querySelector('h3') || {}).textContent || 'diagram';
     const fmt = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
-    const state = { timer: 0 };
-    const CYCLE = 3200;
     const COUNT_MS = 720;
     let active = 0;
-    let paused = false;
     let raf = 0;
 
     function cancelCount() {
@@ -585,7 +545,7 @@ function initDiagrams() {
       const start = performance.now();
       el.textContent = fmt(0);
       const tick = (now) => {
-        const t = Math.min(1, (now - start) / COUNT_MS);
+        const t = Math.max(0, Math.min(1, (now - start) / COUNT_MS));
         const eased = 1 - Math.pow(1 - t, 3);
         el.textContent = fmt(target * eased);
         if (t < 1) raf = requestAnimationFrame(tick);
@@ -602,34 +562,10 @@ function initDiagrams() {
       if (animate) countUp(active);
       else showFinal(active);
     }
-    function syncBtn() {
-      if (!pauseBtn) return;
-      if (pauseLabel) pauseLabel.textContent = paused ? 'Play' : 'Pause';
-      pauseBtn.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' diagram: ' + diagramName);
-    }
-    function start() {
-      stopTimer(state);
-      if (paused || reduce.matches || document.hidden) return;
-      state.timer = window.setInterval(() => {
-        const prev = active;
-        cancelCount();
-        showFinal(prev);
-        active = (active + 1) % steps.length;
-        paint();
-        countUp(active);
-      }, CYCLE);
-    }
-    function setPaused(next) {
-      paused = !!next;
-      root.classList.toggle('is-paused', paused);
-      syncBtn();
-      if (paused) stopTimer(state); else start();
-    }
-    if (pauseBtn) pauseBtn.addEventListener('click', () => setPaused(!paused));
     steps.forEach((s, i) => {
       const b = buttons[i] || s;
-      b.addEventListener('click', () => { select(i); setPaused(true); });
-      b.addEventListener('focus', () => { select(i); setPaused(true); });
+      b.addEventListener('click', () => select(i));
+      b.addEventListener('focus', () => select(i));
     });
     root.addEventListener('keydown', (e) => {
       const t = e.target && e.target.closest ? e.target.closest('[data-flow-btn]') : null;
@@ -643,32 +579,95 @@ function initDiagrams() {
       if (next < 0) return;
       e.preventDefault();
       select(next);
-      setPaused(true);
-      buttons[next].focus();
+      if (buttons[next]) buttons[next].focus();
     });
     function applyMotion() {
+      cancelCount();
       if (reduce.matches) {
-        stopTimer(state);
-        cancelCount();
-        paused = true;
         root.classList.add('is-reduced');
-        if (pauseBtn) pauseBtn.hidden = true;
         nums.forEach((el, i) => { if (el) el.textContent = fmt(values[i]); });
-        select(0, false);
+        active = 0;
+        paint();
         return;
       }
       root.classList.remove('is-reduced');
-      if (pauseBtn) pauseBtn.hidden = false;
-      paused = false;
-      syncBtn();
+      active = 0;
       select(0, true);
-      start();
     }
     applyMotion();
     onReduce(applyMotion);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stopTimer(state);
-      else if (!paused && !reduce.matches) start();
+  }
+}
+
+/* ============================================================ Pass 36: signature rows */
+function initSignature() {
+  for (const root of document.querySelectorAll('[data-sig]')) {
+    const tabs = [...root.querySelectorAll('[data-sig-tab]')];
+    const panels = [...root.querySelectorAll('[data-sig-panel]')];
+    if (!tabs.length || !panels.length) continue;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let active = Math.max(0, tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'));
+    function select(idx, focus = false) {
+      const next = Math.max(0, Math.min(tabs.length - 1, idx));
+      if (next !== active) {
+        const prevPanel = panels[active];
+        const nextPanel = panels[next];
+        tabs.forEach((t, i) => {
+          const on = i === next;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+        });
+        if (prevPanel && prevPanel !== nextPanel) {
+          window.clearTimeout(prevPanel._sigTimer);
+          prevPanel.classList.remove('is-active', 'is-entering');
+          prevPanel.setAttribute('aria-hidden', 'true');
+          if (reduce.matches) {
+            prevPanel.hidden = true;
+            prevPanel.classList.remove('is-leaving');
+            prevPanel.removeAttribute('aria-hidden');
+          } else {
+            prevPanel.classList.remove('is-leaving');
+            void prevPanel.offsetWidth;
+            prevPanel.classList.add('is-leaving');
+            prevPanel._sigTimer = window.setTimeout(() => {
+              prevPanel.hidden = true;
+              prevPanel.classList.remove('is-leaving');
+              prevPanel.removeAttribute('aria-hidden');
+            }, 140);
+          }
+        }
+        if (nextPanel) {
+          window.clearTimeout(nextPanel._sigTimer);
+          nextPanel.hidden = false;
+          nextPanel.removeAttribute('aria-hidden');
+          nextPanel.classList.remove('is-leaving');
+          nextPanel.classList.add('is-active');
+          if (!reduce.matches) {
+            nextPanel.classList.remove('is-entering');
+            void nextPanel.offsetWidth;
+            nextPanel.classList.add('is-entering');
+            nextPanel._sigTimer = window.setTimeout(() => nextPanel.classList.remove('is-entering'), 240);
+          }
+        }
+        active = next;
+      }
+      if (focus) tabs[next].focus();
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') select(i); });
+      tab.addEventListener('focus', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        let next = -1;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        select(next, true);
+      });
     });
   }
 }
@@ -676,3 +675,4 @@ function initDiagrams() {
 initReveal();
 initHeroMap();
 initDiagrams();
+initSignature();

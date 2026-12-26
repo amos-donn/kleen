@@ -1311,19 +1311,23 @@ function viewConnect() {
     if (!keySupport) keyPath = '';
     else if (!apiAllowed) keyPath = `<a class="btn btn-secondary btn-sm" href="#/billing">See Personal plans</a>`;
     else keyPath = `<button type="button" class="btn btn-secondary btn-sm" data-action="goto-key" data-id="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Paste a key</button>`;
-    return `<section class="panel prov-card" aria-label="${esc(pname)}" data-status="${status}">
-      <div class="title-row"><h2 class="panel-title">${esc(pname)}</h2><span class="pill ${pillCls}">${pillLbl}</span></div>
-      <p class="hint">${keySupport ? (apiAllowed ? 'Paste a key or enter tokens.' : 'Provider keys on Trial and above. Manual entry works on Free.') : 'Manual entry only.'}</p>
-      <div class="prov-actions mt12">
+    return `<article class="prov-row" aria-label="${esc(pname)}" data-status="${status}">
+      <span class="row-mark" aria-hidden="true"></span>
+      <div class="prov-id"><h2 class="prov-name">${esc(pname)}</h2></div>
+      <div class="prov-meta">
+        <span class="pill ${pillCls}">${pillLbl}</span>
+        <p class="prov-hint">${keySupport ? (apiAllowed ? 'Paste a key or enter tokens.' : 'Provider keys on Trial and above. Manual entry works on Free.') : 'Manual entry only.'}</p>
+      </div>
+      <div class="prov-actions">
         <button type="button" class="btn btn-secondary btn-sm" data-action="manual-for-provider" data-provider="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Enter tokens by hand</button>
         ${keyPath}
       </div>
-    </section>`;
+    </article>`;
   }).join('');
   const panels = cfgOrder.map((id) => {
     const cfg = PROVIDER_CFG[id];
     if (!apiAllowed) {
-      return `<section class="panel key-panel lock-box" aria-label="${esc(cfg.name)} key locked">
+      return `<section class="panel key-band key-panel lock-box" aria-label="${esc(cfg.name)} key locked">
       <div class="title-row"><h2 class="panel-title">${esc(cfg.name)}</h2><span class="pill pill-optional">Locked</span></div>
       <p class="hint">${esc(cfg.hint)}</p>
       <p class="lock-line">${esc(apiLock.text)}</p>
@@ -1358,7 +1362,7 @@ function viewConnect() {
     if (err && (err.kind === 'auth' || k && k.status === 'rejected')) actions += `<button type="button" class="btn btn-secondary btn-sm" data-action="replace-key" data-id="${id}"${!editor ? ' disabled aria-disabled="true"' : ''}>Replace key</button>`;
     if (k) actions += `<button type="button" class="btn btn-danger btn-sm" data-action="delete-key" data-id="${id}"${!editor ? ' disabled aria-disabled="true"' : ''}>Delete saved key</button>`;
 
-    return `<section class="panel key-panel" aria-label="${esc(cfg.name)} key">
+    return `<section class="panel key-band key-panel" aria-label="${esc(cfg.name)} key">
       <div class="title-row"><h2 class="panel-title">${esc(cfg.name)}</h2>${statusPill}</div>
       <p class="hint">${esc(cfg.hint)}</p>
       <div class="key-form">
@@ -1470,7 +1474,7 @@ function viewConnect() {
     <section aria-label="Providers">
       <div class="panel-head prov-head"><h2 class="section-title">Providers</h2><span class="pill pill-optional">${esc(planRules(account).name)}</span></div>
       <p class="hint">Paste a key, or enter tokens by hand.</p>
-      <div class="card-grid mt12">${providerCards}</div>
+      <div class="prov-list mt12">${providerCards}</div>
     </section>
 
     <section class="stack" aria-label="Period">
@@ -1733,21 +1737,25 @@ function renderSidebar(active) {
   const sb = document.getElementById('sidebar');
   if (!sb) return;
   const inboxCount = inboxUnread(loadInbox());
-  const items = [
-    { id: 'results', href: '#/results', label: 'Results', icon: 'results' },
-    { id: 'regions', href: '#/regions', label: 'Regions', icon: 'regions' },
-    { id: 'dashboard', href: '#/dashboard', label: 'Dashboard', icon: 'dashboard' },
-    { id: 'connect', href: '#/', label: 'Connect', icon: 'connect' },
-    { id: 'integrations', href: '#/integrations', label: 'Integrations', icon: 'integrations' },
-    { id: 'carbon', href: '#/carbon', label: 'Carbon', icon: 'carbon' },
-    { id: 'inbox', href: '#/inbox', label: 'Inbox', icon: 'inbox', dot: inboxCount > 0, unread: inboxCount },
-    { divider: true },
-    { id: 'team', href: '#/team', label: 'Team', icon: 'team', feature: 'teamDashboard' },
-    { id: 'billing', href: '#/billing', label: 'Billing', icon: 'billing' },
-    { id: 'settings', href: '#/settings', label: 'Settings', icon: 'settings' },
+  const groups = [
+    { label: 'Analyze', items: [
+      { id: 'connect', href: '#/', label: 'Connect', icon: 'connect' },
+      { id: 'results', href: '#/results', label: 'Results', icon: 'results' },
+      { id: 'regions', href: '#/regions', label: 'Regions', icon: 'regions' },
+      { id: 'dashboard', href: '#/dashboard', label: 'Dashboard', icon: 'dashboard' },
+    ] },
+    { label: 'Workspace', items: [
+      { id: 'integrations', href: '#/integrations', label: 'Integrations', icon: 'integrations' },
+      { id: 'carbon', href: '#/carbon', label: 'Carbon', icon: 'carbon' },
+      { id: 'inbox', href: '#/inbox', label: 'Inbox', icon: 'inbox', dot: inboxCount > 0, unread: inboxCount },
+    ] },
+    { label: 'Account', items: [
+      { id: 'team', href: '#/team', label: 'Team', icon: 'team', feature: 'teamDashboard' },
+      { id: 'billing', href: '#/billing', label: 'Billing', icon: 'billing' },
+      { id: 'settings', href: '#/settings', label: 'Settings', icon: 'settings' },
+    ] },
   ];
-  const links = items.map((it) => {
-    if (it.divider) return '<div class="side-divider" role="separator"></div>';
+  const linkHtml = (it) => {
     const locked = it.feature && !can(account, it.feature);
     const current = active === it.id;
     const dot = it.dot ? '<span class="side-unread" aria-hidden="true"></span>' : '';
@@ -1761,7 +1769,13 @@ function renderSidebar(active) {
       <span class="side-ico" aria-hidden="true">${ICON[it.icon] || ''}</span>
       <span class="side-label">${esc(it.label)}</span>${dot}${locked ? ' <span class="side-tag">Locked</span>' : ''}
     </a>`;
-  }).join('\n');
+  };
+  const links = groups.map((g) => `    <div class="side-group">
+      <p class="side-group-label">${esc(g.label)}</p>
+      <div class="side-group-links">
+${g.items.map(linkHtml).join('\n')}
+      </div>
+    </div>`).join('\n');
   const planLine = account.plan === 'trial'
     ? (trialExpired(account) ? 'Trial ended · Free' : `Trial · ${trialDaysLeft(account)} days left`)
     : planRules(account).name;
@@ -1926,6 +1940,47 @@ function clearKleenStorage(keepTheme) {
     return true;
   } catch (e) { return false; }
 }
+let lastCountKey = '';
+function animateResultNumbers(root) {
+  if (!root) return;
+  const els = [...root.querySelectorAll('.total .t-big, .stats .stat-big')];
+  if (!els.length) return;
+  const key = location.hash + '|' + els.map((el) => el.textContent.trim()).join('|');
+  if (key === lastCountKey) return;
+  lastCountKey = key;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const el of els) {
+    if (el.getAttribute('data-counting') === '1') continue;
+    const original = el.textContent.trim();
+    const m = original.match(/^([^\d-]*)(-?[\d,]+(?:\.\d+)?)(.*)$/s);
+    if (!m) continue;
+    const pre = m[1];
+    const numText = m[2];
+    const post = m[3];
+    const target = Number(numText.replace(/,/g, ''));
+    if (!Number.isFinite(target) || target === 0) continue;
+    const decimals = (numText.split('.')[1] || '').length;
+    const hasComma = numText.includes(',');
+    const fmt = (v) => {
+      let out = v.toFixed(decimals);
+      if (hasComma) out = Number(out).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      return pre + out + post;
+    };
+    el.setAttribute('data-counting', '1');
+    const start = performance.now();
+    const dur = 480;
+    const tick = (now) => {
+      const t = Math.max(0, Math.min(1, (now - start) / dur));
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = fmt(target * eased);
+      if (t < 1) requestAnimationFrame(tick);
+      else { el.textContent = original; el.removeAttribute('data-counting'); }
+    };
+    requestAnimationFrame(tick);
+  }
+}
+
+let lastPaintPath = null;
 async function render(opts = {}) {
   const seq = ++renderSeq;
   const route = activeRoute();
@@ -2013,8 +2068,22 @@ async function render(opts = {}) {
     return;
   }
   const storageBanner = state.storageNotice ? `<section class="panel" role="alert" data-storage-notice><p class="hint">${esc(state.storageNotice)}</p></section>` : '';
+  const routeChanged = lastPaintPath !== route.path;
+  const prevStack = app.querySelector(':scope > .stack');
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (routeChanged && prevStack && !reduceMotion) {
+    prevStack.classList.add('is-route-out');
+    await new Promise((resolve) => setTimeout(resolve, 110));
+    if (seq !== renderSeq) return;
+  }
   app.innerHTML = storageBanner + html;
+  lastPaintPath = route.path;
   renderShell(nav);
+  if (routeChanged) {
+    const stack = app.querySelector('.stack');
+    if (stack) stack.classList.add('is-route-in');
+  }
+  animateResultNumbers(app);
   syncTableScrollHints();
   if (mapMod) mapMod.layoutMap(mapUi);
   let restored = false;
