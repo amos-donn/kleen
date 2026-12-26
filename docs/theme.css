@@ -10,7 +10,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) { .theme-toggle:hover { background: var(--surface-2); color: var(--text); } }
-.theme-toggle:active { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+.theme-toggle:active, .theme-toggle.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
 .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .theme-toggle svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .theme-toggle .ico-sun { display: none; }
@@ -55,7 +55,7 @@ html[data-theme="light"] ::selection { background: #CDEFD9; color: #0B0C0D; }
 /* Pass 17: panels and cards stay flat in light theme; hairlines come from the base layer. */
 
 /* Bright green stays for fills and marks; text and focus use the darker green token. */
-html[data-theme="light"] .btn-primary { background: #3AE374; color: #04140A; box-shadow: inset 0 0 0 1px #0E7337; }
+html[data-theme="light"] .btn-primary { background: #3AE374; color: #04140A; box-shadow: none; }
 @media (hover: hover) { html[data-theme="light"] .btn-primary:hover { background: #5AF08F; color: #04140A; } }
 html[data-theme="light"] .btn-primary:active,
 html[data-theme="light"] .btn-primary.is-pressed,
@@ -68,7 +68,7 @@ html[data-theme="light"] .sq { background: #3AE374; }
 html[data-theme="light"] .ledger-bar .paid,
 html[data-theme="light"] .ledger-legend i { background: #3AE374; }
 html[data-theme="light"] .wr-seg-fill { background: #3AE374; }
-html[data-theme="light"] .wr-btn-primary { background: #3AE374; color: #04140A; box-shadow: inset 0 0 0 1px #0E7337; }
+html[data-theme="light"] .wr-btn-primary { background: #3AE374; color: #04140A; box-shadow: none; }
 @media (hover: hover) { html[data-theme="light"] .wr-deck a.wr-btn-primary:hover, html[data-theme="light"] .wr-btn-primary:hover { background: #5AF08F; color: #04140A; } }
 html[data-theme="light"] .wr-btn-primary:active, html[data-theme="light"] .wr-btn-primary.is-pressed { background: #2CC963; color: #04140A; }
 

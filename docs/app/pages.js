@@ -345,8 +345,7 @@ export async function viewIntegrations(state, account) {
     const noteHere = state.integrationSaved && state.integrationSaved.app === d.id ? state.integrationsNote : '';
     return `<section class="int-row" aria-label="${esc(d.name)}" data-status="${on ? 'saved' : 'not saved'}">
         <div class="int-id">
-          <span class="row-mark" aria-hidden="true"></span>
-          <div><h2 class="int-name">${esc(d.name)}</h2><span class="int-state">${on ? 'Saved' : 'Not saved'}</span></div>
+          <h2 class="int-name">${esc(d.name)}</h2><span class="int-state">${on ? 'Saved' : 'Not saved'}</span>
         </div>
         <div class="int-form">
           <label><span class="field-label">${esc(d.label)}</span><input class="input" id="int-${d.id}-target" type="${d.id === 'webhook' ? 'url' : 'text'}" inputmode="${d.id === 'webhook' ? 'url' : 'text'}" enterkeyhint="done" value="${esc(val)}" autocomplete="off"${on ? ' disabled' : ''}></label>

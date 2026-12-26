@@ -228,6 +228,10 @@ if (dModel) {
   }
 }
 
+function setTotalsEmpty(empty) {
+  const host = $('calc-totals');
+  if (host) host.classList.toggle('is-empty', empty);
+}
 function setTotal(kind, value, mid) {
   const valEl = document.querySelector(`[data-total="${kind}"]`);
   const midEl = document.querySelector(`[data-mid="${kind}"]`);
@@ -235,7 +239,8 @@ function setTotal(kind, value, mid) {
   if (midEl) midEl.textContent = mid;
 }
 function clearTotals() {
-  for (const kind of ['energy', 'water', 'co2']) setTotal(kind, '…', 'mid …');
+  for (const kind of ['energy', 'water', 'co2']) setTotal(kind, '', '');
+  setTotalsEmpty(true);
 }
 function setMeta(text, withLink = false) {
   if (!dMeta) return;
@@ -313,6 +318,7 @@ async function updateCalc(opts = {}) {
     setTotal('energy', s.energy.range, s.energy.mid);
     setTotal('water', s.water.range, s.water.mid);
     setTotal('co2', s.co2.range, s.co2.mid);
+    setTotalsEmpty(false);
     const rounded = pair.notes.length ? pair.notes.join(' ') + ' ' : '';
     const tail = regionCode ? rounded : `${rounded}${s.regions} possible regions.`;
     setMeta(regionNote + tail);

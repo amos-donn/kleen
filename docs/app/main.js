@@ -1312,7 +1312,6 @@ function viewConnect() {
     else if (!apiAllowed) keyPath = `<a class="btn btn-secondary btn-sm" href="#/billing">See Personal plans</a>`;
     else keyPath = `<button type="button" class="btn btn-secondary btn-sm" data-action="goto-key" data-id="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Paste a key</button>`;
     return `<article class="prov-row" aria-label="${esc(pname)}" data-status="${status}">
-      <span class="row-mark" aria-hidden="true"></span>
       <div class="prov-id"><h2 class="prov-name">${esc(pname)}</h2></div>
       <div class="prov-meta">
         <span class="pill ${pillCls}">${pillLbl}</span>
