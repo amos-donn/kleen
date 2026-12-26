@@ -9,3 +9,12 @@
 - Direct #regions deep link still lands below the sticky topbar: section top 96.2 px at 1440 (topbar bottom 56), 95.5 px at 390 and 95.6 px at 320 (topbar bottom 52); title top 153.2/108.5/108.6 px. Bar and Ranked views keep their layout and selected rows.
 - Verified with 30 screenshots in perf/shots25; fresh-eyes critic returned PASS: nothing clipped, dim, invisible or worse than Pass 24; the rest of the site is untouched (ledger/chat assets hash-match Pass 24, app #/regions unchanged).
 - Checks: build-pages OK; check-product 8/8; check-sources OK; check-ledger 41/41; check-crawl 0 issues; 40/40 pointer hits at 390 and 320; 40/40 keyboard reach; all tab/button states readable with glyphs and focus rings.
+
+## Pass 26 - mobile region picker (26 December 2026)
+
+- At 390 and 320 the map now has a real picker directly below it: a compact flat list of the 40 region names in a 203 px tall block (27 px header, 176 px scrollable list, 34 px rows, 5 rows visible plus part of the next). It sits 4 px below the map at rest and 4 px below the Pass 25 readout strip when a region is selected, before the legend.
+- The header reads "Pick a region" and the real count, for example "7 of 40 with engine data". Regions with engine data carry the word "data"; the selected row carries the word "Selected" plus accent-tint fill and a 2 px inset accent bar. The longest name, United Arab Emirates, fits on one line at 320 selected with data and Selected words and no horizontal overflow.
+- The flat look is kept: solid fills, 1 px hairline dividers, no gradients, no glass, no button borders, and a 6 px hairline-colored scrollbar. Light mode uses the same flat solids.
+- The picker is display:none above 520 px, in Bar view and in Ranked view. At 1440 nothing else changed: section stays 447.1 px, grid 740 + 344 px, map 740x293, dark land rgb(74,82,89), light land rgb(197,203,195), NL readout 71 px at bottom-left and does not cover NL, no horizontal scroll.
+- Pass 25 is preserved: 390/320 map size, readout position/height (42 px, 2 px below map) and 13/11.5/12 px readout fonts match live Pass 25. The section grows by 207 px (203 px picker + 4 px top margin). The rest of the site and the app Regions page match Pass 25.
+- Verified with 30 screenshots in perf/shots26 (18 core nothing/NL/TW at 1440/390/320 dark and light plus 12 extras for focus, long name AE, hover readout, Bar and Ranked). Fresh-eyes critic returned PASS with no blocking gaps.

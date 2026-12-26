@@ -741,4 +741,96 @@ html[data-theme="light"] .rg-embed { --rg-land: #C5CBC3; }
 @media (max-width: 380px) {
   .rg-embed .rg-detail { padding-left: 5px; padding-right: 5px; column-gap: 6px; }
 }
+/* ============================================================ Pass 26: mobile region picker
+   A compact flat listbox under the map at 390 and 320. Hidden at wider widths.
+   Data regions carry a word plus the real count; the selected row carries a word. */
+.rg-pick { display: none; }
+@media (max-width: 520px) {
+  .rg-embed[data-rg-view="map"] .rg-pick:not(:empty) {
+    display: block;
+    margin: 4px 0 0;
+    border-top: 1px solid var(--line);
+    min-width: 0;
+  }
+  .rg-pick-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 0 4px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .rg-pick-title { flex: none; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--text); }
+  .rg-pick-count { font-size: 11.5px; line-height: 16px; color: var(--text-2); text-align: right; }
+  .rg-pick-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 176px;
+    overflow-y: auto;
+    position: relative;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  .rg-pick-list::-webkit-scrollbar { width: 6px; }
+  .rg-pick-list::-webkit-scrollbar-thumb { background: var(--line-strong); }
+  .rg-pick-list::-webkit-scrollbar-track { background: transparent; }
+  .rg-pick-opt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 5px 6px;
+    margin: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .rg-pick-opt:last-child { border-bottom: 0; }
+  .rg-pick-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: var(--serif);
+    font-size: 13px;
+    line-height: 17px;
+    overflow-wrap: anywhere;
+  }
+  .rg-pick-tag {
+    flex: none;
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+  .rg-pick-opt.is-on { background: var(--accent-tint); box-shadow: inset 2px 0 0 var(--accent); }
+  .rg-pick-opt.is-on::after {
+    content: "Selected";
+    flex: none;
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .rg-pick-opt:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    background: var(--surface-2);
+  }
+  .rg-pick-opt.is-on:focus-visible { background: var(--accent-tint); }
+}
+@media (max-width: 520px) and (hover: hover) {
+  .rg-pick-opt:hover { background: var(--surface-2); }
+  .rg-pick-opt.is-on:hover { background: var(--accent-tint); }
+}
+@media (max-width: 520px) {
+  .rg-pick-opt:active { background: var(--surface-3); }
+  .rg-pick-opt.is-on:active { background: var(--accent-tint); }
+}
 

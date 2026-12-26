@@ -65,6 +65,7 @@ let resizeTimer = 0;
 let activeSeq = 0;
 let listenersAttached = false;
 let lastHover = null;
+let lastPickCode = null;
 let embedded = false;
 
 function loadState() {
@@ -567,6 +568,78 @@ function rankedHtml(data) {
   </table></div>`;
 }
 
+function pickerRegions() {
+  const regions = geo && geo.regions ? geo.regions : null;
+  if (!regions) return null;
+  const codes = embedded && base && base.engineRegionCodes instanceof Set
+    ? base.engineRegionCodes
+    : new Set(model && model.byCode ? model.byCode.keys() : []);
+  const list = Object.keys(regions).map((code) => ({ code, name: regName(code, regions[code].n) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return { list, codes, total: Math.max(list.length, TOTAL_REGIONS) };
+}
+function pickerHtml() {
+  if (!embedded) return '';
+  const p = pickerRegions();
+  if (!p) return '';
+  const selected = estRegion || '';
+  const tab = p.list.some((r) => r.code === selected) ? selected : (p.list[0] && p.list[0].code);
+  const rows = p.list.map((r) => {
+    const data = p.codes.has(r.code);
+    const on = r.code === selected;
+    return `<li class="rg-pick-opt${data ? ' is-data' : ''}${on ? ' is-on' : ''}" id="rg-pick-${esc(r.code)}" role="option" data-rg-pick="${esc(r.code)}" aria-selected="${on}" tabindex="${r.code === tab ? '0' : '-1'}"><span class="rg-pick-name">${esc(r.name)}</span>${data ? '<span class="rg-pick-tag">data</span>' : ''}</li>`;
+  }).join('');
+  return `<div class="rg-pick-head"><span class="rg-pick-title" id="rg-pick-label">Pick a region</span><span class="rg-pick-count" id="rg-pick-count">${p.codes.size} of ${p.total} with engine data</span></div>
+  <ul class="rg-pick-list" id="rg-pick-list" role="listbox" aria-labelledby="rg-pick-label" aria-describedby="rg-pick-count">${rows}</ul>`;
+}
+function pickOptions() {
+  return [...document.querySelectorAll('#rg-pick [data-rg-pick]')];
+}
+function scrollPick(el, center) {
+  const list = el.closest('.rg-pick-list');
+  if (!list || !list.clientHeight) return;
+  if (center) {
+    list.scrollTop = Math.max(0, el.offsetTop - (list.clientHeight - el.offsetHeight) / 2);
+    return;
+  }
+  const lr = list.getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (r.top < lr.top) list.scrollTop -= lr.top - r.top;
+  else if (r.bottom > lr.bottom) list.scrollTop += r.bottom - lr.bottom;
+}
+function focusPick(code) {
+  const opts = pickOptions();
+  const el = opts.find((x) => x.dataset.rgPick === code);
+  if (!el) return;
+  opts.forEach((x) => x.setAttribute('tabindex', x === el ? '0' : '-1'));
+  try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) { /* ignore */ } }
+  scrollPick(el, false);
+}
+function syncPicker() {
+  const host = document.getElementById('rg-pick');
+  if (!host) return;
+  if (st.view === 'map' && !host.firstChild && geo) host.innerHTML = pickerHtml();
+  const p = pickerRegions();
+  if (!p) return;
+  const count = document.getElementById('rg-pick-count');
+  if (count) count.textContent = `${p.codes.size} of ${p.total} with engine data`;
+  const opts = pickOptions();
+  if (!opts.length) return;
+  const selected = estRegion || '';
+  const active = document.activeElement;
+  const activeOpt = active && active.closest ? active.closest('#rg-pick [data-rg-pick]') : null;
+  opts.forEach((el) => {
+    const on = el.dataset.rgPick === selected;
+    el.classList.toggle('is-on', on);
+    el.setAttribute('aria-selected', String(on));
+    el.setAttribute('tabindex', (activeOpt ? el === activeOpt : on || (!selected && el === opts[0])) ? '0' : '-1');
+  });
+  const list = document.getElementById('rg-pick-list');
+  const sel = !activeOpt ? opts.find((el) => el.dataset.rgPick === selected) : null;
+  if (sel && list && (lastPickCode !== selected || sel.offsetTop < list.scrollTop || sel.offsetTop + sel.offsetHeight > list.scrollTop + list.clientHeight)) scrollPick(sel, true);
+  else if (!activeOpt && !sel && list && lastPickCode !== selected) list.scrollTop = 0;
+  lastPickCode = selected;
+}
+
 function sourceFootHtml() {
   if (embedded) {
     return `<div class="rg-foot">
@@ -715,6 +788,7 @@ function panelHtml() {
     ${regionBarHtml()}
     <div class="sr-only" id="rg-live" role="status" aria-live="polite" aria-atomic="true"></div>
     <div class="rg-chart" id="rg-chart" data-rg-view="${st.view}" data-rg-metric="${st.metric}" data-rg-redraw="0">${chart}</div>
+    <div class="rg-pick" id="rg-pick">${pickerHtml()}</div>
     <div id="rg-legend">${legend}</div>
     ${sourceFootHtml()}
   </section>`;
@@ -788,6 +862,7 @@ function syncControls() {
   const ctxEl = document.getElementById('rg-context');
   if (ctxEl) ctxEl.innerHTML = contextHtml();
   syncRegionBar();
+  syncPicker();
 }
 
 function announceChange() {
@@ -906,6 +981,7 @@ function renderChart() {
     redrawCount++;
     ch.dataset.rgRedraw = String(redrawCount);
     syncRegionBar();
+    syncPicker();
     return;
   }
   const active = document.activeElement;
@@ -926,6 +1002,7 @@ function renderChart() {
     else hideDetail();
   }
   syncRegionBar();
+  syncPicker();
 }
 
 function detailHtml(code) {
@@ -1320,6 +1397,12 @@ function onClick(e) {
     if (ll) { e.preventDefault(); placePinAt(ll.lat, ll.lon, 'pin'); }
     return;
   }
+  const pick = t.closest('[data-rg-pick]');
+  if (pick && pick.closest('#rg-pick')) {
+    e.preventDefault();
+    if (pick.dataset.rgPick !== estRegion) chooseRegion(pick.dataset.rgPick, { focusAfter: false });
+    return;
+  }
   const g = regionForTarget(t);
   if (g && g.closest('#rg-chart')) { e.preventDefault(); chooseRegion(g.dataset.rgRegion, { focusAfter: true }); return; }
   const bar = t.closest('[data-rg-bar]');
@@ -1348,6 +1431,33 @@ function onChange(e) {
   if (inp && inp.closest('#region-explorer')) onVolumeCommit(inp);
 }
 function onKeydown(e) {
+  const pick = e.target && e.target.closest && e.target.closest('#rg-pick [data-rg-pick]');
+  if (pick) {
+    const code = pick.dataset.rgPick;
+    if (e.key === 'Escape') {
+      if (estRegion) { e.preventDefault(); useDefaultRegion(); }
+      return;
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (code !== estRegion) chooseRegion(code, { focusAfter: false });
+      return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') {
+      const opts = pickOptions();
+      if (!opts.length) return;
+      const idx = opts.findIndex((el) => el.dataset.rgPick === code);
+      if (idx < 0) return;
+      e.preventDefault();
+      let next = idx;
+      if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = opts.length - 1;
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (idx + 1) % opts.length;
+      else next = (idx - 1 + opts.length) % opts.length;
+      focusPick(opts[next].dataset.rgPick);
+    }
+    return;
+  }
   if (e.key === 'Escape') {
     if (pinMode) { pinMode = false; syncRegionBar(); return; }
     const root = document.getElementById('region-explorer');
@@ -1470,6 +1580,7 @@ async function view(opts = {}) {
   geoMsg = '';
   geoAttempt++;
   activeSeq = 0;
+  lastPickCode = null;
   const rawParam = urlRegionParam();
   const urlCode = rawParam != null ? regionCodeFromValue(rawParam) : '';
   if (urlCode) {
@@ -1491,9 +1602,12 @@ async function view(opts = {}) {
   base = loaded;
   if (embedded && !base.saved && Array.isArray(base.rows) && base.rows.length) {
     try {
-      base.engineRegionCount = buildModel(await estimateRows(base.rows, base.range, '')).byCode.size;
+      const engineModel = buildModel(await estimateRows(base.rows, base.range, ''));
+      base.engineRegionCount = engineModel.byCode.size;
+      base.engineRegionCodes = new Set(engineModel.byCode.keys());
     } catch (e) {
       base.engineRegionCount = null;
+      base.engineRegionCodes = null;
     }
   }
   estRegion = urlCode || base.regionCode || resultRegionCode(base.result);
@@ -1512,6 +1626,7 @@ async function view(opts = {}) {
   if (urlCode) syncRegionUrl(estRegion);
   redrawCount = 0;
   attach();
+  if (embedded) setTimeout(() => { if (document.getElementById('rg-pick')) syncPicker(); }, 0);
   return embedded ? panelHtml() : pageHtml();
 }
 
