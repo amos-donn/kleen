@@ -91,7 +91,7 @@ document.addEventListener('click', (e) => {
     if (readLS(KEY_STORE, null)) { renderKeyPanels(); return; }
     writeLS(KEY_STORE, { key: randomKey(), created: new Date().toISOString() });
     renderKeyPanels();
-    if (result) result.textContent = 'Preview key created. Copy it now and keep it secret.';
+    if (result) result.textContent = 'Preview key created.';
   } else if (act === 'copy') {
     const cur = readLS(KEY_STORE, null);
     if (cur) copyText(cur.key, result, 'Key copied.');
@@ -140,7 +140,7 @@ if (apiForm) {
     const pair = checkPair(inEl ? inEl.value : '', outField ? outField.value : '');
     if (pair.error) {
       if (statusEl) statusEl.textContent = pair.error;
-      if (outEl) outEl.textContent = 'Build a preview to see the response shape.';
+      if (outEl) outEl.textContent = '—';
       if (copyBtn) copyBtn.hidden = true;
       return;
     }
@@ -158,12 +158,12 @@ if (apiForm) {
       const res = engine.estimate([{ model, provider: providerForModel(model), inputTokens: pair.input, outputTokens: pair.output, date: READ_DATE }]);
       lastJson = JSON.stringify(apiJson(res, model, pair.input, pair.output), null, 2);
       void started;
-      if (statusEl) statusEl.textContent = `${roundedNoteText ? roundedNoteText + ' · ' : ''}Local preview built in this browser. No request was sent. Key ${key.key.slice(0, 12)}… used locally only.`;
+      if (statusEl) statusEl.textContent = `${roundedNoteText ? roundedNoteText + ' · ' : ''}Local preview built. Key ${key.key.slice(0, 12)}….`;
       if (outEl) outEl.textContent = lastJson;
       if (copyBtn) copyBtn.hidden = false;
     } catch (err) {
-      if (statusEl) statusEl.textContent = 'The local preview could not run in this browser.';
-      if (outEl) outEl.textContent = 'Build a preview to see the response shape.';
+      if (statusEl) statusEl.textContent = 'Preview failed.';
+      if (outEl) outEl.textContent = '—';
       if (copyBtn) copyBtn.hidden = true;
     }
   });
@@ -191,7 +191,7 @@ for (const panel of sdkPanels) {
       for (const b of $$('[data-sdk-lang] button', panel)) b.setAttribute('aria-pressed', String(b === btn));
       if (codeEl) codeEl.textContent = lang === 'py' ? pyCode : jsCode;
       if (installEl) installEl.textContent = lang === 'py' ? 'kleen (preview)' : '@kleen/sdk (preview)';
-      if (statusEl) statusEl.textContent = lang === 'py' ? 'Python example ready. Packages are not published in this release.' : 'JavaScript example ready. Packages are not published in this release.';
+      if (statusEl) statusEl.textContent = lang === 'py' ? 'Python example ready.' : 'JavaScript example ready.';
       if (outEl) outEl.textContent = 'Run the preview to see the result.';
     });
   }
@@ -212,7 +212,7 @@ for (const panel of sdkPanels) {
         const res = engine.estimate([{ model, provider: providerForModel(model), inputTokens: 1000, outputTokens: 2000, date: READ_DATE }]);
         const s = summarize(res);
         const out = {
-          status: 'Built in this browser. No request was sent.',
+          status: 'Local preview.',
           model,
           energy: `${s.energy.range} (${s.energy.mid})`,
           water: `${s.water.range} (${s.water.mid})`,
@@ -221,10 +221,10 @@ for (const panel of sdkPanels) {
           confidence: s.confidence,
           sources: s.sources,
       };
-        if (statusEl) statusEl.textContent = `Local preview built in this browser. No request was sent. Key ${key.key.slice(0, 12)}… used locally only.`;
+        if (statusEl) statusEl.textContent = `Local preview built. Key ${key.key.slice(0, 12)}….`;
         if (outEl) outEl.textContent = JSON.stringify(out, null, 2);
       } catch (err) {
-        if (statusEl) statusEl.textContent = 'The local preview could not run in this browser.';
+        if (statusEl) statusEl.textContent = 'Preview failed.';
       }
     });
   }
@@ -267,7 +267,7 @@ if (intRoot) {
       if (st.target && target) target.value = st.target;
       if (st.when && when) when.value = st.when;
       if (status) {
-        status.textContent = st.connected ? 'Saved in this browser' : 'Not saved';
+        status.textContent = st.connected ? 'Saved' : 'Not saved';
         status.classList.toggle('badge-accent', !!st.connected);
       }
       if (connect) connect.hidden = !!st.connected;
@@ -307,10 +307,10 @@ if (intRoot) {
       writeLS(INT_STORE, { apps: state });
       delete intTestSaved[id];
       render();
-      if (result) result.textContent = 'Saved in this browser and added a test note to your Inbox.';
+      if (result) result.textContent = 'Saved. Test note added to Inbox.';
       const store = loadInbox();
       const count = savedResultsCount();
-      inboxAdd(store, { kind: 'integration', title: `${INT_LABEL[id] || 'App'} saved in this browser`, text: `Saved in this browser and added to your Inbox. Live delivery is not available in this release. ${INT_LABEL[id] || 'App'} target: ${val}${whenVal ? ` (${whenVal})` : ''}. ${count} saved ${count === 1 ? 'result' : 'results'} in this browser.` });
+      inboxAdd(store, { kind: 'integration', title: `${INT_LABEL[id] || 'App'} saved`, text: `${INT_LABEL[id] || 'App'} target: ${val}${whenVal ? ` (${whenVal})` : ''}. ${count} saved ${count === 1 ? 'result' : 'results'}.` });
       saveInbox(store);
     } else if (act === 'test') {
       const st = state[id] || {};
@@ -319,14 +319,14 @@ if (intRoot) {
       if (result) result.textContent = INBOX_SENTENCE;
       const store = loadInbox();
       const count = savedResultsCount();
-      inboxAdd(store, { kind: 'integration', title: `${INT_LABEL[id] || 'App'} test saved to Inbox`, text: `${INBOX_SENTENCE} ${INT_LABEL[id] || 'App'} test for ${st.target || 'this browser'}: ${count} saved ${count === 1 ? 'result' : 'results'} in this browser. Nothing was sent.` });
+      inboxAdd(store, { kind: 'integration', title: `${INT_LABEL[id] || 'App'} test saved to Inbox`, text: `${INT_LABEL[id] || 'App'} test for ${st.target || 'this browser'}: ${count} saved ${count === 1 ? 'result' : 'results'}.` });
       saveInbox(store);
     } else if (act === 'disconnect') {
       delete state[id];
       delete intTestSaved[id];
       writeLS(INT_STORE, { apps: state });
       render();
-      if (result) result.textContent = `${INT_LABEL[id] || 'App'} removed from this browser.`;
+      if (result) result.textContent = `${INT_LABEL[id] || 'App'} removed.`;
     }
   });
   render();
@@ -351,7 +351,7 @@ function renderCreditAccount() {
   if (count) count.textContent = `${receipts.length} ${receipts.length === 1 ? 'test receipt' : 'test receipts'}`;
   if (!list) return;
   if (!receipts.length) {
-    list.innerHTML = '<p class="hint">No test orders yet. Test receipts appear here and under Billing in this browser.</p>';
+    list.innerHTML = '<p class="hint">No test orders yet.</p>';
     return;
   }
   list.innerHTML = receipts.map((r) => `<div class="receipt-row">
@@ -536,7 +536,7 @@ if (crBuy) {
     const receipt = addReceipt({
       kind: 'credit',
       title: `${pending.portfolioName} carbon credits test order`,
-      detail: `Test order: ${fmtSig(pending.tonnes)} ${Math.abs(pending.tonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 · $${pending.pricePerTonne} per tonne. No credits retired.`,
+      detail: `Test order: ${fmtSig(pending.tonnes)} ${Math.abs(pending.tonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 · $${pending.pricePerTonne} per tonne.`,
       amountUsd: pending.amountUsd,
       tonnes: pending.tonnes,
       portfolio: pending.portfolio,
@@ -549,10 +549,10 @@ if (crBuy) {
     if (checkoutEl) checkoutEl.hidden = true;
     clearCardErr();
     if (receiptEl) receiptEl.hidden = false;
-    if (receiptLineEl) receiptLineEl.textContent = `Test receipt ${receipt.id} · ${fmtReceiptUsd(receipt.amountUsd)} · ${receiptDateText(receipt)}. Saved in this browser. No card was charged, no credits were retired, and nothing was added to the public ledger.`;
-    if (resultEl) resultEl.textContent = `Test receipt ${receipt.id} saved to your Inbox and Billing in this browser. No card was charged and no credits were retired.`;
+    if (receiptLineEl) receiptLineEl.textContent = `Test receipt ${receipt.id} · ${fmtReceiptUsd(receipt.amountUsd)} · ${receiptDateText(receipt)}.`;
+    if (resultEl) resultEl.textContent = `Test receipt ${receipt.id} saved to Inbox and Billing.`;
     const store = loadInbox();
-    inboxAdd(store, { kind: 'receipt', title: 'Credit test receipt saved', text: `Test order ${receipt.id}: ${fmtSig(receipt.tonnes)} t CO2 for ${fmtReceiptUsd(receipt.amountUsd)}. Receipt saved in this browser. No card was charged, no credits were retired, and no row was added to the public ledger.`, action: { label: 'Open Billing', href: withBase('/#/billing') } });
+    inboxAdd(store, { kind: 'receipt', title: 'Credit test receipt saved', text: `Test order ${receipt.id}: ${fmtSig(receipt.tonnes)} t CO2 for ${fmtReceiptUsd(receipt.amountUsd)}. Receipt saved.`, action: { label: 'Open Billing', href: withBase('/#/billing') } });
     saveInbox(store);
     renderCreditAccount();
   });

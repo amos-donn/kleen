@@ -69,7 +69,7 @@ function statCard(label, kind, range, sourceHtml) {
     <div class="stat-head"><span class="stat-name">${esc(label)}</span><span class="pill pill-estimated">Estimated</span></div>
     <div class="stat-big">${f.mid}</div>
     <div class="stat-range">Range ${f.range}</div>
-    <div class="stat-src">${sourceHtml}</div>
+    ${sourceHtml ? `<div class="stat-src">${sourceHtml}</div>` : ''}
   </div>`;
 }
 
@@ -135,13 +135,13 @@ export async function viewDashboard(state, account, engine) {
   const head = `<div class="page-head">
     <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Workspace</p>
     <h1>Dashboard</h1>
-    <p class="lead">What you have used and where, from your saved results${inRange.length ? ` (${esc(from)} to ${esc(to)})` : ''}.</p>
+    <p class="lead">Usage from saved results${inRange.length ? ` (${esc(from)} to ${esc(to)})` : ''}.</p>
   </div>`;
 
   const wrappedCard = new Date().getMonth() === 11
     ? `<section class="panel wrapped-card" aria-label="Wrapped">
         <div class="panel-head"><h2 class="section-title">Your ${new Date().getFullYear()} wrapped</h2><span class="pill pill-optional">December</span></div>
-        <p class="hint">A tap-through story from your saved results: totals, tokens, energy, water, CO2, cost, top model, busiest day, streak and top region. Download the share card at the end.</p>
+        <p class="hint">Your year in saved results.</p>
         <p class="mt12"><a class="btn btn-primary" href="#/wrapped/${new Date().getFullYear()}" data-focus="open-wrapped">Open Wrapped ${new Date().getFullYear()}</a></p>
       </section>`
     : '';
@@ -149,8 +149,8 @@ export async function viewDashboard(state, account, engine) {
   if (saved.length === 0) {
     const hiddenAll = allSaved.length > 0;
     const limitLine = hiddenAll
-      ? `No saved results are visible on your plan. You have ${allSaved.length} saved ${allSaved.length === 1 ? 'result' : 'results'} outside your plan limits. ${rules.historyDays ? `Free keeps the newest ${rules.maxSavedResults} saved results from the last ${rules.historyDays} days.` : `Your plan keeps ${rules.maxSavedResults} saved results.`}`
-      : 'No saved results yet. The Dashboard reads the results you save. Run a calculation, then choose Save result on Results.';
+      ? `${allSaved.length} saved ${allSaved.length === 1 ? 'result' : 'results'} outside your plan limits.${rules.historyDays ? ` Free keeps the newest ${rules.maxSavedResults} from the last ${rules.historyDays} days.` : ''}`
+      : 'No saved results yet.';
     const note = state.savedNote ? `${limitLine} ${state.savedNote}` : limitLine;
     const actions = `<a class="btn btn-primary" href="#/">${hiddenAll ? 'Open the calculator' : 'Run your first calculation'}</a>${hiddenAll ? '<a class="btn btn-secondary" href="#/billing">See plans</a>' : ''}`;
     const example = await exampleEstimateHtml(engine, { note, actions });
@@ -169,7 +169,7 @@ export async function viewDashboard(state, account, engine) {
       ${clipNote}
       <section class="panel empty-state" aria-label="No saved results in period">
         <h2 class="panel-title">No saved results in this period.</h2>
-        <p class="hint mt8">You have ${saved.length} saved ${saved.length === 1 ? 'result' : 'results'} in total. Pick a longer period, or run a new calculation.</p>
+        <p class="hint mt8">${saved.length} saved ${saved.length === 1 ? 'result' : 'results'} in total.</p>
         <p class="mt16 row-actions"><button type="button" class="btn btn-secondary" data-action="dash-period" data-value="all">Show all saved results</button><a class="btn btn-primary" href="#/">Open the calculator</a></p>
       </section>
       ${wrappedCard}
@@ -177,18 +177,14 @@ export async function viewDashboard(state, account, engine) {
   }
 
   const totals = agg.totals;
-  const srcTotals = `Source: Kleen engine estimate, summed from ${totals.count} non-overlapping saved ${totals.count === 1 ? 'period' : 'periods'}.`;
-  const overlapNote = skippedOverlap > 0
-    ? ` ${skippedOverlap} older saved ${skippedOverlap === 1 ? 'result overlaps' : 'results overlap'} a newer period, so Totals, Trend, Top models and Top regions count each day once.`
-    : '';
   const totalsHtml = `<section class="panel" aria-label="Totals for the chosen period">
     <div class="panel-head"><h2 class="section-title">Totals</h2><span class="pill pill-measured">${totals.count} counted</span></div>
     <div class="stats">
-      ${statCard('Energy', 'energy', totals.energy, srcTotals)}
-      ${statCard('Water', 'water', totals.water, srcTotals)}
-      ${statCard('CO2', 'co2', totals.co2, srcTotals)}
+      ${statCard('Energy', 'energy', totals.energy, '')}
+      ${statCard('Water', 'water', totals.water, '')}
+      ${statCard('CO2', 'co2', totals.co2, '')}
     </div>
-    <p class="hint mt12">Counted: ${fmtTokens(totals.tokens.total)} tokens (in ${fmtTokens(totals.tokens.in)}, out ${fmtTokens(totals.tokens.out)})${totals.requests != null ? `, ${fmtInt(totals.requests)} measured requests` : ''}. Every number is the sum of non-overlapping saved periods, low to high.${overlapNote}</p>
+    <p class="hint mt12">Counted: ${fmtTokens(totals.tokens.total)} tokens (in ${fmtTokens(totals.tokens.in)}, out ${fmtTokens(totals.tokens.out)})${totals.requests != null ? `, ${fmtInt(totals.requests)} measured requests` : ''}.${skippedOverlap > 0 ? ` ${skippedOverlap} overlapping ${skippedOverlap === 1 ? 'result counts' : 'results count'} once.` : ''} <a class="inline-link" href="${withBase('/mockup/method/')}">Method</a></p>
   </section>`;
 
   const maxMid = Math.max(...buckets.map((b) => b.energy.mid), 0);
@@ -221,7 +217,6 @@ export async function viewDashboard(state, account, engine) {
         <tbody>${trendRows}</tbody>
       </table>
     </div>
-    ${sourceLine('Source: Kleen engine estimate grouped by the day each saved result was saved; overlapping snapshots count once.')}
   </section>`;
 
   const modelRows = agg.models.slice(0, 5).map((m) => {
@@ -245,7 +240,6 @@ export async function viewDashboard(state, account, engine) {
         <tbody>${modelRows}</tbody>
       </table>
     </div>`}
-    ${sourceLine('Source: engine model energy table, summed from saved results.')}
   </section>`;
 
   const regionRows = agg.regions.slice(0, 5).map((c) => {
@@ -269,7 +263,6 @@ export async function viewDashboard(state, account, engine) {
         <tbody>${regionRows}</tbody>
       </table>
     </div>`}
-    ${sourceLine('Source: engine routing map. Regions are likely, not reported by the provider. <a href="#/results">Open the full map</a>')}
   </section>`;
 
   const savedRows = inRange.map((r) => {
@@ -308,7 +301,6 @@ export async function viewDashboard(state, account, engine) {
   }).join('');
   const savedHtml = `<section class="panel" aria-label="Saved results">
     <div class="panel-head"><h2 class="section-title">Saved results</h2><span class="pill pill-measured">${inRange.length}</span></div>
-    <p class="hint">Each row is one saved calculation. Open loads it in the calculator with its map and breakdown. Delete removes one row after you confirm.</p>
     ${state.savedNote ? `<p class="hint mt8" role="status">${esc(state.savedNote)}</p>` : ''}
     <div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Saved results table, scroll sideways if needed">
       <table class="table saved-table">
@@ -317,7 +309,6 @@ export async function viewDashboard(state, account, engine) {
         <tbody>${savedRows}</tbody>
       </table>
     </div>
-    ${sourceLine('Source: saved engine estimates in this browser. Every number keeps its low to high range.')}
   </section>`;
 
   return `<div class="stack">
@@ -340,9 +331,9 @@ export async function viewIntegrations(state, account) {
   const apps = (state.integrations && state.integrations.apps) || {};
   const f = state.fields || {};
   const defs = [
-    { id: 'slack', name: 'Slack', desc: 'Saves a channel and summary setting in this browser.', label: 'Channel', def: '#ai-footprint', opts: [['daily', 'Daily summary'], ['weekly', 'Weekly summary']] },
-    { id: 'sheets', name: 'Google Sheets', desc: 'Saves a spreadsheet name in this browser.', label: 'Spreadsheet', def: 'AI footprint', opts: [['save', 'On save'], ['daily', 'Daily']] },
-    { id: 'webhook', name: 'Webhook', desc: 'Saves an endpoint URL in this browser.', label: 'Endpoint URL', def: 'https://hooks.myteam.dev/kleen', opts: [['save', 'On save'], ['daily', 'Daily']] },
+    { id: 'slack', name: 'Slack', label: 'Channel', def: '#ai-footprint', opts: [['daily', 'Daily summary'], ['weekly', 'Weekly summary']] },
+    { id: 'sheets', name: 'Google Sheets', label: 'Spreadsheet', def: 'AI footprint', opts: [['save', 'On save'], ['daily', 'Daily']] },
+    { id: 'webhook', name: 'Webhook', label: 'Endpoint URL', def: 'https://hooks.myteam.dev/kleen', opts: [['save', 'On save'], ['daily', 'Daily']] },
   ];
   const testSaved = state.intTestSaved || {};
   const cardsHtml = defs.map((d) => {
@@ -353,8 +344,7 @@ export async function viewIntegrations(state, account) {
     const when = on ? (st.when || d.opts[0][0]) : (f[`int-${d.id}-when`] || d.opts[0][0]);
     const noteHere = state.integrationSaved && state.integrationSaved.app === d.id ? state.integrationsNote : '';
     return `<section class="panel int-card" aria-label="${esc(d.name)}">
-        <div class="lock-head"><h2 class="panel-title">${esc(d.name)}</h2><span class="pill ${on ? 'pill-connected' : 'pill-off'}">${on ? 'Saved in this browser' : 'Not saved'}</span></div>
-        <p class="hint mt8">${esc(d.desc)}</p>
+        <div class="lock-head"><h2 class="panel-title">${esc(d.name)}</h2><span class="pill ${on ? 'pill-connected' : 'pill-off'}">${on ? 'Saved' : 'Not saved'}</span></div>
         <div class="int-form mt12">
           <label><span class="field-label">${esc(d.label)}</span><input class="input" id="int-${d.id}-target" type="${d.id === 'webhook' ? 'url' : 'text'}" inputmode="${d.id === 'webhook' ? 'url' : 'text'}" enterkeyhint="done" value="${esc(val)}" autocomplete="off"${on ? ' disabled' : ''}></label>
           <label><span class="field-label">When</span><select class="input" id="int-${d.id}-when"${on ? ' disabled' : ''}>${d.opts.map(([v, l]) => `<option value="${v}"${when === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -369,14 +359,10 @@ export async function viewIntegrations(state, account) {
     <div class="page-head">
       <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Workspace</p>
       <h1>Integrations</h1>
-      <p class="lead">Save Slack, Google Sheets and webhook targets in this browser and add a test note to your Inbox. Live delivery is not available in this release.</p>
+      <p class="lead">Slack, Google Sheets and webhook settings.</p>
     </div>
     <div class="card-grid">${cardsHtml}</div>
-    <section class="panel" aria-label="Integration rules">
-      <h2 class="section-title">Rules</h2>
-      <p class="hint mt8">Provider keys stay in this browser. Prompt text is never sent. Every total keeps its range and source ids. Save in browser and Save test to Inbox store settings and Inbox notes here; no app is linked and no message leaves this browser.</p>
-      <p class="mt12"><a class="btn btn-secondary btn-sm" href="${withBase('/mockup/integrations/')}">View integrations</a></p>
-    </section>
+    <p><a class="btn btn-secondary btn-sm" href="${withBase('/mockup/integrations/')}">View integrations</a></p>
   </div>`;
 }
 
@@ -391,7 +377,7 @@ export async function viewCarbon(state, account) {
   const head = `<div class="page-head">
     <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Carbon</p>
     <h1>Carbon</h1>
-    <p class="lead">Estimate credits from your saved results and try a test order in this browser. Kleen does not sell or retire credits in this release.</p>
+    <p class="lead">Estimate credits from saved results.</p>
   </div>`;
   const allSaved = visibleResults(account, loadSaved());
   const countedSaved = nonOverlappingSaved(allSaved);
@@ -405,7 +391,6 @@ export async function viewCarbon(state, account) {
   const savedHtml = t.count === 0
     ? `<section class="panel empty-state" aria-label="No saved usage">
         <h2 class="panel-title">No saved results yet.</h2>
-        <p class="hint mt8">Run a calculation, then choose Save result on Results, and its CO2 shows here.</p>
         <p class="mt16"><a class="btn btn-primary" href="#/">Open the calculator</a></p>
       </section>`
     : `<section class="panel" aria-label="Saved usage">
@@ -415,13 +400,11 @@ export async function viewCarbon(state, account) {
             <div class="stat-head"><span class="stat-name">CO2 from saved results</span></div>
             <div class="stat-big">${co2.mid}</div>
             <div class="stat-range">Range ${co2.range}</div>
-            <div class="stat-src">Source: Kleen engine estimate, summed from ${t.count} non-overlapping saved ${t.count === 1 ? 'period' : 'periods'}.</div>
           </div>
           <div class="stat">
             <div class="stat-head"><span class="stat-name">Credits to pay it off</span><span class="pill pill-optional">1 credit = 1,000 kg CO2</span></div>
             <div class="stat-big">${fmtTonnes(tonnesMid)} ${Math.abs(tonnesMid - 1) < 0.0005 ? 'credit' : 'credits'}</div>
             <div class="stat-range">Range ${fmtTonnes(tonnesLow)} – ${fmtTonnes(tonnesHigh)} credits</div>
-            <div class="stat-src">One credit stands for one tonne (1,000 kg) of CO2.</div>
           </div>
         </div>
       </section>`;
@@ -464,7 +447,6 @@ export async function viewCarbon(state, account) {
           <label><span class="field-label">Tonnes of CO2</span><input class="input mono" id="cr-tonnes" data-field="cr-tonnes" type="number" inputmode="decimal" enterkeyhint="done" autocomplete="off" min="0.01" step="0.01" value="${esc(tonnesDraft)}"></label>
         </div>
         <p class="hint mt8">Test total: <strong class="mono" id="cr-total">${esc(fmtUSD(liveUsd))}</strong></p>
-        <p class="hint mt8">Test checkout only. No card is charged, no credits are retired, and no row is added to the public ledger.</p>
         <p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="credits-buy">Start test order</button></p>
         ${state.creditsNote ? `<p class="hint mt8" role="status">${esc(state.creditsNote)}</p>` : ''}
       </section>
@@ -472,14 +454,13 @@ export async function viewCarbon(state, account) {
         <div class="panel-head"><h2 class="section-title">Test receipts</h2><span class="pill pill-measured">${receipts.length}</span></div>
         <p class="hint">Test tonnes: <strong class="mono">${esc(sig(totalTonnes, 3))} t</strong>${receipts.length ? ` · ${esc(fmtUSD(totalUsd))}` : ''}.</p>
         ${receipts.length === 0
-          ? '<p class="hint mt8">No test orders yet. Test receipts appear here and under <a href="#/billing">Billing</a> in this browser.</p>'
-          : `<p class="hint table-scroll-hint">Scroll sideways to see all columns.</p><div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><caption class="sr-only">Carbon credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">CO2</th><th scope="col" class="r">Amount</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
+          ? '<p class="hint mt8">No test orders yet.</p>'
+          : `<div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><caption class="sr-only">Carbon credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">CO2</th><th scope="col" class="r">Amount</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
       </section>
     </div>
     <section class="panel" aria-label="Carbon ledger">
       <div class="panel-head"><h2 class="section-title">Public ledger retired batches</h2><span class="pill pill-measured">${ledgerPayments.filter((p) => p.status === 'paid').length} paid</span></div>
-      <p class="hint">Retired batches from the <a href="${withBase('/ledger/')}">public ledger</a>, a separate read-only data set. Test orders never add rows to the public ledger.</p>
-      ${retiredRows ? `<p class="hint table-scroll-hint">Scroll sideways to see all columns.</p><div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Public ledger retired batches, scroll sideways if needed"><table class="table"><caption class="sr-only">Public ledger retired batches</caption><thead><tr><th scope="col">Date</th><th scope="col">Batch</th><th scope="col" class="r">CO2</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th></tr></thead><tbody>${retiredRows}</tbody></table></div>` : ''}
+      ${retiredRows ? `<div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Public ledger retired batches, scroll sideways if needed"><table class="table"><caption class="sr-only">Public ledger retired batches</caption><thead><tr><th scope="col">Date</th><th scope="col">Batch</th><th scope="col" class="r">CO2</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th></tr></thead><tbody>${retiredRows}</tbody></table></div>` : ''}
       <p class="mt12"><a class="btn btn-secondary btn-sm" href="${withBase('/ledger/')}">View the public ledger</a></p>
     </section>
   </div>`;
@@ -502,8 +483,8 @@ export function viewTeam(state, account) {
     return `<div class="stack">${head}
       <section class="panel lock-box" aria-label="Team is on Business">
         <div class="lock-head"><h2 class="section-title">Team is on Business</h2><span class="pill pill-optional">Locked</span></div>
-        <p class="lock-line mt8">Business includes a team workspace in this browser: team list, roles and ${PLAN_RULES.business.seats} seats included. Data stays in this browser.</p>
-        <p class="hint mt8">You are on ${esc(planRules(account).name)}. Team list, roles and seats are on Business.</p>
+        <p class="lock-line mt8">Team list, roles and ${PLAN_RULES.business.seats} seats.</p>
+        <p class="hint mt8">You are on ${esc(planRules(account).name)}.</p>
         <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">See Business plans</a></p>
       </section>
     </div>`;
@@ -541,7 +522,7 @@ export function viewTeam(state, account) {
   const inviteHtml = !canEdit(account)
     ? `<p class="hint">${esc(roleNote(account))}</p>`
     : !inviter
-      ? `<p class="hint">Only an owner or member can invite people. ${esc(roleNote(account))}</p>`
+      ? `<p class="hint">${esc(roleNote(account) || 'Only owners and members can invite.')}</p>`
       : `<div class="invite-grid">
           <label><span class="field-label">Email</span><input class="input" id="team-email" data-field="team-email" type="email" inputmode="email" enterkeyhint="send" autocomplete="off" placeholder="name@company.com" value="${esc(f['team-email'] || '')}"></label>
           <label><span class="field-label">Role</span><select class="input" id="team-role-select" data-field="team-role-select">
@@ -565,7 +546,6 @@ export function viewTeam(state, account) {
     </section>
     <section class="panel" aria-label="View as role">
       <div class="panel-head"><h2 class="section-title">Your role</h2></div>
-      <p class="hint">Your role sets what you can change. Viewer is read only.</p>
       <div class="period-row mt12">
         <div class="seg" role="group" aria-label="View as role">
           ${['owner', 'member', 'viewer'].map((r) => `<button type="button" data-action="set-role" data-role="${r}" aria-pressed="${account.role === r}">${roleLabel(r)}</button>`).join('')}
@@ -586,7 +566,6 @@ export function viewTeam(state, account) {
     </section>
     <section class="panel" aria-label="Invite">
       <div class="panel-head"><h2 class="section-title">Add to team list</h2><span class="pill pill-optional">Team list</span></div>
-      <p class="hint">Add a person by email. They join the team list in this browser and count toward seats. Kleen does not send email.</p>
       <div class="mt12">${inviteHtml}</div>
       ${state.teamInviteNote ? `<p class="hint mt8" role="status">${esc(state.teamInviteNote)}</p>` : ''}
     </section>
@@ -607,8 +586,8 @@ export function viewBilling(state, account) {
   const days = trialDaysLeft(account);
   const trialNote = account.plan === 'trial'
     ? (expired
-      ? `<section class="panel lock-box" aria-label="Trial ended"><p class="hint">Your trial ended on ${esc(trialEndISO(account))}. You are on Free and your data stays.</p></section>`
-      : `<section class="panel trial-panel" aria-label="Trial countdown"><p class="hint"><strong class="k-inline">Trial:</strong> ${days} ${days === 1 ? 'day' : 'days'} left. Ends ${esc(trialEndISO(account))}. When it ends you move to Free.</p></section>`)
+      ? `<section class="panel lock-box" aria-label="Trial ended"><p class="hint">Trial ended ${esc(trialEndISO(account))}. You are on Free.</p></section>`
+      : `<section class="panel trial-panel" aria-label="Trial countdown"><p class="hint"><strong class="k-inline">Trial:</strong> ${days} ${days === 1 ? 'day' : 'days'} left, ends ${esc(trialEndISO(account))}.</p></section>`)
     : '';
 
   const signinFor = (planName) => signinHref(planName, '/#/billing');
@@ -645,7 +624,7 @@ export function viewBilling(state, account) {
   }).join('');
   const planNote = account.signedIn && account.role !== 'owner'
     ? (roleNote(account) || 'Only an owner can change the plan.')
-    : 'Choose a plan. A paid plan opens a test checkout; the plan changes after you confirm and no card is charged.';
+    : 'Choose a plan.';
 
   function meter(label, used, limit, note = '', unlimitedLabel = 'No limit', override = '') {
     const numeric = typeof limit === 'number';
@@ -661,16 +640,16 @@ export function viewBilling(state, account) {
   const savedLimit = rules.maxSavedResults;
   const apiNote = rules.apiKeys ? '' : esc(lockNote(account, 'apiKeys').text);
   const grace = exportGraceActive(account);
-  const exportNote = rules.exports ? '' : (grace ? `Your last export stays available until ${esc(fmtDay(account.exportGraceUntil))}.` : esc(lockNote(account, 'exports').text));
+  const exportNote = rules.exports ? '' : (grace ? `Last export available until ${esc(fmtDay(account.exportGraceUntil))}.` : esc(lockNote(account, 'exports').text));
   const exportMeterVal = rules.exports ? 'On' : (grace ? 'Last export only' : 'Locked');
   const usageHtml = `<section class="panel" aria-label="Usage against plan limits">
     <div class="panel-head"><h2 class="section-title">Usage against plan limits</h2></div>
-    ${meter('Saved results', savedUsed, savedLimit, savedLimit ? `Free keeps ${rules.maxSavedResults} saved results.${allSaved.length > savedUsed ? ` You have ${allSaved.length} saved results in this browser.` : ''}` : '', 'Unlimited')}
-    ${meter('History kept', 1, 1, rules.historyDays ? `${rules.historyDays} days on Free.` : '', 'Full', rules.historyDays ? `${rules.historyDays} days` : 'Full history')}
+    ${meter('Saved results', savedUsed, savedLimit, '', 'Unlimited')}
+    ${meter('History kept', 1, 1, '', 'Full', rules.historyDays ? `${rules.historyDays} days` : 'Full history')}
     ${rules.teamDashboard
-      ? meter('Seats in team list', usedSeats, rules.seats, typeof rules.seats === 'number' ? `${esc(rules.seatsNote || `${rules.seats} seats included`)} in this browser.` : 'Seats follow your custom terms in this browser.', 'Custom seats')
-      : meter('Seats in team list', 0, false, `No team list on ${esc(rules.name)}. Team workspace is on Business and above.`, '', 'Locked')}
-    ${meter('Provider keys kept in this browser', keysUsed, rules.apiKeys ? true : false, apiNote, 'Unlimited', rules.apiKeys ? `${keysUsed} connected` : 'Locked')}
+      ? meter('Seats in team list', usedSeats, rules.seats, '', 'Custom seats')
+      : meter('Seats in team list', 0, false, '', '', 'Locked')}
+    ${meter('Provider keys', keysUsed, rules.apiKeys ? true : false, apiNote, 'Unlimited', rules.apiKeys ? `${keysUsed} connected` : 'Locked')}
     ${meter('Exports', rules.exports ? 1 : 0, rules.exports ? true : false, exportNote, 'On', exportMeterVal)}
   </section>`;
 
@@ -682,15 +661,15 @@ export function viewBilling(state, account) {
     ['Price', (p) => esc(p.price)],
     ['Account', (p) => esc(p.account)],
     ['Enter tokens by hand', () => yes(true)],
-    ['Provider keys in this browser', (p) => yes(p.apiKeys)],
+    ['Provider keys', (p) => yes(p.apiKeys)],
     ['History kept', (p) => esc(p.historyDays ? `${p.historyDays} days` : 'Full')],
     ['Saved results', (p) => esc(p.maxSavedResults ? String(p.maxSavedResults) : 'Unlimited')],
     ['Exports (JSON and CSV)', (p) => yes(p.exports)],
     ['API and SDK', () => markNo],
     ['Integrations', () => markNo],
     ['Carbon credit purchase', () => markNo],
-    ['Seats in team list (this browser)', (p) => esc(!p.teamDashboard ? 'No team list' : (typeof p.seats === 'number' ? (p.id === 'business' ? `${p.seats} seats included` : String(p.seats)) : 'Custom seats'))],
-    ['Team workspace and dashboard (this browser)', (p) => yes(p.teamDashboard)],
+    ['Seats in team list', (p) => esc(!p.teamDashboard ? 'No team list' : (typeof p.seats === 'number' ? (p.id === 'business' ? `${p.seats} seats included` : String(p.seats)) : 'Custom seats'))],
+    ['Team workspace and dashboard', (p) => yes(p.teamDashboard)],
   ];
   const matrixHtml = `<section class="panel" aria-label="Plan matrix">
     <div class="panel-head"><h2 class="section-title">Compare plans</h2><span class="pill pill-optional">Prices</span></div>
@@ -703,7 +682,6 @@ export function viewBilling(state, account) {
         </tbody>
       </table>
     </div>
-    <p class="hint mt12">Prices and limits match the <a href="${withBase('/mockup/analyze/')}">Analyze plans</a>. Green check: included. Red cross: not in this release. Paid plans use a test checkout; no card is charged. Trial is 14 days of Personal.</p>
   </section>`;
 
   const downgradeRows = (targetId) => {
@@ -716,8 +694,8 @@ export function viewBilling(state, account) {
     if (from.historyDays !== to.historyDays) rows.push(['History kept', `${from.historyDays ? `${from.historyDays} days` : 'Full'} -> ${to.historyDays ? `${to.historyDays} days` : 'Full'}`]);
     rows.push(['Saved results', `${typeof from.maxSavedResults === 'number' ? from.maxSavedResults : 'Unlimited'} -> ${typeof to.maxSavedResults === 'number' ? to.maxSavedResults : 'Unlimited'}`]);
     if (from.exports !== to.exports) rows.push(['Exports (JSON and CSV)', `${onoff(from.exports)} -> ${onoff(to.exports)}`]);
-    if (from.apiKeys !== to.apiKeys) rows.push(['Provider keys in this browser', `${onoff(from.apiKeys)} -> ${onoff(to.apiKeys)}`]);
-    if (from.teamDashboard !== to.teamDashboard) rows.push(['Team workspace and dashboard (this browser)', `${onoff(from.teamDashboard)} -> ${onoff(to.teamDashboard)}`]);
+    if (from.apiKeys !== to.apiKeys) rows.push(['Provider keys', `${onoff(from.apiKeys)} -> ${onoff(to.apiKeys)}`]);
+    if (from.teamDashboard !== to.teamDashboard) rows.push(['Team workspace and dashboard', `${onoff(from.teamDashboard)} -> ${onoff(to.teamDashboard)}`]);
     if (from.seats !== to.seats) rows.push(['Seats', `${typeof from.seats === 'number' ? from.seats : 'Custom'} -> ${typeof to.seats === 'number' ? to.seats : 'Custom'}`]);
     if (from.support !== to.support) rows.push(['Support', `${from.support} -> ${to.support}`]);
     return rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
@@ -726,15 +704,15 @@ export function viewBilling(state, account) {
   const downgradeHtml = targetValid ? (() => {
     const to = PLAN_RULES[state.downgrade];
     const explainsLock = !to.exports && rules.exports
-      ? 'Exports lock on the new plan. If you exported before, your last export stays available to download here for 30 days.'
+      ? 'Last export stays available for 30 days.'
       : '';
     return `<section class="panel lock-box" aria-label="Downgrade preview">
       <div class="lock-head"><h2 class="section-title">Downgrade to ${esc(to.name)}?</h2><span class="pill pill-optional">Before you confirm</span></div>
-      <p class="hint mt8">Your account, email, saved results, receipts and data stay in this browser. This is what changes:</p>
+      <p class="hint mt8">What changes:</p>
       <div class="table-wrap mt12" tabindex="0" role="region" aria-label="Downgrade changes">
         <table class="table"><caption class="sr-only">Plan changes after downgrade</caption><thead><tr><th scope="col">Feature</th><th scope="col">Now -> After</th></tr></thead><tbody>${downgradeRows(state.downgrade)}</tbody></table>
       </div>
-      <p class="hint mt8">${explainsLock} Data that is older or over the new limits stays in this browser but is hidden by plan limits.</p>
+      <p class="hint mt8">${explainsLock}${explainsLock ? ' Older or over-limit data stays hidden.' : ''}</p>
       <div class="row-actions mt12">
         <button type="button" class="btn btn-primary" data-action="downgrade-confirm" data-plan="${esc(state.downgrade)}">Confirm downgrade to ${esc(to.name)}</button>
         <button type="button" class="btn btn-secondary" data-action="downgrade-cancel">Keep ${esc(rules.name)}</button>
@@ -751,7 +729,6 @@ export function viewBilling(state, account) {
     </tr>`).join('');
   const receiptsHtml = `<section class="panel" aria-label="Receipts">
     <div class="panel-head"><h2 class="section-title">Receipts</h2><span class="pill pill-measured">${receipts.length}</span></div>
-    <p class="hint">Test receipts stay in this browser. They are not added to the public ledger.</p>
     ${receipts.length === 0
       ? '<p class="hint mt8">No receipts yet.</p>'
       : `<div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><caption class="sr-only">Plan and credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">Amount</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
@@ -759,20 +736,20 @@ export function viewBilling(state, account) {
   const lastExp = loadLastExport();
   const lastExportHtml = grace ? `<section class="panel" aria-label="Last export">
     <div class="panel-head"><h2 class="section-title">Last export</h2><span class="pill pill-optional">30 day access</span></div>
-    <p class="hint">Exports are locked on ${esc(rules.name)}. Your last export from the previous plan stays available until ${esc(fmtDay(account.exportGraceUntil))}.</p>
-    ${lastExp ? `<p class="hint mt8">${esc(lastExp.name)} · saved ${esc(String(lastExp.at || '').slice(0, 10))}</p><p class="mt12"><button type="button" class="btn btn-secondary btn-sm" data-action="export-last">Download last export</button></p>` : '<p class="hint mt8">No export file was saved in this browser before the downgrade.</p>'}
+    <p class="hint">Available until ${esc(fmtDay(account.exportGraceUntil))}.</p>
+    ${lastExp ? `<p class="hint mt8">${esc(lastExp.name)} · saved ${esc(String(lastExp.at || '').slice(0, 10))}</p><p class="mt12"><button type="button" class="btn btn-secondary btn-sm" data-action="export-last">Download last export</button></p>` : '<p class="hint mt8">No export file saved before the downgrade.</p>'}
   </section>` : '';
 
   const accountLine = account.signedIn
     ? `<p class="hint mt8">Signed in as ${esc(account.email || 'Account')}.</p>`
     : (account.email
-      ? `<p class="hint mt8">Signed out. Account ${esc(account.email)} and plan stay in this browser. <a href="${SIGNIN_HREF}">Sign in</a></p>`
-      : '<p class="hint mt8">No account. Data stays in this browser.</p>');
+      ? `<p class="hint mt8">Signed out. ${esc(account.email)}. <a href="${SIGNIN_HREF}">Sign in</a></p>`
+      : '<p class="hint mt8">No account.</p>');
   const renewalHtml = isPaid ? `<div class="mt12">
     ${canceled
-      ? `<p class="hint"><strong class="k-inline">Renewal canceled.</strong> Your ${esc(rules.name)} plan stays active in this browser until ${esc(accessText)}. Then it moves to Free and your data stays. No billing runs.</p>
+      ? `<p class="hint"><strong class="k-inline">Renewal canceled.</strong> ${esc(rules.name)} stays active until ${esc(accessText)}.</p>
          <p class="mt8"><button type="button" class="btn btn-secondary btn-sm" data-action="resume-renewal">Resume renewal</button></p>`
-      : `<p class="hint"><strong class="k-inline">Renewal date:</strong> ${renewalText ? `next renewal ${esc(renewalText)}.` : 'not set for this test plan.'} Test plan; no card is charged. Cancel any time; access in this browser ends at the end of the current test month.</p>`}
+      : `<p class="hint"><strong class="k-inline">Renewal:</strong> ${renewalText ? esc(renewalText) : 'not set'}.</p>`}
     <div class="row-actions mt12">
       ${!canceled ? '<button type="button" class="btn btn-secondary btn-sm" data-action="cancel-renewal">Cancel renewal</button>' : ''}
       ${downgradeTarget ? `<button type="button" class="btn btn-secondary btn-sm" data-action="downgrade-ask" data-plan="${esc(downgradeTarget)}">Downgrade to ${esc(PLAN_RULES[downgradeTarget].name)}</button>` : ''}
@@ -782,22 +759,20 @@ export function viewBilling(state, account) {
   const chatSignin = (plan) => withBase(`/signin?plan=${encodeURIComponent(plan)}&return=${encodeURIComponent(withBase('/mockup/chat/'))}`);
   const chatHtml = `<section class="panel" aria-label="Kleen Chat preview">
     <div class="panel-head"><h2 class="section-title">Kleen Chat</h2><span class="pill pill-optional">Preview</span></div>
-    <p class="hint">Kleen Chat is a preview in this browser. Replies are scripted, connectors and files are simulated, and no Chat subscription is charged.</p>
     <p class="mt12"><a class="btn btn-secondary btn-sm" href="${chatSignin('Chat Plus')}">Open Kleen Chat</a></p>
   </section>`;
 
-  const priceText = isPaid ? `${rules.price}. Test checkout; no card is charged.` : `${rules.price}.`;
+  const priceText = `${rules.price}.`;
   return `<div class="stack">
     <div class="page-head">
       <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Account</p>
       <h1>Billing</h1>
-      <p class="lead">Current plan, usage against plan limits, and how the plans differ.</p>
-      <p class="hint mt8">Your account and plan stay in this browser. Test checkout; no card is charged.</p>
+      <p class="lead">Current plan, usage and limits.</p>
     </div>
     ${trialNote}
     <section class="panel" aria-label="Current plan">
       <div class="panel-head"><h2 class="section-title">Current plan</h2><span class="pill pill-measured">${esc(rules.name)}</span></div>
-      <p class="hint"><strong class="k-inline">${esc(rules.name)}:</strong> ${esc(rules.who)}. ${esc(rules.account)}. Price: ${esc(priceText)}</p>
+      <p class="hint"><strong class="k-inline">${esc(rules.name)}</strong> · ${esc(priceText)}</p>
       ${accountLine}
       ${renewalHtml}
       ${downgradeHtml}
@@ -827,9 +802,9 @@ export function viewCheckout(state, account) {
       const creditTonnes = Number(r.tonnes) || 0;
       const item = r.kind === 'credit'
         ? `${sig(creditTonnes, 3)} ${Math.abs(creditTonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 test order (not retired)`
-        : `${PLAN_RULES[r.plan || 'personal'] ? PLAN_RULES[r.plan || 'personal'].name : 'Kleen'} plan test order (this browser only)`;
+        : `${PLAN_RULES[r.plan || 'personal'] ? PLAN_RULES[r.plan || 'personal'].name : 'Kleen'} plan test order`;
       return `<div class="stack">
-        <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Account</p><h1>Test receipt</h1><p class="lead">Test receipt ${esc(r.id)} is saved in this browser. No card was charged.</p></div>
+        <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Account</p><h1>Test receipt</h1><p class="lead">${esc(r.id)}</p></div>
         <section class="panel" aria-label="Test receipt" data-receipt="${esc(r.id)}">
           <div class="panel-head"><h2 class="section-title">${esc(r.title)}</h2><span class="pill pill-measured">${esc(r.id)}</span></div>
           <div class="mt12">
@@ -837,7 +812,7 @@ export function viewCheckout(state, account) {
             ${kvLine('Test amount', esc(fmtReceiptUsd(r.amountUsd)))}
             ${kvLine('Date', esc(receiptDateText(r)))}
             ${kvLine('Item', esc(item))}
-            ${kvLine('Status', 'Test order. No card was charged.')}
+            ${kvLine('Status', 'Test order')}
             ${r.kind === 'credit' ? `${kvLine('Reference', esc(r.referenceId || TEST_FIELD))}${kvLine('Project', esc(r.projectName || TEST_FIELD))}${kvLine('Registry', esc(r.registryName || TEST_FIELD))}${kvLine('Retirement date', esc(r.retirementDate || TEST_FIELD))}` : ''}
             ${r.cardLast4 ? kvLine('Card', `test card ending ${esc(r.cardLast4)}`) : ''}
           </div>
@@ -856,8 +831,8 @@ export function viewCheckout(state, account) {
   const title = isCredit ? `${sig(Number(co.tonnes) || 0, 3)} t CO2 test order` : `${plan.name} test order`;
   const orderTonnes = Number(co.tonnes) || 0;
   const detail = isCredit
-    ? `Test order · ${co.portfolioName || 'Carbon'} portfolio · ${sig(orderTonnes, 3)} ${Math.abs(orderTonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 at $${co.pricePerTonne} per tonne. Test checkout; no card is charged and no credits are retired.`
-    : `Test checkout · $${amount} per month for the ${plan.name} plan. No card is charged.`;
+    ? `${co.portfolioName || 'Carbon'} portfolio · ${sig(orderTonnes, 3)} ${Math.abs(orderTonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 at $${co.pricePerTonne} per tonne.`
+    : `$${amount} per month for the ${plan.name} plan.`;
   const f = state.fields || {};
   const err = state.checkoutError ? `<p class="key-status error mt8" role="alert">${esc(state.checkoutError)}${state.checkoutOffline ? ' <button type="button" class="btn btn-secondary btn-sm" data-action="checkout-confirm">Retry</button>' : ''}</p>` : '';
   const backHref = isCredit ? '#/carbon' : '#/billing';
@@ -873,7 +848,7 @@ export function viewCheckout(state, account) {
     </section>
     <section class="panel" aria-label="Card details">
       <div class="panel-head"><h2 class="section-title">Card</h2></div>
-      <p class="hint">Test cards: 4242 4242 4242 4242 succeeds. 4000 0000 0000 0002 is declined. Any future date and any 3 digits.</p>
+      <p class="hint">Test card: 4242 4242 4242 4242, any future date, any 3 digits.</p>
       <div class="int-form mt12">
         <label><span class="field-label">Name on card</span><input class="input" id="co-name" data-field="co-name" type="text" autocomplete="off" value="${esc(f['co-name'] || '')}"></label>
         <label><span class="field-label">Card number</span><input class="input mono" id="co-card" data-field="co-card" type="text" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" value="${esc(f['co-card'] || '')}"></label>
@@ -884,7 +859,7 @@ export function viewCheckout(state, account) {
         <button type="button" class="btn btn-primary" data-action="checkout-confirm">Confirm test order · ${esc(fmtUSD(amount))}</button>
         <button type="button" class="btn btn-secondary" data-action="checkout-cancel">Cancel</button>
       </div>
-      ${state.checkoutError ? err : `<p class="hint mt8">No card is charged. A test receipt is saved in this browser.</p>`}
+      ${state.checkoutError ? err : ''}
     </section>
   </div>`;
 }
@@ -927,8 +902,8 @@ export function viewSettings(state, account) {
   const canExportAll = rules.exports;
   const exportsGrace = exportGraceActive(account);
   const exportNote = canExportAll
-    ? 'Downloads saved results, manual rows, usage data, plan state, receipts and settings as JSON. Saved keys are left out.'
-    : `${esc(lockNote(account, 'exports').text)}${exportsGrace ? ` Your last export stays available on Billing until ${esc(fmtDay(account.exportGraceUntil))}.` : ''} <a href="#/billing">${exportsGrace ? 'Open Billing' : 'See plans'}</a>`;
+    ? 'JSON. Saved keys are left out.'
+    : `${esc(lockNote(account, 'exports').text)}${exportsGrace ? ` Last export available until ${esc(fmtDay(account.exportGraceUntil))}.` : ''} <a href="#/billing">${exportsGrace ? 'Open Billing' : 'See plans'}</a>`;
   const clearAllowed = isOwner(account) && editor;
   const clearNote = clearAllowed ? '' : 'Only an owner can clear browser data.';
   const hasAccount = !!(account.email || account.name || account.plan !== 'free' || account.chatPlan);
@@ -939,12 +914,12 @@ export function viewSettings(state, account) {
     <div class="page-head">
       <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Account</p>
       <h1>Settings</h1>
-      <p class="lead">Workspace, default region, units and the data kept in this browser.</p>
+      <p class="lead">Workspace, region, units and stored data.</p>
     </div>
     ${roleBanner(account)}
     <section class="panel" aria-label="Tour">
       <div class="panel-head"><h2 class="section-title">Tour</h2><span class="pill pill-optional">4 steps</span></div>
-      <p class="hint">Walk through your name, region, a first estimate and connections. It takes about a minute.</p>
+      <p class="hint">Name, region, first estimate and connections.</p>
       <p class="mt12"><button type="button" class="btn btn-secondary" id="show-tour-btn" data-action="show-tour">Show the tour</button></p>
     </section>
     <section class="panel" aria-label="Workspace">
@@ -953,12 +928,12 @@ export function viewSettings(state, account) {
         <label class="grow"><span class="field-label">Workspace name</span><input class="input" id="ws-input" data-field="ws-name" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(wsDraft)}"${wsEditable ? '' : ' disabled'}></label>
         <button type="button" class="btn btn-primary" data-action="save-workspace"${wsEditable ? '' : ' disabled aria-disabled="true"'}>Save name</button>
       </div>
-      ${wsNote ? `<p class="hint mt8">${wsNote}</p>` : '<p class="hint mt8">Shown in the top bar. Stored in this browser only.</p>'}
+      ${wsNote ? `<p class="hint mt8">${wsNote}</p>` : '<p class="hint mt8">Shown in the top bar.</p>'}
       ${note('workspace')}
     </section>
     <section class="panel" aria-label="Default region">
       <div class="panel-head"><h2 class="section-title">Default region</h2><span class="pill pill-measured">${esc(regionNow)}</span></div>
-      <p class="hint">Sets the estimate region for Results and the Regions explorer. Clear the country to use the default provider routing split. You can also pick a region on the Regions map.</p>
+      <p class="hint">Sets the region for Results and Regions.</p>
       <div class="location-grid mt12">
         <label><span class="field-label">Country</span><select class="input" id="set-country" data-setting="region-country"${editor ? '' : ' disabled'}>${countryOpts}</select></label>
         ${areaField}
@@ -970,7 +945,7 @@ export function viewSettings(state, account) {
       <div class="setting-row">
         <label class="grow"><span class="field-label">Units</span><select class="input" id="set-units" disabled aria-disabled="true"><option value="metric">Metric: kWh, L, kg CO2</option></select></label>
       </div>
-      <p class="hint mt8">Kleen uses metric units: energy in Wh or kWh, water in mL or L, CO2 in g or kg, picked by size.</p>
+      <p class="hint mt8">Wh or kWh, mL or L, g or kg.</p>
     </section>
     <section class="panel" aria-label="Export all data">
       <div class="panel-head"><h2 class="section-title">Export all data</h2><span class="pill ${canExportAll ? 'pill-measured' : 'pill-optional'}">${canExportAll ? 'Included' : 'Locked'}</span></div>
@@ -980,7 +955,7 @@ export function viewSettings(state, account) {
     </section>
     <section class="panel" aria-label="Clear browser data">
       <div class="panel-head"><h2 class="section-title">Clear browser data</h2><span class="pill pill-rejected">Cannot be undone</span></div>
-      <p class="hint">Removes saved results, provider keys, manual rows, sign-in, plan, receipts, Inbox items and settings from this browser. The app then opens in a clean Free state. To remove one saved result, use Delete on the Dashboard.</p>
+      <p class="hint">Removes saved results, keys, plan, receipts, Inbox items and settings. Opens in a clean Free state.</p>
       ${clearAllowed && state.confirmClear
         ? `<div class="confirm-row mt12"><p class="hint grow">Clear everything stored by Kleen in this browser?</p>${canExportAll ? '<button type="button" class="btn btn-secondary" data-action="export-all">Export all data first (JSON)</button>' : ''}<button type="button" class="btn btn-danger" data-action="clear-confirm">Clear everything</button><button type="button" class="btn btn-secondary" data-action="clear-cancel">Cancel</button></div>`
         : `<p class="mt12"><button type="button" class="btn btn-danger" data-action="clear-ask"${clearAllowed ? '' : ' disabled aria-disabled="true"'}>Clear browser data</button></p>`}
@@ -990,7 +965,7 @@ export function viewSettings(state, account) {
       <div class="panel-head"><h2 class="section-title">Delete account</h2>${hasAccount ? '<span class="pill pill-rejected">Cannot be undone</span>' : '<span class="pill pill-optional">None</span>'}</div>
       ${!hasAccount
         ? '<p class="hint">No account is stored in this browser.</p>'
-        : `<p class="hint">Deletes the account for ${esc(account.email || 'this browser')} and every Kleen account key in this browser: plan, saved results, manual rows, provider keys, receipts, Inbox items, team list, onboarding, settings and Kleen Chat preview history. Your light or dark theme choice stays.</p>
+        : `<p class="hint">Deletes ${esc(account.email || 'this account')} and all Kleen data in this browser. Theme choice stays.</p>
           ${deleteAllowed
             ? (state.confirmDelete
               ? `<div class="confirm-row mt12"><p class="hint grow">Delete this account and all Kleen account data in this browser? This cannot be undone.</p><button type="button" class="btn btn-danger" data-action="delete-account-confirm">Delete account and data</button><button type="button" class="btn btn-secondary" data-action="delete-account-cancel">Cancel</button></div>`
@@ -1008,14 +983,13 @@ export function viewInbox(state) {
   const head = `<div class="page-head">
     <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Workspace</p>
     <h1>Inbox</h1>
-    <p class="lead">Notifications from real events in this app, newest first. Stored in this browser.</p>
+    <p class="lead">App notifications, newest first.</p>
   </div>`;
   if (!items.length) {
     return `<div class="stack">
       ${head}
       <section class="panel empty-state" aria-label="No notifications">
         <h2 class="panel-title">No notifications yet.</h2>
-        <p class="hint mt8">Sign in, save a result or change your plan and updates will show here.</p>
         <p class="mt16"><a class="btn btn-primary" href="#/">Open the calculator</a></p>
       </section>
     </div>`;

@@ -12,11 +12,11 @@ import { safeSet, safeRemove } from '../src/storage-safe.js';
 const MAP_URL = new URL('../assets/map-wide-50m.txt', import.meta.url).href;
 
 const TEAM_OPTIONS = [
-  { value: '1', label: 'Just me', hint: 'Estimates cover your own use.' },
-  { value: '2-10', label: '2 to 10', hint: 'A small team. You can invite people later on Business.' },
-  { value: '11-50', label: '11 to 50', hint: 'A growing team. Team seats are on Business.' },
-  { value: '51-200', label: '51 to 200', hint: 'A larger team. Use roles and shared views on Business.' },
-  { value: '201+', label: '201+', hint: 'A large group. Enterprise and Government add custom seats.' },
+  { value: '1', label: 'Just me', hint: 'One account.' },
+  { value: '2-10', label: '2 to 10', hint: 'Invites on Business.' },
+  { value: '11-50', label: '11 to 50', hint: 'Team seats on Business.' },
+  { value: '51-200', label: '51 to 200', hint: 'Roles on Business.' },
+  { value: '201+', label: '201+', hint: 'Custom seats on Enterprise.' },
 ];
 
 const REGION_OPTIONS = [
@@ -43,9 +43,9 @@ const KEY_META = {
 };
 
 const INT_META = {
-  slack: { label: 'Slack channel', placeholder: '#ai-usage', defaultTarget: '#ai-usage', hint: 'Kleen saves the channel name in this browser. Nothing is sent.' },
-  sheets: { label: 'Spreadsheet name', placeholder: 'Kleen usage', defaultTarget: 'Kleen usage', hint: 'Kleen saves the spreadsheet name in this browser. Nothing is sent.' },
-  webhook: { label: 'Endpoint URL', placeholder: 'https://example.com/kleen', defaultTarget: '', hint: 'Use a URL that starts with https://. Kleen saves it in this browser. Nothing is sent.' },
+  slack: { label: 'Slack channel', placeholder: '#ai-usage', defaultTarget: '#ai-usage', hint: 'Saved in this browser.' },
+  sheets: { label: 'Spreadsheet name', placeholder: 'Kleen usage', defaultTarget: 'Kleen usage', hint: 'Saved in this browser.' },
+  webhook: { label: 'Endpoint URL', placeholder: 'https://example.com/kleen', defaultTarget: '', hint: 'https:// URL. Saved in this browser.' },
 };
 
 const MAP_BOUNDS = { lonW: -180, lonE: 180, latN: 84, latS: -60 };
@@ -188,13 +188,12 @@ function step1Html() {
     `<button type="button" class="ob-choice" data-ob="team" data-value="${esc(o.value)}" aria-pressed="${tour.teamSize === o.value}">${esc(o.label)}</button>`
   ).join('');
   return `<div class="ob-step ob-step-narrow">
-    ${stepHead('Profile', 'Make Kleen yours', 'Add your name and team size. You can change these later in Settings.')}
+    ${stepHead('Profile', 'Make Kleen yours', 'Name and team size.')}
     <div class="ob-panel">
       <label class="ob-field" for="ob-name">
         <span class="ob-label">Your name</span>
-        <input class="ob-input" id="ob-name" type="text" maxlength="60" autocomplete="name" enterkeyhint="next" spellcheck="false" placeholder="Your name" value="${esc(tour.name)}" aria-describedby="ob-name-hint">
+        <input class="ob-input" id="ob-name" type="text" maxlength="60" autocomplete="name" enterkeyhint="next" spellcheck="false" placeholder="Your name" value="${esc(tour.name)}">
       </label>
-      <p class="ob-hint" id="ob-name-hint">Shown on your account chip and in exports.</p>
       <fieldset class="ob-fieldset">
         <legend class="ob-label">Team size</legend>
         <div class="ob-choices" role="group" aria-label="Team size">${choices}</div>
@@ -236,7 +235,7 @@ function step2Html() {
     `<button type="button" class="ob-region" data-ob="region" data-value="${esc(o.id)}" aria-pressed="${!!(tour.region && tour.region.key === o.id)}">${esc(o.label)}</button>`
   ).join('');
   return `<div class="ob-step">
-    ${stepHead('Region', 'Pick your region', 'Kleen uses this region to pick grid factors for every estimate. Click the map or choose a region.')}
+    ${stepHead('Region', 'Pick your region', 'Sets grid factors for your estimates.')}
     <div class="ob-panel ob-panel-region">
       <div class="ob-region-grid">
         <section class="ob-map-card" aria-label="World pixel map">
@@ -247,7 +246,7 @@ function step2Html() {
           <div class="ob-map-wrap">
             <canvas id="ob-map-canvas" class="ob-map-canvas" width="720" height="288" role="img" aria-label="Pixel world map. Click a land area to snap to the nearest data center region, or choose a region from the list."></canvas>
           </div>
-          <p class="ob-hint">The pin snaps to the nearest data center region and sets the grid factors for your estimates.</p>
+          <p class="ob-hint">Nearest region sets the grid factors.</p>
         </section>
         <fieldset class="ob-fieldset ob-region-fieldset">
           <legend class="ob-label">Regions</legend>
@@ -295,7 +294,7 @@ function step3Html() {
     ? [tour.region.site, tour.region.country].filter(Boolean).join(', ')
     : 'No region set';
   return `<div class="ob-step ob-step-narrow">
-    ${stepHead('First estimate', 'Run your first estimate', 'Pick a model, enter tokens, and see the carbon, energy and water from the real Kleen engine.')}
+    ${stepHead('First estimate', 'Run your first estimate', 'One request.')}
     <div class="ob-panel">
       <div class="ob-form-grid">
         <label class="ob-field ob-span-2" for="ob-model">
@@ -311,7 +310,7 @@ function step3Html() {
           <input class="ob-input mono" id="ob-tokens-out" type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" step="1" value="${esc(tour.tokensOut)}">
         </label>
       </div>
-      <p class="ob-hint ob-est-hint">One request for today. Region: ${esc(regionLabel)}.</p>
+      <p class="ob-hint ob-est-hint">Region: ${esc(regionLabel)}.</p>
       <div id="ob-estimate-result" class="ob-result-wrap">${tour.estimate ? estimateResultHtml() : ''}</div>
       ${errorHtml(tour.error)}
     </div>
@@ -329,14 +328,14 @@ function step4Html() {
   const keyMeta = KEY_META[tour.keyProvider] || KEY_META.openai;
   const intMeta = INT_META[tour.intApp] || INT_META.slack;
   return `<div class="ob-step">
-    ${stepHead('Connect', 'Save your work setup', 'Bring in provider usage, or save an integration target in this browser. You can also skip and set this up later in the app.')}
+    ${stepHead('Connect', 'Save your work setup', 'Optional. Connect a key or save an integration target.')}
     <div class="ob-connect-grid">
       <section class="ob-panel ob-connect-card" aria-labelledby="ob-key-title">
         <div class="ob-card-head">
           <h2 class="ob-card-title" id="ob-key-title">Connect a provider key</h2>
           <span class="pill pill-optional">Optional</span>
         </div>
-        <p class="ob-hint">Read usage straight from OpenAI, Anthropic or OpenRouter. The key stays in this browser.</p>
+        <p class="ob-hint">OpenAI, Anthropic or OpenRouter. Key stays in this browser.</p>
         <div class="ob-form-grid ob-form-grid-1">
           <label class="ob-field" for="ob-key-provider">
             <span class="ob-label">Provider</span>
@@ -347,7 +346,7 @@ function step4Html() {
             <input class="ob-input" id="ob-key-input" type="password" autocomplete="off" enterkeyhint="done" spellcheck="false" autocapitalize="off" placeholder="${esc(keyMeta.placeholder)}">
           </label>
         </div>
-        <p class="ob-hint">${keyLocked ? 'Provider keys connect on Trial and above. You can save an integration target below or skip for now.' : 'The key goes only to the provider it belongs to, not to Kleen.'}</p>
+        <p class="ob-hint">${keyLocked ? 'Keys on Trial and above.' : 'Sent only to the provider.'}</p>
         <div class="ob-card-actions">
           <button type="button" class="ob-btn ob-btn-soft" id="ob-key-connect">Connect key</button>
         </div>
@@ -358,7 +357,6 @@ function step4Html() {
           <h2 class="ob-card-title" id="ob-int-title">Save an integration target</h2>
           <span class="pill pill-optional">Optional</span>
         </div>
-        <p class="ob-hint">Saves a Slack, Sheets or webhook target in this browser. Live delivery is not available in this release.</p>
         <div class="ob-form-grid ob-form-grid-1">
           <label class="ob-field" for="ob-int-app">
             <span class="ob-label">App</span>
@@ -371,13 +369,12 @@ function step4Html() {
         </div>
         <p class="ob-hint" id="ob-int-target-hint">${esc(intMeta.hint)}</p>
         <div class="ob-card-actions">
-          <button type="button" class="ob-btn ob-btn-soft" id="ob-int-connect">Save target in browser</button>
+          <button type="button" class="ob-btn ob-btn-soft" id="ob-int-connect">Save target</button>
         </div>
         <p class="ob-status ${tour.intStatus ? (tour.intStatus.pending ? 'is-pending' : (tour.intStatus.ok ? 'is-ok' : 'is-err')) : ''}" id="ob-int-status" role="status">${tour.intStatus ? esc(tour.intStatus.message) : ''}</p>
       </section>
     </div>
     ${errorHtml(tour.error)}
-    <p class="ob-skip-note">Nothing is sent anywhere. Everything stays in this browser.</p>
   </div>`;
 }
 
@@ -913,12 +910,12 @@ function completeTour(reason) {
   }
   if (ctx && ctx.refreshShell) ctx.refreshShell();
   const msg = skipped
-    ? 'Tour skipped. Open Settings and choose Show the tour to see it again.'
+    ? 'Tour skipped.'
     : replay
-      ? 'Tour finished. Your region is saved in this browser.'
+      ? 'Tour finished.'
       : savedEstimate
-        ? 'Setup complete. Your region and first estimate are saved in this browser.'
-        : 'Setup complete. Your region is saved in this browser. The first estimate was not saved because browser storage is full or blocked.';
+        ? 'Setup complete.'
+        : 'Setup complete. First estimate not saved: storage full or blocked.';
   if (ctx && ctx.announce) ctx.announce(msg);
 }
 

@@ -68,3 +68,10 @@
 - Other 390 type: landing and Free calculator totals are Instrument Serif 19 px / 400; wrapped empty h1 is 26 px / 27.56 px over two lines; onboarding title is 42 px / 400 at 1440 and fits at 390.
 - Label sweep at 390: all visible uppercase small labels compute Inter; 0 break mid-word across 48 proof states; the LAND legend fix is kept.
 - Proof: 48 page states, 0 horizontal overflow (390 and 1440 states both audited). Screenshots at 390 dark and light cover landing, Analyze, chat, ledger, terms, app and sign-in, plus chat composer, reply, calculator, signed-in chat, onboarding and wrapped. Limits: Chromium via Playwright only; no physical phones or Safari.
+
+## Pass 33 - Copy purge and two live defects (26 December 2026)
+
+- 390 px shots recaptured in dark and light for all touched public pages (landing, analyze, free, trial, personal, business, enterprise, government, API, credits, data centers, method, chat, sign in) in a clean anonymous context, plus app populated Results/Regions, free dashboard and free billing, wrapped slide 2.
+- 390 layout: no text clipped in recaptured pages; chat composer, scripted-reply note and Method notes readable at 390. Locked Team item on 390 shows "Team Locked" as separate words; free billing stacks cleanly.
+- Property to verify if map or pickers change again: Regions populated map renders at 390 with 1,000/2,000 volume inputs above; Results populated map loads after scrolling into view; full-page shots use reduced motion and hidden scrollbar to avoid reveal artifacts.
+- Remote screenshots were taken through an HTTPS tunnel to the local built site because the preview browser cannot reach 127.0.0.1 directly; all final public shots are in a clean context (no seeded account). Limits: Chromium via Playwright only; no physical devices, Safari or Firefox.

@@ -7,13 +7,14 @@
 // local region-hits.js module (Pass 29 split).
 
 import { isTabletWidth, buildRegionGeometry, hitLayerHtml, layoutHitLayer, hitRegionAt } from './region-hits.js';
+import { withBase } from '../src/base.js';
 
 const LS_KEY = 'kleen.regions.v1';
 const VOL_MAX = 1000000000000;
 const PIN_FAR_KM = 1500;
 const TOTAL_REGIONS = 40;
-const PIN_NOTE = 'Pins snap to the nearest covered region. A pin more than 1,500 km from the nearest engine site is marked far.';
-const PRIV_NOTE = 'Your location stays in this browser. Only the chosen region is saved.';
+const PIN_NOTE = '';
+const PRIV_NOTE = 'Location stays in this browser.';
 const DEFAULT_LINE = 'No region selected. Kleen uses the default provider routing split.';
 const METRICS = [['co2', 'CO2'], ['water', 'Water'], ['energy', 'Energy']];
 const VIEWS = [['map', 'Map'], ['bar', 'Bar'], ['ranked', 'Ranked']];
@@ -298,7 +299,7 @@ function routingFootText() {
   const rt = routingMeta() || (base && base.result && base.result.routing) || null;
   const s = rt && rt.summary;
   if (!s) return '';
-  return `Hosting is public for ${s.public} of ${s.total} models. ${s.unpublished} of ${s.total} models use the vendor average because hosting is not published.`;
+  return `Hosting public for ${s.public} of ${s.total} models; ${s.unpublished} use the vendor average.`;
 }
 function unavailableHtml(res) {
   const rt = (res && res.routing) || {};
@@ -310,7 +311,6 @@ function unavailableHtml(res) {
     <p class="route-blocked-line" role="status" data-route-line data-model-routing-line>${esc(line)}</p>
     <p class="hint" data-route-pair data-model-region-pair>${esc(pair)}</p>
     ${near ? `<div class="row-actions mt12"><button type="button" class="btn btn-primary" data-rg-action="use-nearest-region" data-code="${esc(near.code)}" data-name="${esc(near.name)}">Switch region to ${esc(near.name)}</button></div>` : ''}
-    <p class="hint mt12">No estimate is shown for this model and region pair.</p>
   </div>`;
 }
 
@@ -569,7 +569,7 @@ function mapLegendHtml(data) {
 }
 
 function barNoteHtml() {
-  return `<div class="rg-note"><p class="hint">Every figure is a low-to-high range. Bars sort by the high end; the tick marks the midpoint and the true value is somewhere in the band.</p></div>`;
+  return '';
 }
 
 function barHtml(data) {
@@ -731,19 +731,7 @@ function setPickFilter(v) {
 }
 
 function sourceFootHtml() {
-  if (embedded) {
-    return `<div class="rg-foot">
-    <p class="hint" data-rg-source>Source: engine routing map. Regions are likely, not reported by the provider. Grouped by the area-profile country for each routed region; totals come from the Kleen engine estimate.</p>
-  </div>`;
-  }
-  const foot = routingFootText();
-  return `<div class="rg-foot">
-    <p class="hint" data-rg-source>Source: engine routing map. Regions are likely, not reported by the provider. Grouped by the area-profile country for each routed region; totals come from the Kleen engine estimate.</p>
-    ${foot ? `<p class="hint" data-routing-footnote>${esc(foot)}</p>` : ''}
-    <p class="hint range-math" data-range-arithmetic>${esc(ctx.rangeMathText)}</p>
-    <p class="hint" data-confidence-note>Confidence rises with a measured provider figure instead of a factor-based estimate.</p>
-    <p class="hint">Country outlines: Natural Earth 1:50m Admin 0 countries (public domain), simplified and stored on this site. No map tile or external service is called.</p>
-  </div>`;
+  return `<div class="rg-foot"><p class="hint"><a class="inline-link" href="${withBase('/mockup/method/')}">Method</a></p></div>`;
 }
 
 function contextHtml() {
@@ -817,7 +805,7 @@ function controlsHtml() {
 }
 
 function pinLineText() {
-  if (pinMode) return `Click the map to drop a pin. ${PIN_NOTE}`;
+  if (pinMode) return 'Click the map to drop a pin.';
   return pinMsg;
 }
 
@@ -845,7 +833,6 @@ function regionBarHtml() {
     <p class="hint rg-range-label" id="rg-routing-range" data-routing-range-label${routingRangeText() ? '' : ' hidden'}>${esc(routingRangeText())}</p>
     <p class="hint rg-pin-line" id="rg-pin-line" role="status">${esc(pinLineText())}</p>
     <p class="hint rg-geo-line" id="rg-geo-msg" role="status">${esc(geoMsg)}</p>
-    <p class="hint rg-snap-note">${esc(PIN_NOTE)}</p>
   </div>`;
 }
 
@@ -858,7 +845,7 @@ function pageHtml() {
     <div class="page-head">
       <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p>
       <h1>Regions</h1>
-      <p class="lead">See the current estimate by region: CO2, water and energy on a map, in a bar chart and in ranked rows.</p>
+      <p class="lead">CO2, water and energy by region.</p>
     </div>
     <section class="panel rg-explorer" id="region-explorer" data-rg-metric="${st.metric}" data-rg-view="${st.view}" aria-labelledby="rg-heading">
       <div class="panel-head rg-head">
@@ -897,10 +884,10 @@ function embedMessageHtml(msg) {
 
 async function emptyHtml(range) {
   const { exampleEstimateHtml } = await import('./example.js');
-  const note = `There is no usage in ${range.from} to ${range.to} yet. Add a usage row or connect a provider, then the regions appear here with their ranges.`;
+  const note = `No usage in ${range.from} to ${range.to}.`;
   const actions = '<a class="btn btn-primary" href="#/">Open Connect</a><a class="btn btn-secondary" href="#/results">Open Results</a>';
   return `<div class="stack rg-page">
-    <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Regions</h1><p class="lead">See the current estimate by region on a map, in a bar chart and in ranked rows.</p></div>
+    <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Regions</h1><p class="lead">CO2, water and energy by region.</p></div>
     ${await exampleEstimateHtml(ctx.engine, { regionLine: true, note, actions })}
   </div>`;
 }
@@ -1341,7 +1328,7 @@ async function placePinAt(lat, lon, source) {
   const far = distanceKm > PIN_FAR_KM;
   pin = { lat: la, lon: lo, code, name, distanceKm, far, source };
   pinMsg = far
-    ? `Nearest covered region: ${name} (${Math.round(distanceKm).toLocaleString('en-US')} km away). More than 1,500 km from the nearest engine site.`
+    ? `Nearest covered region: ${name} (${Math.round(distanceKm).toLocaleString('en-US')} km). Far.`
     : `Nearest covered region: ${name}`;
   pinMode = false;
   pinBusy = false;

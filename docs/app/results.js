@@ -4,11 +4,11 @@ import { providerName } from './models.js';
 import {
   planRules, can, lockNote, visibleResults, clampHistoryRange, historyStartISO, exportGraceActive,
 } from './plans.js';
-import { signinHref } from '../src/base.js';
+import { signinHref, withBase } from '../src/base.js';
 import { loadSaved, daysWithUse } from './analytics.js';
 import { buildExportJson, buildExportCsv, exportFileName, saveLastExport } from './export.js';
 import { loadInbox, saveInbox, inboxAdd } from './inbox.js';
-import { CONFIDENCE_LABEL, CONFIDENCE_RAISED_NOTE } from '../src/constants.js';
+import { CONFIDENCE_LABEL } from '../src/constants.js';
 import { routingCopyText, routingFootnoteText } from './model-routing.js';
 import { exampleEstimateHtml } from './example.js';
 
@@ -167,7 +167,6 @@ function chainPanel(c, group, result) {
         <div class="chain-line"><span class="cl">÷</span><span class="cv">requests served per year: not published</span></div>
         <div class="chain-line"><span class="cl">=</span><span class="cv">per request: not published</span></div>
       </div>
-      <p class="chain-note">Site water and site energy are shown only where the operator reports them. PUE, WUE and grid factors come from the area profile row; proxies and fallbacks carry their row name. Per-request figure = yearly reported total ÷ requests served per year, which is not published.</p>
     </div>
     <div class="chain-block">
       <h4>This period</h4>
@@ -437,12 +436,12 @@ async function resultsEmpty() {
   const apiAllowed = can(getAccount(), 'apiKeys');
   const name = planRules(getAccount()).name;
   if (!has) {
-    const head = `<div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">Your results will show here once a source is added.</p></div>`;
+    const head = `<div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">No results yet.</p></div>`;
     if (!apiAllowed) {
       const hiddenKeys = hasStoredKeyData();
       const note = hiddenKeys
-        ? `Your provider keys are locked on Free. Provider keys connect on Trial and above. Free keeps 30 days of history. Your saved keys and synced usage stay in this browser and come back when you upgrade. On ${name}, enter tokens by hand.`
-        : `Nothing to show yet. On ${name}, enter tokens by hand. Provider keys and exports are on Trial and above.`;
+        ? 'Provider keys on Trial and above. 30 day history on Free.'
+        : `Enter tokens by hand on ${name}.`;
       const actions = `<button type="button" class="btn btn-primary" data-action="goto-manual">Enter tokens by hand</button>${hiddenKeys ? `<a class="btn btn-secondary" href="${signinHref('Personal')}">Upgrade to Personal</a>` : `<a class="btn btn-secondary" href="#/billing">See plans</a>`}`;
       return `<div class="stack">
         ${head}
@@ -452,7 +451,7 @@ async function resultsEmpty() {
     const actions = '<a class="btn btn-primary" href="#/">Go to Connect</a>';
     return `<div class="stack">
       ${head}
-      ${await exampleEstimateHtml(ctx.engine, { note: 'Nothing to show yet. Add a key on Connect, or add a manual row.', actions })}
+      ${await exampleEstimateHtml(ctx.engine, { note: 'Add a key on Connect, or a manual row.', actions })}
     </div>`;
   }
   return `<div class="stack">
@@ -460,7 +459,7 @@ async function resultsEmpty() {
     <section aria-label="Period">${periodBar('r-')}</section>
     <section class="panel empty-state">
       <h2 class="panel-title">No usage found for this period.</h2>
-      <p class="hint mt8">Try a longer period, or check the dates on your manual rows.</p>
+      <p class="hint mt8">Try a longer period.</p>
       <p class="mt16"><button type="button" class="btn btn-secondary" data-action="set-period" data-value="all">Use all dates</button></p>
     </section>
   </div>`;
@@ -495,15 +494,15 @@ function historyEmpty(range) {
   const who = rules.name === 'Free' ? `Free keeps ${days} days of history.` : `${rules.name} keeps ${days} days of history.`;
   const selectedOutside = !!(range && range.to && min && range.to < min);
   const explain = selectedOutside
-    ? `The selected period ends ${esc(range.to)}, before the ${days} day window from ${esc(min)} to ${esc(today)}.`
-    : `You have usage${b.oldest && b.newest ? ` from ${esc(b.oldest)} to ${esc(b.newest)}` : ''}, which is outside the ${days} day window ending ${esc(today)}.`;
+    ? `Selected period ends ${esc(range.to)}.`
+    : `Usage is older than the ${days} day window.`;
   return `<div class="stack">
     <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">Your usage is older than the history on ${esc(rules.name)}.</p></div>
     <section aria-label="Period">${periodBar('r-')}</section>
     <section class="panel lock-box" aria-label="Plan history limit">
       <div class="lock-head"><h2 class="section-title">${esc(rules.name)} keeps ${days} days of history</h2><span class="pill pill-optional">History limit</span></div>
       <p class="lock-line mt8">${esc(who)} ${explain}</p>
-      <p class="hint mt8">Personal keeps full history. Upgrade to open all of your past usage.</p>
+      <p class="hint mt8">Personal keeps full history.</p>
       <p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="set-period" data-value="30d">Show last 30 days</button><a class="btn btn-primary" href="${signinHref('Personal')}">Upgrade to Personal</a><a class="btn btn-secondary" href="#/billing">See plans</a></p>
     </section>
   </div>`;
@@ -524,7 +523,6 @@ function blockedResultHtml(result, range, savedRec) {
       <p class="route-blocked-line" role="status" data-route-line data-model-routing-line>${esc(line)}</p>
       <p class="hint" data-route-pair data-model-region-pair>${esc(pair)}</p>
       ${near ? `<div class="row-actions mt12"><button type="button" class="btn btn-primary" data-action="switch-model-region" data-code="${esc(near.code)}" data-name="${esc(near.name)}" data-model-id="${esc(result.modelId || '')}">Switch region to ${esc(near.name)}</button></div>` : ''}
-      <p class="hint mt12">No estimate is shown for this model and region pair.</p>
     </section>
   </div>`;
 }
@@ -671,7 +669,6 @@ async function viewResults(seq) {
   const energyPanel = `<div class="eq-panel" id="eq-panel-energy"${eqPanelHidden('energy')}>
       <p class="eq-detail"><strong>≈ ${eqNum(hMid)} hours</strong> of running a ${esc(EQ.bulbName)}.</p>
       <p class="eq-range">Range: ${eqNum(hLow)} – ${eqNum(hHigh)} hours</p>
-      <p class="hint">Comparison figure: ${EQ.bulbW} W bulb. One hour uses ${EQ.bulbW} Wh. Source: <a href="${EQ_SRC.bulb}" target="_blank" rel="noopener noreferrer">Philips product specifications, wattage 8 W</a>.</p>
     </div>`;
 
   const waterPanel = `<div class="eq-panel" id="eq-panel-water"${eqPanelHidden('water')}>
@@ -679,13 +676,11 @@ async function viewResults(seq) {
       <p class="eq-range">Range: ${eqNum(bLow)} – ${eqNum(bHigh)} bottles</p>
       <div class="eq-bottles" aria-hidden="true">${bottleIcons}</div>
       ${bottlesMore}
-      <p class="hint">Comparison figure: ${EQ.bottleMl} mL bottle.${Math.abs(bMid - Math.floor(bMid)) > 0.05 ? ' Part-filled bottles show the part.' : ''} Source: <a href="${EQ_SRC.bottle}" target="_blank" rel="noopener noreferrer">Zephyrhills, 500 mL bottled water</a>.</p>
     </div>`;
 
   const co2Panel = `<div class="eq-panel" id="eq-panel-co2"${eqPanelHidden('co2')}>
       <p class="eq-detail"><strong>≈ ${eqNum(mMid)} miles</strong> in a ${esc(EQ.carName)}.</p>
       <p class="eq-range">Range: ${eqNum(mLow)} – ${eqNum(mHigh)} miles</p>
-      <p class="hint">Comparison figures: EPA combined ${EQ.carMpg} mpg and ${EQ.co2PerGal.toLocaleString('en-US')} g CO2 per gallon of gasoline. Source: <a href="${EQ_SRC.car}" target="_blank" rel="noopener noreferrer">fueleconomy.gov, 2026 Honda Pilot FWD</a>.</p>
     </div>`;
 
   const odysseyPanel = `<div class="eq-panel" id="eq-panel-tokens"${eqPanelHidden('tokens')}>
@@ -693,8 +688,6 @@ async function viewResults(seq) {
       <p class="eq-range">Range: ${odysseyRange(odLow, odHigh)} copies</p>
       <p class="eq-range">Words per copy: ${EQ.odysseyWordsLow.toLocaleString('en-US')} – ${EQ.odysseyWordsHigh.toLocaleString('en-US')} (mid ${EQ.odysseyWordsMid.toLocaleString('en-US')})</p>
       <p class="eq-range">Tokens per copy: ≈ ${Math.round(odTpcLow).toLocaleString('en-US')} – ${Math.round(odTpcHigh).toLocaleString('en-US')} (mid ≈ ${Math.round(odTpcMid).toLocaleString('en-US')})</p>
-      <p class="hint">Edition and word count: Samuel Butler translation, Project Gutenberg eBook #1727. Word count counted for Kleen from the <a href="${EQ_SRC.odysseyText}" target="_blank" rel="noopener noreferrer">Project Gutenberg plain text</a> (also on the <a href="${EQ_SRC.odyssey}" target="_blank" rel="noopener noreferrer">eBook page</a>): ${EQ.odysseyWordsLow.toLocaleString('en-US')} words in the 24 books only; ${EQ.odysseyWordsMid.toLocaleString('en-US')} with the translator's footnotes; ${EQ.odysseyWordsHigh.toLocaleString('en-US')} for the whole edition with front matter and footnotes.</p>
-      <p class="hint">Assumption: English prose with a modern OpenAI tokenizer. OpenAI's rule of thumb is 100 tokens ≈ 75 words (${EQ.odysseyTpwMid} tokens per word): <a href="${EQ_SRC.openaiTokenizer}" target="_blank" rel="noopener noreferrer">OpenAI Tokenizer docs</a>. Measured English prose on OpenAI's o200k_base tokenizer is ${EQ.odysseyTpwLow} tokens per word on average and up to ${EQ.odysseyTpwHigh} across 10 Gutenberg books: <a href="${EQ_SRC.finxterTokenizer}" target="_blank" rel="noopener noreferrer">Finxter, OpenAI Tokenizer Tested</a>. Other tokenizers can differ.</p>
     </div>`;
 
   const totalsHtml = `<section class="panel" aria-label="Totals">
@@ -773,7 +766,6 @@ async function viewResults(seq) {
 
   const regionCallout = `<section class="panel" aria-label="By region">
     <div class="panel-head"><h2 class="section-title">By region</h2><a class="btn btn-secondary btn-sm" href="#/regions">Open Regions</a></div>
-    <p class="hint">See where this estimate came from: the same regions on a map, in a bar chart and in ranked rows, for CO2, water and energy. Every figure keeps its low-to-high range.</p>
   </section>`;
 
   const mapHtml = `<div class="mt16">${ctx.mapMod.renderMapSection(result, mapUi)}</div>`;
@@ -781,7 +773,7 @@ async function viewResults(seq) {
   const exportHtml = can(getAccount(), 'exports')
     ? `<section class="panel" aria-label="Export">
     <div class="panel-head"><h2 class="section-title">Export</h2></div>
-    <p class="hint">Exports cover the period on screen, from ${esc(range.from)} to ${esc(range.to)}. JSON holds the full result. CSV holds one row per route with tokens, units, ranges and source ids. Neither file holds a key.</p>
+    <p class="hint">${esc(range.from)} to ${esc(range.to)}. No keys.</p>
     <div class="export-row mt12">
       <button type="button" class="btn btn-secondary" data-action="export" data-kind="json">${RICON.download}Export JSON</button>
       <button type="button" class="btn btn-secondary" data-action="export" data-kind="csv">${RICON.download}Export CSV</button>
@@ -790,28 +782,24 @@ async function viewResults(seq) {
   </section>`
     : `<section class="panel" aria-label="Export">
     <div class="panel-head"><h2 class="section-title">Export</h2><span class="pill pill-optional">Locked</span></div>
-    <p class="hint">Exports cover the period on screen, from ${esc(range.from)} to ${esc(range.to)}. JSON holds the full result. CSV holds one row per route with tokens, units, ranges and source ids.</p>
+    <p class="hint">${esc(range.from)} to ${esc(range.to)}.</p>
     <p class="lock-line mt8">${esc(lockNote(getAccount(), 'exports').text)}</p>
     <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${esc(lockNote(getAccount(), 'exports').ctaLabel)}</a></p>
   </section>`;
 
   const providerIds = [...new Set((result.byModel || []).map((m) => m.provider))];
   const providerText = providerIds.length
-    ? ` Provider used: ${providerIds.map((p) => providerName(p)).join(', ')}${result.meta && result.meta.providerMode === 'auto' ? ' (auto route)' : ''}.`
+    ? ` Provider: ${providerIds.map((p) => providerName(p)).join(', ')}${result.meta && result.meta.providerMode === 'auto' ? ' (auto)' : ''}.`
     : '';
-  const leadText = `${savedRec ? `Saved result from ${savedRec.day}. ` : ''}${range.from} to ${range.to}. ${rowCount} usage ${rowCount === 1 ? 'row' : 'rows'} went into the engine.${providerText}`;
-  const routingFoot = routingFootnoteText(rt);
+  const leadText = `${savedRec ? `Saved result from ${savedRec.day}. ` : ''}${range.from} to ${range.to} · ${rowCount} usage ${rowCount === 1 ? 'row' : 'rows'}.${providerText}`;
   const resultNotesHtml = `<div class="result-notes mt12">
-    <p class="hint range-math" data-range-arithmetic>${esc(rangeMathText)}</p>
-    <p class="hint" data-confidence-note>${esc(CONFIDENCE_RAISED_NOTE)}</p>
-    ${routingFoot ? `<p class="hint" data-routing-footnote>${esc(routingFoot)}</p>` : ''}
+    <p class="hint"><a class="inline-link" href="${withBase('/mockup/method/')}">Method</a></p>
   </div>`;
   const keysLockedNote = !savedRec && !can(getAccount(), 'apiKeys') && hasStoredKeyData()
-    ? `<section class="panel lock-box" aria-label="Plan provider key limit"><p class="hint">Provider keys connect on Trial and above. Your saved keys and synced usage are hidden on ${esc(planRules(getAccount()).name)}. <a href="#/billing">See plans</a></p></section>`
+    ? `<section class="panel lock-box" aria-label="Plan provider key limit"><p class="hint">Provider keys on Trial and above. Saved keys are hidden on ${esc(planRules(getAccount()).name)}. <a href="#/billing">See plans</a></p></section>`
     : '';
   const saveHtml = `<section class="panel" aria-label="Save result">
     <div class="panel-head"><h2 class="section-title">Save result</h2><span class="pill pill-optional">${esc(range.from)} to ${esc(range.to)}</span></div>
-    <p class="hint">Viewing Results does not save anything. Save result adds one row for this period to Dashboard. Saving the same period again updates that row.</p>
     <div class="row-actions mt12">
       <button type="button" class="btn btn-primary" data-action="save-result">Save result</button>
     </div>
@@ -826,7 +814,7 @@ async function viewResults(seq) {
     ${savedRec ? `<section class="panel saved-banner" aria-label="Saved result"><p class="hint">Viewing a saved result from ${esc(savedRec.day)}. <button type="button" class="linkbtn" data-action="close-saved">Back to current calculation</button></p></section>` : ''}
     ${keysLockedNote}
     <section aria-label="Period">${periodBar('r-')}${orNote}</section>
-    ${clampInfo.limited ? `<section class="panel lock-box" aria-label="Plan history limit"><p class="hint">Free keeps ${planRules(getAccount()).historyDays} days of history. Showing ${esc(range.from)} to ${esc(range.to)}. Longer periods are on Trial and above. <a href="${signinHref('Personal')}">Upgrade to Personal</a> <a href="#/billing">See plans</a></p></section>` : ''}
+    ${clampInfo.limited ? `<section class="panel lock-box" aria-label="Plan history limit"><p class="hint">Free keeps ${planRules(getAccount()).historyDays} days. Showing ${esc(range.from)} to ${esc(range.to)}. <a href="${signinHref('Personal')}">Upgrade to Personal</a> <a href="#/billing">See plans</a></p></section>` : ''}
     ${saveHtml}
     ${regionPanel}
     ${routePanel}

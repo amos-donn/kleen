@@ -33,6 +33,15 @@ function initChat(rootEl) {
   if (!thread || !form || !input || !modelBtn || !modelMenu) return;
 
   const initialThread = thread.innerHTML;
+  for (const link of document.querySelectorAll('a[href="#chat-live-sec"]')) {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const sec = document.getElementById('chat-live-sec');
+      if (sec) sec.scrollIntoView({ block: 'start' });
+      input.focus({ preventScroll: true });
+      announce('Composer focused.');
+    });
+  }
   let modelId = modelBtn.dataset.model || 'gpt-6.3-astra';
   let effort = 'medium';
   let project = 'Launch plan';

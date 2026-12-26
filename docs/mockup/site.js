@@ -10,7 +10,8 @@ initTouchPress();
 const $ = (id) => document.getElementById(id);
 const PLANS = ['Free', 'Trial', 'Personal', 'Business', 'Enterprise', 'Government', 'Chat Plus', 'Chat Pro', 'Chat Team'];
 const CHAT_PLANS = ['Chat Plus', 'Chat Pro', 'Chat Team'];
-const planDisplay = (plan) => (CHAT_PLANS.includes(plan) ? 'Chat preview' : plan);
+const planDisplay = (plan) => (CHAT_PLANS.includes(plan) ? 'Chat' : plan);
+const isChatPage = () => /\/mockup\/chat\/?$/.test(location.pathname);
 const STORE_KEY = 'kleen.mock.account.v1';
 
 /* ============================================================ live status (screen readers) */
@@ -343,7 +344,11 @@ function renderAccountMenu() {
   const planLabel = $('acc-plan-label');
   if (planLabel) planLabel.textContent = `Plan · ${planDisplay(account.plan)}`;
   const chatLink = $('acc-chat-link');
-  if (chatLink) chatLink.hidden = !CHAT_PLANS.includes(account.plan);
+  if (chatLink) {
+    const hasChat = CHAT_PLANS.includes(account.plan);
+    chatLink.hidden = !hasChat;
+    chatLink.href = hasChat && isChatPage() ? '#chat-live-sec' : withBase('/mockup/chat/');
+  }
 }
 function renderMobileAccount() {
   const box = $('mobile-account');
@@ -367,7 +372,7 @@ function renderMobileAccount() {
     if (CHAT_PLANS.includes(account.plan)) {
       const chat = document.createElement('a');
       chat.className = 'btn btn-primary btn-block';
-      chat.href = withBase('/mockup/chat/');
+      chat.href = isChatPage() ? '#chat-live-sec' : withBase('/mockup/chat/');
       chat.textContent = 'Open Kleen Chat';
       box.append(row, chat);
     } else {
@@ -399,7 +404,7 @@ function applyAccount() {
   if (chatNote) {
     if (account && !CHAT_PLANS.includes(account.plan)) {
       const noteText = $('chat-account-note-text');
-      if (noteText) noteText.textContent = `Signed in as ${account.name} on ${account.plan}. Kleen Chat is a preview; open it below.`;
+      if (noteText) noteText.textContent = `Signed in as ${account.name} on ${account.plan}.`;
       chatNote.hidden = false;
     } else {
       chatNote.hidden = true;
@@ -435,7 +440,7 @@ function signOut() {
     }
   } catch (err) { /* blocked */ }
   saveAccount(null);
-  announce('Signed out. Your plan, email and data stay in this browser.');
+  announce('Signed out.');
   const targets = [$('cta-signin'), menuToggle, $('cta-start')];
   const target = targets.find(isVisible);
   if (target) target.focus();
@@ -630,9 +635,29 @@ function initProductTabs() {
   }
 }
 
+/* On the chat page, never link the page to itself. Menu cards that point at Kleen Chat go to the composer;
+   current-page footer links become plain current items. */
+function fixSelfLinks() {
+  if (!isChatPage()) return;
+  const here = location.pathname.replace(/\/+$/, '');
+  document.querySelectorAll('a[href]').forEach((a) => {
+    let u;
+    try { u = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
+    if (u.origin !== location.origin || u.search || u.hash) return;
+    if (u.pathname.replace(/\/+$/, '') !== here) return;
+    if (a.classList.contains('menu-card')) {
+      a.setAttribute('href', '#chat-live-sec');
+    } else {
+      a.setAttribute('aria-current', 'page');
+      a.removeAttribute('href');
+    }
+  });
+}
+
 initMotion();
 initSteppers();
 initProductTabs();
+fixSelfLinks();
 
 /* ============================================================ anchor landing after fonts settle
    Instrument Serif and Inter swap in after first paint. A deep link can land under the sticky topbar

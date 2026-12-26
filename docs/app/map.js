@@ -693,7 +693,7 @@ export function renderMapSection(result, ui) {
     marker = `<div class="map-you" id="map-you" data-map-lat="${userLat}" data-map-lon="${userLon}" aria-hidden="true"><span class="you-dot"></span><span class="you-label">You</span></div>`;
   }
 
-  const viewport = `<div class="map-viewport${placeMode ? ' is-placing' : ''}" id="map-viewport" tabindex="0" data-focus="map-viewport" role="application" aria-label="World map, ${dims.cols} by ${dims.rows} characters. Zoom redraws the map at finer detail. Drag to pan. Arrow keys move a ripple cursor and pan at the edge. Plus and minus zoom.${placeMode ? ' Place mode: click or tap the map to put you there.' : ' Select a pin to see its chain and numbers.'}">
+  const viewport = `<div class="map-viewport${placeMode ? ' is-placing' : ''}" id="map-viewport" tabindex="0" data-focus="map-viewport" role="application" aria-label="World map, ${dims.cols} by ${dims.rows} characters.${placeMode ? ' Place mode: choose a point on the map.' : ' Select a pin.'}">
       <div class="map-layer" id="map-layer"><pre class="map-grid" id="map-grid" aria-hidden="true"></pre></div>
       <svg class="map-screen" id="map-screen" aria-hidden="true"><path id="map-route-path" d=""/><circle id="map-route-dot" r="4" cx="0" cy="0" visibility="hidden"/></svg>
       <div class="map-seams" id="map-seams" aria-hidden="true" hidden><div class="map-seam-v" hidden></div><div class="map-seam-h" hidden></div></div>
@@ -717,7 +717,7 @@ export function renderMapSection(result, ui) {
       </div>
       <button type="button" class="btn btn-secondary btn-sm" data-action="use-my-location" data-focus="map-use-my-location" ${st.geoBusy ? 'aria-busy="true"' : ''}>${st.geoBusy ? 'Finding location…' : 'Use my location'}</button>
     </div>
-    ${placeMode ? `<p class="hint place-hint" role="status">Place mode. Click or tap the map to put you there. Or move the marker with arrow keys and press Enter. Drag the marker to move it. Escape goes back to viewing pins.</p>` : `<p class="hint place-hint">Zoom redraws the map at finer detail. Drag to pan. Use + and −, the wheel, or pinch. Hover, tap, or press arrow keys on the map for the ripple.</p>`}
+    ${placeMode ? `<p class="hint place-hint" role="status">Click the map or drag the marker. Escape views pins.</p>` : ''}
     ${st.geoMsg ? `<p class="key-status error" role="alert">${esc(st.geoMsg)}</p>` : ''}`;
 
   const samplePin = (cls) => `<span class="pin-sample ${cls}">${SVG_PIN}</span>`;
@@ -760,7 +760,7 @@ export function renderMapSection(result, ui) {
     panel = ui.chainPanel(selCenter, selGroup, result);
   } else {
     const near = nearestPanel(ui, result);
-    panel = near || `<div class="chain-panel" aria-live="polite" aria-label="Selected data center"><p class="empty">Select a pin, or a row in the grid, to see its chain and numbers.</p></div>`;
+    panel = near || `<div class="chain-panel" aria-live="polite" aria-label="Selected data center"><p class="empty">Select a pin.</p></div>`;
   }
 
   let prompt = '';
@@ -774,7 +774,6 @@ export function renderMapSection(result, ui) {
 
   return `<section aria-label="Routing map">
     <h2 class="section-title">Where it runs</h2>
-    <p class="hint mt8">Each pin is a data center the engine routes your use to. Pin colour shows data quality: site data is light blue, mixed data is between, fallback data is light orange. Token share is in the tooltip and the pin list. Select a pin to see its chain and numbers.</p>
     <div class="map-layout mt12">
       <div class="map-main">
         ${toolbar}
@@ -785,7 +784,7 @@ export function renderMapSection(result, ui) {
       <div class="map-side">
         ${ui.resolvedBlock()}
         ${prompt}
-        ${placeMode ? `<div class="chain-panel"><p class="empty">Place mode is on. Put your marker on the map, then the chain appears here.</p></div>` : panel}
+        ${placeMode ? `<div class="chain-panel"><p class="empty">Place your marker.</p></div>` : panel}
       </div>
     </div>
   </section>`;
@@ -831,7 +830,7 @@ function nearestPanel(ui, result) {
         ${swLine}
         ${seLine}
       </div>
-      <p class="chain-note">Nearest serving data center from area profile coordinates. ${ui.pill('estimated', 'Estimated', 'hollow')} Not a provider routing report. This center is not one of your routed centers for this period, so it has no share or impact numbers here.</p>
+      <p class="chain-note">Nearest data center. ${ui.pill('estimated', 'Estimated', 'hollow')}</p>
     </div>
   </section>`;
 }

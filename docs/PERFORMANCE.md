@@ -65,3 +65,9 @@
 - Build: `node build-pages.mjs` writes 29 pages, 28 CSS bundles and 9 JS assets (57 files rewritten for base /kleen). Critical CSS bundles carry the Instrument Serif font face and heading overrides so first paint uses the same faces.
 - Script cost of the hash fix: one small `settleHashScroll` helper in `site/mockup/site.js`. It runs only when the URL has a hash, and re-applies the target scroll after load and fonts settle.
 - No runtime speed claim is made for this pass. Measurements recorded here are payload sizes, page counts and the computed-style/layout results listed in `perf/shots32/font-proof.json`. Critic second pass: PASS. Limits: Chromium via Playwright only.
+
+## Pass 33 - Copy purge and two live defects (26 December 2026)
+
+- No new libraries, fonts, images or requests. Copy removal reduced HTML and JS string weight only. Build still reports 29 pages optimized, 28 CSS bundles, 9 JS assets; docs build rewrote 57 files for base `/kleen`.
+- Runtime: chat self-link handling is a small DOM pass at startup (`fixSelfLinks`); CTA focus uses `scrollIntoView` plus `focus()`; no timers, observers or animation added. Method notes add static rows only.
+- Maps and charts: full-page proof captures load lazy maps by scrolling them into view; map sizes and data unchanged from Pass 32. Exports remain client-side JSON/CSV downloads.

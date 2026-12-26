@@ -299,7 +299,7 @@ async function updateCalc(opts = {}) {
         vendorAverage = true;
       }
       if (host) row.forceAreas = [host.id];
-      regionNote = vendorAverage ? `Region: ${desc.regionName}. Vendor-average estimate for this model. ` : `Region: ${desc.regionName}. `;
+      regionNote = vendorAverage ? `Region: ${desc.regionName}. Vendor average. ` : `Region: ${desc.regionName}. `;
       includeTraining = true;
     }
     const res = engine.estimate([row], includeTraining ? { includeTraining: true } : undefined);
@@ -309,9 +309,7 @@ async function updateCalc(opts = {}) {
     setTotal('water', s.water.range, s.water.mid);
     setTotal('co2', s.co2.range, s.co2.mid);
     const rounded = pair.notes.length ? pair.notes.join(' ') + ' ' : '';
-    const tail = regionCode
-      ? `${rounded}${s.sources.length} sources · confidence ${s.confidence}. Route: automatic for this model's provider.`
-      : `${rounded}${s.regions} possible regions · ${s.sources.length} sources · confidence ${s.confidence}. Route: automatic for this model's provider.`;
+    const tail = regionCode ? rounded : `${rounded}${s.regions} possible regions.`;
     setMeta(regionNote + tail);
     if (!opts.skipPanel) refreshRegionPanel();
     alignRegionsLanding(true);

@@ -141,13 +141,13 @@ export const PLAN_RULES = {
 
 // One plain line per locked feature: why it is locked and what plan unlocks it.
 export const FEATURE_INFO = {
-  apiKeys: { label: 'Provider keys in this browser', unlock: 'personal', lock: 'Provider keys connect on Trial and above in this browser. Manual entry works on Free.' },
-  exports: { label: 'Exports', unlock: 'personal', lock: 'Exports are on Trial and above.' },
-  apiSdk: { label: 'API and SDK', unlock: 'personal', lock: 'API and SDK previews run in this browser on every plan. The hosted endpoint is not available in this release.' },
-  carbonCredits: { label: 'Carbon credits', unlock: 'personal', lock: 'Test orders save a receipt in this browser. Kleen does not sell or retire credits in this release.' },
-  teamDashboard: { label: 'Team dashboard and workspace', unlock: 'business', lock: 'Team workspace is on Business and above in this browser.' },
-  integrations: { label: 'Integrations', unlock: 'business', lock: 'Integration settings save in this browser. Live delivery is not available in this release.' },
-  workspace: { label: 'Team workspace in this browser', unlock: 'business', lock: 'Team workspace in this browser is on Business and above.' },
+  apiKeys: { label: 'Provider keys', unlock: 'personal', lock: 'Keys on Trial and above. Manual entry works on Free.' },
+  exports: { label: 'Exports', unlock: 'personal', lock: 'Exports on Trial and above.' },
+  apiSdk: { label: 'API and SDK', unlock: 'personal', lock: 'API and SDK previews are open to every plan.' },
+  carbonCredits: { label: 'Carbon credits', unlock: 'personal', lock: 'Test orders only.' },
+  teamDashboard: { label: 'Team workspace', unlock: 'business', lock: 'Team workspace on Business and above.' },
+  integrations: { label: 'Integrations', unlock: 'business', lock: 'Integrations save in this browser.' },
+  workspace: { label: 'Team workspace', unlock: 'business', lock: 'Team workspace on Business and above.' },
 };
 
 export const ACCOUNT_KEY = 'kleen.account.v1';
@@ -435,8 +435,8 @@ export function roleLabel(role) {
 }
 
 export function roleNote(account) {
-  if (account.role === 'viewer') return 'You are a viewer. You can view data only. Ask an owner or member to make changes.';
-  if (account.role === 'member') return 'You are a member. You can edit data and invite people. Only an owner can change the plan, roles or workspace name.';
+  if (account.role === 'viewer') return 'Viewer: view only.';
+  if (account.role === 'member') return 'Member: edit and invite. Owner: plan, roles and workspace.';
   return '';
 }
 

@@ -126,15 +126,14 @@ export function receiptText(r) {
   if (r.detail) lines.push(`Detail: ${r.detail}`);
   lines.push(`Amount: ${fmtReceiptUsd(r.amountUsd)}`);
   if (r.cardLast4) lines.push(`Card: test card ending ${r.cardLast4}`);
-  lines.push('Status: Test order in this browser. No card was charged.');
+  lines.push('Status: Test order.');
   if (r.kind === 'credit') {
     lines.push(`Reference: ${r.referenceId || TEST_FIELD}`);
     lines.push(`Project: ${r.projectName || TEST_FIELD}`);
     lines.push(`Registry: ${r.registryName || TEST_FIELD}`);
     lines.push(`Retirement date: ${r.retirementDate || TEST_FIELD}`);
-    lines.push('Credits: Test order only. No credits were retired. This receipt is not in the public ledger.');
+    lines.push('Credits: Test order. Not retired; not in the public ledger.');
   }
-  lines.push('Account and plan stay in this browser.');
   return lines.join('\n') + '\n';
 }
 

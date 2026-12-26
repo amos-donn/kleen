@@ -190,12 +190,7 @@ function renderReadLine() {
   const entryIso = newestEntryISO();
   const fresh = $('ledger-freshness');
   const when = entryIso ? fmtDateTime(entryIso) : '';
-  if (fresh) fresh.textContent = entryIso
-    ? `Newest entry: ${when}. No usage is recorded since that date; totals are a fixed data set.`
-    : 'No entries are recorded in this fixed data set; totals are not current.';
-  el.textContent = entryIso
-    ? 'Fixed data set from the ledger entries and payments. Kleen does not refresh this public ledger on its own.'
-    : 'No rows.';
+  if (fresh) fresh.textContent = entryIso ? `Newest entry: ${when}.` : '';
   el.dataset.newest = entryIso || newestRowISO() || '';
   el.dataset.stale = 'false';
   el.dataset.fixed = 'true';

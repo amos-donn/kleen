@@ -4,6 +4,7 @@ import { esc, fmtRange, fmtTokens, fmtInt, fmtPct, sig, fmtUSD } from './format.
 import { providerName, modelDisplayName } from './models.js';
 import { planRules, visibleResults } from './plans.js';
 import { loadSaved, aggregate, yearResults, equivalents, EQ, nonOverlappingSaved } from './analytics.js';
+import { withBase } from '../src/base.js';
 
 const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MAP_ROWS = [
@@ -115,8 +116,7 @@ export function viewWrapped(_state, account, year) {
         <p class="wr-kicker">Kleen Wrapped</p>
         <div class="wr-empty-year" aria-hidden="true">${esc(y)}</div>
         <h1 class="wr-h2">No saved results in ${esc(y)} yet.</h1>
-        <p class="wr-lead">Wrapped is a story built from the results you save. Run a calculation and your numbers will appear here.</p>
-        <p class="wr-source">${esc(rules.name)} plan. Saved results stay in this browser.</p>
+        <p class="wr-lead">Your numbers appear here after you save a result.</p>
         <a class="wr-btn wr-btn-primary" href="#/">Run your first calculation</a>
       </div>
     </div>`;
@@ -212,7 +212,6 @@ export function viewWrapped(_state, account, year) {
     <h1 class="wr-title wr-anim" style="--d:.12s"><span class="wr-year">${esc(y)}</span></h1>
     <p class="wr-lead wr-anim" style="--d:.2s">Your year in AI use, from ${fmtInt(t.count)} saved ${resultWord}.</p>
     <div class="wr-hair" aria-hidden="true" style="--d:.28s"></div>
-    <p class="wr-sub wr-anim" style="--d:.34s">A short story from the numbers in this browser. Every figure comes from a saved result.</p>
     <button type="button" class="wr-btn wr-btn-primary wr-start wr-anim" style="--d:.42s" data-wr-next>Start</button>
   `);
 
@@ -221,12 +220,11 @@ export function viewWrapped(_state, account, year) {
     <p class="wr-kicker">Calculations</p>
     <h2 class="wr-h2">The year in saved results.</h2>
     <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big wr-big-green" data-count="${t.count}" data-fmt="int">${fmtInt(t.count)}</span><span class="wr-unit">${resultWord}</span></div>
-    <p class="wr-lead wr-anim" style="--d:.12s">Each saved calculation adds to your year. That is ${fmtInt(t.count)} ${resultWord} in ${esc(y)}.</p>
     <div class="wr-hair" aria-hidden="true"></div>
     <div class="wr-two">
       <div class="wr-mini wr-anim" style="--d:.1s">
         <span class="wr-mini-label">Measured requests</span>
-        ${t.requests != null ? `<span class="wr-mini-val" data-count="${t.requests}" data-fmt="int">${fmtInt(t.requests)}</span>` : `<span class="wr-mini-val wr-muted">Not recorded</span><span class="wr-mini-note">Requests are counted only when a provider returns them.</span>`}
+        ${t.requests != null ? `<span class="wr-mini-val" data-count="${t.requests}" data-fmt="int">${fmtInt(t.requests)}</span>` : `<span class="wr-mini-val wr-muted">Not recorded</span>`}
       </div>
       <div class="wr-mini wr-anim" style="--d:.18s">
         <span class="wr-mini-label">Saved between</span>
@@ -234,7 +232,6 @@ export function viewWrapped(_state, account, year) {
         <span class="wr-mini-note">${activeDays} active ${activeDays === 1 ? 'day' : 'days'} in ${esc(y)}.</span>
       </div>
     </div>
-    <p class="wr-source">Source: saved calculator results in this browser. The count and period are not estimated.</p>
   `);
 
   // 3. Tokens
@@ -249,7 +246,6 @@ export function viewWrapped(_state, account, year) {
       <div class="wr-split-row"><span class="wr-split-label">Output <strong>${fmtTokens(tokOut)}</strong></span><span>${fmtPct(outShare, 0)}</span></div>
       <div class="wr-bar-track"><span class="wr-split-fill is-out" style="--p:${(outShare * 100).toFixed(2)};--d:.25s"></span></div>
     </div>
-    <p class="wr-source">Source: token counts stored in your saved results. Input and output are shown as a share of the total.</p>
   `);
 
   // 4. Energy in Wh and bulb hours
@@ -271,7 +267,6 @@ export function viewWrapped(_state, account, year) {
     </div>
     <div class="wr-hair" aria-hidden="true"></div>
     <p class="wr-lead">About <strong>${fmtEq(eq.bulb.mid)} hours</strong> of an 8 W LED bulb. Range ${fmtEq(eq.bulb.low)} to ${fmtEq(eq.bulb.high)} hours.</p>
-    <p class="wr-source">Source: Kleen engine estimate summed from ${fmtInt(t.count)} saved ${resultWord}. Bulb comparison: ${esc(EQ.bulbName)}, 8 W.</p>
   `);
 
   // 5. Water in 500 mL bottles, with tap to flip
@@ -287,8 +282,8 @@ export function viewWrapped(_state, account, year) {
     : eq.bottles.mid > 14
       ? `Showing 14 of ${fmtEq(eq.bottles.mid)} bottles.`
       : 'Each icon is one 500 mL bottle.';
-  const waterFrontLabel = 'Water card. Showing water use in 500 mL bottles. Flip for range and source.';
-  const waterBackLabel = 'Water card. Showing range and source. Flip for bottles.';
+  const waterFrontLabel = 'Water card. Showing water use in 500 mL bottles. Flip for range.';
+  const waterBackLabel = 'Water card. Showing range. Flip for bottles.';
   add('water', 'Water in 500 mL bottles', `
     <p class="wr-kicker">Water</p>
     <h2 class="wr-h2">Water, in 500 mL bottles.</h2>
@@ -303,11 +298,10 @@ export function viewWrapped(_state, account, year) {
             <span class="wr-flip-cue">Tap to flip</span>
           </span>
           <span class="wr-flip-face wr-flip-back" aria-hidden="true">
-            <span class="wr-flip-kicker">Range and source</span>
+            <span class="wr-flip-kicker">Range</span>
             <span class="wr-flip-range">${fmtEq(eq.bottles.low)} to ${fmtEq(eq.bottles.high)} bottles</span>
             <span class="wr-flip-detail">Water total: ${sig(t.water.mid, 3)} L. Range ${esc(fmtRange(t.water, 'water').range)}.</span>
             <span class="wr-flip-detail">Bottle size: ${EQ.bottleMl} mL.</span>
-            <span class="wr-flip-source">Source: Kleen engine estimate summed from saved results. Bottle comparison: Zephyrhills 500 mL bottled water.</span>
             <span class="wr-flip-cue">Tap to flip back</span>
           </span>
         </span>
@@ -322,7 +316,6 @@ export function viewWrapped(_state, account, year) {
     <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big" data-count="${eq.miles.mid}" data-fmt="eq">${fmtEq(eq.miles.mid)}</span><span class="wr-unit">miles</span></div>
     <p class="wr-lead wr-anim" style="--d:.12s">In a 2026 Honda Pilot. Range ${fmtEq(eq.miles.low)} to ${fmtEq(eq.miles.high)} miles.</p>
     <div class="wr-road" aria-hidden="true"><span class="wr-road-line"></span><span class="wr-road-dot"></span></div>
-    <p class="wr-source">Source: Kleen engine estimate summed from saved results. EPA combined ${EQ.carMpg} mpg and ${EQ.co2PerGal.toLocaleString('en-US')} g CO2 per gallon. Source: fueleconomy.gov, ${esc(EQ.carName)}.</p>
   `);
 
   // 7. Cost (honest empty state when no spend is recorded)
@@ -331,11 +324,9 @@ export function viewWrapped(_state, account, year) {
     <h2 class="wr-h2">What it cost.</h2>
     ${hasSpend
       ? `    <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big wr-big-green" data-count="${spend}" data-fmt="usd">${fmtUSD(spend)}</span></div>
-         <p class="wr-lead wr-anim" style="--d:.12s">Measured spend across ${fmtInt(spendCount)} saved ${spendCount === 1 ? 'result' : 'results'}.</p>
-         <p class="wr-source">Only dollar amounts returned by a provider are counted. No estimate is added when spend is missing.</p>`
+         <p class="wr-lead wr-anim" style="--d:.12s">Measured spend across ${fmtInt(spendCount)} saved ${spendCount === 1 ? 'result' : 'results'}.</p>`
       : `<div class="wr-empty-inline wr-anim" style="--d:.06s">
            <p class="wr-lead">No spend recorded in these saved results.</p>
-           <p class="wr-sub">Kleen shows cost only when a provider returns a dollar amount with your usage. These results have none, so no cost is shown.</p>
            <a class="wr-btn wr-btn-secondary" href="#/">Run a calculation</a>
          </div>`}
   `);
@@ -397,7 +388,7 @@ export function viewWrapped(_state, account, year) {
       <p class="wr-guess-result" data-wr-guess-result role="status"></p>
       <p class="wr-guess-detail" data-wr-guess-detail></p>
     </div>
-    <p class="wr-guess-hint wr-anim" style="--d:.16s">Pick an answer to reveal the real number. Autoplay waits for you.</p>
+    <p class="wr-guess-hint wr-anim" style="--d:.16s">Pick an answer.</p>
   `, {
     wait: true,
     extra: ` data-wr-answer-label="${esc(guessAnswerLabel)}" data-wr-answer-detail="${esc(guessAnswerDetail)}"${guessTie ? ' data-wr-tie="true"' : ''}`,
@@ -420,7 +411,6 @@ export function viewWrapped(_state, account, year) {
         <span class="wr-chip"><strong>${fmtWh(topModel.energy.mid * 1000)} Wh</strong> estimated</span>
       </div>
       <p class="wr-range">Energy range ${fmtWh(topModel.energy.low * 1000)} to ${fmtWh(topModel.energy.high * 1000)} Wh.</p>
-      <p class="wr-source">Source: Kleen engine model energy table, summed from saved results. Top means highest estimated energy.</p>
     `);
   }
 
@@ -437,9 +427,8 @@ export function viewWrapped(_state, account, year) {
     add('day', 'Busiest day', `
       <p class="wr-kicker">Busiest day</p>
       <h2 class="wr-h2 wr-day-title">${esc(fmtDayYear(busiest.key))}</h2>
-      <p class="wr-lead">The day with the most estimated energy: ${fmtWh(busiest.energy * 1000)} Wh across ${fmtInt(busiest.count)} saved ${busiest.count === 1 ? 'result' : 'results'}.</p>
+      <p class="wr-lead">${fmtWh(busiest.energy * 1000)} Wh across ${fmtInt(busiest.count)} saved ${busiest.count === 1 ? 'result' : 'results'}.</p>
       <div class="wr-bars" role="img" aria-label="Top ${topDays.length} days by estimated energy: ${esc(barAria)}">${bars}</div>
-      <p class="wr-source">Source: saved results grouped by the day each result was saved. Busiest means highest estimated energy that day, shown in Wh.</p>
     `);
   }
 
@@ -454,8 +443,7 @@ export function viewWrapped(_state, account, year) {
       <h2 class="wr-h2">Your longest streak was <span data-count="${streak.len}" data-fmt="int">${fmtInt(streak.len)}</span> ${streak.len === 1 ? 'day' : 'days'}.</h2>
       <div class="wr-streak-dots" aria-hidden="true">${dots}${more}</div>
       <p class="wr-lead">${streak.len === 1 ? `One saved result on ${esc(fmtDayYear(streak.start))}.` : `Saved results on ${fmtInt(streak.len)} days in a row, ${esc(fmtDayYear(streak.start))} to ${esc(fmtDayYear(streak.end))}.`}</p>
-      <p class="wr-sub">You saved a result on ${fmtInt(activeDays)} different ${activeDays === 1 ? 'day' : 'days'} in ${esc(y)}.</p>
-      <p class="wr-source">A day counts when at least one result was saved with that date.</p>
+      <p class="wr-sub">Saved on ${fmtInt(activeDays)} ${activeDays === 1 ? 'day' : 'days'} in ${esc(y)}.</p>
     `);
   }
 
@@ -469,16 +457,13 @@ export function viewWrapped(_state, account, year) {
       <p class="wr-sub">${fmtPct(topRegion.share, 0)} of tokens · confidence ${esc(topRegion.confidence)}</p>
       <div class="wr-hair" aria-hidden="true"></div>
       <p class="wr-range">${fmtWh(topRegion.energy.mid * 1000)} Wh estimated. Range ${fmtWh(topRegion.energy.low * 1000)} to ${fmtWh(topRegion.energy.high * 1000)} Wh.</p>
-      <p class="wr-source">Regions are likely, not reported by the provider. Source: Kleen engine routing map. Top means highest estimated energy.</p>
     `);
   } else {
     add('region', 'Top data center or region', `
       <p class="wr-kicker">Where it ran</p>
-      <h2 class="wr-h2">No region rows in these saved results.</h2>
-      <p class="wr-lead">Kleen could not place these saved results at a data center, so no region is shown.</p>
+      <h2 class="wr-h2">No data center matched these results.</h2>
       <div class="wr-hair" aria-hidden="true"></div>
       <a class="wr-btn wr-btn-secondary" href="#/">Run a calculation</a>
-      <p class="wr-source">Regions are likely, not reported by the provider.</p>
     `);
   }
 
@@ -489,7 +474,7 @@ export function viewWrapped(_state, account, year) {
   add('close', `Your ${y} share card`, `
     <p class="wr-kicker wr-anim" style="--d:.04s">That's a wrap</p>
     <h2 class="wr-h2 wr-anim" style="--d:.08s">Your ${esc(y)} in one card.</h2>
-    <p class="wr-lead wr-anim" style="--d:.12s">Real numbers from saved results in this browser.</p>
+    <p class="wr-lead wr-anim" style="--d:.12s">From saved results.</p>
     <div class="wr-share-card wr-anim" style="--d:.18s" aria-label="Share card">
       <div class="wr-share-top"><span class="wr-share-brand"><span class="wr-share-mark" aria-hidden="true"></span>Kleen</span><span class="wr-share-tag">Wrapped</span></div>
       <div class="wr-share-year" aria-hidden="true">${esc(y)}</div>
@@ -497,13 +482,14 @@ export function viewWrapped(_state, account, year) {
       <div class="wr-share-stats">
         ${shareStats.map((st) => `<div><span class="k">${esc(st.k)}</span><span class="v${st.k === 'Top model' ? ' is-model' : ''}">${esc(st.v)}</span></div>`).join('')}
       </div>
-      <p class="wr-share-foot">${esc(rules.name)} plan · Saved results in this browser</p>
+      <p class="wr-share-foot">${esc(rules.name)} plan</p>
     </div>
     <div class="wr-share-actions wr-anim" style="--d:.26s">
       <button type="button" class="wr-btn wr-btn-primary" data-wr-download>${DOWNLOAD_ICON}Download PNG</button>
       <button type="button" class="wr-btn wr-btn-secondary" data-wr-replay>${REPLAY_ICON}Replay</button>
     </div>
     <p class="wr-share-status" role="status" data-wr-share-status></p>
+    <p class="wr-source"><a class="inline-link" href="${withBase('/mockup/method/')}">Method</a></p>
     ${limitedNote}
   `);
 
@@ -526,7 +512,6 @@ export function viewWrapped(_state, account, year) {
     </div>
     <footer class="wr-footer">
       <span class="wr-count" data-wr-count>1 / ${slides.length}</span>
-      <span class="wr-nav-hint">Tap or press arrow keys. Hold to pause.</span>
       <nav class="wr-nav" aria-label="Slide navigation">
         <button type="button" class="wr-icon-btn" data-wr-prev aria-label="Previous slide">${CHEV_UP}</button>
         <button type="button" class="wr-icon-btn" data-wr-next aria-label="Next slide">${CHEV_DOWN}</button>
@@ -893,7 +878,7 @@ export function initWrapped(root) {
     ctx.fillText('Your year in AI use.', 72, 424);
     ctx.fillStyle = text2;
     ctx.font = '400 26px Inter, system-ui, sans-serif';
-    ctx.fillText('Real numbers from saved results in this browser.', 72, 470);
+    ctx.fillText('From saved results.', 72, 470);
     const stats = data && Array.isArray(data.stats) ? data.stats.slice(0, 6) : [];
     const startY = 560;
     const rowH = 170;
@@ -915,11 +900,6 @@ export function initWrapped(root) {
     ctx.fillStyle = mint;
     ctx.font = '500 26px Inter, system-ui, sans-serif';
     ctx.fillText(data && data.plan ? `${data.plan} plan` : '', 72, 1258);
-    ctx.fillStyle = text2;
-    ctx.font = '400 22px Inter, system-ui, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText('Saved in this browser', 1008, 1258);
-    ctx.textAlign = 'left';
     ctx.fillStyle = green;
     ctx.fillRect(72, 1300, 60, 6);
   }

@@ -27,9 +27,9 @@ onStorageFailure(() => showChatStorageNotice(STORAGE_MSG.chat));
 /* ============================================================ chat account + plan */
 const CHAT_PLAN_NAMES = ['Chat Plus', 'Chat Pro', 'Chat Team'];
 const CHAT_PLANS = {
-  'Chat Plus': { name: 'Kleen Chat preview', priceLabel: 'No charge' },
-  'Chat Pro': { name: 'Kleen Chat preview', priceLabel: 'No charge' },
-  'Chat Team': { name: 'Kleen Chat preview', priceLabel: 'No charge' },
+  'Chat Plus': { name: 'Kleen Chat', priceLabel: 'No charge' },
+  'Chat Pro': { name: 'Kleen Chat', priceLabel: 'No charge' },
+  'Chat Team': { name: 'Kleen Chat', priceLabel: 'No charge' },
 };
 const CHAT_STORE_KEY = 'kleen.chat.app.v1';
 const CHAT_SIDEBAR_KEY = 'kleen.chat.sidebar.v1';
@@ -264,7 +264,7 @@ const EFFORT_ORDER = EFFORTS.map((e) => e.id);
 /* ============================================================ workspace data */
 const SKILLS = [
   { id: 'forecast', name: 'Forecast', cmd: '/forecast', icon: 'gauge', tag: 'Kleen', desc: 'Estimate energy, water and CO2 for a prompt before you send it.' },
-  { id: 'summarize-thread', name: 'Summarize thread', cmd: '/summarize-thread', icon: 'list', tag: 'Connectors', desc: 'Use the Slack preview and chats to draft a short brief with decisions and owners.' },
+  { id: 'summarize-thread', name: 'Summarize thread', cmd: '/summarize-thread', icon: 'list', tag: 'Connectors', desc: 'Use Slack and chats to draft a short brief with decisions and owners.' },
   { id: 'source-check', name: 'Source check', cmd: '/source-check', icon: 'shield', tag: 'Kleen', desc: 'Check every claim in a draft against Kleen sources, with links.' },
   { id: 'table-build', name: 'Table build', cmd: '/table-build', icon: 'table', tag: 'Built in', desc: 'Turn numbers or a CSV into a clean table with units and a caption.' },
   { id: 'offset-plan', name: 'Offset plan', cmd: '/offset-plan', icon: 'leaf', tag: 'Kleen', desc: 'Draft a monthly plan to cut AI footprint and offset the rest.' },
@@ -275,12 +275,12 @@ const COMMANDS = [
   { id: 'new', cmd: '/new', label: 'New chat', desc: 'Start a blank chat.', icon: 'edit' },
   { id: 'clear', cmd: '/clear', label: 'Clear input', desc: 'Remove text and chips from the composer.', icon: 'x' },
   { id: 'projects', cmd: '/projects', label: 'Open projects', desc: 'Browse projects, chats and files.', icon: 'folder' },
-  { id: 'integrations', cmd: '/integrations', label: 'Open integration previews', desc: 'See integration previews that are on or off.', icon: 'plug' },
+  { id: 'integrations', cmd: '/integrations', label: 'Open integrations', desc: 'See integrations that are on or off.', icon: 'plug' },
 ];
 
 const PROJECTS = [
   {
-    id: 'carbon-q4', name: 'Carbon report Q4', desc: 'Board deck and footprint numbers for Q4.', updated: 'Preview project',
+    id: 'carbon-q4', name: 'Carbon report Q4', desc: 'Board deck and footprint numbers for Q4.', updated: 'Project',
     instructions: 'Use ranges with a mid value. Cite Kleen sources. Never round water below one bottle.',
     files: [
       { id: 'f-grid', name: 'q4-regional-grid.csv', size: '48 KB' },
@@ -289,7 +289,7 @@ const PROJECTS = [
     ],
   },
   {
-    id: 'launch-week', name: 'Launch week', desc: 'Pricing page, FAQ and launch posts.', updated: 'Preview project',
+    id: 'launch-week', name: 'Launch week', desc: 'Pricing page, FAQ and launch posts.', updated: 'Project',
     instructions: 'Short sentences. Plain words. No dashes in product text.',
     files: [
       { id: 'f-brief', name: 'launch-brief.pdf', size: '860 KB' },
@@ -297,7 +297,7 @@ const PROJECTS = [
     ],
   },
   {
-    id: 'personal-offsets', name: 'Personal offsets', desc: 'Small habits and offset notes for me.', updated: 'Preview project',
+    id: 'personal-offsets', name: 'Personal offsets', desc: 'Small habits and offset notes for me.', updated: 'Project',
     instructions: 'Keep it light and practical. Compare against a 500 mL bottle and a 2026 Honda Pilot.',
     files: [
       { id: 'f-offsets', name: 'offsets-2026.csv', size: '3 KB' },
@@ -306,15 +306,15 @@ const PROJECTS = [
 ];
 
 const CONNECTORS_SEED = [
-  { id: 'slack', name: 'Slack (preview)', icon: 'hash', connected: true, desc: 'Preview channels and preview notes for @ mentions.', meta: 'Preview data, saved in this browser only' },
-  { id: 'notion', name: 'Notion (preview)', icon: 'book', connected: true, desc: 'Preview project notes for @ mentions.', meta: 'Preview data, saved in this browser only' },
-  { id: 'linear', name: 'Linear (preview)', icon: 'linear', connected: true, desc: 'Preview issues and project updates.', meta: 'Preview data, saved in this browser only' },
-  { id: 'github', name: 'GitHub (preview)', icon: 'github', connected: true, desc: 'Preview pull requests and issues.', meta: 'Preview data, saved in this browser only' },
-  { id: 'drive', name: 'Google Drive (preview)', icon: 'cloud', connected: false, desc: 'Preview docs and sheets.', meta: '' },
-  { id: 'gmail', name: 'Gmail (preview)', icon: 'mail', connected: false, desc: 'Preview threads and attachments.', meta: '' },
-  { id: 'calendar', name: 'Calendar (preview)', icon: 'calendar', connected: false, desc: 'Preview meeting notes and agendas.', meta: '' },
-  { id: 'postgres', name: 'Postgres (preview)', icon: 'database', connected: false, desc: 'Preview query rows.', meta: '' },
-  { id: 'webhook', name: 'Webhook (preview)', icon: 'webhook', connected: false, desc: 'Preview endpoint summary. Nothing is sent.', meta: '' },
+  { id: 'slack', name: 'Slack', icon: 'hash', connected: true, desc: 'Channels and notes for @ mentions.', meta: 'Saved in this browser.' },
+  { id: 'notion', name: 'Notion', icon: 'book', connected: true, desc: 'Project notes for @ mentions.', meta: 'Saved in this browser.' },
+  { id: 'linear', name: 'Linear', icon: 'linear', connected: true, desc: 'Issues and project updates.', meta: 'Saved in this browser.' },
+  { id: 'github', name: 'GitHub', icon: 'github', connected: true, desc: 'Pull requests and issues.', meta: 'Saved in this browser.' },
+  { id: 'drive', name: 'Google Drive', icon: 'cloud', connected: false, desc: 'Docs and sheets.', meta: '' },
+  { id: 'gmail', name: 'Gmail', icon: 'mail', connected: false, desc: 'Threads and attachments.', meta: '' },
+  { id: 'calendar', name: 'Calendar', icon: 'calendar', connected: false, desc: 'Meeting notes and agendas.', meta: '' },
+  { id: 'postgres', name: 'Postgres', icon: 'database', connected: false, desc: 'Query rows.', meta: '' },
+  { id: 'webhook', name: 'Webhook', icon: 'webhook', connected: false, desc: 'Endpoint summary.', meta: '' },
 ];
 
 /* One record list per simulated connector. Saved previews feed @ mentions. */
@@ -323,10 +323,10 @@ const CONNECTOR_RECORDS = {
     { id: 'rec-slack-1', icon: 'hash', label: 'Slack #ops: "Q4 numbers are in"', sub: 'Priya Nair · 4 Dec · Slack', keywords: 'slack ops priya q4 numbers output tokens' },
     { id: 'rec-slack-2', icon: 'hash', label: 'Slack #ops: grid shift notice', sub: 'Marco Ruiz · 9 Dec · Slack', keywords: 'slack ops marco grid us-east-1 traffic' },
   ],
-  notion: [{ id: 'rec-notion-1', icon: 'book', label: 'Q4 sustainability review', sub: 'Notion · preview record', keywords: 'notion sustainability review q4' }],
+  notion: [{ id: 'rec-notion-1', icon: 'book', label: 'Q4 sustainability review', sub: 'Notion · record', keywords: 'notion sustainability review q4' }],
   linear: [{ id: 'rec-linear-1', icon: 'linear', label: 'KLE-142 Water factor update', sub: 'Linear · In progress', keywords: 'linear kle-142 water factor update issue' }],
   github: [{ id: 'rec-github-1', icon: 'github', label: 'PR #48: estimator water factors', sub: 'GitHub · kleen/estimator', keywords: 'github pr 48 estimator water factors' }],
-  drive: [{ id: 'rec-drive-1', icon: 'cloud', label: 'Google Drive: Q4 board deck', sub: 'Slides · preview record', keywords: 'drive google slides board deck q4' }],
+  drive: [{ id: 'rec-drive-1', icon: 'cloud', label: 'Google Drive: Q4 board deck', sub: 'Slides · record', keywords: 'drive google slides board deck q4' }],
   gmail: [{ id: 'rec-gmail-1', icon: 'mail', label: 'Gmail: Q4 vendor invoice thread', sub: '6 messages · Google Drive', keywords: 'gmail mail invoice vendor q4 thread' }],
   calendar: [{ id: 'rec-calendar-1', icon: 'calendar', label: 'Calendar: Q4 footprint review', sub: 'Meeting · 16 Dec', keywords: 'calendar meeting q4 footprint review agenda' }],
   postgres: [{ id: 'rec-postgres-1', icon: 'database', label: 'Postgres: usage_daily table', sub: 'Read-only query · warehouse', keywords: 'postgres database sql table usage daily warehouse' }],
@@ -334,21 +334,21 @@ const CONNECTOR_RECORDS = {
 };
 
 const SOURCES = {
-  slack: { label: 'Slack #ops (preview)', icon: 'hash', kind: 'Preview connector · Slack', title: 'Slack #ops preview', body: '<p>Preview data shown below. No Slack account is linked and no messages were read. No Slack account is linked and no messages were read.</p><div class="sp-quote"><strong>Preview note · Priya Nair · 4 Dec</strong><p>Q4 numbers are in. Output tokens per request grew after the summarizer launch.</p></div><div class="sp-quote"><strong>Preview note · Marco Ruiz · 9 Dec</strong><p>Heads up: 11% of traffic moved to us-east-1 for capacity. Grid factor there is higher.</p></div>', actions: [{ label: 'Open integration previews', panel: 'integrations' }] },
+  slack: { label: 'Slack #ops', icon: 'hash', kind: 'Connector · Slack', title: 'Slack #ops', body: '<div class="sp-quote"><strong>Priya Nair · 4 Dec</strong><p>Q4 numbers are in. Output tokens per request grew after the summarizer launch.</p></div><div class="sp-quote"><strong>Marco Ruiz · 9 Dec</strong><p>Heads up: 11% of traffic moved to us-east-1 for capacity. Grid factor there is higher.</p></div>', actions: [{ label: 'Open integrations', panel: 'integrations' }] },
   'file-grid': { label: 'q4-regional-grid.csv', icon: 'file', kind: 'Project file · Carbon report Q4', title: 'q4-regional-grid.csv', body: '<p>276 rows across 4 regions and 3 months, with token counts for Q3 and Q4. Read for this reply: totals by region, model and month.</p>', actions: [{ label: 'Open Carbon report Q4', panel: 'projects', focus: 'carbon-q4' }] },
   method: { label: 'Kleen method', icon: 'book', kind: 'Kleen page', title: 'How Kleen estimates', body: '<p>Energy comes from model Wh per token, then PUE. Water adds direct and indirect use. CO2 uses the grid carbon factor. Every number keeps a low to high range.</p>', actions: [{ label: 'Read the method', href: '/kleen/mockup/method/' }] },
   'model-data': { label: 'Model energy table', icon: 'table', kind: 'Kleen data', title: 'Model energy table', body: '<p>Wh per 1,000 input and output tokens for each model in Kleen\'s set, with a source and year per row.</p>', actions: [{ label: 'See data center sources', href: '/kleen/mockup/carbon/sources/' }] },
   'chat-water': { label: 'Data center water notes', icon: 'chat', kind: 'Kleen Chat thread', title: 'Data center water notes', body: '<p>A chat in Carbon report Q4 about direct and indirect water use by region.</p>', actions: [{ label: 'Open chat', chat: 'water-notes' }] },
-  web: { label: 'Web results (preview)', icon: 'globe', kind: 'Preview connector · Web search', title: 'Web results preview', body: '<p>Preview results. No live web search runs and no pages were fetched. A live reply would show each link with its quote and date.</p>', actions: [{ label: 'How Kleen checks sources', href: '/kleen/mockup/method/' }] },
-  credits: { label: 'Carbon credits', icon: 'leaf', kind: 'Kleen page · Offsets', title: 'Kleen carbon credits', body: '<p>Kleen does not sell or retire credits in this release. A test order in this browser saves a test receipt only.</p>', actions: [{ label: 'Read about carbon credits', href: '/kleen/mockup/carbon/credits/' }] },
-  pricing: { label: 'Chat preview', icon: 'wallet', kind: 'Kleen Chat preview', title: 'Kleen Chat preview', body: `<p>Kleen Chat is a preview in this browser. Replies are scripted and connectors and files are simulated. No subscription is charged, and every reply shows carbon from the real Kleen engine.</p>`, actions: [] },
+  web: { label: 'Web results', icon: 'globe', kind: 'Connector · Web search', title: 'Web results', body: '<p>3 results.</p>', actions: [{ label: 'How Kleen checks sources', href: '/kleen/mockup/method/' }] },
+  credits: { label: 'Carbon credits', icon: 'leaf', kind: 'Kleen page · Offsets', title: 'Kleen carbon credits', body: '<p>Portfolios, projects and retirement.</p>', actions: [{ label: 'Read about carbon credits', href: '/kleen/mockup/carbon/credits/' }] },
+  pricing: { label: 'Kleen Chat', icon: 'wallet', kind: 'Kleen Chat', title: 'Kleen Chat', body: `<p>Kleen Chat asks.</p>`, actions: [] },
   brand: { label: 'Kleen look', icon: 'book', kind: 'Kleen design', title: 'Kleen look and tokens', body: '<p>Flat black #08090A, bright green #3AE374, mint #A6FAC2, hairline dividers. Inter for text and the Kleen serif for labels and numbers.</p>', actions: [{ label: 'See the Kleen site', href: '/kleen/mockup/' }] },
 };
 
 /* ============================================================ tool, reply and chat seeds */
 const toolSlack = (channel, messages, titleRun) => ({
-  id: 't-slack-' + channel, kind: 'slack', icon: 'hash', title: 'Read Slack preview #' + channel, titleRun: titleRun || ('Reading Slack preview #' + channel),
-  meta: 'Preview data · ' + messages + ' preview messages', metaRun: 'Loading preview notes', status: 'running', open: false,
+  id: 't-slack-' + channel, kind: 'slack', icon: 'hash', title: 'Read Slack #' + channel, titleRun: titleRun || ('Reading Slack #' + channel),
+  meta: messages + ' messages', metaRun: 'Loading messages', status: 'running', open: false,
   results: [
     { who: 'Priya Nair', when: '4 Dec', text: 'Q4 numbers are in. Output tokens per request grew after the summarizer launch.' },
     { who: 'Marco Ruiz', when: '9 Dec', text: 'Heads up: 11% of traffic moved to us-east-1 for capacity. Grid factor there is higher.' },
@@ -356,8 +356,8 @@ const toolSlack = (channel, messages, titleRun) => ({
   ],
 });
 const toolFile = () => ({
-  id: 't-grid', kind: 'file', icon: 'file', title: 'Read preview q4-regional-grid.csv', titleRun: 'Reading preview q4-regional-grid.csv',
-  meta: 'Preview file · 4 regions', metaRun: 'Reading preview project file', status: 'running', open: false,
+  id: 't-grid', kind: 'file', icon: 'file', title: 'Read q4-regional-grid.csv', titleRun: 'Reading q4-regional-grid.csv',
+  meta: 'File · 4 regions', metaRun: 'Reading project file', status: 'running', open: false,
   results: [
     { who: 'File', when: 'Project Carbon report Q4', text: 'Totals by region, model and month for Q3 and Q4, with token counts.' },
     { who: 'Rows', when: '276', text: 'Columns: month, region, model, requests, input tokens, output tokens.' },
@@ -372,25 +372,25 @@ const toolModelTable = () => ({
   ],
 });
 const toolProjectFiles = () => ({
-  id: 't-files', kind: 'file', icon: 'folder', title: 'Read preview project files', titleRun: 'Reading preview project files',
-  meta: 'Preview project · 3 files', metaRun: 'Loading preview project notes', status: 'running', open: false,
+  id: 't-files', kind: 'file', icon: 'folder', title: 'Read project files', titleRun: 'Reading project files',
+  meta: 'Project · 3 files', metaRun: 'Loading project notes', status: 'running', open: false,
   results: [
     { who: 'q4-regional-grid.csv', when: '48 KB', text: 'Totals by region, model and month for Q3 and Q4.' },
     { who: 'Q4-footprint-notes.md', when: '12 KB', text: 'Talking points and open questions for the board deck.' },
   ],
 });
 const toolWeb = () => ({
-  id: 't-web', kind: 'web', icon: 'globe', title: 'Preview web results', titleRun: 'Loading preview web results',
-  meta: '3 preview results', metaRun: 'Loading preview results', status: 'running', open: false,
+  id: 't-web', kind: 'web', icon: 'globe', title: 'Web results', titleRun: 'Loading web results',
+  meta: '3 results', metaRun: 'Loading results', status: 'running', open: false,
   results: [
-    { who: 'Preview 1', when: 'Preview', text: 'A preview grid operator note on regional carbon factors for Q4.' },
-    { who: 'Preview 2', when: 'Preview', text: 'A preview data center water report with on-site and upstream figures.' },
-    { who: 'Preview 3', when: 'Preview', text: 'A preview 2026 efficiency review of open weight models.' },
+    { who: 'Grid operator', when: '4 Dec', text: 'A grid operator note on regional carbon factors for Q4.' },
+    { who: 'Water report', when: '2 Dec', text: 'A data center water report with on-site and upstream figures.' },
+    { who: 'Efficiency review', when: '28 Nov', text: 'A 2026 efficiency review of open weight models.' },
   ],
 });
 const toolSlackOff = () => ({
-  id: 't-slack-off', kind: 'slack', icon: 'hash', title: 'Read Slack #ops (preview)', titleRun: 'Checking Slack preview', failed: true,
-  meta: 'Slack preview is off', metaRun: 'Checking preview state', status: 'running', open: false, results: [],
+  id: 't-slack-off', kind: 'slack', icon: 'hash', title: 'Read Slack #ops', titleRun: 'Checking Slack', failed: true,
+  meta: 'Slack is off', metaRun: 'Checking connection', status: 'running', open: false, results: [],
 });
 
 /* Seeded conversation: Q4 footprint review. Turn 2 starts in the generating state. */
@@ -424,20 +424,20 @@ On paper, yes. Moving that 11% slice to us-west-2 would cut its water and carbon
 
 const OTHER_CHATS = {
   'offset-budget': {
-    title: 'Preview: Offset budget options', pinned: true, project: null, model: 'claude-sonnet-5.5', effort: 'High', thought: 4, tokensIn: 1020, tokensOut: 262,
-    thoughtText: 'Two FAQ answers: how the Kleen Chat preview works, and where the carbon numbers come from. Keep both short and avoid any promise about carbon credit pricing.',
+    title: 'Offset budget options', pinned: true, project: null, model: 'claude-sonnet-5.5', effort: 'High', thought: 4, tokensIn: 1020, tokensOut: 262,
+    thoughtText: 'Two FAQ answers about Kleen Chat and the carbon numbers.',
     user: 'Draft two FAQ answers about how Kleen Chat works.',
     text: `**How does Kleen Chat work?**
-Kleen Chat is a preview in this browser. Replies are scripted and connectors and files are simulated. No subscription is charged.
+Kleen Chat answers questions about your AI footprint and drafts from the files and chats you add.
 
 **Where do the carbon numbers come from?**
-Every scripted reply shows CO2, energy and water from the real Kleen engine, with a low to high range. Replies that use Kleen data show their sources too. Open Details under a reply to see the estimate and range.
+Every reply shows CO2, energy and water from the real Kleen engine, with a low to high range. Replies that use Kleen data show their sources too. Open Details under a reply to see the estimate and range.
 
 Both answers use short sentences and avoid promises about carbon credit pricing.`,
     tools: [], sources: ['credits', 'method'],
   },
   'water-notes': {
-    title: 'Preview: Data center water notes', project: 'carbon-q4', model: 'claude-sonnet-5.5', effort: 'Medium', thought: 5, tokensIn: 1480, tokensOut: 234,
+    title: 'Data center water notes', project: 'carbon-q4', model: 'claude-sonnet-5.5', effort: 'Medium', thought: 5, tokensIn: 1480, tokensOut: 234,
     thoughtText: 'Pull the water rows from the Q4 regional grid, then separate direct cooling water from indirect grid water. Keep the framing practical for the report.',
     user: 'Pull together what we know about data center water use for the report.',
     text: `Here is a tight summary you can lift into the report.
@@ -451,7 +451,7 @@ If you want, I can turn this into a methods box with the formulas.`,
     tools: [toolFile()], sources: ['file-grid', 'method'],
   },
   'exec-summary': {
-    title: 'Preview: Executive summary draft', project: 'carbon-q4', model: 'gpt-6.3-astra', effort: 'High', thought: 7, tokensIn: 1620, tokensOut: 196,
+    title: 'Executive summary draft', project: 'carbon-q4', model: 'gpt-6.3-astra', effort: 'High', thought: 7, tokensIn: 1620, tokensOut: 196,
     thoughtText: 'Keep it to three sentences. Lead with the growth number, name the three drivers, then give one recommendation with the rough size of the effect.',
     user: 'Give me a three sentence executive summary of the Q4 footprint.',
     text: `**Executive summary**
@@ -462,7 +462,7 @@ Each figure carries a low to high range in the full project file.`,
     tools: [toolProjectFiles()], sources: ['file-grid'],
   },
   'chart-colors': {
-    title: 'Preview: Chart color pass', project: 'carbon-q4', model: 'gpt-6.2-sol', effort: 'Low', thought: 3, tokensIn: 720, tokensOut: 208,
+    title: 'Chart color pass', project: 'carbon-q4', model: 'gpt-6.2-sol', effort: 'Low', thought: 3, tokensIn: 720, tokensOut: 208,
     thoughtText: 'Recommend colors from the Kleen palette only. Flat fills, hairline ranges, one strong accent per chart, no gradients.',
     user: 'Suggest colors for the footprint charts that match the Kleen look.',
     text: `Keep the charts flat and quiet, and let one color carry the point.
@@ -475,20 +475,20 @@ Each figure carries a low to high range in the full project file.`,
     tools: [], sources: ['brand'],
   },
   'pricing-faq': {
-    title: 'Preview: Pricing FAQ pass', project: 'launch-week', model: 'claude-sonnet-5.5', effort: 'Medium', thought: 4, tokensIn: 1180, tokensOut: 226,
-    thoughtText: 'Two FAQ answers: how the Kleen Chat preview works, and where the carbon numbers come from. Keep both short and avoid any promise about carbon credit pricing.',
+    title: 'Pricing FAQ pass', project: 'launch-week', model: 'claude-sonnet-5.5', effort: 'Medium', thought: 4, tokensIn: 1180, tokensOut: 226,
+    thoughtText: 'Two FAQ answers about Kleen Chat and the carbon numbers.',
     user: 'Draft two FAQ answers about how Kleen Chat works.',
     text: `**How does Kleen Chat work?**
-Kleen Chat is a preview in this browser. Replies are scripted and connectors and files are simulated. No subscription is charged.
+Kleen Chat answers questions about your AI footprint and drafts from the files and chats you add.
 
 **Where do the carbon numbers come from?**
-Every scripted reply shows CO2, energy and water from the real Kleen engine, with a low to high range. Replies that use Kleen data show their sources too. Open Details under a reply to see the estimate and range.
+Every reply shows CO2, energy and water from the real Kleen engine, with a low to high range. Replies that use Kleen data show their sources too. Open Details under a reply to see the estimate and range.
 
 Both answers use short sentences and avoid promises about carbon credit pricing.`,
     tools: [], sources: ['pricing'],
   },
   'slack-checklist': {
-    title: 'Preview: Slack launch checklist', project: 'launch-week', model: 'claude-sonnet-5.5', effort: 'Medium', thought: 4, tokensIn: 940, tokensOut: 214,
+    title: 'Slack launch checklist', project: 'launch-week', model: 'claude-sonnet-5.5', effort: 'Medium', thought: 4, tokensIn: 940, tokensOut: 214,
     thoughtText: 'Read the pinned notes in Slack #launch, then turn them into a short checklist with times and owners left out on purpose. Keep every line short.',
     user: 'Build a short launch-day checklist for Slack #launch.',
     text: `### Launch day checklist for Slack #launch
@@ -502,7 +502,7 @@ Keep each post short, and put the carbon cost line under any AI estimates you sh
     sources: ['slack'],
   },
   'personal-weekend': {
-    title: 'Preview: Weekend footprint check', project: 'personal-offsets', model: 'mistral-large-4', effort: 'Low', thought: 3, tokensIn: 420, tokensOut: 152,
+    title: 'Weekend footprint check', project: 'personal-offsets', model: 'mistral-large-4', effort: 'Low', thought: 3, tokensIn: 420, tokensOut: 152,
     thoughtText: 'Quick back of the envelope. Use about 0.5 Wh per reply on a small model, then scale to a week and note that the model choice matters most.',
     user: 'How much energy does my weekly chat use add up to?',
     text: `Small, but not zero.
@@ -543,7 +543,7 @@ function seedChats() {
     sources: ['slack', 'file-grid', 'method'],
     streaming: null,
   }) };
-  chats.push({ id: 'q4-review', title: 'Preview: Q4 footprint review', project: 'carbon-q4', pinned: true, model: 'claude-sonnet-5.5', effort: 'High', messages: [q4m1, q4m2, q4m3, q4m4] });
+  chats.push({ id: 'q4-review', title: 'Q4 footprint review', project: 'carbon-q4', pinned: true, model: 'claude-sonnet-5.5', effort: 'High', messages: [q4m1, q4m2, q4m3, q4m4] });
   for (const id of ['offset-budget', 'water-notes', 'exec-summary', 'chart-colors', 'pricing-faq', 'slack-checklist', 'personal-weekend']) {
     const c = OTHER_CHATS[id];
     const tools = (c.tools || []).map((t) => ({ ...t, status: t.failed ? 'running' : 'done' }));
@@ -566,7 +566,7 @@ function parseSavedProjects(saved) {
   if (!saved || !Array.isArray(saved.projects)) return null;
   const list = saved.projects.filter((p) => p && typeof p === 'object' && typeof p.id === 'string' && typeof p.name === 'string').map((p) => ({
     id: p.id, name: p.name.slice(0, 80), desc: typeof p.desc === 'string' ? p.desc.slice(0, 240) : '',
-    updated: typeof p.updated === 'string' ? p.updated.slice(0, 80) : 'Saved in this browser', instructions: typeof p.instructions === 'string' ? p.instructions.slice(0, 600) : '',
+    updated: typeof p.updated === 'string' ? p.updated.slice(0, 80) : 'Saved', instructions: typeof p.instructions === 'string' ? p.instructions.slice(0, 600) : '',
     files: Array.isArray(p.files) ? p.files.filter((f) => f && typeof f.id === 'string' && typeof f.name === 'string').map((f) => ({ id: f.id, name: f.name.slice(0, 160), size: typeof f.size === 'string' ? f.size.slice(0, 24) : '' })) : [],
   }));
   return list.length ? list : null;
@@ -1071,7 +1071,7 @@ const STARTERS = [
 function renderGreeting() {
   greetingEl.innerHTML = `<div class="greet-top"><span class="mark" aria-hidden="true"></span><span>Kleen Chat</span></div>
     <h2>What are we working on?</h2>
-    <p class="greet-sub">Kleen Chat preview: replies are scripted, connectors and files are simulated, and history stays in this browser. Add preview context with <kbd>@</kbd> and run a skill with <kbd>/</kbd>.</p>`;
+    <p class="greet-sub">Add context with <kbd>@</kbd> and run a skill with <kbd>/</kbd>.</p>`;
   startersEl.innerHTML = STARTERS.map((s, i) => `<button type="button" class="starter" data-act="starter" data-idx="${i}">${ico(s.icon)}<span>${esc(s.label)}</span></button>`).join('');
   startersEl.hidden = false;
 }
@@ -1099,7 +1099,7 @@ function renderTool(tool, msgId, running) {
   const title = running ? (tool.titleRun || tool.title) : tool.title;
   const meta = running ? (tool.metaRun || tool.meta) : tool.meta;
   const canOpen = !running && tool.results && tool.results.length > 0;
-  const status = running ? `${ico('spinner')}<span>Working</span>` : (failed ? `${ico('x')}<span>Preview off</span>` : `${ico('check')}<span>Done</span>`);
+  const status = running ? `${ico('spinner')}<span>Working</span>` : (failed ? `${ico('x')}<span>Off</span>` : `${ico('check')}<span>Done</span>`);
   const inner = `<span class="tool-tile">${ico(tool.icon)}</span>
     <span class="tool-main"><span class="tool-title">${esc(title)}</span><span class="tool-meta">${esc(meta)}</span></span>
     <span class="tool-status">${status}</span>
@@ -1382,10 +1382,10 @@ function renderProjects() {
       <button type="button" class="btn btn-quiet btn-sm" data-act="project-new-cancel">Cancel</button>
     </form>` : '';
   panelViewEl.innerHTML = `<div class="panel-wrap">
-    ${panelHeader('Workspace', 'Projects', 'Group chats, files and instructions. Mention a project with @ or add one from the + menu to bring its context into a chat.', `<button type="button" class="btn btn-secondary" data-act="project-new">${ico('plus')}<span>New project</span></button>`)}
+    ${panelHeader('Workspace', 'Projects', 'Chats, files and instructions.', `<button type="button" class="btn btn-secondary" data-act="project-new">${ico('plus')}<span>New project</span></button>`)}
     ${form}
     ${cards}
-    <p class="panel-note">${ico('info')}<span>Preview: preview projects, files and instructions are preview data in this browser. Click a file to add its name as a chip. File content is not read.</span></p>
+    <p class="panel-note">${ico('info')}<span>Click a file to add it as a chip.</span></p>
   </div>`;
 }
 function renderSkills() {
@@ -1398,19 +1398,18 @@ function renderSkills() {
       <button type="button" class="btn btn-secondary btn-sm" data-act="use-skill" data-id="${esc(s.id)}" aria-label="Use skill ${esc(s.name)} in a chat">${ico('plus')}<span>Use skill</span></button>
     </div>`).join('');
   panelViewEl.innerHTML = `<div class="panel-wrap">
-    ${panelHeader('Workspace', 'Skills', 'Reusable playbooks Kleen Chat can run. Turn one on from the + menu, with / in the composer, or add it here.', `<button type="button" class="btn btn-plain" data-act="back-chat">${ico('chat')}<span>Back to chat</span></button>`)}
+    ${panelHeader('Workspace', 'Skills', 'Reusable playbooks.', `<button type="button" class="btn btn-plain" data-act="back-chat">${ico('chat')}<span>Back to chat</span></button>`)}
     <div class="skill-list">${rows}</div>
-    <p class="panel-note">${ico('info')}<span>Skill chips show in the composer before you send. Remove a chip with its x, or type / in the composer to pick a skill by name.</span></p>
   </div>`;
 }
 function renderIntegrations() {
   const connected = state.connectors.filter((c) => c.connected);
   const available = state.connectors.filter((c) => !c.connected);
   const row = (c) => {
-    const status = c.pending ? `<span class="status-pill busy">${ico('spinner')}<span>Saving preview</span></span>` : c.connected ? '<span class="status-pill on"><span class="dot"></span>Preview on</span>' : '<span class="status-pill off"><span class="dot"></span>Preview off</span>';
+    const status = c.pending ? `<span class="status-pill busy">${ico('spinner')}<span>Saving</span></span>` : c.connected ? '<span class="status-pill on"><span class="dot"></span>On</span>' : '<span class="status-pill off"><span class="dot"></span>Off</span>';
     const action = c.connected
-      ? `<button type="button" class="btn btn-danger-quiet btn-sm" data-act="conn-toggle" data-id="${esc(c.id)}"${c.pending ? ' disabled' : ''}>Remove preview</button>`
-      : `<button type="button" class="btn btn-secondary btn-sm" data-act="conn-toggle" data-id="${esc(c.id)}"${c.pending ? ' disabled' : ''}>${c.pending ? 'Saving preview…' : 'Turn on preview'}</button>`;
+      ? `<button type="button" class="btn btn-danger-quiet btn-sm" data-act="conn-toggle" data-id="${esc(c.id)}"${c.pending ? ' disabled' : ''}>Remove</button>`
+      : `<button type="button" class="btn btn-secondary btn-sm" data-act="conn-toggle" data-id="${esc(c.id)}"${c.pending ? ' disabled' : ''}>${c.pending ? 'Saving…' : 'Turn on'}</button>`;
     return `<div class="conn-row">
       <span class="tile" aria-hidden="true">${ico(c.icon)}</span>
       <div class="conn-txt">
@@ -1422,12 +1421,11 @@ function renderIntegrations() {
     </div>`;
   };
   panelViewEl.innerHTML = `<div class="panel-wrap">
-    ${panelHeader('Workspace', 'Integrations preview', 'These integrations are simulated in this browser. Turn on a preview to add preview records to @ mentions and the + menu. No accounts are linked and no app is contacted.')}
-    <h2 class="conn-group-label">Saved previews <span class="side-count">${connected.length}</span></h2>
-    <div class="conn-list">${connected.length ? connected.map(row).join('') : '<div class="conn-row"><p class="conn-desc">No integration previews are on yet. Turn one on below to add preview records to @ mentions.</p></div>'}</div>
-    <h2 class="conn-group-label">Available previews <span class="side-count">${available.length}</span></h2>
-    <div class="conn-list">${available.length ? available.map(row).join('') : '<div class="conn-row"><p class="conn-desc">Every preview in this preview is on.</p></div>'}</div>
-    <p class="panel-note">${ico('info')}<span>Preview: integrations are simulated in this browser. No accounts are linked and no data leaves this page.</span></p>
+    ${panelHeader('Workspace', 'Integrations', 'Turn one on to add records to @ mentions.')}
+    <h2 class="conn-group-label">On <span class="side-count">${connected.length}</span></h2>
+    <div class="conn-list">${connected.length ? connected.map(row).join('') : '<div class="conn-row"><p class="conn-desc">None on.</p></div>'}</div>
+    <h2 class="conn-group-label">Available <span class="side-count">${available.length}</span></h2>
+    <div class="conn-list">${available.length ? available.map(row).join('') : '<div class="conn-row"><p class="conn-desc">All integrations are on.</p></div>'}</div>
   </div>`;
 }
 function renderArchived() {
@@ -1436,14 +1434,13 @@ function renderArchived() {
     const p = c.project ? projectById(c.project) : null;
     return `<div class="arch-row">
       <span class="tile" aria-hidden="true">${ico('chat')}</span>
-      <div class="arch-txt"><span class="arch-title">${esc(c.title)}</span><span class="arch-meta">${p ? esc(p.name) + ' · ' : ''}Archived in this browser</span></div>
+      <div class="arch-txt"><span class="arch-title">${esc(c.title)}</span><span class="arch-meta">${p ? esc(p.name) + ' · ' : ''}Archived</span></div>
       <button type="button" class="btn btn-plain btn-sm" data-act="convo-unarchive" data-id="${esc(c.id)}">${ico('archive')}<span>Unarchive</span></button>
     </div>`;
-  }).join('') : '<div class="arch-empty"><p>No archived chats.</p><p>Archive a chat from its Conversation options menu and it will wait here.</p></div>';
+  }).join('') : '<div class="arch-empty"><p>No archived chats.</p></div>';
   panelViewEl.innerHTML = `<div class="panel-wrap">
-    ${panelHeader('Workspace', 'Archived', 'Archived chats stay in this browser and out of the sidebar. Unarchive a chat to put it back.', `<button type="button" class="btn btn-plain" data-act="back-chat">${ico('chat')}<span>Back to chat</span></button>`)}
+    ${panelHeader('Workspace', 'Archived', 'Archived chats.', `<button type="button" class="btn btn-plain" data-act="back-chat">${ico('chat')}<span>Back to chat</span></button>`)}
     <div class="arch-list">${list}</div>
-    <p class="panel-note">${ico('info')}<span>Archived chats are stored in this browser only, like the rest of Kleen Chat.</span></p>
   </div>`;
 }
 
@@ -1535,7 +1532,7 @@ function renderPlusMenu() {
   const proj = state.composer.chips.find((c) => c.type === 'project');
   const activeConnectors = new Set(state.composer.chips.filter((c) => c.type === 'connector').map((c) => c.id));
   const skillsHtml = state.skills.map((s) => `<button type="button" class="sub-row" data-act="plus-skill" data-id="${esc(s.id)}">${ico(s.icon)}<span class="sub-txt"><span class="sub-name">${esc(s.name)}</span><span class="sub-desc">${esc(s.desc)}</span></span><span class="sub-right mono">${esc(s.cmd)}</span></button>`).join('') + `<button type="button" class="sub-row more" data-act="plus-manage" data-panel="skills">${ico('chevron-right')}<span>See all skills</span></button>`;
-  const connHtml = connected.length ? connected.map((c) => `<button type="button" class="sub-row" role="checkbox" aria-checked="${activeConnectors.has(c.id)}" data-act="plus-connector" data-id="${esc(c.id)}">${ico(c.icon)}<span class="sub-txt"><span class="sub-name">${esc(c.name)}</span><span class="sub-desc">On</span></span><span class="sub-right">${activeConnectors.has(c.id) ? ico('check') : ''}</span></button>`).join('') + `<button type="button" class="sub-row more" data-act="plus-manage" data-panel="integrations">${ico('chevron-right')}<span>Open preview connectors</span></button>` : `<p class="side-empty">No preview connectors on.</p><button type="button" class="sub-row more" data-act="plus-manage" data-panel="integrations">${ico('chevron-right')}<span>Open preview connectors</span></button>`;
+  const connHtml = connected.length ? connected.map((c) => `<button type="button" class="sub-row" role="checkbox" aria-checked="${activeConnectors.has(c.id)}" data-act="plus-connector" data-id="${esc(c.id)}">${ico(c.icon)}<span class="sub-txt"><span class="sub-name">${esc(c.name)}</span><span class="sub-desc">On</span></span><span class="sub-right">${activeConnectors.has(c.id) ? ico('check') : ''}</span></button>`).join('') + `<button type="button" class="sub-row more" data-act="plus-manage" data-panel="integrations">${ico('chevron-right')}<span>All integrations</span></button>` : `<p class="side-empty">No integrations on.</p><button type="button" class="sub-row more" data-act="plus-manage" data-panel="integrations">${ico('chevron-right')}<span>All integrations</span></button>`;
   const projHtml = state.projects.map((p) => {
     const cnt = state.chats.filter((c) => c.project === p.id && !c.archived).length;
     return `<button type="button" class="sub-row" role="checkbox" aria-checked="${!!proj && proj.id === p.id}" data-act="plus-project" data-id="${esc(p.id)}">${ico('folder')}<span class="sub-txt"><span class="sub-name">${esc(p.name)}</span><span class="sub-desc">${cnt} ${cnt === 1 ? 'chat' : 'chats'} · ${p.files.length} ${p.files.length === 1 ? 'file' : 'files'}</span></span><span class="sub-right">${proj && proj.id === p.id ? ico('check') : ''}</span></button>`;
@@ -1543,12 +1540,12 @@ function renderPlusMenu() {
   const op = state.plusOpen;
   const sec = (key, label, icon, hint, body) => `<button type="button" class="menu-row" data-act="plus-section" data-section="${key}" aria-expanded="${!!op[key]}" aria-controls="plus-${key}">${ico(icon)}<span>${label}</span><span class="row-hint">${hint}</span>${ico('chevron-down', 'chev')}</button><div class="menu-sub" id="plus-${key}"${op[key] ? '' : ' hidden'}>${body()}</div>`;
   $('plus-pop').innerHTML = `<p class="pop-label">Add to message</p>
-    <button type="button" class="menu-row" data-act="plus-attach">${ico('paperclip')}<span>Attach files</span><span class="row-hint">Name chip only, content not read</span></button>
-    ${sec('skills', 'Skills', 'spark', state.skills.length + ' preview skills', () => skillsHtml)}
+    <button type="button" class="menu-row" data-act="plus-attach">${ico('paperclip')}<span>Attach files</span><span class="row-hint">Name only</span></button>
+    ${sec('skills', 'Skills', 'spark', state.skills.length + ' skills', () => skillsHtml)}
     ${sec('connectors', 'Connectors', 'plug', connected.length + ' on', () => connHtml)}
-    ${sec('projects', 'Projects', 'folder', state.projects.length + ' preview projects', () => projHtml)}
+    ${sec('projects', 'Projects', 'folder', state.projects.length + ' projects', () => projHtml)}
     <div class="menu-sep"></div>
-    <button type="button" class="menu-row" role="switch" aria-checked="${state.composer.webSearch}" data-act="plus-web">${ico('globe')}<span>Web search</span><span class="row-hint">Preview only, no live search</span><span class="switch" aria-hidden="true"></span></button>`;
+    <button type="button" class="menu-row" role="switch" aria-checked="${state.composer.webSearch}" data-act="plus-web">${ico('globe')}<span>Web search</span><span class="row-hint">Off</span><span class="switch" aria-hidden="true"></span></button>`;
 }
 function openPlusMenu() {
   const opened = togglePop('plus', plusBtn, 'top', renderPlusMenu);
@@ -1566,7 +1563,7 @@ function modelListHtml() {
     </div>`).join('');
 }
 function modelFooterHtml() {
-  return `<div class="pop-foot note">All 24 model choices are available in this preview. No plan charge is applied.</div>`;
+  return `<div class="pop-foot note">24 models.</div>`;
 }
 function renderModelPop() {
   state.modelQuery = '';
@@ -1640,16 +1637,15 @@ function updateStartersMeta() {}
 
 /* ============================================================ account popover */
 function renderAccountPop() {
-  const email = CHAT_IDENTITY.email || 'Signed in on this browser';
+  const email = CHAT_IDENTITY.email || 'Signed in';
   $('account-pop').innerHTML = `<div class="acc-head">
       <span class="avatar avatar-lg" aria-hidden="true">${esc(IDENTITY_INITIAL)}</span>
       <span class="acc-id"><strong>${esc(CHAT_IDENTITY.name)}</strong><small>${esc(email)}</small></span>
     </div>
     <hr class="hairline">
     <div class="acc-plan">
-      <div class="acc-plan-txt"><span class="pop-label" style="padding:0">Preview</span><strong>${esc(CHAT_PLAN.name)}</strong><small>${esc(CHAT_PLAN.priceLabel)} · scripted replies with carbon from the real Kleen engine</small></div>
+      <div class="acc-plan-txt"><span class="pop-label" style="padding:0">Plan</span><strong>${esc(CHAT_PLAN.name)}</strong><small>${esc(CHAT_PLAN.priceLabel)}</small></div>
     </div>
-    <div class="acc-carbon">${ico('leaf')}<span>Preview in this browser. No subscription is charged.</span></div>
     <hr class="hairline">
     <div class="acc-links">
       <a href="/kleen/mockup/">Kleen landing page</a>
@@ -1669,7 +1665,7 @@ function renderCarbonPop(msg) {
       <div class="cp-row"><span class="cp-k">Energy<small>Range ${esc(c.energyRange)} · model tokens x PUE</small></span><span class="cp-v mono">${esc(c.energyMid)}</span></div>
       <div class="cp-row"><span class="cp-k">Water<small>Range ${esc(c.waterRange)} · direct and grid water</small></span><span class="cp-v mono">${esc(c.waterMid)}</span></div>
     </div>
-    <div class="cp-note">${ico('leaf')}<span>Carbon figures come from the real Kleen engine for this scripted reply. Preview only: no subscription is charged and no carbon credit is retired.</span></div>
+    <div class="cp-note">${ico('leaf')}<span>From the real Kleen engine.</span></div>
     <a class="cp-link" href="/kleen/mockup/method/" target="_blank" rel="noopener">How Kleen estimates this</a>`;
 }
 function renderSourcePop(srcId) {
@@ -1706,7 +1702,7 @@ function buildMentionItems(trigger, query) {
     return [...skills, ...cmds].map((it, i) => ({ it, i, s: score(it) })).filter((x) => x.s >= 0).sort((a, b) => a.s - b.s || a.i - b.i).map((x) => x.it);
   }
   const items = [];
-  state.uploads.forEach((u) => items.push({ group: 'Files', type: 'file', id: u.id, label: u.label, sub: 'Uploaded in this browser', icon: 'file', keywords: u.label.toLowerCase() }));
+  state.uploads.forEach((u) => items.push({ group: 'Files', type: 'file', id: u.id, label: u.label, sub: 'Uploaded', icon: 'file', keywords: u.label.toLowerCase() }));
   state.projects.forEach((p) => p.files.forEach((f) => items.push({ group: 'Files', type: 'file', id: f.id, label: f.name, sub: p.name + ' · ' + f.size, icon: 'file', keywords: (f.name + ' ' + p.name + ' file').toLowerCase() })));
   state.chats.filter((c) => !c.archived).forEach((c) => {
     const proj = projectById(c.project);
@@ -1852,7 +1848,7 @@ function searchEverything(q) {
   state.chats.filter((c) => !c.archived && (hit(c.title) || hit(projectById(c.project)?.name))).slice(0, 4).forEach((c) => out.push({ kind: 'chat', id: c.id, icon: c.pinned ? 'pin' : 'chat', group: 'Chats', name: c.title, sub: c.project ? projectById(c.project).name : 'No project' }));
   state.projects.filter((p) => hit(p.name) || hit(p.desc)).slice(0, 3).forEach((p) => out.push({ kind: 'panel', id: 'projects', icon: 'folder', group: 'Projects', name: p.name, sub: p.desc }));
   state.skills.filter((s) => hit(s.name) || hit(s.cmd) || hit(s.desc)).slice(0, 3).forEach((s) => out.push({ kind: 'panel', id: 'skills', icon: s.icon, group: 'Skills', name: s.cmd + ' ' + s.name, sub: s.desc }));
-  state.connectors.filter((c) => hit(c.name) || hit(c.desc)).slice(0, 3).forEach((c) => out.push({ kind: 'panel', id: 'integrations', icon: c.icon, group: 'Integration previews', name: c.name, sub: c.connected ? 'Preview on' : 'Preview off' }));
+  state.connectors.filter((c) => hit(c.name) || hit(c.desc)).slice(0, 3).forEach((c) => out.push({ kind: 'panel', id: 'integrations', icon: c.icon, group: 'Integrations', name: c.name, sub: c.connected ? 'On' : 'Off' }));
   return out;
 }
 function renderSearchPop() {
@@ -2011,7 +2007,7 @@ function stopGenerating(chatId) {
 }
 
 /* ============================================================ reply drafts (mock model output) */
-const SLACK_SUMMARY = `**Preview data from the Slack preview.**
+const SLACK_SUMMARY = `**From Slack #ops.**
 
 Here is what **Slack #ops** said about the Q4 numbers this week.
 
@@ -2020,10 +2016,10 @@ Here is what **Slack #ops** said about the Q4 numbers this week.
 - **Priya Nair (11 Dec):** The board deck needs ranges, not single numbers.
 
 **What it means:** the jump from Q3 is a mix of longer outputs and a region shift. Priya wants the deck to show a low to high range for each figure.`;
-const SLACK_OFF = `The Slack preview is off in this preview, and no Slack account is linked. Open **Integrations** from the sidebar or the + menu and turn on the Slack preview, then ask again.
+const SLACK_OFF = `Slack is off. Open **Integrations** from the sidebar or the + menu, turn on Slack, then ask again.
 
-The preview Q4 numbers in the project file are still available if you want a summary from those.`;
-const SLACK_CHECKLIST = `**Preview data from the Slack preview.**
+The Q4 numbers in the project file are still available if you want a summary from those.`;
+const SLACK_CHECKLIST = `**From Slack #launch.**
 
 ### Launch day checklist for Slack #launch
 - **09:00** Post the landing page link and pin it.
@@ -2032,7 +2028,7 @@ const SLACK_CHECKLIST = `**Preview data from the Slack preview.**
 - **16:00** Close the day with what worked, what broke and the first fix.
 
 Keep each post short, and put the carbon cost line under any AI estimates you share.`;
-const Q4_DRAFT = `**Preview data from preview project files.**
+const Q4_DRAFT = `**From the Carbon report Q4 files.**
 
 **Draft for the leadership channel**
 
@@ -2040,7 +2036,7 @@ Q4 AI use rose **18%** over Q3, driven by larger models, longer outputs and 11% 
 
 Figures are mid values from the Q4 regional grid. Ranges and sources are in the Carbon report Q4 project.`;
 const PRICING_REPLY = OTHER_CHATS['pricing-faq'].text;
-const REGION_REPLY = `**Preview data from preview project files and Slack data.**\n\nThe rise is concentrated in **us-east-1**. It drove about **62%** of the water increase while carrying about a third of traffic.
+const REGION_REPLY = `**From the Carbon report Q4 files and Slack #ops.**\n\nThe rise is concentrated in **us-east-1**. It drove about **62%** of the water increase while carrying about a third of traffic.
 
 - **Water:** about 0.9 mL of the 1.4 mL rise per request is indirect water from the grid.
 - **Carbon:** us-east-1 has a higher grid carbon factor, so CO2 rose with energy.
@@ -2095,7 +2091,7 @@ function draftReply(prompt, opts) {
 | ${a.name} | ${sig(ca.energy, 3)} Wh | ${sig(ca.water, 3)} mL | ${sig(ca.co2, 3)} g |
 | ${b.name} | ${sig(cb.energy, 3)} Wh | ${sig(cb.water, 3)} mL | ${sig(cb.co2, 3)} g |
 
-**Read it this way:** ${light.m.name} is the lighter pick for everyday work. ${heavy.m.name} uses more energy and water per reply and is worth it when the task needs deeper reasoning. Both models are available in this preview. No plan charge applies, and the carbon line comes from the real engine.`;
+**Read it this way:** ${light.m.name} is the lighter pick for everyday work. ${heavy.m.name} uses more energy and water per reply and is worth it when the task needs deeper reasoning.`;
     tools = [mk(toolModelTable())]; sources = ['model-data', 'method'];
   } else if (/(estimate|footprint|how much)/.test(p) || (/(energy|water|co2|carbon)/.test(p) && /(request|reply|token|prompt|footprint|estimate)/.test(p))) {
     thought = 5;
@@ -2116,7 +2112,7 @@ function draftReply(prompt, opts) {
 | Water | ${sig(c.water, 3)} mL (about ${sig(c.bottles, 2)} of a 500 mL bottle) |
 | CO2 | ${sig(c.co2, 3)} g CO2e (about ${sig(c.miles, 2)} mi in a 2026 Honda Pilot) |
 
-Preview only: no subscription is charged. The table shows mid values for a preview request, not for this reply. Use Details under this reply to see this reply's own footprint and low to high range from the real engine.`;
+Details under this reply shows this reply's own footprint and range.`;
     tools = [mk(toolModelTable())]; sources = ['model-data', 'method'];
   } else if (/(q4|quarter)/.test(p) && /(summary|draft|brief|leadership)/.test(p)) {
     thought = 6;
@@ -2124,11 +2120,11 @@ Preview only: no subscription is charged. The table shows mid values for a previ
     text = Q4_DRAFT; tools = [mk(toolProjectFiles())]; sources = ['file-grid', 'method'];
   } else if (/offset|credit/.test(p)) {
     thought = 4;
-    thoughtText = 'Answer with what works today and what is planned. Kleen Chat is a preview, connectors are simulated, and Kleen does not sell or retire carbon credits in this release. Keep budget advice careful.';
+    thoughtText = 'Answer with what works today and what is planned. Keep budget advice careful.';
     text = OTHER_CHATS['offset-budget'].text; sources = ['credits', 'method'];
   } else if (/pricing|billing|\bplan\b|subscription|how.*pay|price/.test(p)) {
     thought = 4;
-    thoughtText = 'Two short FAQ answers: how the Chat preview works, and where the carbon numbers come from. Use Kleen Chat preview details and do not promise carbon credit pricing.';
+    thoughtText = 'Two short FAQ answers about Kleen Chat and the carbon numbers.';
     text = PRICING_REPLY; sources = ['pricing'];
   } else if (mentionWaterOrRegion) {
     thought = 5;
@@ -2137,18 +2133,18 @@ Preview only: no subscription is charged. The table shows mid values for a previ
     else { tools = [mk(toolSlack('ops', 18))]; sources = ['slack', 'file-grid', 'method']; text = REGION_REPLY; }
   } else {
     thought = 3;
-    thoughtText = 'This is a preview, so there is no live model to call. Reply with a short note that explains what a live reply would use: the chosen model, reasoning effort, preview web results and any context chips.';
+    thoughtText = 'Reply with the chosen model, reasoning effort, web results and context chips.';
     const chips = state.composer.chips.filter((c) => c.type !== 'web');
     const ctx = chips.length ? 'the context you added (' + chips.map((c) => c.label).join(', ') + ')' : 'your prompt and the chat history';
     const style = (opts && opts.style) || state.settings.style;
     if (style === 'concise') {
-      text = `**Preview reply.** No live model runs here, so this reply is scripted. If live, **${sel.name}** would answer with ${ctx} at **${effort}** reasoning effort${web ? ' and preview web results on' : ''}.`;
+      text = `**${sel.name}** at **${effort}** effort${web ? ', web search on' : ''}. Working from ${ctx}.`;
     } else if (style === 'formal') {
-      text = `**Preview reply.** No live model is available in this browser, so the following reply is scripted.\n\nWere Kleen Chat live, **${sel.name}** would respond using ${ctx} at **${effort}** reasoning effort${web ? ', with preview web results enabled' : ''}.\n\nYou may add preview files, chats, projects and records with **@**, or run a skill such as /forecast with **/**.`;
+      text = `**${sel.name}** is set to **${effort}** reasoning effort${web ? ', with web search on' : ''}. This reply draws on ${ctx}.\n\nAdd files, chats, projects and records with **@**, or run a skill such as /forecast with **/**.`;
     } else if (style === 'comprehensive') {
-      text = `**Preview reply.** No live model runs here, so this reply is scripted.\n\nIf this were live, **${sel.name}** would answer with ${ctx} at **${effort}** reasoning effort${web ? ' and preview web results on' : ''}.\n\n- Try a starter prompt to see a fuller scripted reply.\n- Use **@** to add preview files, chats, projects and records.\n- Use **/** to run a skill like /forecast.\n\n**More detail.** The scripted reply keeps the same preview rules: no subscription is charged, connectors and files are simulated, and every carbon figure comes from the real Kleen engine.\n\n- **Model:** ${sel.name}.\n- **Effort:** ${effort}.\n- **Context:** ${ctx}.`;
+      text = `**${sel.name}** answered at **${effort}** reasoning effort${web ? ' with web search on' : ''}.\n\n- **Model:** ${sel.name}.\n- **Effort:** ${effort}.\n- **Context:** ${ctx}.\n\nAdd files, chats, projects and records with **@**, or run a skill like /forecast with **/**.`;
     } else {
-      text = `**Preview reply.** No live model runs here, so this reply is scripted.\n\nIf this were live, **${sel.name}** would answer with ${ctx} at **${effort}** reasoning effort${web ? ' and preview web results on' : ''}.\n\n- Try a starter prompt to see a fuller scripted reply.\n- Use **@** to add preview files, chats, projects and records.\n- Use **/** to run a skill like /forecast.`;
+      text = `**${sel.name}** answered at **${effort}** reasoning effort${web ? ' with web search on' : ''}, using ${ctx}.\n\n- Add files, chats, projects and records with **@**.\n- Run a skill like /forecast with **/**.`;
     }
     tools = []; sources = [];
   }
@@ -2335,7 +2331,7 @@ function toggleConnector(id) {
     renderChips(); updateComposerControls();
     delete state.busy[id];
     renderAll();
-    announce(c.name + ' preview turned off');
+    announce(c.name + ' turned off');
     return;
   }
   c.pending = true;
@@ -2344,9 +2340,9 @@ function toggleConnector(id) {
     delete state.busy[id];
     const cc = connectorById(id);
     if (!cc) return;
-    cc.pending = false; cc.connected = true; cc.meta = 'Preview saved in this browser only. No account is linked.';
+    cc.pending = false; cc.connected = true; cc.meta = 'Saved.';
     if (state.view === 'integrations') renderAll(); else renderSidebar();
-    announce(cc.name + ' preview turned on');
+    announce(cc.name + ' turned on');
   }, 650);
 }
 
@@ -2404,7 +2400,7 @@ function createProjectRecord(name) {
   const clean = String(name || '').trim().slice(0, 80);
   if (!clean) return null;
   const id = 'proj-' + (++chatSeq) + '-' + Date.now().toString(36);
-  const p = { id, name: clean, desc: '', updated: 'Created in this browser', instructions: '', files: [] };
+  const p = { id, name: clean, desc: '', updated: 'New', instructions: '', files: [] };
   state.projects.push(p);
   state.collapsed[id] = false;
   return p;
@@ -2436,7 +2432,7 @@ function renderConvoMenu() {
       <div class="menu-sep"></div>
       <button type="button" class="menu-row convo-item" role="menuitem" data-act="convo-new-project" data-id="${id}">${ico('folder-plus')}<span>New project</span></button>
       <button type="button" class="menu-row convo-item convo-back" role="menuitem" data-act="convo-back" data-id="${id}" data-view="root"><span>Back</span></button>
-      <p class="pop-foot convo-foot">Projects and filings stay in this browser only.</p>`;
+`;
   } else if (view === 'newproject') {
     html = `<form class="convo-newproj" id="convo-newproj-form" data-id="${id}">
         <label class="sr-only" for="convo-newproj-name">Project name</label>
@@ -2447,7 +2443,7 @@ function renderConvoMenu() {
     html = `<button type="button" class="menu-row convo-item" role="menuitem" data-act="convo-archive" data-id="${id}">${ico('archive')}<span>${c.archived ? 'Unarchive' : 'Archive'}</span></button>
       <button type="button" class="menu-row convo-item convo-danger" role="menuitem" data-act="convo-delete-start" data-id="${id}">${ico('trash')}<span>Delete</span></button>
       <button type="button" class="menu-row convo-item" role="menuitem" data-act="convo-project-start" data-id="${id}">${ico('folder')}<span>Add to project</span><span class="row-hint">${c.project && projectById(c.project) ? esc(projectById(c.project).name) : ''}</span></button>
-      <p class="pop-foot convo-foot">Saved in this browser only.</p>`;
+`;
   }
   panel.innerHTML = html;
   if (state.pop && state.pop.name === 'convo') placePop(panel, state.pop.trigger, state.pop.side);
@@ -2570,43 +2566,42 @@ function renderSettingsPane() {
     const theme = state.settings.theme;
     const choices = [['dark', 'Dark', 'moon'], ['light', 'Light', 'sun'], ['system', 'System', 'monitor']];
     return `<h3>Appearance</h3>
-      <p class="settings-sub">Choose how Kleen Chat looks on this browser.</p>
+      <p class="settings-sub">Theme.</p>
       <div class="theme-choices" role="group" aria-label="Theme">${choices.map(([id, label, icon]) => `<button type="button" class="theme-choice" data-act="settings-theme" data-theme="${id}" aria-pressed="${theme === id}">${ico(icon)}<span>${label}</span></button>`).join('')}</div>
-      <p class="settings-note">System follows your device setting. The choice is saved in this browser.</p>`;
+      <p class="settings-note">System follows your device.</p>`;
   }
   if (tab === 'behavior') {
     const row = (key, label, desc) => `<button type="button" class="behavior-row" role="switch" aria-checked="${!!state.settings[key]}" data-act="settings-toggle" data-key="${key}"><span class="behavior-txt"><span class="behavior-name">${label}</span><span class="behavior-desc">${desc}</span></span><span class="switch" aria-hidden="true"></span></button>`;
     return `<h3>Behavior</h3>
-      <p class="settings-sub">Small changes to how the composer and chat list work.</p>
+      <p class="settings-sub">Composer and chat list.</p>
       <div class="behavior-list">
-        ${row('enterToSend', 'Enter to send', 'Press Enter to send a message. When off, Enter adds a new line and Ctrl or Cmd + Enter sends.')}
-        ${row('showTimestamps', 'Show timestamps', 'Show the local time each message was added in this browser.')}
-        ${row('startInProject', 'Start new chats in the current project', 'New chats keep the project of the chat you are in.')}
+        ${row('enterToSend', 'Enter to send', 'Off: Enter adds a line, Ctrl or Cmd + Enter sends.')}
+        ${row('showTimestamps', 'Show timestamps', 'Local time on each message.')}
+        ${row('startInProject', 'Start new chats in the current project', 'New chats keep the current project.')}
       </div>`;
   }
   if (tab === 'customize') {
     const active = styleById(state.settings.style);
     return `<div class="settings-custom-head"><h3>Customize</h3><span class="settings-active-style">Active style: <strong>${esc(active.name)}</strong></span></div>
-      <p class="settings-sub">Choose the tone for new replies.</p>
+      <p class="settings-sub">Tone for new replies.</p>
       <div class="style-grid" role="group" aria-label="Reply style">${CHAT_STYLES.map((st) => `<button type="button" class="style-card" data-act="settings-style" data-style="${st.id}" aria-pressed="${active.id === st.id}"><span class="style-card-top"><span class="style-name">${st.name}</span>${active.id === st.id ? ico('check') : ''}</span><span class="style-desc">${st.desc}</span></button>`).join('')}</div>
-      <p class="settings-note">Style shapes new replies. Scripted examples stay as written. Saved in this browser.</p>`;
+      <p class="settings-note">New replies only.</p>`;
   }
   if (tab === 'data') {
     const total = state.chats.length;
     const archived = state.chats.filter((c) => c.archived).length;
     return `<h3>Data Controls</h3>
-      <p class="settings-sub">Chats, projects and settings stay in this browser only.</p>
-      <div class="data-row"><div class="data-txt"><strong>Export chats</strong><span class="data-desc">Download ${total} ${total === 1 ? 'chat' : 'chats'} and ${state.projects.length} ${state.projects.length === 1 ? 'project' : 'projects'} as a JSON file.</span></div><button type="button" class="btn btn-plain btn-sm" data-act="settings-export">${ico('download')}<span>Export chats</span></button></div>
+      <div class="data-row"><div class="data-txt"><strong>Export chats</strong><span class="data-desc">${total} ${total === 1 ? 'chat' : 'chats'} and ${state.projects.length} ${state.projects.length === 1 ? 'project' : 'projects'} as JSON.</span></div><button type="button" class="btn btn-plain btn-sm" data-act="settings-export">${ico('download')}<span>Export chats</span></button></div>
       ${state.exportNote ? `<p class="settings-note settings-status" role="status">${esc(state.exportNote)}</p>` : ''}
-      <div class="data-row"><div class="data-txt"><strong>Clear all chats</strong><span class="data-desc">Remove every chat from this browser, including ${archived} archived ${archived === 1 ? 'chat' : 'chats'}.</span></div><button type="button" class="btn btn-danger-quiet btn-sm" data-act="settings-clear-start"${total ? '' : ' disabled'}>Clear all chats</button></div>
+      <div class="data-row"><div class="data-txt"><strong>Clear all chats</strong><span class="data-desc">All chats, including ${archived} archived.</span></div><button type="button" class="btn btn-danger-quiet btn-sm" data-act="settings-clear-start"${total ? '' : ' disabled'}>Clear all chats</button></div>
       ${state.settingsClearConfirm ? `<div class="clear-confirm"><p>Clear all ${total} ${total === 1 ? 'chat' : 'chats'}? This cannot be undone.</p><div class="clear-actions"><button type="button" class="btn btn-danger-quiet btn-sm" data-act="settings-clear-confirm">Clear all chats</button><button type="button" class="btn btn-quiet btn-sm" data-act="settings-clear-cancel">Cancel</button></div></div>` : ''}
       ${state.clearNote ? `<p class="settings-note settings-status" role="status">${esc(state.clearNote)}</p>` : ''}`;
   }
   return `<h3>Account</h3>
-    <p class="settings-sub">Signed in to Kleen Chat preview on this browser.</p>
-    <div class="settings-account"><span class="avatar avatar-lg" aria-hidden="true">${esc(IDENTITY_INITIAL)}</span><div class="settings-account-txt"><strong>${esc(CHAT_IDENTITY.name)}</strong><span>${esc(CHAT_IDENTITY.email || 'No email in this browser preview')}</span></div></div>
+    <p class="settings-sub">Signed in.</p>
+    <div class="settings-account"><span class="avatar avatar-lg" aria-hidden="true">${esc(IDENTITY_INITIAL)}</span><div class="settings-account-txt"><strong>${esc(CHAT_IDENTITY.name)}</strong><span>${esc(CHAT_IDENTITY.email || 'No email')}</span></div></div>
     <div class="settings-plan-row"><span class="settings-plan-k">Plan</span><span class="plan-chip">${esc(CHAT_IDENTITY.plan)}</span></div>
-    <p class="settings-note">${esc(CHAT_PLAN.name)} · ${esc(CHAT_PLAN.priceLabel)}. No subscription is charged.</p>
+    <p class="settings-note">${esc(CHAT_PLAN.name)} · ${esc(CHAT_PLAN.priceLabel)}.</p>
     <div class="settings-actions"><button type="button" class="btn btn-plain btn-sm" data-act="chat-signout">Sign out</button></div>`;
 }
 function renderSettings() {
@@ -2683,7 +2678,7 @@ function exportChats() {
     state.exportNote = `Exported ${state.chats.length} ${state.chats.length === 1 ? 'chat' : 'chats'} as JSON.`;
     announce('Chats exported as JSON');
   } catch (err) {
-    state.exportNote = 'Could not create the export in this browser.';
+    state.exportNote = 'Could not create the export.';
     announce('Could not export chats');
   }
   renderSettings();
@@ -2782,11 +2777,11 @@ document.addEventListener('click', (e) => {
       state.view = 'chat';
       state.settingsClearConfirm = false;
       state.exportNote = '';
-      state.clearNote = 'All chats cleared from this browser.';
+      state.clearNote = 'All chats cleared.';
       persistNow();
       renderAll();
       renderSettings(); focusSettings('#settings-tabs [aria-selected="true"]');
-      announce('All chats cleared from this browser');
+      announce('All chats cleared');
       return;
     case 'account-chip': {
       const btn = $('chat-account-chip');
@@ -2878,7 +2873,7 @@ document.addEventListener('click', (e) => {
       state.composer.listening = !state.composer.listening;
       updateComposerControls();
       autoGrow();
-      announce(state.composer.listening ? 'Voice input is a preview stand-in. No speech is recorded.' : 'Voice input stopped');
+      announce(state.composer.listening ? 'Listening.' : 'Voice input stopped');
       return;
     }
     case 'send': {

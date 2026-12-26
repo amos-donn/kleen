@@ -326,7 +326,7 @@ function trialOfferNotice() {
     key: 'trial-offer',
     kind: 'trial',
     title: `You have a ${days} day Trial available`,
-    text: `Start it for ${days} days of Personal: full history, exports and provider keys kept in this browser.`,
+    text: `${days} days of Personal: full history, exports and provider keys.`,
     action: { label: 'Start Trial', href: signinHref('Trial', '/#/inbox') },
   };
 }
@@ -358,9 +358,9 @@ function noteSignInEvent(ev) {
     store.intro = true;
     dirty = true;
     const welcomeText = ev.plan === 'free'
-      ? 'You are on Free. Your data stays in this browser.'
+      ? 'You are on Free.'
       : ev.plan === 'trial'
-        ? `You are on Trial. ${trialDaysLeft(account)} days of Personal features are unlocked.`
+        ? `Trial: ${trialDaysLeft(account)} days left.`
         : `You are on ${rules.name}. ${rules.price}.`;
     if (inboxAdd(store, {
       key: 'welcome',
@@ -719,12 +719,8 @@ function resolvedBlock() {
       rows.push(`<div class="lr-line"><span class="lr-k">Provider site</span><span class="lr-v">${esc(p.likely.site)} · ${esc(p.likely.operator)} · ${esc(fmtKm(p.likely.distanceKm))}</span></div>`);
     }
   }
-  const note = p
-    ? 'Nearest sites and the provider answer come from the engine area profile coordinates. Deterministic, not a measured request route.'
-    : 'Nearest from area profile coordinates. Not a provider routing report.';
   return `<div class="loc-resolved" role="status">
       ${rows.join('')}
-      <div class="lr-note">${pill('estimated', 'Estimated', 'hollow')}<span>${esc(note)}</span></div>
     </div>`;
 }
 
@@ -836,21 +832,21 @@ const PROVIDER_CFG = {
   openai: {
     name: 'OpenAI',
     prefix: 'sk-admin-',
-    hint: 'Admin key, starts with sk-admin-. Needs usage read access.',
+    hint: 'Admin key (sk-admin...).',
     connected: 'Usage by model and day, and spend.',
     placeholder: 'sk-admin-…',
   },
   anthropic: {
     name: 'Anthropic',
     prefix: 'sk-ant-admin',
-    hint: 'Console Admin key (sk-ant-admin...). Workspace keys do not work.',
+    hint: 'Console Admin key (sk-ant-admin...).',
     connected: 'Usage and cost by model and day.',
     placeholder: 'sk-ant-admin…',
   },
   openrouter: {
     name: 'OpenRouter',
     prefix: 'sk-or-v1-',
-    hint: 'Management key (sk-or-v1-...). Reads tokens and spend by model and day. Normal keys are not supported.',
+    hint: 'Management key (sk-or-v1-...).',
     connectedManagement: 'Management key connected. Usage and spend by model and day.',
     placeholder: 'sk-or-v1-…',
   },
@@ -1297,12 +1293,12 @@ function viewConnect() {
     const pillCls = connected ? 'pill-connected' : manual ? 'pill-medium' : 'pill-off';
     const pillLbl = connected ? 'Connected' : manual ? 'Manual' : 'Not connected';
     let keyPath;
-    if (!keySupport) keyPath = `<span class="hint">No key reader for ${esc(pname)}.</span>`;
+    if (!keySupport) keyPath = '';
     else if (!apiAllowed) keyPath = `<a class="btn btn-secondary btn-sm" href="#/billing">See Personal plans</a>`;
     else keyPath = `<button type="button" class="btn btn-secondary btn-sm" data-action="goto-key" data-id="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Paste a key</button>`;
     return `<section class="panel prov-card" aria-label="${esc(pname)}" data-status="${status}">
       <div class="title-row"><h2 class="panel-title">${esc(pname)}</h2><span class="pill ${pillCls}">${pillLbl}</span></div>
-      <p class="hint">${keySupport ? (apiAllowed ? 'Paste a key here, or enter tokens by hand.' : 'Provider key input unlocks on Trial and above. Enter tokens by hand on Free.') : 'Enter tokens by hand.'}</p>
+      <p class="hint">${keySupport ? (apiAllowed ? 'Paste a key or enter tokens.' : 'Provider keys on Trial and above. Manual entry works on Free.') : 'Manual entry only.'}</p>
       <div class="prov-actions mt12">
         <button type="button" class="btn btn-secondary btn-sm" data-action="manual-for-provider" data-provider="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Enter tokens by hand</button>
         ${keyPath}
@@ -1452,21 +1448,18 @@ function viewConnect() {
     <div class="page-head">
       <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p>
       <h1>Connect your AI use</h1>
-      <p class="lead">See energy, water and CO2 for your AI use, with a range for each number.</p>
-      <p class="fine">Keys stay in this browser and go only to their provider, not to Kleen.</p>
+      <p class="lead">Energy, water and CO2 for your AI use.</p>
     </div>
     ${roleNote(account) ? `<section class="panel role-banner" aria-label="Role limits"><p class="hint">${esc(roleNote(account))}</p></section>` : ''}
 
     <section aria-label="Providers">
       <div class="panel-head prov-head"><h2 class="section-title">Providers</h2><span class="pill pill-optional">${esc(planRules(account).name)}</span></div>
-      <p class="hint">Paste a key in this browser, or enter tokens by hand. Status shows connected, manual or not connected.</p>
-      <p class="hint mt8">Key reading uses admin or management keys from OpenAI, Anthropic and OpenRouter. The browser calls the provider directly, so a provider may block it. Manual entry works for every provider.</p>
+      <p class="hint">Paste a key, or enter tokens by hand.</p>
       <div class="card-grid mt12">${providerCards}</div>
     </section>
 
     <section class="stack" aria-label="Period">
       ${periodBar('c-')}
-      <p class="hint">The period filters results only.</p>
     </section>
 
     <section class="stack" aria-label="Provider keys">
@@ -1475,21 +1468,20 @@ function viewConnect() {
 
     <section class="panel" id="manual" aria-label="Manual entry">
       <div class="panel-head"><h2 class="section-title">Manual entry</h2></div>
-      <p class="hint">No key? Enter tokens you already know. Rows that partly overlap the period are scaled by days.</p>
       <div class="mt12">${manualForm}</div>
       ${manualTable}
     </section>
 
     <section class="panel" aria-label="Location">
       <div class="panel-head"><h2 class="section-title">Where are you?</h2><span class="pill pill-optional">Optional</span></div>
-      <p class="hint">Chooses the nearest region on the map. Kept in this browser. Use your location, drop a pin, or pick a country and area.</p>
+      <p class="hint">Sets the nearest region.</p>
       <div class="mt12">${locationControls()}</div>
       <div class="mt12">${locationFields()}</div>
     </section>
 
     ${see}
 
-    <p class="hint">Keys are stored unencrypted on this device. Delete saved key on a shared device.</p>
+    <p class="hint">Keys stay on this device, unencrypted.</p>
   </div>`;
 }
 
@@ -1704,7 +1696,7 @@ function accountMenuHtml() {
   const chatLink = chatActive ? `<a href="${withBase('/mockup/chat/')}" data-action="menu-close">Open Kleen Chat</a>` : '';
   const badge = (chatActive && account.chatPlan) || planLabel(account);
   return `<div class="menu-head"><span class="menu-email">${esc(who)}</span><span class="pill pill-optional">${esc(badge)}</span></div>
-    <p class="menu-note">${esc(rules.workspace && account.signedIn ? 'Workspace: ' + workspaceLabel(account) : 'Account and plan stay in this browser.')}</p>
+    ${rules.workspace && account.signedIn ? `<p class="menu-note">${esc('Workspace: ' + workspaceLabel(account))}</p>` : ''}
     <div class="menu-links">
       ${chatLink}
       <a href="#/billing" data-action="menu-close">Billing</a>
@@ -1752,9 +1744,9 @@ function renderSidebar(active) {
     if (locked) tip += ' · Locked';
     return `<a class="side-link${locked ? ' is-locked' : ''}" href="${it.href}" data-nav="${it.id}"${current ? ' aria-current="page"' : ''} aria-label="${esc(name)}" data-side-tip="${esc(tip)}">
       <span class="side-ico" aria-hidden="true">${ICON[it.icon] || ''}</span>
-      <span class="side-label">${esc(it.label)}</span>${dot}${locked ? '<span class="side-tag">Locked</span>' : ''}
+      <span class="side-label">${esc(it.label)}</span>${dot}${locked ? ' <span class="side-tag">Locked</span>' : ''}
     </a>`;
-  }).join('');
+  }).join('\n');
   const planLine = account.plan === 'trial'
     ? (trialExpired(account) ? 'Trial ended · Free' : `Trial · ${trialDaysLeft(account)} days left`)
     : planRules(account).name;
@@ -1769,7 +1761,6 @@ function renderSidebar(active) {
     <div class="side-foot">
       <div class="side-plan"><span class="side-plan-k">Plan</span><span class="side-plan-v">${esc(planLine)}</span></div>
       <a class="side-plan-link" href="#/billing">${canChangePlan(account) ? 'Change plan' : 'See plans'}</a>
-      <p class="side-note">Account and plan stay in this browser.</p>
     </div>`;
   setNav(active);
   applySidebarState();
@@ -2123,7 +2114,7 @@ document.addEventListener('click', async (e) => {
         if (inboxAdd(store, {
           kind: 'saved',
           title: `Result saved for ${rng.from} to ${rng.to}`,
-          text: `${info.updated ? 'Updated' : 'Saved'} one result for ${rng.from} to ${rng.to} in this browser. ${regionCopyLine(currentResult)}`,
+          text: `${info.updated ? 'Updated' : 'Saved'} one result for ${rng.from} to ${rng.to}. ${regionCopyLine(currentResult)}`.trim(),
           action: { label: 'Open Dashboard', href: '#/dashboard' },
         })) dirty = true;
         if (info.maxed && info.limit) {
@@ -2233,7 +2224,7 @@ document.addEventListener('click', async (e) => {
     state.settingsNote = '';
     state.noteAt = '';
     delete state.fields['ws-name'];
-    state.flash = 'You signed out. Your plan, email and data stay in this browser.';
+    state.flash = 'Signed out.';
     render({ focusSel: '#avatar-btn' });
   } else if (action === 'inbox-read') {
     const store = loadInbox();
@@ -2343,13 +2334,13 @@ document.addEventListener('click', async (e) => {
         }
         if (state.intTestSaved) delete state.intTestSaved[appId];
         state.integrationSaved = { app: appId, action: 'connect' };
-        state.integrationsNote = 'Saved in this browser and added a test note to your Inbox.';
+        state.integrationsNote = 'Saved. Test note added to Inbox.';
         const store = loadInbox();
         const count = loadSaved().length;
         inboxAdd(store, {
           kind: 'integration',
-          title: `${INT_NAMES[appId] || 'App'} saved in this browser`,
-          text: `Saved in this browser and added to your Inbox. Live delivery is not available in this release. ${INT_NAMES[appId] || 'App'} target: ${val}${whenVal ? ` (${whenVal})` : ''}. ${count} saved ${count === 1 ? 'result' : 'results'} in this browser.`,
+          title: `${INT_NAMES[appId] || 'App'} saved`,
+          text: `${INT_NAMES[appId] || 'App'} target: ${val}${whenVal ? ` (${whenVal})` : ''}. ${count} saved ${count === 1 ? 'result' : 'results'}.`,
         });
         saveInbox(store);
       }
@@ -2364,7 +2355,7 @@ document.addEventListener('click', async (e) => {
       inboxAdd(store, {
         kind: 'integration',
         title: `${INT_NAMES[appId] || 'App'} test saved to Inbox`,
-        text: `${INBOX_SENTENCE} ${INT_NAMES[appId] || 'App'} test for ${st.target || 'this browser'}: ${count} saved ${count === 1 ? 'result' : 'results'} in this browser. Nothing was sent.`,
+        text: `${INT_NAMES[appId] || 'App'} test for ${st.target || 'this browser'}: ${count} saved ${count === 1 ? 'result' : 'results'}.`,
       });
       saveInbox(store);
     } else {
@@ -2372,7 +2363,7 @@ document.addEventListener('click', async (e) => {
       saveIntegrations();
       if (state.intTestSaved) delete state.intTestSaved[appId];
       state.integrationSaved = { app: appId, action: 'disconnect' };
-      state.integrationsNote = `${INT_NAMES[appId] || 'App'} removed from this browser.`;
+      state.integrationsNote = `${INT_NAMES[appId] || 'App'} removed.`;
     }
     render({ keepFocus: true });
   } else if (action === 'credits-buy') {
@@ -2471,7 +2462,7 @@ document.addEventListener('click', async (e) => {
         kind: 'plan',
         plan,
         title: `Kleen ${PLAN_RULES[plan].name} plan test order`,
-        detail: `Test plan · $${amount} per month in this browser. No card was charged.`,
+        detail: `Test plan · $${amount} per month.`,
         amountUsd: amount,
         cardLast4: cardDigits(card.number).slice(-4),
       });
@@ -2485,7 +2476,7 @@ document.addEventListener('click', async (e) => {
       inboxAdd(store, {
         kind: 'plan',
         title: `Plan changed to ${PLAN_RULES[plan].name}`,
-        text: `You are on ${PLAN_RULES[plan].name} in this browser. Test order ${receipt.id}: ${fmtReceiptUsd(amount)} on ${receiptDateText(receipt)} (${PLAN_RULES[plan].price}). No card was charged.`,
+        text: `${PLAN_RULES[plan].name}. Test order ${receipt.id}: ${fmtReceiptUsd(amount)} on ${receiptDateText(receipt)} (${PLAN_RULES[plan].price}).`,
         action: { label: 'View Billing', href: '#/billing' },
       });
       saveInbox(store);
@@ -2494,7 +2485,7 @@ document.addEventListener('click', async (e) => {
       state.checkout = { ...co, receiptId: receipt.id };
       state.checkoutError = '';
       saveCheckoutDraft(state.checkout);
-      state.flash = `Test order ${receipt.id} saved in this browser. No card was charged.`;
+      state.flash = `Test order ${receipt.id} saved.`;
       render({ scrollTop: true, focusMain: true });
     } else if (co.kind === 'credit') {
       const tonnes = Number(co.tonnes);
@@ -2508,7 +2499,7 @@ document.addEventListener('click', async (e) => {
       const receipt = addReceipt({
         kind: 'credit',
         title: `${co.portfolioName || 'Carbon'} carbon credits test order`,
-        detail: `Test order: ${sig(tonnes, 3)} ${Math.abs(tonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 · $${price} per tonne. No card was charged and no credits were retired.`,
+        detail: `Test order: ${sig(tonnes, 3)} ${Math.abs(tonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 · $${price} per tonne.`,
         amountUsd: amount,
         tonnes: Math.round(tonnes * 10000) / 10000,
         portfolio: co.portfolio,
@@ -2525,7 +2516,7 @@ document.addEventListener('click', async (e) => {
       inboxAdd(store, {
         kind: 'receipt',
         title: 'Credit test receipt saved',
-        text: `Test order ${receipt.id} on ${receiptDateText(receipt)}: ${sig(tonnes, 3)} t CO2 for ${fmtUSD(receipt.amountUsd)}. Receipt saved in this browser. No card was charged, no credits were retired, and no row was added to the public ledger.`,
+        text: `Test order ${receipt.id} on ${receiptDateText(receipt)}: ${sig(tonnes, 3)} t CO2 for ${fmtUSD(receipt.amountUsd)}. Receipt saved.`,
         action: { label: 'View Billing', href: '#/billing' },
       });
       saveInbox(store);
@@ -2534,7 +2525,7 @@ document.addEventListener('click', async (e) => {
       state.checkout = { ...co, receiptId: receipt.id };
       state.checkoutError = '';
       saveCheckoutDraft(state.checkout);
-      state.flash = `Credit test receipt ${receipt.id} saved in this browser. No card was charged and no credits were retired.`;
+      state.flash = `Credit test receipt ${receipt.id} saved.`;
       render({ scrollTop: true, focusMain: true });
     }
   } else if (action === 'download-receipt') {
@@ -2575,11 +2566,11 @@ document.addEventListener('click', async (e) => {
       inboxAdd(store, {
         kind: 'plan',
         title: 'Renewal canceled',
-        text: `Your ${planRules(account).name} plan stays active in this browser until ${endText}. Then it moves to Free and your data stays. No billing runs.`,
+        text: `${planRules(account).name} stays active until ${endText}, then Free.`,
         action: { label: 'View Billing', href: '#/billing' },
       });
       saveInbox(store);
-      state.flash = `Renewal canceled. Your plan stays active in this browser until ${endText}.`;
+      state.flash = `Renewal canceled. Active until ${endText}.`;
     }
     render({ keepFocus: true });
   } else if (action === 'resume-renewal') {
@@ -2590,7 +2581,7 @@ document.addEventListener('click', async (e) => {
       const prevA = account;
       account = { ...account, canceled: false, accessEnds: null, exportGraceUntil: null, renewalAt: account.renewalAt && account.renewalAt > now ? account.renewalAt : now + 30 * 86400000 };
       if (!saveAccount(account)) { account = prevA; state.flash = 'Kleen could not save the renewal change because browser storage is full or blocked. Nothing changed.'; render({ keepFocus: true }); return; }
-      state.flash = 'Renewal resumed. This test plan stays in this browser; no card is charged.';
+      state.flash = 'Renewal resumed.';
     }
     render({ keepFocus: true });
   } else if (action === 'downgrade-ask') {
@@ -2631,7 +2622,7 @@ document.addEventListener('click', async (e) => {
       inboxAdd(store, {
         kind: 'plan',
         title: `Plan changed to ${toRules.name}`,
-        text: `You are on ${toRules.name}. Your account, email and data stay in this browser.${lockText}`,
+        text: `You are on ${toRules.name}.${lockText}`,
         action: { label: 'View Billing', href: '#/billing' },
       });
       saveInbox(store);
@@ -2726,11 +2717,11 @@ document.addEventListener('click', async (e) => {
           return;
         }
         const store = loadInbox();
-        inboxAdd(store, { kind: 'invite', title: 'Team member added', text: `Added ${email} as ${roleLabel(role)} to the team list in this browser. Kleen does not send email.` });
+        inboxAdd(store, { kind: 'invite', title: 'Team member added', text: `Added ${email} as ${roleLabel(role)} to the team list.` });
         saveInbox(store);
         delete state.fields['team-email'];
         delete state.fields['team-role-select'];
-        state.teamInviteNote = `Added ${email} as ${roleLabel(role)} to the team list in this browser. Kleen does not send email.`;
+        state.teamInviteNote = `Added ${email} as ${roleLabel(role)} to the team list.`;
         render({ keepFocus: true });
       }
     }
@@ -3282,7 +3273,7 @@ async function connectOnboardingKey(providerId, key) {
     saveKeys();
     state.usage[id] = { rows: data.rows || [], extras: data.extras || null, from, to, at: new Date().toISOString() };
     saveUsage();
-    return { ok: true, message: `${cfg.name} connected. Usage stays in this browser.` };
+    return { ok: true, message: `${cfg.name} connected.` };
   } catch (e) {
     const message = e instanceof ProviderError ? e.message : 'Could not reach the provider from this browser. Some providers block browser calls.';
     return { ok: false, message };
@@ -3302,11 +3293,11 @@ function connectOnboardingIntegration(appId, target) {
   const store = loadInbox();
   inboxAdd(store, {
     kind: 'integration',
-    title: `${INT_NAMES[app] || 'App'} saved in this browser`,
+    title: `${INT_NAMES[app] || 'App'} saved`,
     text: `${INBOX_SENTENCE} ${INT_NAMES[app] || 'App'} target: ${val}.`,
   });
   saveInbox(store);
-  return { ok: true, message: `${INT_NAMES[app] || 'Integration'} target saved for ${val} in this browser. Nothing was sent.` };
+  return { ok: true, message: `${INT_NAMES[app] || 'Integration'} target saved${val ? `: ${val}` : ''}.` };
 }
 
 const onboardingUi = {
