@@ -65,6 +65,7 @@ let resizeTimer = 0;
 let activeSeq = 0;
 let listenersAttached = false;
 let lastHover = null;
+let embedded = false;
 
 function loadState() {
   const d = { metric: 'co2', view: 'map', inTok: null, outTok: null };
@@ -528,6 +529,11 @@ function rankedHtml(data) {
 }
 
 function sourceFootHtml() {
+  if (embedded) {
+    return `<div class="rg-foot">
+    <p class="hint" data-rg-source>Source: engine routing map. Regions are likely, not reported by the provider. Grouped by the area-profile country for each routed region; totals come from the Kleen engine estimate.</p>
+  </div>`;
+  }
   const foot = routingFootText();
   return `<div class="rg-foot">
     <p class="hint" data-rg-source>Source: engine routing map. Regions are likely, not reported by the provider. Grouped by the area-profile country for each routed region; totals come from the Kleen engine estimate.</p>
@@ -542,6 +548,14 @@ function contextHtml() {
   if (!base || !model) return '';
   const n = model.byCode.size;
   const total = Math.max(n, geo ? Object.keys(geo.regions || {}).length : TOTAL_REGIONS, TOTAL_REGIONS);
+  if (embedded) {
+    const parts = [];
+    const label = ctx.requestLabel ? ctx.requestLabel() : '';
+    if (label) parts.push(esc(label));
+    if (model.result && model.result.unavailable) parts.push('No estimate for this model and region pair');
+    else parts.push(`${n} of ${total} engine regions with data`);
+    return parts.join(' · ');
+  }
   const bt = baseTokens();
   const eff = effVolume();
   const changed = eff.in !== bt.in || eff.out !== bt.out;
@@ -558,6 +572,12 @@ function contextHtml() {
 function controlsHtml() {
   const mBtns = METRICS.map(([v, l]) => `<button type="button" class="rg-opt${st.metric === v ? ' is-on' : ''}" data-rg-action="metric" data-rg-value="${v}" aria-pressed="${st.metric === v}">${l}</button>`).join('');
   const vBtns = VIEWS.map(([v, l]) => `<button type="button" class="rg-opt${st.view === v ? ' is-on' : ''}" data-rg-action="view" data-rg-value="${v}" aria-pressed="${st.view === v}">${l}</button>`).join('');
+  if (embedded) {
+    return `<div class="rg-bar-controls" role="group" aria-label="Region explorer controls">
+    <div class="rg-set" role="group" aria-label="Metric">${mBtns}</div>
+    <div class="rg-set" role="group" aria-label="View">${vBtns}</div>
+  </div>`;
+  }
   const eff = effVolume();
   return `<div class="rg-bar-controls" role="group" aria-label="Region explorer controls">
     <div class="rg-set" role="group" aria-label="Metric">${mBtns}</div>
@@ -576,6 +596,13 @@ function pinLineText() {
 }
 
 function regionBarHtml() {
+  if (embedded) {
+    return `<div class="rg-regionbar rg-embed-bar" aria-label="Estimate region controls">
+    <p class="hint rg-region-line" id="rg-region-line" data-estimate-region>${esc(regionLineText())}</p>
+    <button type="button" class="rg-opt rg-opt-line" data-rg-action="default-region">Use default region</button>
+    <p class="hint rg-geo-line" id="rg-geo-msg" role="status">${esc(geoMsg)}</p>
+  </div>`;
+  }
   return `<div class="rg-regionbar" aria-label="Estimate region controls">
     <div class="rg-region-actions" role="group" aria-label="Estimate region">
       <button type="button" class="rg-opt rg-opt-line${pinMode ? ' is-on' : ''}" data-rg-action="pin-mode" aria-pressed="${pinMode}">Drop a pin</button>
@@ -620,6 +647,26 @@ function pageHtml() {
   </div>`;
 }
 
+function panelHtml() {
+  const unavailable = !!(model && model.result && model.result.unavailable);
+  const data = unavailable ? null : viewData(st.metric);
+  const legend = unavailable ? '' : (st.view === 'map' ? mapLegendHtml(data) : st.view === 'bar' ? barNoteHtml() : '');
+  const chart = unavailable ? unavailableHtml(model.result) : (st.view === 'map' ? mapHtml(data) : st.view === 'bar' ? barHtml(data) : rankedHtml(data));
+  return `<section class="rg-explorer rg-embed" id="region-explorer" data-rg-metric="${st.metric}" data-rg-view="${st.view}" aria-labelledby="rg-heading">
+    <p class="hint rg-embed-context" id="rg-context">${contextHtml()}</p>
+    ${controlsHtml()}
+    ${regionBarHtml()}
+    <div class="sr-only" id="rg-live" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="rg-chart" id="rg-chart" data-rg-view="${st.view}" data-rg-metric="${st.metric}" data-rg-redraw="0">${chart}</div>
+    <div id="rg-legend">${legend}</div>
+    ${sourceFootHtml()}
+  </section>`;
+}
+
+function embedMessageHtml(msg) {
+  return `<section class="rg-explorer rg-embed" id="region-explorer" data-rg-metric="${st.metric}" data-rg-view="${st.view}" aria-labelledby="rg-heading"><p class="hint rg-empty">${esc(msg)}</p></section>`;
+}
+
 async function emptyHtml(range) {
   const { exampleEstimateHtml } = await import('./example.js');
   const note = `There is no usage in ${range.from} to ${range.to} yet. Add a usage row or connect a provider, then the regions appear here with their ranges.`;
@@ -651,7 +698,7 @@ function syncRegionBar() {
     if (geoBusy) geoBtn.setAttribute('aria-busy', 'true'); else geoBtn.removeAttribute('aria-busy');
   }
   const defBtn = root.querySelector('[data-rg-action="default-region"]');
-  if (defBtn) defBtn.hidden = !estRegion;
+  if (defBtn) defBtn.hidden = embedded ? false : !estRegion;
   const line = document.getElementById('rg-region-line');
   if (line) line.textContent = regionLineText();
   const rl = document.getElementById('rg-routing-line');
@@ -1295,7 +1342,8 @@ function attach() {
   window.addEventListener('resize', onResize);
 }
 
-async function viewRegions() {
+async function view(opts = {}) {
+  embedded = !!opts.panel;
   await ensureCss();
   st = loadState();
   estRegion = '';
@@ -1322,9 +1370,10 @@ async function viewRegions() {
   try {
     loaded = await loadBase();
   } catch (e) {
+    if (embedded) { base = null; model = null; return embedMessageHtml('Kleen could not build the region map for this request.'); }
     return errorHtml('Kleen could not build the region explorer from these rows. Check the data and try again.');
   }
-  if (loaded.empty) { base = null; model = null; return await emptyHtml(loaded.range); }
+  if (loaded.empty) { base = null; model = null; return embedded ? embedMessageHtml('Enter tokens to see this request by region.') : await emptyHtml(loaded.range); }
   base = loaded;
   estRegion = urlCode || base.regionCode || resultRegionCode(base.result);
   focusCode = estRegion || null;
@@ -1333,6 +1382,7 @@ async function viewRegions() {
   try {
     result = await computeResult(eff, estRegion);
   } catch (e) {
+    if (embedded) { base = null; model = null; return embedMessageHtml('Kleen could not build the region map for this request.'); }
     return errorHtml('Kleen could not build the region explorer from these rows. Check the data and try again.');
   }
   model = buildModel(result);
@@ -1341,11 +1391,22 @@ async function viewRegions() {
   if (urlCode) syncRegionUrl(estRegion);
   redrawCount = 0;
   attach();
-  return pageHtml();
+  return embedded ? panelHtml() : pageHtml();
+}
+
+async function viewRegions() { return view({ panel: false }); }
+async function viewPanel() { return view({ panel: true }); }
+
+async function selectFromHost(code) {
+  if (!document.getElementById('region-explorer') || !base || !model) return;
+  const want = String(code || '').trim().toUpperCase();
+  if (!want) { await useDefaultRegion(); return; }
+  if (want === String(estRegion || '').toUpperCase()) return;
+  await chooseRegion(want, { focusAfter: false });
 }
 
 export function createExplorer(c) {
   ctx = c;
   ({ visibleResults, loadSaved, clampHistoryRange } = c);
-  return { viewRegions };
+  return { viewRegions, viewPanel, selectFromHost };
 }

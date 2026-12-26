@@ -10,17 +10,25 @@ import { fetchJsonTimeout } from '../src/base.js';
 
 let enginePromise = null;
 let rawData = null;
+let primedData = null;
+
+// Embedded hosts can pass data they already loaded (area profile and routing
+// map are primed through areas.js). usStates: null skips the state outlines
+// when the host hides the location controls.
+export function primeEngineData(data) {
+  if (data && !primedData) primedData = data;
+}
 
 async function loadEngine() {
   if (!enginePromise) {
     enginePromise = (async () => {
-      const base = document.baseURI;
-      const get = async (path) => fetchJsonTimeout(new URL(path, base), {}, 8000);
+      const get = async (path) => fetchJsonTimeout(new URL('data/' + path, document.baseURI), {}, 8000);
+      const pre = primedData || {};
       const [areaProfile, routingMap, modelEnergy, usStates] = await Promise.all([
         loadAreaProfile(),
         loadRoutingMap(),
-        get('data/model-energy.json'),
-        get('data/us-states.json'),
+        pre.modelEnergy ? Promise.resolve(pre.modelEnergy) : get('model-energy.json'),
+        Object.prototype.hasOwnProperty.call(pre, 'usStates') ? Promise.resolve(pre.usStates) : get('us-states.json'),
       ]);
       rawData = { areaProfile, routingMap, modelEnergy, usStates, routing: createModelRouting({ areaProfile, routingMap }) };
       return createEngine(rawData);

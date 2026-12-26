@@ -589,3 +589,79 @@ html[data-theme="light"] .rg-explorer {
   .rg-region, .rg-region path, .rg-region .rg-micro,
   .rg-bar-row, .rg-rank tbody tr, .rg-rank-btn { transition: none !important; animation: none !important; }
 }
+
+/* ============================================================ Pass 23: Analyze page embed
+   The same explorer between two hairlines. No panel box, no inner boxes, no gradients. */
+.rg-embed-section {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: clamp(36px, 5vw, 56px) 0;
+}
+.rg-embed-section + #features { border-top: 0; }
+.rg-embed-title {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: clamp(1.45rem, 1.15rem + 1vw, 1.9rem);
+  line-height: 1.12;
+  letter-spacing: -.025em;
+  font-weight: 630;
+  color: var(--text);
+}
+.rg-embed { min-width: 0; }
+.rg-embed-context { margin: 0 0 14px; font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
+.rg-embed .rg-bar-controls {
+  border: 0;
+  padding: 0;
+  margin: 0 0 10px;
+  background: transparent;
+  gap: 8px 16px;
+}
+.rg-embed .rg-set { background: transparent; padding: 0; gap: 2px; }
+.rg-embed .rg-regionbar {
+  border: 0;
+  padding: 0;
+  margin: 0 0 4px;
+  background: transparent;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 14px;
+}
+.rg-embed .rg-region-line { flex: 1 1 220px; min-width: 0; }
+.rg-embed .rg-embed-bar .rg-opt-line {
+  min-height: 32px;
+  padding: 4px 0;
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  white-space: normal;
+  text-align: left;
+}
+@media (hover: hover) {
+  .rg-embed .rg-embed-bar .rg-opt-line:hover { color: var(--text); text-decoration-color: currentColor; background: transparent; }
+}
+.rg-embed .rg-embed-bar .rg-opt-line:active {
+  color: var(--text-2);
+  text-decoration-color: currentColor;
+  transform: translateY(1px);
+}
+.rg-embed .rg-geo-line { flex: 1 1 100%; margin: 0; }
+.rg-embed .rg-map {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.rg-embed #rg-legend { margin-top: 10px; }
+.rg-embed .rg-foot {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 8px;
+}
+.rg-embed .rg-foot .hint { font-size: 11.5px; line-height: 16px; color: var(--text-3); }
+@media (max-width: 520px) {
+  .rg-embed .rg-regionbar { margin-bottom: 6px; }
+  .rg-embed .rg-embed-bar .rg-opt-line { min-height: 44px; }
+  .rg-embed .rg-detail { margin-top: 8px; }
+}

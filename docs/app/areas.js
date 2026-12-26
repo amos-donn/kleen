@@ -5,6 +5,13 @@ import { fetchJsonTimeout } from '../src/base.js';
 let profilePromise = null;
 let routingPromise = null;
 
+// A host page that already loaded the engine data can pass it in, so the app
+// engine uses the same in-memory copy instead of fetching the files again.
+export function primeAreaData({ areaProfile, routingMap } = {}) {
+  if (areaProfile && !profilePromise) profilePromise = Promise.resolve(normalizeProfile(areaProfile));
+  if (routingMap && !routingPromise) routingPromise = Promise.resolve(routingMap);
+}
+
 export function normalizeProfile(profile) {
   if (!profile || !Array.isArray(profile.areas) || !Array.isArray(profile.areaColumns)) return profile;
   if (!profile.areas.some((r) => Array.isArray(r))) return profile;

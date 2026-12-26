@@ -2,6 +2,7 @@
 .ledger-hero .wrap, .ledger-section .wrap { max-width: 1320px; }
 .ledger-hero h1 { max-width: 14em; font-size: clamp(2.35rem, 1.5rem + 4.4vw, 4.9rem); line-height: 1.02; letter-spacing: -0.035em; }
 .ledger-hero .lede { max-width: 62em; }
+.ledger-hero .ledger-freshness { max-width: 62em; margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-2); }
 .ledger-controls { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; max-width: 280px; }
 .ledger-controls .field { flex: 1 1 190px; min-width: 0; }
 

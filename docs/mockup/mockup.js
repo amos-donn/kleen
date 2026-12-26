@@ -7,6 +7,9 @@ import { MODEL_CATALOG } from '../app/models.js';
 import { createModelRouting } from '../app/model-routing.js';
 import { checkPair } from '../app/tokens.js';
 import { withBase } from '../src/base.js';
+import { createExplorer } from '../app/explorer.js';
+import { loadAreaProfile, primeAreaData } from '../app/areas.js';
+import * as regionEngine from '../app/engine.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -79,7 +82,93 @@ const dRegion = $('d-region');
 const dIn = $('d-in');
 const dOut = $('d-out');
 const dMeta = $('calc-meta');
+const regionPanelHost = $('region-panel');
 let calcHasParams = false;
+let regionExplorer = null;
+let regionExplorerPromise = null;
+let regionPanelSeq = 0;
+let regionPanelChain = Promise.resolve();
+let regionPanelRendering = false;
+let hostSelectingRegion = false;
+const regionPanelState = { areas: [], location: { country: '' }, openResultId: null };
+
+function currentPanelRequest() {
+  if (!dModel || !dIn || !dOut) return null;
+  const pair = checkPair(dIn.value, dOut.value);
+  if (pair.error || !(pair.input + pair.output > 0)) return null;
+  const model = dModel.value;
+  const opt = dModel.options[dModel.selectedIndex];
+  const name = (opt ? String(opt.textContent || model) : model).split(' (')[0];
+  return {
+    model, provider: providerForModel(model), inputTokens: pair.input, outputTokens: pair.output, date: READ_DATE,
+    label: `${name} · ${pair.input.toLocaleString('en-US')} input + ${pair.output.toLocaleString('en-US')} output tokens`,
+  };
+}
+
+function ensureRegionPanel() {
+  if (!regionPanelHost || !dModel) return Promise.resolve();
+  if (regionExplorer) return Promise.resolve();
+  if (!regionExplorerPromise) {
+    regionExplorerPromise = (async () => {
+      const [areaProfile, routingMap, modelEnergy] = await Promise.all([
+        loadEngineFile('area-profile.json'),
+        loadEngineFile('routing-map.json'),
+        loadEngineFile('model-energy.json'),
+      ]);
+      primeAreaData({ areaProfile, routingMap });
+      regionEngine.primeEngineData({ modelEnergy, usStates: null });
+      const profile = await loadAreaProfile();
+      regionPanelState.areas = profile && Array.isArray(profile.areas) ? profile.areas : [];
+      regionExplorer = createExplorer({
+        state: regionPanelState,
+        getAccount: () => ({ plan: 'Free', signedIn: true }),
+        engine: { estimate: regionEngine.estimate, resolveLocation: regionEngine.resolveLocation },
+        rangeMathText: '',
+        periodRange: () => ({ from: READ_DATE, to: READ_DATE }),
+        buildRows: () => {
+          const req = currentPanelRequest();
+          return req ? [{ model: req.model, provider: req.provider, inputTokens: req.inputTokens, outputTokens: req.outputTokens, date: READ_DATE }] : [];
+        },
+        visibleResults: () => [],
+        loadSaved: () => [],
+        clampHistoryRange: (account, from, to) => ({ from, to }),
+        requestLabel: () => { const req = currentPanelRequest(); return req ? req.label : ''; },
+        setRegion: (code) => {
+          const c = String(code || '').trim().toUpperCase();
+          const prev = dRegion ? dRegion.value : '';
+          if (dRegion) {
+            if (c && [...dRegion.options].some((o) => o.value === c)) dRegion.value = c;
+            else if (!c) dRegion.value = '';
+            const field = dRegion.closest('.field');
+            if (field) field.hidden = !c;
+          }
+          regionPanelState.location.country = c;
+          if (hostSelectingRegion) return;
+          if (regionPanelRendering && c === prev) return;
+          queueCalc(60, { skipPanel: true });
+        },
+      });
+    })().catch((err) => { regionExplorerPromise = null; regionExplorer = null; throw err; });
+  }
+  return regionExplorerPromise.then(() => {});
+}
+
+function refreshRegionPanel() {
+  if (!regionPanelHost) return;
+  const seq = ++regionPanelSeq;
+  regionPanelChain = regionPanelChain.then(async () => {
+    if (seq !== regionPanelSeq) return;
+    await ensureRegionPanel();
+    if (!regionExplorer || seq !== regionPanelSeq) return;
+    regionPanelRendering = true;
+    let html;
+    try { html = await regionExplorer.viewPanel(); } finally { regionPanelRendering = false; }
+    if (seq !== regionPanelSeq) return;
+    regionPanelHost.innerHTML = html;
+  }).catch(() => {
+    if (seq === regionPanelSeq) regionPanelHost.innerHTML = '<p class="hint rg-empty">The region map could not load here.</p>';
+  });
+}
 
 // The select lists the same 24 models as the app, from the app catalog.
 if (dModel) {
@@ -139,13 +228,14 @@ function loadCalcRouting() {
   }
   return calcRoutingPromise;
 }
-async function updateCalc() {
+async function updateCalc(opts = {}) {
   const seq = ++calcSeq;
   if (!dModel || !dIn || !dOut) return;
   const pair = checkPair(dIn.value, dOut.value);
   if (pair.error) {
     clearTotals();
     setMeta(pair.error);
+    if (!opts.skipPanel) refreshRegionPanel();
     return;
   }
   const inputTokens = pair.input;
@@ -170,6 +260,7 @@ async function updateCalc() {
         if (!desc.hosted) {
           clearTotals();
           setMeta(`Not served in ${desc.regionName}: ${rec.modelName}. ${desc.nearest ? `Nearest region with this model: ${desc.nearest.name}.` : 'No nearest region is listed.'}`);
+          if (!opts.skipPanel) refreshRegionPanel();
           return;
         }
         host = routing.hostingArea(rec, regionCode, null);
@@ -193,19 +284,34 @@ async function updateCalc() {
       ? `${rounded}${s.sources.length} sources · confidence ${s.confidence}. Route: automatic for this model's provider.`
       : `${rounded}${s.regions} possible regions · ${s.sources.length} sources · confidence ${s.confidence}. Route: automatic for this model's provider.`;
     setMeta(regionNote + tail);
+    if (!opts.skipPanel) refreshRegionPanel();
   } catch (err) {
     if (seq !== calcSeq) return;
     clearTotals();
     setMeta('The engine could not load here.', true);
+    if (!opts.skipPanel) refreshRegionPanel();
   }
 }
-function queueCalc(delay = 140) {
+function queueCalc(delay = 140, opts = {}) {
   window.clearTimeout(calcTimer);
-  calcTimer = window.setTimeout(updateCalc, delay);
+  calcTimer = window.setTimeout(() => updateCalc(opts), delay);
 }
 if (dModel && dIn && dOut) {
   dModel.addEventListener('change', () => updateCalc());
-  if (dRegion) dRegion.addEventListener('change', () => updateCalc());
+  if (dRegion) dRegion.addEventListener('change', () => {
+    const code = dRegion.value || '';
+    try {
+      const u = new URL(location.href);
+      if (code) u.searchParams.set('region', code); else u.searchParams.delete('region');
+      const next = u.pathname + u.search + u.hash;
+      if (next !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', next);
+    } catch (e) { /* ignore */ }
+    if (regionExplorer) {
+      hostSelectingRegion = true;
+      Promise.resolve(regionExplorer.selectFromHost(code)).finally(() => { hostSelectingRegion = false; });
+    }
+    updateCalc({ skipPanel: !!regionExplorer });
+  });
   for (const input of [dIn, dOut]) {
     input.addEventListener('input', () => queueCalc(140));
     input.addEventListener('change', () => updateCalc());
@@ -216,7 +322,7 @@ if (dModel && dIn && dOut) {
   // Keep the page light: load engine files only when the calc is well inside the
   // viewport. Input events start it immediately if the user gets there first.
   let calcStarted = false;
-  const startCalc = () => { if (calcStarted) return; calcStarted = true; updateCalc(); };
+  const startCalc = () => { if (calcStarted) return; calcStarted = true; updateCalc(); refreshRegionPanel(); };
   const calcSection = $('calc');
   if (calcSection && 'IntersectionObserver' in window && !calcHasParams) {
     const calcIo = new IntersectionObserver((entries) => {

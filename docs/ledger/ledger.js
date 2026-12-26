@@ -20,6 +20,16 @@ const fmtDate = (iso) => {
   if (Number.isNaN(d.getTime())) return 'Date missing';
   return d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 };
+const fmtDateTime = (iso) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Date missing';
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const date = `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const mm = String(d.getUTCMinutes()).padStart(2, '0');
+  const ss = String(d.getUTCSeconds()).padStart(2, '0');
+  return `${date}, ${hh}:${mm}:${ss} UTC`;
+};
 const sum = (list, fn) => r4(list.reduce((a, x) => a + num(fn(x)), 0));
 const plural = (n, one, many) => `${fmtInt(n)} ${n === 1 ? one : (many || one + 's')}`;
 const isMissing = (s) => /^Missing:/i.test(String(s || ''));
@@ -158,6 +168,14 @@ function periodLabel() {
 }
 
 /* ---------- read date ---------- */
+function newestEntryISO() {
+  let best = 0;
+  for (const x of entries) {
+    const t = Date.parse(x.ts || '');
+    if (Number.isFinite(t) && t > best) best = t;
+  }
+  return best ? new Date(best).toISOString() : null;
+}
 function newestRowISO() {
   let best = 0;
   for (const x of entries.concat(payments)) {
@@ -169,11 +187,16 @@ function newestRowISO() {
 function renderReadLine() {
   const el = $('ledger-read');
   if (!el) return;
-  const iso = newestRowISO();
-  if (!iso) { el.textContent = 'No rows.'; return; }
-  const read = fmtDate(iso);
-  el.textContent = `Fixed data set, last updated ${read} from the newest row. Kleen does not refresh this public ledger on its own.`;
-  el.dataset.newest = iso;
+  const entryIso = newestEntryISO();
+  const fresh = $('ledger-freshness');
+  const when = entryIso ? fmtDateTime(entryIso) : '';
+  if (fresh) fresh.textContent = entryIso
+    ? `Newest entry: ${when}. No usage is recorded since that date; totals are a fixed data set.`
+    : 'No entries are recorded in this fixed data set; totals are not current.';
+  el.textContent = entryIso
+    ? 'Fixed data set from the ledger entries and payments. Kleen does not refresh this public ledger on its own.'
+    : 'No rows.';
+  el.dataset.newest = entryIso || newestRowISO() || '';
   el.dataset.stale = 'false';
   el.dataset.fixed = 'true';
   el.classList.remove('is-stale');
