@@ -66,6 +66,7 @@ let activeSeq = 0;
 let listenersAttached = false;
 let lastHover = null;
 let lastPickCode = null;
+let pickFilter = 'all';
 let embedded = false;
 
 function loadState() {
@@ -584,16 +585,21 @@ function pickerHtml() {
   if (!p) return '';
   const selected = estRegion || '';
   const tab = p.list.some((r) => r.code === selected) ? selected : (p.list[0] && p.list[0].code);
+  const allOn = pickFilter !== 'data';
   const rows = p.list.map((r) => {
     const data = p.codes.has(r.code);
     const on = r.code === selected;
-    return `<li class="rg-pick-opt${data ? ' is-data' : ''}${on ? ' is-on' : ''}" id="rg-pick-${esc(r.code)}" role="option" data-rg-pick="${esc(r.code)}" aria-selected="${on}" tabindex="${r.code === tab ? '0' : '-1'}"><span class="rg-pick-name">${esc(r.name)}</span>${data ? '<span class="rg-pick-tag">data</span>' : ''}</li>`;
+    const hidden = pickFilter === 'data' && !data;
+    return `<li class="rg-pick-opt${data ? ' is-data' : ''}${on ? ' is-on' : ''}" id="rg-pick-${esc(r.code)}" role="option" data-rg-pick="${esc(r.code)}" aria-selected="${on}" tabindex="${r.code === tab ? '0' : '-1'}"${hidden ? ' hidden' : ''}><span class="rg-pick-name">${esc(r.name)}</span>${data ? '<span class="rg-pick-tag">data</span>' : ''}${on ? '<span class="rg-pick-sel" aria-hidden="true">Selected</span>' : ''}</li>`;
   }).join('');
-  return `<div class="rg-pick-head"><span class="rg-pick-title" id="rg-pick-label">Pick a region</span><span class="rg-pick-count" id="rg-pick-count">${p.codes.size} of ${p.total} with engine data</span></div>
+  return `<div class="rg-pick-head">
+    <span class="rg-pick-title" id="rg-pick-label">Pick a region</span>
+    <div class="rg-pick-bar"><span class="rg-pick-count" id="rg-pick-count">${p.codes.size} of ${p.total} with engine data</span><div class="rg-pick-filter" role="group" aria-label="Filter regions"><button type="button" class="rg-pick-f${allOn ? ' is-on' : ''}" data-rg-pick-filter="all" aria-pressed="${allOn}">All ${p.total}</button><button type="button" class="rg-pick-f${allOn ? '' : ' is-on'}" data-rg-pick-filter="data" aria-pressed="${!allOn}">With data ${p.codes.size}</button></div></div>
+  </div>
   <ul class="rg-pick-list" id="rg-pick-list" role="listbox" aria-labelledby="rg-pick-label" aria-describedby="rg-pick-count">${rows}</ul>`;
 }
 function pickOptions() {
-  return [...document.querySelectorAll('#rg-pick [data-rg-pick]')];
+  return [...document.querySelectorAll('#rg-pick [data-rg-pick]')].filter((el) => !el.hidden);
 }
 function scrollPick(el, center) {
   const list = el.closest('.rg-pick-list');
@@ -622,22 +628,54 @@ function syncPicker() {
   if (!p) return;
   const count = document.getElementById('rg-pick-count');
   if (count) count.textContent = `${p.codes.size} of ${p.total} with engine data`;
-  const opts = pickOptions();
-  if (!opts.length) return;
+  const allBtn = host.querySelector('[data-rg-pick-filter="all"]');
+  const dataBtn = host.querySelector('[data-rg-pick-filter="data"]');
+  if (allBtn) allBtn.textContent = `All ${p.total}`;
+  if (dataBtn) dataBtn.textContent = `With data ${p.codes.size}`;
+  host.querySelectorAll('[data-rg-pick-filter]').forEach((b) => {
+    const on = b.dataset.rgPickFilter === pickFilter;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  const allOpts = [...host.querySelectorAll('[data-rg-pick]')];
+  if (!allOpts.length) return;
   const selected = estRegion || '';
-  const active = document.activeElement;
-  const activeOpt = active && active.closest ? active.closest('#rg-pick [data-rg-pick]') : null;
-  opts.forEach((el) => {
-    const on = el.dataset.rgPick === selected;
+  allOpts.forEach((el) => {
+    const code = el.dataset.rgPick;
+    const on = code === selected;
     el.classList.toggle('is-on', on);
     el.setAttribute('aria-selected', String(on));
-    el.setAttribute('tabindex', (activeOpt ? el === activeOpt : on || (!selected && el === opts[0])) ? '0' : '-1');
+    el.hidden = pickFilter === 'data' && !p.codes.has(code);
+    const mark = el.querySelector('.rg-pick-sel');
+    if (on && !mark) {
+      const s = document.createElement('span');
+      s.className = 'rg-pick-sel';
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = 'Selected';
+      el.appendChild(s);
+    } else if (!on && mark) mark.remove();
   });
+  const opts = allOpts.filter((el) => !el.hidden);
+  if (!opts.length) return;
+  const active = document.activeElement;
+  const activeOpt = active && active.closest ? active.closest('#rg-pick [data-rg-pick]') : null;
+  const activeVis = activeOpt && !activeOpt.hidden ? activeOpt : null;
+  const selOpt = opts.find((el) => el.dataset.rgPick === selected);
+  const tabOpt = activeVis || selOpt || opts[0];
+  allOpts.forEach((el) => el.setAttribute('tabindex', el === tabOpt ? '0' : '-1'));
   const list = document.getElementById('rg-pick-list');
-  const sel = !activeOpt ? opts.find((el) => el.dataset.rgPick === selected) : null;
-  if (sel && list && (lastPickCode !== selected || sel.offsetTop < list.scrollTop || sel.offsetTop + sel.offsetHeight > list.scrollTop + list.clientHeight)) scrollPick(sel, true);
-  else if (!activeOpt && !sel && list && lastPickCode !== selected) list.scrollTop = 0;
+  if (list && selOpt && !activeVis && (lastPickCode !== selected || selOpt.offsetTop < list.scrollTop || selOpt.offsetTop + selOpt.offsetHeight > list.scrollTop + list.clientHeight)) scrollPick(selOpt, true);
+  else if (list && !activeVis && !selOpt && lastPickCode !== selected) list.scrollTop = 0;
   lastPickCode = selected;
+}
+function setPickFilter(v) {
+  const next = v === 'data' ? 'data' : 'all';
+  if (next === pickFilter) return;
+  pickFilter = next;
+  const list = document.getElementById('rg-pick-list');
+  if (list) list.scrollTop = 0;
+  lastPickCode = null;
+  syncPicker();
 }
 
 function sourceFootHtml() {
@@ -1395,6 +1433,12 @@ function onClick(e) {
     const svg = t.closest('svg.rg-map-svg') || (t.closest('.rg-map') && t.closest('.rg-map').querySelector('svg.rg-map-svg'));
     const ll = mapPointToLatLon(svg, e);
     if (ll) { e.preventDefault(); placePinAt(ll.lat, ll.lon, 'pin'); }
+    return;
+  }
+  const pf = t.closest('[data-rg-pick-filter]');
+  if (pf && pf.closest('#rg-pick')) {
+    e.preventDefault();
+    setPickFilter(pf.dataset.rgPickFilter);
     return;
   }
   const pick = t.closest('[data-rg-pick]');

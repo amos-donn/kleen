@@ -754,14 +754,34 @@ html[data-theme="light"] .rg-embed { --rg-land: #C5CBC3; }
   }
   .rg-pick-head {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 5px 0 4px;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px 0 3px;
     border-bottom: 1px solid var(--line-strong);
   }
   .rg-pick-title { flex: none; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--text); }
-  .rg-pick-count { font-size: 11.5px; line-height: 16px; color: var(--text-2); text-align: right; }
+  .rg-pick-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+  .rg-pick-count { font-size: 11px; line-height: 15px; color: var(--text-2); white-space: nowrap; }
+  .rg-pick-filter { display: flex; align-items: center; gap: 4px; flex: none; margin-left: auto; }
+  .rg-pick-f {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    padding: 4px 3px;
+    min-height: 24px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-2);
+    font-family: var(--sans);
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .rg-pick-f.is-on { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+  .rg-pick-f:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; color: var(--text); }
   .rg-pick-list {
     list-style: none;
     margin: 0;
@@ -791,6 +811,7 @@ html[data-theme="light"] .rg-embed { --rg-land: #C5CBC3; }
     user-select: none;
   }
   .rg-pick-opt:last-child { border-bottom: 0; }
+  .rg-pick-opt[hidden] { display: none; }
   .rg-pick-name {
     flex: 1 1 auto;
     min-width: 0;
@@ -809,8 +830,7 @@ html[data-theme="light"] .rg-embed { --rg-land: #C5CBC3; }
     white-space: nowrap;
   }
   .rg-pick-opt.is-on { background: var(--accent-tint); box-shadow: inset 2px 0 0 var(--accent); }
-  .rg-pick-opt.is-on::after {
-    content: "Selected";
+  .rg-pick-sel {
     flex: none;
     font-size: 11px;
     line-height: 14px;
@@ -828,9 +848,21 @@ html[data-theme="light"] .rg-embed { --rg-land: #C5CBC3; }
 @media (max-width: 520px) and (hover: hover) {
   .rg-pick-opt:hover { background: var(--surface-2); }
   .rg-pick-opt.is-on:hover { background: var(--accent-tint); }
+  .rg-pick-f:hover { color: var(--text); background: var(--surface-2); }
+  .rg-pick-f.is-on:hover { color: var(--text); background: var(--accent-tint); }
 }
 @media (max-width: 520px) {
   .rg-pick-opt:active { background: var(--surface-3); }
   .rg-pick-opt.is-on:active { background: var(--accent-tint); }
+  .rg-pick-f:active { color: var(--text); background: var(--surface-3); transform: translateY(1px); }
+  .rg-pick-f.is-on:active { background: var(--accent-tint); }
+}
+
+/* ============================================================ Pass 27: tablet map control
+   At 521-899 px there is no picker; the map is the control. Hold the region bar
+   height so a map selection does not move the map under the pointer. */
+@media (min-width: 521px) and (max-width: 899px) {
+  .rg-embed[data-rg-view="map"] > .rg-regionbar { min-height: 40px; }
+  .rg-embed .rg-map-svg { touch-action: manipulation; }
 }
 
