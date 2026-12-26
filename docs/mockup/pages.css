@@ -712,11 +712,10 @@ code.mono { font-family: var(--code); }
   .chat-typing i { animation: none !important; }
 }
 /* ============================================================ Pass 16: crafted landing
-   Flat Kleen skin: dotted measurement-paper page, big Newsreader statements,
+   Flat Kleen skin: solid page background, big Newsreader statements,
    tabbed products with pixel icons, tinted product tiles, ledger ticker,
-   closing stats strip over map-square pixels. No gradients, no blur. */
+   closing stats strip over map-square pixels. No gradients, no blur, no texture. */
 :root {
-  --paper-dot: rgba(232, 234, 237, .10);
   --tint-1: #0E2417; --tint-1h: #123021;
   --tint-2: #1A221C; --tint-2h: #202B23;
   --tint-3: #182128; --tint-3h: #1E2A33;
@@ -724,7 +723,6 @@ code.mono { font-family: var(--code); }
   --tint-5: #221D27; --tint-5h: #2A2430;
 }
 html[data-theme="light"] {
-  --paper-dot: rgba(11, 12, 13, .11);
   --tint-1: #E3F6EA; --tint-1h: #D2EFDD;
   --tint-2: #EEF1E2; --tint-2h: #E2E7D2;
   --tint-3: #E6EEF3; --tint-3h: #D7E4EC;
@@ -733,8 +731,6 @@ html[data-theme="light"] {
 }
 body {
   background-color: var(--bg);
-  background-image: radial-gradient(circle at 1px 1px, var(--paper-dot) 1px, transparent 1.35px);
-  background-size: 22px 22px;
 }
 .hero-craft { padding: clamp(28px, 5vw, 64px) 0 clamp(40px, 5.5vw, 76px); }
 .hero-craft .wrap { max-width: 1260px; }
@@ -1157,6 +1153,7 @@ html[data-theme="light"] .stats-pixels i.on { opacity: .35; }
   .plans-six .plan:nth-child(odd) { padding-right: 20px; }
 }
 @media (max-width: 760px) {
+  .grid-3.index-panels { grid-template-columns: minmax(0, 1fr); }
   .index-panels > .panel, .index-panels > .panel:last-child,
   .grid-2.index-panels > .panel, .grid-3.index-panels > .panel,
   .grid-3.index-panels > .panel:nth-child(3n+1), .grid-3.index-panels > .panel:nth-child(odd), .grid-3.index-panels > .panel:nth-child(even), .grid-3.index-panels > .panel:last-child {

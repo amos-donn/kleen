@@ -1458,7 +1458,7 @@ function viewConnect() {
     ${roleNote(account) ? `<section class="panel role-banner" aria-label="Role limits"><p class="hint">${esc(roleNote(account))}</p></section>` : ''}
 
     <section aria-label="Providers">
-      <div class="panel-head"><h2 class="section-title">Providers</h2><span class="pill pill-optional">${esc(planRules(account).name)}</span></div>
+      <div class="panel-head prov-head"><h2 class="section-title">Providers</h2><span class="pill pill-optional">${esc(planRules(account).name)}</span></div>
       <p class="hint">Paste a key in this browser, or enter tokens by hand. Status shows connected, manual or not connected.</p>
       <p class="hint mt8">Key reading uses admin or management keys from OpenAI, Anthropic and OpenRouter. The browser calls the provider directly, so a provider may block it. Manual entry works for every provider.</p>
       <div class="card-grid mt12">${providerCards}</div>
@@ -1961,7 +1961,8 @@ async function render(opts = {}) {
     else if (p === 'dashboard') {
       nav = 'dashboard';
       document.title = 'Dashboard · Kleen';
-      html = pages.viewDashboard(state, account);
+      html = await pages.viewDashboard(state, account, engine);
+      if (seq !== renderSeq) return;
     } else if (p === 'integrations') {
       nav = 'integrations';
       document.title = 'Integrations · Kleen';

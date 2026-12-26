@@ -136,3 +136,15 @@ The typeface is **Newsreader (SIL Open Font License)**, self-hosted in two stati
 - Added a plain 3D rise to the landing primary button "Analyze a request" only: a perspective lift, a solid extruded edge below, a press down on active, and a visible 2 px focus ring. No pixel columns, blocks or particles were added.
 - Verified in Chromium at 1440, 768, 390 and 320 in dark and light: public pages, Analyze app routes and Chat app states (new chat, thread, settings Account, Projects, Skills, Integrations). 0 px horizontal overflow, 0 clipped text, 0 pastel product cards. Landing tabs work with pointer and arrow, Home and End keys. Diagrams pause, select and stop under reduced motion. Shots are in perf/shots18/.
 - Local and live checks: check-product 8/8, check-sources OK (78 source rows), check-ledger 41/41, check-crawl 0 issues. Light theme is stored as the raw string `light` under localStorage key `kleen.theme.v1`.
+
+## Pass 19 - flat background, real examples, capital wordmark (26 December 2026)
+
+- Deleted the dotted and graph-paper texture rule and its variables from the mockup stylesheet. Every page uses a flat solid background: #08090A dark, #F5F5F1 light. No gradient, pattern or blur was added. Stale critical CSS panel rules were cleaned so light-mode panels stay flat hairlines.
+- Replaced the single empty-state box on Dashboard, Results and Regions with a real engine estimate for GPT-5 in Netherlands (1,000 input, 2,000 output tokens), using only engine values: 1.7 Wh (0.83 to 3.6 Wh), 1.8 mL (0.43 to 16 mL) and 0.43 g (0.18 to 1.1 g). Each example is marked "Example" and keeps the action button. No invented names or usage counts.
+- Kept the "Kleen" wordmark with a capital K on public pages, Analyze app routes, sign-in, public Chat and Chat app. The Chat app top bar also keeps the Kleen word at 320 px.
+- Updated light-mode app panels to flat hairline sections and flat rows. Moved the plan tag ("FREE", "BUSINESS") next to the Providers heading on Connect.
+- Fixed the Chat app "New chat" button so it is a readable green primary button in dark and light themes, and made the public Integrations app panels stack in one column at 390 px so labels do not overlap.
+- Kept the Pass 18 landing wins: tabs panel with glyphs, two diagrams, plain 3D rise hero button, serif titles, calculator, page count, copy and reveal-on-scroll.
+- Verified with 152 full-page screenshots in perf/shots19 (38 pages at 1440 and 390 in dark and light, after real wheel scrolling) and Chromium sweeps at 1440, 768, 390 and 320 in dark and light: 0 px horizontal overflow, flat backgrounds, no texture or gradients, readable controls and visible hover, active and focus states.
+- Fresh-eyes critic: first round failed on the dark Chat "New chat" button and the 390 Integrations overlap. Both were fixed and re-shot. Recheck verdict: PASS.
+- Checks: check-product 8/8, check-sources OK (78 source rows), check-ledger 41/41, check-crawl 0 issues (local, then repeated on live). Light theme is stored as the raw string `light` under localStorage key `kleen.theme.v1`.

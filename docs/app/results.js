@@ -10,6 +10,7 @@ import { buildExportJson, buildExportCsv, exportFileName, saveLastExport } from 
 import { loadInbox, saveInbox, inboxAdd } from './inbox.js';
 import { CONFIDENCE_LABEL, CONFIDENCE_RAISED_NOTE } from '../src/constants.js';
 import { routingCopyText, routingFootnoteText } from './model-routing.js';
+import { exampleEstimateHtml } from './example.js';
 
 const RICON_SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const RICON = {
@@ -431,29 +432,27 @@ const EQ_SRC = {
   finxterTokenizer: 'https://blog.finxter.com/openai-tokenizer/',
 };
 
-function resultsEmpty() {
+async function resultsEmpty() {
   const has = hasAnySource();
   const apiAllowed = can(getAccount(), 'apiKeys');
   const name = planRules(getAccount()).name;
   if (!has) {
+    const head = `<div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">Your results will show here once a source is added.</p></div>`;
     if (!apiAllowed) {
       const hiddenKeys = hasStoredKeyData();
+      const note = hiddenKeys
+        ? `Your provider keys are locked on Free. Provider keys connect on Trial and above. Free keeps 30 days of history. Your saved keys and synced usage stay in this browser and come back when you upgrade. On ${name}, enter tokens by hand.`
+        : `Nothing to show yet. On ${name}, enter tokens by hand. Provider keys and exports are on Trial and above.`;
+      const actions = `<button type="button" class="btn btn-primary" data-action="goto-manual">Enter tokens by hand</button>${hiddenKeys ? `<a class="btn btn-secondary" href="${signinHref('Personal')}">Upgrade to Personal</a>` : `<a class="btn btn-secondary" href="#/billing">See plans</a>`}`;
       return `<div class="stack">
-        <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">Your results will show here once a source is added.</p></div>
-        <section class="panel empty-state" aria-label="${hiddenKeys ? 'Provider keys locked' : 'No source yet'}">
-          <h2 class="panel-title">${hiddenKeys ? 'Your provider keys are locked on Free.' : 'Nothing to show yet.'}</h2>
-          <p class="hint mt8">${hiddenKeys ? `Provider keys connect on Trial and above. Free keeps 30 days of history. Your saved keys and synced usage stay in this browser and come back when you upgrade. On ${esc(name)}, enter tokens by hand.` : `On ${esc(name)}, enter tokens by hand. Provider keys and exports are on Trial and above.`}</p>
-          <p class="mt16 row-actions"><button type="button" class="btn btn-primary" data-action="goto-manual">Enter tokens by hand</button>${hiddenKeys ? `<a class="btn btn-secondary" href="${signinHref('Personal')}">Upgrade to Personal</a>` : `<a class="btn btn-secondary" href="#/billing">See plans</a>`}</p>
-        </section>
+        ${head}
+        ${await exampleEstimateHtml(ctx.engine, { note, actions })}
       </div>`;
     }
+    const actions = '<a class="btn btn-primary" href="#/">Go to Connect</a>';
     return `<div class="stack">
-      <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">Your results will show here once a source is added.</p></div>
-      <section class="panel empty-state" aria-label="No source yet">
-        <h2 class="panel-title">Nothing to show yet.</h2>
-        <p class="hint mt8">Add a key on Connect, or add a manual row.</p>
-        <p class="mt16"><a class="btn btn-primary" href="#/">Go to Connect</a></p>
-      </section>
+      ${head}
+      ${await exampleEstimateHtml(ctx.engine, { note: 'Nothing to show yet. Add a key on Connect, or add a manual row.', actions })}
     </div>`;
   }
   return `<div class="stack">
@@ -567,7 +566,7 @@ async function viewResults(seq) {
         const recent = min ? buildRows({ from: min, to: todayISO() }) : [];
         if (recent.length === 0) return historyEmpty(range);
       }
-      return resultsEmpty();
+      return await resultsEmpty();
     }
     rowCount = countSourceRows(range);
     // Days with use, not the width of the period.

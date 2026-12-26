@@ -1196,7 +1196,7 @@ h1, h2 { font-family: var(--serif); }
   color: var(--text-2); font-family: var(--serif); font-size: 10.5px; line-height: 1.5;
   letter-spacing: .08em; text-transform: uppercase; white-space: normal;
 }
-.new-chat, .newproj {
+.newproj {
   background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   border-radius: 0;
 }
@@ -1314,3 +1314,10 @@ html[data-theme="light"] .starter:hover { background: transparent; }
 .style-card:hover, .style-card:active, .style-card[aria-pressed="true"] { background: transparent; }
 .style-card[aria-pressed="true"] { box-shadow: inset 2px 0 0 var(--accent); padding-left: 10px; }
 @media (prefers-reduced-motion: reduce) { .style-card { transition: none; } }
+
+/* Pass 19: keep the Kleen wordmark visible at 320 px without overflowing the compact topbar. */
+@media (max-width: 339.98px) {
+  .topbar { padding-right: 0 !important; gap: 0 !important; }
+  .topbar .top-right { gap: 0 !important; }
+  .topbar .top-brand-word { display: inline !important; }
+}

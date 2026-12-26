@@ -538,14 +538,13 @@ function pageHtml() {
   </div>`;
 }
 
-function emptyHtml(range) {
+async function emptyHtml(range) {
+  const { exampleEstimateHtml } = await import('./example.js');
+  const note = `There is no usage in ${range.from} to ${range.to} yet. Add a usage row or connect a provider, then the regions appear here with their ranges.`;
+  const actions = '<a class="btn btn-primary" href="#/">Open Connect</a><a class="btn btn-secondary" href="#/results">Open Results</a>';
   return `<div class="stack rg-page">
     <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Regions</h1><p class="lead">See the current estimate by region on a map, in a bar chart and in ranked rows.</p></div>
-    <section class="panel rg-explorer" aria-labelledby="rg-heading">
-      <div class="panel-head"><h2 class="section-title" id="rg-heading">Estimate by region</h2></div>
-      <p class="hint">There is no usage in ${esc(range.from)} to ${esc(range.to)} yet. Add a usage row or connect a provider, then the regions appear here with their ranges.</p>
-      <div class="row-actions mt12"><a class="btn btn-primary" href="#/">Open Connect</a><a class="btn btn-secondary" href="#/results">Open Results</a></div>
-    </section>
+    ${await exampleEstimateHtml(ctx.engine, { regionLine: true, note, actions })}
   </div>`;
 }
 
@@ -1160,7 +1159,7 @@ async function viewRegions() {
   } catch (e) {
     return errorHtml('Kleen could not build the region explorer from these rows. Check the data and try again.');
   }
-  if (loaded.empty) { base = null; model = null; return emptyHtml(loaded.range); }
+  if (loaded.empty) { base = null; model = null; return await emptyHtml(loaded.range); }
   base = loaded;
   estRegion = base.regionCode || resultRegionCode(base.result);
   focusCode = estRegion || null;

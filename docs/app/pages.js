@@ -17,6 +17,7 @@ import { loadInbox, inboxUnread, inboxIcon, inboxTime, INBOX_SENTENCE } from './
 import { loadReceipts, findReceipt, fmtReceiptUsd, receiptDateText, TEST_FIELD } from './receipts.js';
 import { loadLastExport } from './export.js';
 import { withBase, signinHref } from '../src/base.js';
+import { exampleEstimateHtml } from './example.js';
 
 const PLAN_AMOUNT = (p) => (typeof p.maxSavedResults === 'number' ? String(p.maxSavedResults) : 'Unlimited');
 const DAY_MS = 86400000;
@@ -73,7 +74,7 @@ function statCard(label, kind, range, sourceHtml) {
 }
 
 // ------------------------------------------------------------------ Dashboard
-export function viewDashboard(state, account) {
+export async function viewDashboard(state, account, engine) {
   const rules = planRules(account);
   const today = todayISO();
   const allSaved = loadSaved();
@@ -148,17 +149,15 @@ export function viewDashboard(state, account) {
   if (saved.length === 0) {
     const hiddenAll = allSaved.length > 0;
     const limitLine = hiddenAll
-      ? `You have ${allSaved.length} saved ${allSaved.length === 1 ? 'result' : 'results'} outside your plan limits. ${rules.historyDays ? `Free keeps the newest ${rules.maxSavedResults} saved results from the last ${rules.historyDays} days.` : `Your plan keeps ${rules.maxSavedResults} saved results.`}`
-      : 'The Dashboard reads the results you save. Run a calculation, then choose Save result on Results.';
+      ? `No saved results are visible on your plan. You have ${allSaved.length} saved ${allSaved.length === 1 ? 'result' : 'results'} outside your plan limits. ${rules.historyDays ? `Free keeps the newest ${rules.maxSavedResults} saved results from the last ${rules.historyDays} days.` : `Your plan keeps ${rules.maxSavedResults} saved results.`}`
+      : 'No saved results yet. The Dashboard reads the results you save. Run a calculation, then choose Save result on Results.';
+    const note = state.savedNote ? `${limitLine} ${state.savedNote}` : limitLine;
+    const actions = `<a class="btn btn-primary" href="#/">${hiddenAll ? 'Open the calculator' : 'Run your first calculation'}</a>${hiddenAll ? '<a class="btn btn-secondary" href="#/billing">See plans</a>' : ''}`;
+    const example = await exampleEstimateHtml(engine, { note, actions });
     return `<div class="stack">
       ${head}
       ${hiddenAll ? clipNote : ''}
-      <section class="panel empty-state" aria-label="${hiddenAll ? 'No saved results in plan limits' : 'No saved results'}">
-        <h2 class="panel-title">${hiddenAll ? 'No saved results are visible on your plan.' : 'No saved results yet.'}</h2>
-        <p class="hint mt8">${esc(limitLine)}</p>
-        ${state.savedNote ? `<p class="hint mt8" role="status">${esc(state.savedNote)}</p>` : ''}
-        <p class="mt16 row-actions"><a class="btn btn-primary" href="#/">${hiddenAll ? 'Open the calculator' : 'Run your first calculation'}</a>${hiddenAll ? '<a class="btn btn-secondary" href="#/billing">See plans</a>' : ''}</p>
-      </section>
+      ${example}
       ${wrappedCard}
     </div>`;
   }
