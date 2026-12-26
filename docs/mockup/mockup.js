@@ -165,5 +165,233 @@ if (dModel && dIn && dOut) {
   }
 }
 
+/* ============================================================ Pass 18: landing diagrams */
+function initDiagrams() {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const onReduce = (fn) => {
+    if (reduce.addEventListener) reduce.addEventListener('change', fn);
+    else if (reduce.addListener) reduce.addListener(fn);
+  };
+  const stopTimer = (state) => { if (state.timer) { window.clearInterval(state.timer); state.timer = 0; } };
+
+  for (const root of document.querySelectorAll('[data-diagram="hub"]')) {
+    const cards = [...root.querySelectorAll('[data-hub-card]')];
+    if (!cards.length) continue;
+    const lines = [...root.querySelectorAll('[data-hub-line]')];
+    const titleEl = root.querySelector('[data-hub-readout-title]');
+    const detailEl = root.querySelector('[data-hub-readout-detail]');
+    const pauseBtn = root.querySelector('[data-diagram-pause]');
+    const pauseLabel = pauseBtn ? pauseBtn.querySelector('[data-pause-label]') : null;
+    const diagramName = (root.querySelector('h3') || {}).textContent || 'diagram';
+    const items = cards.map((c) => ({
+      title: c.dataset.title || c.getAttribute('aria-label') || '',
+      detail: c.dataset.detail || '',
+    }));
+    const state = { timer: 0 };
+    const CYCLE = 3000;
+    let active = 0;
+    let paused = false;
+
+    function paint() {
+      cards.forEach((c, i) => {
+        const on = i === active;
+        c.classList.toggle('is-active', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+      lines.forEach((l, i) => l.classList.toggle('is-on', i === active));
+      if (titleEl) titleEl.textContent = items[active].title;
+      if (detailEl) detailEl.textContent = items[active].detail;
+    }
+    function syncBtn() {
+      if (!pauseBtn) return;
+      if (pauseLabel) pauseLabel.textContent = paused ? 'Play' : 'Pause';
+      pauseBtn.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' diagram: ' + diagramName);
+    }
+    function start() {
+      stopTimer(state);
+      if (paused || reduce.matches || document.hidden) return;
+      state.timer = window.setInterval(() => { active = (active + 1) % cards.length; paint(); }, CYCLE);
+    }
+    function setPaused(next) {
+      paused = !!next;
+      root.classList.toggle('is-paused', paused);
+      syncBtn();
+      if (paused) stopTimer(state); else start();
+    }
+    function select(i) {
+      active = Math.max(0, Math.min(cards.length - 1, i));
+      paint();
+    }
+    if (pauseBtn) pauseBtn.addEventListener('click', () => setPaused(!paused));
+    cards.forEach((c, i) => {
+      c.addEventListener('click', () => { select(i); setPaused(true); });
+      c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; select(i); setPaused(true); });
+      c.addEventListener('focus', () => { select(i); setPaused(true); });
+    });
+    root.addEventListener('keydown', (e) => {
+      const t = e.target && e.target.closest ? e.target.closest('[data-hub-card]') : null;
+      if (!t) return;
+      const i = cards.indexOf(t);
+      let next = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % cards.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + cards.length) % cards.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = cards.length - 1;
+      if (next < 0) return;
+      e.preventDefault();
+      select(next);
+      setPaused(true);
+      cards[next].focus();
+    });
+    function applyMotion() {
+      if (reduce.matches) {
+        stopTimer(state);
+        paused = true;
+        root.classList.add('is-reduced');
+        if (pauseBtn) pauseBtn.hidden = true;
+        select(0);
+        return;
+      }
+      root.classList.remove('is-reduced');
+      if (pauseBtn) pauseBtn.hidden = false;
+      setPaused(false);
+    }
+    applyMotion();
+    onReduce(applyMotion);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopTimer(state);
+      else if (!paused && !reduce.matches) start();
+    });
+  }
+
+  for (const root of document.querySelectorAll('[data-diagram="flow"]')) {
+    const steps = [...root.querySelectorAll('[data-flow-step]')];
+    if (!steps.length) continue;
+    const nums = steps.map((s) => s.querySelector('[data-flow-num]'));
+    const values = steps.map((s) => Number(s.dataset.value));
+    const buttons = steps.map((s) => s.querySelector('[data-flow-btn]'));
+    const pauseBtn = root.querySelector('[data-diagram-pause]');
+    const pauseLabel = pauseBtn ? pauseBtn.querySelector('[data-pause-label]') : null;
+    const diagramName = (root.querySelector('h3') || {}).textContent || 'diagram';
+    const fmt = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+    const state = { timer: 0 };
+    const CYCLE = 3200;
+    const COUNT_MS = 720;
+    let active = 0;
+    let paused = false;
+    let raf = 0;
+
+    function cancelCount() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+    function paint() {
+      steps.forEach((s, i) => {
+        const on = i === active;
+        s.classList.toggle('is-active', on);
+        s.classList.toggle('is-before', i === (active - 1 + steps.length) % steps.length);
+        if (buttons[i]) buttons[i].setAttribute('aria-pressed', String(on));
+      });
+    }
+    function showFinal(i) {
+      if (nums[i]) nums[i].textContent = fmt(values[i]);
+    }
+    function countUp(i) {
+      const el = nums[i];
+      const target = values[i];
+      if (!el || !Number.isFinite(target)) return;
+      cancelCount();
+      if (reduce.matches) { el.textContent = fmt(target); return; }
+      const start = performance.now();
+      el.textContent = fmt(0);
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / COUNT_MS);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = fmt(target * eased);
+        if (t < 1) raf = requestAnimationFrame(tick);
+        else { raf = 0; el.textContent = fmt(target); }
+      };
+      raf = requestAnimationFrame(tick);
+    }
+    function select(i, animate = true) {
+      const prev = active;
+      cancelCount();
+      showFinal(prev);
+      active = Math.max(0, Math.min(steps.length - 1, i));
+      paint();
+      if (animate) countUp(active);
+      else showFinal(active);
+    }
+    function syncBtn() {
+      if (!pauseBtn) return;
+      if (pauseLabel) pauseLabel.textContent = paused ? 'Play' : 'Pause';
+      pauseBtn.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' diagram: ' + diagramName);
+    }
+    function start() {
+      stopTimer(state);
+      if (paused || reduce.matches || document.hidden) return;
+      state.timer = window.setInterval(() => {
+        const prev = active;
+        cancelCount();
+        showFinal(prev);
+        active = (active + 1) % steps.length;
+        paint();
+        countUp(active);
+      }, CYCLE);
+    }
+    function setPaused(next) {
+      paused = !!next;
+      root.classList.toggle('is-paused', paused);
+      syncBtn();
+      if (paused) stopTimer(state); else start();
+    }
+    if (pauseBtn) pauseBtn.addEventListener('click', () => setPaused(!paused));
+    steps.forEach((s, i) => {
+      const b = buttons[i] || s;
+      b.addEventListener('click', () => { select(i); setPaused(true); });
+      b.addEventListener('focus', () => { select(i); setPaused(true); });
+    });
+    root.addEventListener('keydown', (e) => {
+      const t = e.target && e.target.closest ? e.target.closest('[data-flow-btn]') : null;
+      if (!t) return;
+      const i = buttons.indexOf(t);
+      let next = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % steps.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + steps.length) % steps.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = steps.length - 1;
+      if (next < 0) return;
+      e.preventDefault();
+      select(next);
+      setPaused(true);
+      buttons[next].focus();
+    });
+    function applyMotion() {
+      if (reduce.matches) {
+        stopTimer(state);
+        cancelCount();
+        paused = true;
+        root.classList.add('is-reduced');
+        if (pauseBtn) pauseBtn.hidden = true;
+        nums.forEach((el, i) => { if (el) el.textContent = fmt(values[i]); });
+        select(0, false);
+        return;
+      }
+      root.classList.remove('is-reduced');
+      if (pauseBtn) pauseBtn.hidden = false;
+      paused = false;
+      syncBtn();
+      select(0, true);
+      start();
+    }
+    applyMotion();
+    onReduce(applyMotion);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopTimer(state);
+      else if (!paused && !reduce.matches) start();
+    });
+  }
+}
+
 initReveal();
 initHeroMap();
+initDiagrams();
