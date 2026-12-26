@@ -284,6 +284,11 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
   .wr-back, .wr-toggle { width: 44px; min-width: 44px; }
 }
 
+/* Pass 22: keep the full search placeholder visible at 320. */
+@media (max-width: 359.98px) {
+  .search-input::placeholder { font-size: 12px; }
+}
+
 /* Pass 15: routing lines in the picker at narrow widths. */
 @media (max-width: 640px) {
   .combo-list { max-height: min(260px, 50dvh); }

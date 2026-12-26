@@ -52,7 +52,6 @@ let base = null;
 let model = null;
 let estRegion = '';
 let focusCode = null;
-let barPick = null;
 let pin = null;
 let pinMode = false;
 let pinMsg = '';
@@ -124,6 +123,106 @@ function fmtPair(lo, hi) {
   let a = sig(lo, 4), b = sig(hi, 4), n = 4;
   while (a === b && lo !== hi && n < 10) { n++; a = sig(lo, n); b = sig(hi, n); }
   return [a, b];
+}
+
+/* Region profile readout: reuse the same area row the engine picks for a region. */
+const GRID_CARBON_UNIT = 'g CO2e/kWh';
+const CONF_RANK = { low: 0, medium: 1, high: 2 };
+const ownFig = (f) => !!(f && typeof f === 'object' && !f.proxy);
+function pickRegionArea(code, preferredId) {
+  const rows = ((ctx && ctx.state && Array.isArray(ctx.state.areas)) ? ctx.state.areas : [])
+    .filter((a) => a && a.kind !== 'anchor' && String(a.countryCode || '').toUpperCase() === code);
+  if (!rows.length) return null;
+  if (preferredId) { const pref = rows.find((r) => r.id === preferredId); if (pref) return pref; }
+  const score = (r) => [
+    ownFig(r.pue) && ownFig(r.wue) ? 1 : 0,
+    ownFig(r.pue) || ownFig(r.wue) ? 1 : 0,
+    [r.pue, r.wue, r.gridCarbonIntensity, r.gridWaterIntensity].filter(Boolean).length,
+    (ownFig(r.gridCarbonIntensity) ? 1 : 0) + (ownFig(r.gridWaterIntensity) ? 1 : 0),
+    CONF_RANK[r.confidence] || 0,
+    ownFig(r.pue) ? 1 : 0,
+    ownFig(r.wue) ? 1 : 0,
+  ];
+  return rows.slice().sort((a, b) => {
+    const sa = score(a), sb = score(b);
+    for (let i = 0; i < sa.length; i++) if (sa[i] !== sb[i]) return sb[i] - sa[i];
+    return String(a.id).localeCompare(String(b.id));
+  })[0];
+}
+function gridCarbonNumber(row) {
+  if (!row) return null;
+  const g = row.gridCarbonIntensity;
+  const v = g && typeof g === 'object' ? g.value : g;
+  const n = Number(v);
+  return v !== null && v !== undefined && v !== '' && Number.isFinite(n) ? n : null;
+}
+function regionProfile(code) {
+  const up = String(code || '').toUpperCase();
+  const loc = (ctx && ctx.state && ctx.state.location) || {};
+  const preferred = String(loc.country || '').toUpperCase() === up ? loc.area : null;
+  const row = pickRegionArea(up, preferred);
+  return {
+    row,
+    gridCarbon: gridCarbonNumber(row),
+    waterStress: row && row.waterStress ? String(row.waterStress) : '',
+  };
+}
+function fmtGridCarbon(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return 'No data';
+  return `${n.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${GRID_CARBON_UNIT}`;
+}
+function coveredRegionCodes() {
+  const set = new Set();
+  for (const a of ((ctx && ctx.state && Array.isArray(ctx.state.areas)) ? ctx.state.areas : [])) {
+    if (a && a.kind !== 'anchor' && a.countryCode) set.add(String(a.countryCode).toUpperCase());
+  }
+  if (geo && geo.regions) for (const c of Object.keys(geo.regions)) set.add(String(c).toUpperCase());
+  return set;
+}
+function regionCodeFromValue(raw) {
+  const v = String(raw == null ? '' : raw).trim();
+  if (!v) return '';
+  const up = v.toUpperCase();
+  if (coveredRegionCodes().has(up)) return up;
+  const low = v.toLowerCase();
+  const rows = ((ctx && ctx.state && Array.isArray(ctx.state.areas)) ? ctx.state.areas : []).filter((a) => a && a.kind !== 'anchor');
+  const row = rows.find((a) => String(a.country || '').toLowerCase() === low || String(a.countryCode || '').toLowerCase() === low || (String(a.countryCode || '').toUpperCase() === 'HK' && low === 'hong kong'));
+  if (row) return String(row.countryCode).toUpperCase();
+  if (geo && geo.regions) {
+    const hit = Object.keys(geo.regions).find((c) => String(geo.regions[c].n || '').toLowerCase() === low);
+    if (hit) return String(hit).toUpperCase();
+  }
+  return '';
+}
+function urlRegionParam() {
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.has('region')) return u.searchParams.get('region');
+    if (u.hash && u.hash.includes('?')) {
+      const hp = new URLSearchParams(u.hash.slice(u.hash.indexOf('?') + 1));
+      if (hp.has('region')) return hp.get('region');
+    }
+  } catch (e) { /* ignore */ }
+  return null;
+}
+function syncRegionUrl(code) {
+  try {
+    const u = new URL(location.href);
+    const val = String(code || '').trim().toUpperCase();
+    if (val) u.searchParams.set('region', val); else u.searchParams.delete('region');
+    if (u.hash && u.hash.includes('?')) {
+      const [baseHash, hq] = u.hash.split('?');
+      const hp = new URLSearchParams(hq || '');
+      if (hp.has('region')) {
+        hp.delete('region');
+        const q = hp.toString();
+        u.hash = q ? `${baseHash}?${q}` : baseHash;
+      }
+    }
+    const next = u.pathname + u.search + u.hash;
+    if (next !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', next);
+  } catch (e) { /* ignore */ }
 }
 
 function resultRegionCode(res) {
@@ -354,58 +453,40 @@ function mapHtml(data) {
     if (!entry) return '';
     const r = dataBy.get(code);
     const name = r ? r.name : entry.n;
-    let cls, label;
+    const prof = regionProfile(code);
+    const carbonTxt = prof.gridCarbon == null ? 'no data' : fmtGridCarbon(prof.gridCarbon);
+    const waterTxt = prof.waterStress || 'no data';
+    let label;
     if (r) {
       const pair = fmtPair(r.low, r.high);
-      cls = `rg-region rg-s${stepOf(r.high, data.maxHigh)}${estRegion === code ? ' is-est' : ''}`;
       label = `${name}, ${pair[0]} to ${pair[1]} ${data.unit}${estRegion === code ? ', selected estimate region' : ''}`;
     } else {
-      cls = `rg-region is-nodata${estRegion === code ? ' is-est' : ''}`;
-      label = `${name}, no data`;
+      label = `${name}, no estimate data in this view`;
     }
+    label += `, grid carbon ${carbonTxt}, water stress ${waterTxt}`;
+    const cls = `rg-region${r ? '' : ' is-nodata'}${estRegion === code ? ' is-est' : ''}`;
     const dot = entry.d ? `<circle class="rg-micro" cx="${projX(entry.d[0])}" cy="${projY(entry.d[1])}" r="6" vector-effect="non-scaling-stroke"/><circle class="rg-hit" cx="${projX(entry.d[0])}" cy="${projY(entry.d[1])}" r="13"/>` : '';
     return `<g class="${cls}" data-rg-region="${esc(code)}" data-rg-name="${esc(name)}" role="option" aria-selected="${estRegion === code}" aria-label="${esc(label)}" tabindex="${code === roving ? '0' : '-1'}"><path d="${pathFor(entry)}" vector-effect="non-scaling-stroke"/>${dot}</g>`;
   }).join('');
-  let ring = '';
-  if (estRegion && geo.regions[estRegion]) {
-    const e = geo.regions[estRegion];
-    const dotRing = e.d ? `<circle class="rg-est-ring-dot" cx="${projX(e.d[0])}" cy="${projY(e.d[1])}" r="10.5" vector-effect="non-scaling-stroke"/>` : '';
-    ring = `<g class="rg-ring-layer" aria-hidden="true"><path class="rg-est-ring" d="${pathFor(e)}" vector-effect="non-scaling-stroke"/>${dotRing}</g>`;
-  }
+  const hasSelection = !!(estRegion && geo.regions[estRegion]);
   return `<div class="rg-map-wrap">
-    <div class="rg-map${pinMode ? ' is-pinmode' : ''}">
+    <div class="rg-map${pinMode ? ' is-pinmode' : ''}${hasSelection ? ' has-selection' : ''}">
       <svg class="rg-map-svg" viewBox="0 0 ${W} ${H}" role="listbox" aria-label="Covered countries, 40 engine regions" aria-describedby="rg-map-help" preserveAspectRatio="xMidYMid meet">
-        <defs><pattern id="rg-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="7" height="7" class="rg-hatch-bg"/><line x1="0" y1="0" x2="0" y2="7" class="rg-hatch-line"/>
-        </pattern></defs>
         <g class="rg-regions">${paths}</g>
-        ${ring}
         ${pinSvg()}
       </svg>
     </div>
     <p class="sr-only" id="rg-map-help">Map of 40 covered countries. Use arrow keys to move through the list. Press Enter or Space to select the estimate region.</p>
-    <div class="rg-detail" id="rg-detail" hidden></div>
+    <div class="rg-detail pos-bl" id="rg-detail" hidden></div>
   </div>`;
 }
 
-function legendSwatch(step) {
-  return `<span class="rg-sw rg-s${step}" aria-hidden="true"></span>`;
-}
-
 function mapLegendHtml(data) {
-  const max = data.maxHigh;
-  const bins = [];
-  for (let i = 0; i < 5; i++) {
-    const lo = max > 0 ? (max * i) / 5 : 0;
-    const hi = max > 0 ? (max * (i + 1)) / 5 : 0;
-    const pair = fmtPair(lo, hi);
-    bins.push(`<span class="rg-leg-item">${legendSwatch(i)}<span class="num">${pair[0]} – ${pair[1]}</span></span>`);
-  }
-  return `<div class="rg-legend-row rg-legend-bins"><span class="rg-leg-lab">${esc(LABEL.metric[data.metric])} (${esc(data.unit)})</span>${bins.join('')}</div>
-    <div class="rg-legend-row rg-legend-foot">
-      <span class="rg-leg-item"><svg class="rg-hatch-sw" viewBox="0 0 14 14" width="12" height="12" aria-hidden="true"><rect width="14" height="14" class="rg-hatch-bg"/><path d="M-2 6L6 -2M0 14L14 0M8 16L16 8" class="rg-hatch-line"/></svg><span>No data</span></span>
-      <span class="hint">Colour step uses the high end of each region's range. ${data.list.length} of ${data.totalRegions} engine regions have data in this estimate.</span>
-    </div>`;
+  return `<div class="rg-legend-row rg-legend-keys">
+    <span class="rg-leg-item"><span class="rg-sw rg-sw-land" aria-hidden="true"></span>Land</span>
+    <span class="rg-leg-item"><span class="rg-sw rg-sw-selected" aria-hidden="true"></span>Selected region</span>
+    <span class="hint rg-legend-hint">${data.list.length} of ${data.totalRegions} engine regions have data in this estimate.</span>
+  </div>`;
 }
 
 function barNoteHtml() {
@@ -422,8 +503,8 @@ function barHtml(data) {
     const mid = Math.max(0, Math.min(100, (r.mid / max) * 100));
     const w = Math.max(0, hi - lo);
     const label = `${r.name}, ${pair[0]} to ${pair[1]} ${data.unit}`;
-    const on = estRegion === r.code || barPick === r.code;
-    return `<button type="button" class="rg-bar-row${on ? ' is-on' : ''}" data-rg-bar="${esc(r.code)}" aria-label="${esc(label)}">
+    const on = estRegion === r.code;
+    return `<button type="button" class="rg-bar-row${on ? ' is-on' : ''}" data-rg-bar="${esc(r.code)}" aria-pressed="${on}" aria-label="${esc(label)}">
       <span class="rg-bar-name">${esc(r.name)}</span>
       <span class="rg-track" aria-hidden="true"><span class="rg-bar" style="width:${hi.toFixed(2)}%"></span><span class="rg-band" style="left:${lo.toFixed(2)}%;width:${w.toFixed(2)}%"></span><span class="rg-tick" style="left:${mid.toFixed(2)}%"></span></span>
       <span class="rg-bar-val num" aria-hidden="true">${pair[0]} – ${pair[1]} ${esc(data.unit)}</span>
@@ -436,7 +517,8 @@ function rankedHtml(data) {
   if (!data.list.length) return `<p class="hint rg-empty">No region data for this estimate.</p>`;
   const rows = data.list.map((r) => {
     const pair = fmtPair(r.low, r.high);
-    return `<tr><th scope="row">${esc(r.name)}</th><td class="num r">${pair[0]}</td><td class="num r">${pair[1]}</td><td class="num r">${esc(data.unit)}</td></tr>`;
+    const on = estRegion === r.code;
+    return `<tr class="${on ? 'is-on' : ''}" data-rg-rank-row="${esc(r.code)}"><th scope="row"><button type="button" class="rg-rank-btn" data-rg-rank="${esc(r.code)}" aria-pressed="${on}">${esc(r.name)}</button></th><td class="num r">${pair[0]}</td><td class="num r">${pair[1]}</td><td class="num r">${esc(data.unit)}</td></tr>`;
   }).join('');
   return `<div class="rg-table-wrap"><table class="rg-rank">
     <caption class="sr-only">Regions sorted by high value, with low and high kept</caption>
@@ -632,6 +714,45 @@ function focusMapOption(code) {
   setRoving(code);
   try { g.focus({ preventScroll: true }); } catch (e) { try { g.focus(); } catch (e2) { /* ignore */ } }
 }
+function focusBarCode(code) {
+  const el = [...document.querySelectorAll('#rg-chart [data-rg-bar]')].find((b) => b.dataset.rgBar === code);
+  if (!el) return;
+  try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) { /* ignore */ } }
+}
+function focusRankCode(code) {
+  const el = [...document.querySelectorAll('#rg-chart [data-rg-rank]')].find((b) => b.dataset.rgRank === code);
+  if (!el) return;
+  try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) { /* ignore */ } }
+}
+function focusSelectedControl(code) {
+  if (!code) return;
+  if (st.view === 'map') focusMapOption(code);
+  else if (st.view === 'bar') focusBarCode(code);
+  else if (st.view === 'ranked') focusRankCode(code);
+}
+function detailOverlapsRegion(g) {
+  const el = document.getElementById('rg-detail');
+  if (!el || el.hidden || !g) return false;
+  const r = g.getBoundingClientRect(), d = el.getBoundingClientRect();
+  return !(d.right <= r.left || d.left >= r.right || d.bottom <= r.top || d.top >= r.bottom);
+}
+function placeDetail(code) {
+  const el = document.getElementById('rg-detail');
+  if (!el || el.hidden) return;
+  el.classList.remove('pos-br', 'pos-tl', 'pos-tr', 'pos-below');
+  el.classList.add('pos-bl');
+  const g = mapOptions().find((x) => x.dataset.rgRegion === code);
+  if (!g) return;
+  if (window.matchMedia && window.matchMedia('(max-width: 520px)').matches) return;
+  if (!detailOverlapsRegion(g)) return;
+  for (const c of ['pos-br', 'pos-tl', 'pos-tr']) {
+    el.classList.remove('pos-bl', 'pos-br', 'pos-tl', 'pos-tr', 'pos-below');
+    el.classList.add(c);
+    if (!detailOverlapsRegion(g)) return;
+  }
+  el.classList.remove('pos-bl', 'pos-br', 'pos-tl', 'pos-tr');
+  el.classList.add('pos-below');
+}
 
 function renderChart() {
   if (!model) return;
@@ -673,14 +794,15 @@ function detailHtml(code) {
   if (!model) return '';
   const data = viewData(st.metric);
   const r = data.list.find((x) => x.code === code);
-  if (r) {
-    const pair = fmtPair(r.low, r.high);
-    const sub = estRegion === code ? 'Estimate region · Low-to-high range' : 'Low-to-high range';
-    return `<span class="rg-d-name">${esc(r.name)}</span><span class="rg-d-range num">${pair[0]} – ${pair[1]} ${esc(data.unit)}</span><span class="rg-d-sub">${sub}</span>`;
-  }
-  const entry = geo && geo.regions[code];
-  if (!entry) return '';
-  return `<span class="rg-d-name">${esc(entry.n)}</span><span class="rg-d-range">No data</span><span class="rg-d-sub">${estRegion ? 'Not selected in this estimate' : 'No routed footprint in this estimate'}</span>`;
+  const entry = geo && geo.regions && geo.regions[code];
+  const prof = regionProfile(code);
+  const name = r ? r.name : (entry ? entry.n : regName(code, code));
+  const carbon = prof.gridCarbon == null ? 'No data' : fmtGridCarbon(prof.gridCarbon);
+  const water = prof.waterStress ? prof.waterStress : 'No data';
+  const note = r ? '' : '<span class="rg-d-sub">No estimate data for this region in this view.</span>';
+  return `<span class="rg-d-name">${esc(name)}</span>
+    <span class="rg-d-row"><span class="rg-d-k">Grid carbon</span><span class="rg-d-v num">${esc(carbon)}</span></span>
+    <span class="rg-d-row"><span class="rg-d-k">Water stress</span><span class="rg-d-v">${esc(water)}</span></span>${note}`;
 }
 
 function showDetail(code, pinned) {
@@ -692,6 +814,7 @@ function showDetail(code, pinned) {
   el.hidden = false;
   el.dataset.rgDetail = code;
   el.dataset.rgPinned = pinned ? 'true' : 'false';
+  placeDetail(code);
 }
 function hideDetail() {
   const el = document.getElementById('rg-detail');
@@ -724,9 +847,10 @@ async function reloadCurrentForRegion(code, hadFocus) {
     model = buildModel(res);
     estRegion = resultRegionCode(res) || code;
     focusCode = estRegion || null;
+    syncRegionUrl(estRegion);
     syncControls();
     renderChart();
-    if (hadFocus && st.view === 'map' && estRegion) focusMapOption(estRegion);
+    if (hadFocus) focusSelectedControl(estRegion);
   } catch (e) { /* keep the last good view */ }
   announceRegion();
 }
@@ -735,11 +859,13 @@ async function chooseRegion(code, opts = {}) {
   if (!code) return;
   const keepPin = !!opts.keepPin;
   const active = document.activeElement;
-  const hadFocus = !!opts.focusAfter || !!(active && active.closest && active.closest('#rg-chart [data-rg-region]'));
+  const inChart = !!(active && active.closest && active.closest('#rg-chart [data-rg-region], #rg-chart [data-rg-bar], #rg-chart [data-rg-rank]'));
+  const hadFocus = !!opts.focusAfter || inChart;
   const savedMode = !!(base && base.saved);
   geoAttempt++;
   geoBusy = false;
   if (ctx.setRegion) ctx.setRegion(code, '');
+  syncRegionUrl(code);
   if (!keepPin) { pin = null; pinMsg = ''; pinMode = false; }
   geoMsg = '';
   pinBusy = false;
@@ -747,12 +873,16 @@ async function chooseRegion(code, opts = {}) {
     ctx.state.openResultId = null;
     estRegion = code;
     focusCode = code;
-    await reloadCurrentForRegion(code, hadFocus || !!opts.focusAfter);
+    await reloadCurrentForRegion(code, hadFocus);
     return;
   }
   estRegion = code;
   focusCode = code;
-  barPick = null;
+  if (st.view === 'map') {
+    document.querySelectorAll('#rg-chart [data-rg-region]').forEach((g) => g.classList.toggle('is-est', g.dataset.rgRegion === code));
+    const mapEl = document.querySelector('#rg-chart .rg-map');
+    if (mapEl) mapEl.classList.add('has-selection');
+  }
   const seq = ++activeSeq;
   try {
     const res = await computeResult(effVolume(), code);
@@ -760,9 +890,10 @@ async function chooseRegion(code, opts = {}) {
     model = buildModel(res);
     estRegion = resultRegionCode(res) || code;
     focusCode = estRegion;
+    syncRegionUrl(estRegion);
     syncControls();
     renderChart();
-    if (hadFocus && st.view === 'map' && estRegion) focusMapOption(estRegion);
+    if (hadFocus) focusSelectedControl(estRegion);
     announceRegion();
   } catch (e) {
     syncRegionBar();
@@ -773,9 +904,9 @@ async function useDefaultRegion() {
   geoAttempt++;
   geoBusy = false;
   if (ctx.setRegion) ctx.setRegion('', '');
+  syncRegionUrl('');
   estRegion = '';
   focusCode = null;
-  barPick = null;
   pin = null;
   pinMsg = '';
   pinMode = false;
@@ -795,6 +926,7 @@ async function useDefaultRegion() {
     model = buildModel(res);
     estRegion = resultRegionCode(res);
     focusCode = null;
+    syncRegionUrl(estRegion);
     syncControls();
     renderChart();
     if (hadDefFocus) { const btn = document.querySelector('#region-explorer [data-rg-action="pin-mode"]'); if (btn) btn.focus(); }
@@ -807,7 +939,6 @@ async function useDefaultRegion() {
 function selectMetric(v) {
   if (!METRICS.some((m) => m[0] === v) || st.metric === v) return;
   st.metric = v;
-  barPick = null;
   saveState();
   syncControls();
   renderChart();
@@ -817,7 +948,6 @@ function selectMetric(v) {
 async function selectView(v) {
   if (!VIEWS.some((x) => x[0] === v) || st.view === v) return;
   st.view = v;
-  barPick = null;
   saveState();
   syncControls();
   announceChange();
@@ -833,7 +963,16 @@ async function selectView(v) {
 
 function syncBarSelection() {
   document.querySelectorAll('#rg-chart [data-rg-bar]').forEach((b) => {
-    b.classList.toggle('is-on', b.dataset.rgBar === barPick || b.dataset.rgBar === estRegion);
+    const on = b.dataset.rgBar === estRegion;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  document.querySelectorAll('#rg-chart [data-rg-rank]').forEach((b) => {
+    const on = b.dataset.rgRank === estRegion;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', String(on));
+    const row = b.closest('tr');
+    if (row) row.classList.toggle('is-on', on);
   });
 }
 
@@ -936,7 +1075,6 @@ async function togglePinMode() {
   }
   if (st.view !== 'map') {
     st.view = 'map';
-    barPick = null;
     saveState();
     if (!geo) {
       try { await ensureGeo(); } catch (e) { /* mapHtml shows retry */ }
@@ -1031,12 +1169,17 @@ function onClick(e) {
     return;
   }
   const g = t.closest('[data-rg-region]');
-  if (g && g.closest('#rg-chart')) { e.preventDefault(); chooseRegion(g.dataset.rgRegion, { focusAfter: false }); return; }
+  if (g && g.closest('#rg-chart')) { e.preventDefault(); chooseRegion(g.dataset.rgRegion, { focusAfter: true }); return; }
   const bar = t.closest('[data-rg-bar]');
   if (bar && bar.closest('#rg-chart')) {
-    const code = bar.dataset.rgBar;
-    barPick = barPick === code ? null : code;
-    syncBarSelection();
+    e.preventDefault();
+    chooseRegion(bar.dataset.rgBar, { focusAfter: true });
+    return;
+  }
+  const rankRow = t.closest('[data-rg-rank-row]');
+  if (rankRow && rankRow.closest('#rg-chart')) {
+    e.preventDefault();
+    chooseRegion(rankRow.dataset.rgRankRow, { focusAfter: true });
     return;
   }
   if (st.view === 'map' && t.closest && t.closest('.rg-map')) {
@@ -1055,12 +1198,26 @@ function onChange(e) {
 function onKeydown(e) {
   if (e.key === 'Escape') {
     if (pinMode) { pinMode = false; syncRegionBar(); return; }
-    const bar = e.target && e.target.closest && e.target.closest('[data-rg-bar]');
-    const g = e.target && e.target.closest && e.target.closest('[data-rg-region]');
-    if (bar || (g && g.closest('#rg-chart'))) {
-      barPick = null;
-      syncBarSelection();
-      showHomeDetail();
+    const root = document.getElementById('region-explorer');
+    if (!root) return;
+    const t = e.target;
+    const tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    const inRegion = !!(t && ((t.closest && t.closest('#region-explorer')) || t === document.body));
+    const bar = t && t.closest && t.closest('#rg-chart [data-rg-bar]');
+    const g = t && t.closest && t.closest('#rg-chart [data-rg-region]');
+    const rank = t && t.closest && t.closest('#rg-chart [data-rg-rank], #rg-chart [data-rg-rank-row]');
+    if (inRegion && (bar || g || rank || estRegion)) {
+      e.preventDefault();
+      const code = g ? g.dataset.rgRegion : bar ? bar.dataset.rgBar : (rank ? (rank.dataset.rgRank || rank.dataset.rgRankRow) : '');
+      const view = st.view;
+      const focusChart = !!(bar || g || rank);
+      Promise.resolve(useDefaultRegion()).then(() => {
+        if (!focusChart || !code) return;
+        if (view === 'map') focusMapOption(code);
+        else if (view === 'bar') focusBarCode(code);
+        else if (view === 'ranked') focusRankCode(code);
+      });
       return;
     }
   }
@@ -1143,7 +1300,6 @@ async function viewRegions() {
   st = loadState();
   estRegion = '';
   focusCode = null;
-  barPick = null;
   pin = null;
   pinMode = false;
   pinMsg = '';
@@ -1152,6 +1308,15 @@ async function viewRegions() {
   geoMsg = '';
   geoAttempt++;
   activeSeq = 0;
+  const rawParam = urlRegionParam();
+  const urlCode = rawParam != null ? regionCodeFromValue(rawParam) : '';
+  if (urlCode) {
+    estRegion = urlCode;
+    focusCode = urlCode;
+    if (ctx.setRegion) ctx.setRegion(urlCode, '');
+  } else if (rawParam != null && rawParam !== '') {
+    syncRegionUrl('');
+  }
   if (st.view === 'map') { try { await ensureGeo(); } catch (e) { /* handled in chart */ } }
   let loaded;
   try {
@@ -1161,7 +1326,7 @@ async function viewRegions() {
   }
   if (loaded.empty) { base = null; model = null; return await emptyHtml(loaded.range); }
   base = loaded;
-  estRegion = base.regionCode || resultRegionCode(base.result);
+  estRegion = urlCode || base.regionCode || resultRegionCode(base.result);
   focusCode = estRegion || null;
   const eff = effVolume();
   let result;
@@ -1173,6 +1338,7 @@ async function viewRegions() {
   model = buildModel(result);
   estRegion = resultRegionCode(result) || estRegion;
   focusCode = estRegion || null;
+  if (urlCode) syncRegionUrl(estRegion);
   redrawCount = 0;
   attach();
   return pageHtml();
