@@ -932,3 +932,8 @@ html[data-theme="light"] .rg-embed { --rg-land: #C5CBC3; }
   letter-spacing: .08em; text-transform: uppercase;
 }
 
+/* ============================================================ Pass 30: legend word spacing
+   Small Inter capitals with tracking split LAND into 'L AND' at 10px. Keep the
+   legend words whole with zero tracking; no other visual token changes. */
+.rg-embed .rg-leg-item { letter-spacing: 0; }
+
