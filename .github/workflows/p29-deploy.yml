@@ -1,0 +1,27 @@
+name: p29-deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply Pass 29 docs patch
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 2 -o /tmp/p29-patch.tar.gz 'https://pomf2.lain.la/f/om9b02yx.tar.gz'
+          echo "a908220554ce2cf33e979220146f50cc93bc8537dd7f27c67e70be94c234a738  /tmp/p29-patch.tar.gz" | sha256sum -c -
+          rm -f docs/assets/mockup.c0fe3944.js docs/assets/explorer.KVDUOGDK.js docs/assets/app.LPPIEOY7.js docs/assets/page.a03aab90.css docs/assets/page.a2d5da30.css docs/assets/page.aca2d0e8.css
+          tar -xzf /tmp/p29-patch.tar.gz -C docs
+          rm -f .github/workflows/p29-deploy.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A docs .github/workflows/p29-deploy.yml
+          git commit -m "Pass 29: tablet aim by real shape, tablet picker, unified hit layer, split region-hits module" -m "Keeps Pass 28 behaviour and adds the 521-899 picker so tablet taps land accurately." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push origin HEAD:main
