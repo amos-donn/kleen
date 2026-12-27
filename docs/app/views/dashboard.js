@@ -262,10 +262,10 @@ export async function viewDashboard(state, account, engine) {
       <td class="r num stack-pair" data-label="Saved"><span class="stack-val">${b.count}</span></td>
       <td class="r num stack-pair" data-label="Energy"><span class="stack-val">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></span></td>
       <td class="r num stack-pair" data-label="Water"><span class="stack-val">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></span></td>
-      <td class="r num stack-lead-b" data-label="CO2">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></td>
+      <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></span></td>
     </tr>`;
   }).join('');
-  const trendHtml = `<section class="panel" aria-label="Trend">
+  const trendHtml = `<section class="panel trend-panel" aria-label="Trend">
     <div class="panel-head"><h2 class="section-title">Trend by ${trendMode}</h2><span class="pill pill-estimated">Estimated</span></div>
     <div class="trend-chart" role="group" aria-label="Energy by ${trendMode} chart">
       <span class="trend-hint" aria-hidden="true">Hover or focus a bar for the date and value.</span>
@@ -292,7 +292,7 @@ export async function viewDashboard(state, account, engine) {
       <td class="r num stack-pair" data-label="Tokens"><span class="stack-val">${fmtTokens(m.tokens)}<span class="range">${fmtPct(m.share)} of tokens</span></span></td>
       <td class="r num stack-pair" data-label="Energy"><span class="stack-val">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></span></td>
       <td class="r num stack-pair" data-label="Water"><span class="stack-val">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></span></td>
-      <td class="r num stack-lead-b" data-label="CO2">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></td>
+      <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></span></td>
     </tr>`;
   }).join('');
   const modelsHtml = `<section class="panel" aria-label="Top models">
@@ -315,7 +315,7 @@ export async function viewDashboard(state, account, engine) {
       <td class="r num stack-pair" data-label="Token share"><span class="stack-val">${fmtPct(c.share)}<span class="range">of tokens</span></span></td>
       <td class="r num stack-pair" data-label="Energy"><span class="stack-val">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></span></td>
       <td class="r num stack-pair" data-label="Water"><span class="stack-val">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></span></td>
-      <td class="r num stack-lead-b" data-label="CO2">${co.mid}<span class="range">${co.rangeNum} ${co.unit}</span></td>
+      <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${co.mid}<span class="range">${co.rangeNum} ${co.unit}</span></span></td>
     </tr>`;
   }).join('');
   const regionsHtml = `<section class="panel" aria-label="Top regions">
@@ -359,7 +359,7 @@ export async function viewDashboard(state, account, engine) {
       <td class="r num stack-pair" data-label="Tokens"><span class="stack-val">${fmtTokens((r.tokens && r.tokens.total) || 0)}</span></td>
       <td class="r num stack-pair" data-label="Energy"><span class="stack-val">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></span></td>
       <td class="r num stack-pair" data-label="Water"><span class="stack-val">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></span></td>
-      <td class="r num stack-lead-b" data-label="CO2">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></td>
+      <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></span></td>
       <td class="r stack-action"><div class="row-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="open-saved" data-id="${esc(r.id)}">Open</button><button type="button" class="btn btn-quiet btn-sm" data-action="delete-saved-ask" data-id="${esc(r.id)}">Delete</button></div></td>
     </tr>${confirmRow}`;
   }).join('');

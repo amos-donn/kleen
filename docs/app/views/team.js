@@ -43,7 +43,7 @@ export function viewTeam(state, account) {
       </select>`;
     return `<tr>
       <td class="stack-lead-a" data-label="Person"><span class="model-name">${esc(m.email)}</span>${isSelf ? '<span class="sub">You</span>' : ''}</td>
-      <td class="stack-lead-b" data-label="Role">${roleCell}</td>
+      <td class="stack-pair" data-label="Role"><span class="stack-val">${roleCell}</span></td>
       <td class="stack-pair" data-label="Status"><span class="stack-val"><span class="pill ${m.status === 'active' ? 'pill-connected' : 'pill-off'}">${m.status === 'active' ? 'Active' : 'In team list'}</span></span></td>
       <td class="r stack-action">${(!isSelf && owner) ? `<button type="button" class="btn btn-quiet btn-sm" data-action="team-remove" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.email)}">Remove</button>` : ''}</td>
     </tr>`;

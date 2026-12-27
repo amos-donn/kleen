@@ -55,21 +55,23 @@ function dayDiff(a, b) {
 }
 
 function mapSvg() {
-  let cells = '';
-  const cx = 10;
-  const cy = 5;
-  for (let r = 0; r < MAP_ROWS.length; r++) {
-    for (let c = 0; c < MAP_ROWS[r].length; c++) {
-      if (MAP_ROWS[r][c] !== '#') continue;
-      const dist = Math.hypot(c - cx, (r - cy) * 1.35);
-      cells += `<rect class="wr-pixel" x="${c * 24 + 5}" y="${r * 22 + 10}" width="14" height="14" rx="2" style="--d:${(dist * 0.05).toFixed(2)}s"></rect>`;
+  let racks = '';
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 8; c++) {
+      const x = 32 + c * 56;
+      const y = 26 + r * 68;
+      racks += `<rect class="wr-dc-rack" x="${x}" y="${y}" width="36" height="48" rx="4"></rect>`;
+      racks += `<rect class="wr-dc-led" x="${x + 8}" y="${y + 12}" width="20" height="3" rx="1.5"></rect>`;
+      racks += `<rect class="wr-dc-led" x="${x + 8}" y="${y + 23}" width="20" height="3" rx="1.5"></rect>`;
     }
   }
   return `<svg class="wr-map-svg" viewBox="0 0 500 250" aria-hidden="true" focusable="false">
-    <g>${cells}</g>
-    <circle class="wr-ripple r1" cx="250" cy="122" r="18"></circle>
-    <circle class="wr-ripple r2" cx="250" cy="122" r="18"></circle>
-    <circle class="wr-ripple-dot" cx="250" cy="122" r="4"></circle>
+    <g>${racks}</g>
+    <circle class="wr-dc-cut" cx="250" cy="112" r="64"></circle>
+    <circle class="wr-dc-ring" cx="250" cy="112" r="62"></circle>
+    <circle class="wr-dc-ring wr-dc-ring2" cx="250" cy="112" r="82"></circle>
+    <path class="wr-dc-pin" d="M250 68c-17 0-31 13-31 30 0 23 31 50 31 50s31-27 31-50c0-17-14-30-31-30z"></path>
+    <circle class="wr-dc-pin-dot" cx="250" cy="98" r="9"></circle>
   </svg>`;
 }
 
@@ -112,12 +114,18 @@ export function viewWrapped(_state, account, year) {
           <a class="wr-back" href="#/dashboard" aria-label="Back to Dashboard">${BACK_ICON}<span>Back</span></a>
         </nav>
       </header>
-      <div class="wr-empty">
-        <p class="wr-kicker">Kleen Wrapped</p>
-        <div class="wr-empty-year" aria-hidden="true">${esc(y)}</div>
-        <h1 class="wr-h2">No saved results in ${esc(y)} yet.</h1>
-        <p class="wr-lead">Your numbers appear here after you save a result.</p>
-        <a class="wr-btn wr-btn-primary" href="#/">Run your first calculation</a>
+      <div class="wr-slide-inner wr-empty">
+        <div class="wr-open-grid">
+          <div class="wr-open-lead">
+            <p class="wr-kicker">Kleen Wrapped</p>
+            <div class="wr-title" aria-hidden="true"><span class="wr-empty-year">${esc(y)}</span></div>
+          </div>
+          <div class="wr-open-aside">
+            <p class="wr-lead">No saved results in ${esc(y)} yet.</p>
+            <div class="wr-hair" aria-hidden="true"></div>
+            <a class="wr-btn wr-btn-primary" href="#/">Run your first calculation</a>
+          </div>
+        </div>
       </div>
     </div>`;
   }
@@ -207,55 +215,77 @@ export function viewWrapped(_state, account, year) {
 
   // 1. Opening title with the year
   add('open', `Kleen Wrapped ${y}`, `
-    <div class="wr-map-bg" aria-hidden="true">${mapSvg()}</div>
-    <p class="wr-kicker wr-anim" style="--d:.05s">Kleen Wrapped</p>
-    <h1 class="wr-title wr-anim" style="--d:.12s"><span class="wr-year">${esc(y)}</span></h1>
-    <p class="wr-lead wr-anim" style="--d:.2s">Your year in AI use, from ${fmtInt(t.count)} saved ${resultWord}.</p>
-    <div class="wr-hair" aria-hidden="true" style="--d:.28s"></div>
-    <button type="button" class="wr-btn wr-btn-primary wr-start wr-anim" style="--d:.42s" data-wr-next>Start</button>
+    <div class="wr-open-grid">
+      <div class="wr-open-lead">
+        <p class="wr-kicker wr-anim" style="--d:.05s">Kleen Wrapped</p>
+        <h1 class="wr-title wr-anim" style="--d:.12s"><span class="wr-year">${esc(y)}</span></h1>
+      </div>
+      <div class="wr-open-aside">
+        <p class="wr-lead wr-anim" style="--d:.2s">Your year in AI use, from ${fmtInt(t.count)} saved ${resultWord}.</p>
+        <div class="wr-hair" aria-hidden="true" style="--d:.28s"></div>
+        <button type="button" class="wr-btn wr-btn-primary wr-start wr-anim" style="--d:.42s" data-wr-next>Start</button>
+      </div>
+    </div>
   `);
 
   // 2. Total calculations and requests
   add('count', 'Saved calculations and requests', `
-    <p class="wr-kicker">Calculations</p>
-    <h2 class="wr-h2">The year in saved results.</h2>
-    <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big wr-big-green" data-count="${t.count}" data-fmt="int">${fmtInt(t.count)}</span><span class="wr-unit">${resultWord}</span></div>
-    <div class="wr-hair" aria-hidden="true"></div>
-    <div class="wr-two">
-      <div class="wr-mini wr-anim" style="--d:.1s">
-        <span class="wr-mini-label">Measured requests</span>
-        ${t.requests != null ? `<span class="wr-mini-val" data-count="${t.requests}" data-fmt="int">${fmtInt(t.requests)}</span>` : `<span class="wr-mini-val wr-muted">Not recorded</span>`}
+    <div class="wr-head">
+      <p class="wr-kicker">Calculations</p>
+      <h2 class="wr-h2">The year in saved results.</h2>
+    </div>
+    <div class="wr-body wr-count-body">
+      <div class="wr-anchor">
+        <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big wr-big-green" data-count="${t.count}" data-fmt="int">${fmtInt(t.count)}</span><span class="wr-unit">${resultWord}</span></div>
+        <p class="wr-range">${firstDay ? `Saved between ${esc(fmtDayYear(firstDay))} and ${esc(fmtDayYear(lastDay))}` : 'No dated results'}</p>
+        <p class="wr-lead wr-anim" style="--d:.12s">Each saved period counts once.</p>
       </div>
-      <div class="wr-mini wr-anim" style="--d:.18s">
-        <span class="wr-mini-label">Saved between</span>
-        <span class="wr-mini-val wr-mini-val-sm">${firstDay ? `${esc(fmtDayYear(firstDay))} and ${esc(fmtDayYear(lastDay))}` : 'No dated results'}</span>
-        <span class="wr-mini-note">${activeDays} active ${activeDays === 1 ? 'day' : 'days'} in ${esc(y)}.</span>
+      <div class="wr-count-side wr-anim" style="--d:.18s">
+        <div class="wr-mini">
+          <span class="wr-mini-label">Measured requests</span>
+          ${t.requests != null ? `<span class="wr-mini-val" data-count="${t.requests}" data-fmt="int">${fmtInt(t.requests)}</span>` : `<span class="wr-mini-val wr-muted">Not recorded</span>`}
+        </div>
+        <div class="wr-hair" aria-hidden="true"></div>
+        <div class="wr-mini">
+          <span class="wr-mini-label">Active days</span>
+          <span class="wr-mini-val">${activeDays}</span>
+          <span class="wr-mini-note">${activeDays === 1 ? 'One day with a saved result.' : 'Days with at least one saved result.'}</span>
+        </div>
       </div>
     </div>
   `);
 
   // 3. Tokens
   add('tokens', 'Tokens', `
-    <p class="wr-kicker">Tokens</p>
-    <h2 class="wr-h2">Tokens you counted.</h2>
-    <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big" data-count="${tokTotal}" data-fmt="tokens">${fmtTokens(tokTotal)}</span><span class="wr-unit">tokens</span></div>
-    <p class="wr-lead wr-anim" style="--d:.12s">Input and output tokens across ${fmtInt(t.count)} saved ${resultWord}.</p>
-    <div class="wr-split">
-      <div class="wr-split-row"><span class="wr-split-label">Input <strong>${fmtTokens(tokIn)}</strong></span><span>${fmtPct(inShare, 0)}</span></div>
-      <div class="wr-bar-track"><span class="wr-split-fill" style="--p:${(inShare * 100).toFixed(2)};--d:.15s"></span></div>
-      <div class="wr-split-row"><span class="wr-split-label">Output <strong>${fmtTokens(tokOut)}</strong></span><span>${fmtPct(outShare, 0)}</span></div>
-      <div class="wr-bar-track"><span class="wr-split-fill is-out" style="--p:${(outShare * 100).toFixed(2)};--d:.25s"></span></div>
+    <div class="wr-head">
+      <p class="wr-kicker">Tokens</p>
+      <h2 class="wr-h2">Tokens you counted.</h2>
+    </div>
+    <div class="wr-body wr-tokens-body">
+      <div class="wr-anchor">
+        <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big" data-count="${tokTotal}" data-fmt="tokens">${fmtTokens(tokTotal)}</span><span class="wr-unit">tokens</span></div>
+        <p class="wr-lead wr-anim" style="--d:.12s">Input and output tokens across ${fmtInt(t.count)} saved ${resultWord}.</p>
+      </div>
+      <div class="wr-support wr-split">
+        <div class="wr-split-row"><span class="wr-split-label">Input <strong>${fmtTokens(tokIn)}</strong></span><span>${fmtPct(inShare, 0)}</span></div>
+        <div class="wr-bar-track"><span class="wr-split-fill" style="--p:${(inShare * 100).toFixed(2)};--d:.15s"></span></div>
+        <div class="wr-split-row"><span class="wr-split-label">Output <strong>${fmtTokens(tokOut)}</strong></span><span>${fmtPct(outShare, 0)}</span></div>
+        <div class="wr-bar-track"><span class="wr-split-fill is-out" style="--p:${(outShare * 100).toFixed(2)};--d:.25s"></span></div>
+      </div>
     </div>
   `);
 
   // 4. Energy in Wh and bulb hours
   add('energy', 'Energy in Wh and bulb hours', `
-    <p class="wr-kicker">Energy</p>
-    <h2 class="wr-h2">Energy, in watt hours.</h2>
-    <div class="wr-energy-grid">
-      <div class="wr-energy-main">
+    <div class="wr-head">
+      <p class="wr-kicker">Energy</p>
+      <h2 class="wr-h2">Energy, in watt hours.</h2>
+    </div>
+    <div class="wr-body wr-energy-grid">
+      <div class="wr-anchor wr-energy-main">
         <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big wr-big-green" data-count="${wh.mid}" data-fmt="sig">${fmtWh(wh.mid)}</span><span class="wr-unit">Wh</span></div>
         <p class="wr-range">Range ${fmtWh(wh.low)} to ${fmtWh(wh.high)} Wh</p>
+        <p class="wr-lead">About <strong>${fmtEq(eq.bulb.mid)} hours</strong> of an 8 W LED bulb. Bulb range ${fmtEq(eq.bulb.low)} to ${fmtEq(eq.bulb.high)} hours.</p>
       </div>
       <div class="wr-ring-wrap wr-anim" style="--d:.16s">
         <svg class="wr-ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
@@ -265,8 +295,6 @@ export function viewWrapped(_state, account, year) {
         <div class="wr-ring-center"><span data-count="${eq.bulb.mid}" data-fmt="eq">${fmtEq(eq.bulb.mid)}</span><span>bulb hours</span></div>
       </div>
     </div>
-    <div class="wr-hair" aria-hidden="true"></div>
-    <p class="wr-lead">About <strong>${fmtEq(eq.bulb.mid)} hours</strong> of an 8 W LED bulb. Range ${fmtEq(eq.bulb.low)} to ${fmtEq(eq.bulb.high)} hours.</p>
   `);
 
   // 5. Water in 500 mL bottles, with tap to flip
@@ -285,49 +313,78 @@ export function viewWrapped(_state, account, year) {
   const waterFrontLabel = 'Water card. Showing water use in 500 mL bottles. Flip for range.';
   const waterBackLabel = 'Water card. Showing range. Flip for bottles.';
   add('water', 'Water in 500 mL bottles', `
-    <p class="wr-kicker">Water</p>
-    <h2 class="wr-h2">Water, in 500 mL bottles.</h2>
-    <div class="wr-flip-wrap">
-      <button type="button" class="wr-flip" data-wr-flip aria-pressed="false" aria-label="${esc(waterFrontLabel)}" data-wr-label-front="${esc(waterFrontLabel)}" data-wr-label-back="${esc(waterBackLabel)}">
-        <span class="wr-flip-inner">
-          <span class="wr-flip-face wr-flip-front">
-            <span class="wr-flip-kicker">500 mL bottles</span>
-            <span class="wr-flip-big" data-count="${eq.bottles.mid}" data-fmt="eq">${fmtEq(eq.bottles.mid)}</span>
-            <span class="wr-bottles" aria-hidden="true">${bottleIcons}</span>
-            <span class="wr-flip-caption">${esc(bottleCaption)}</span>
-            <span class="wr-flip-cue">Tap to flip</span>
+    <div class="wr-head">
+      <p class="wr-kicker">Water</p>
+      <h2 class="wr-h2">Water, in 500 mL bottles.</h2>
+    </div>
+    <div class="wr-body wr-water-body">
+      <div class="wr-flip-wrap">
+        <button type="button" class="wr-flip" data-wr-flip aria-pressed="false" aria-label="${esc(waterFrontLabel)}" data-wr-label-front="${esc(waterFrontLabel)}" data-wr-label-back="${esc(waterBackLabel)}">
+          <span class="wr-flip-inner">
+            <span class="wr-flip-face wr-flip-front">
+              <span class="wr-flip-kicker">500 mL bottles</span>
+              <span class="wr-flip-big" data-count="${eq.bottles.mid}" data-fmt="eq">${fmtEq(eq.bottles.mid)}</span>
+              <span class="wr-bottles" aria-hidden="true">${bottleIcons}</span>
+              <span class="wr-flip-caption">${esc(bottleCaption)}</span>
+              <span class="wr-flip-cue">Tap to flip</span>
+            </span>
+            <span class="wr-flip-face wr-flip-back" aria-hidden="true">
+              <span class="wr-flip-kicker">Range</span>
+              <span class="wr-flip-range">${fmtEq(eq.bottles.low)} to ${fmtEq(eq.bottles.high)} bottles</span>
+              <span class="wr-flip-detail">Water total: ${sig(t.water.mid, 3)} L. Range ${esc(fmtRange(t.water, 'water').range)}.</span>
+              <span class="wr-flip-detail">Bottle size: ${EQ.bottleMl} mL.</span>
+              <span class="wr-flip-cue">Tap to flip back</span>
+            </span>
           </span>
-          <span class="wr-flip-face wr-flip-back" aria-hidden="true">
-            <span class="wr-flip-kicker">Range</span>
-            <span class="wr-flip-range">${fmtEq(eq.bottles.low)} to ${fmtEq(eq.bottles.high)} bottles</span>
-            <span class="wr-flip-detail">Water total: ${sig(t.water.mid, 3)} L. Range ${esc(fmtRange(t.water, 'water').range)}.</span>
-            <span class="wr-flip-detail">Bottle size: ${EQ.bottleMl} mL.</span>
-            <span class="wr-flip-cue">Tap to flip back</span>
-          </span>
-        </span>
-      </button>
+        </button>
+      </div>
+      <div class="wr-water-side">
+        <p class="wr-range">Range ${fmtEq(eq.bottles.low)} to ${fmtEq(eq.bottles.high)} bottles</p>
+        <p class="wr-lead">Water total: ${sig(t.water.mid, 3)} L. Range ${esc(fmtRange(t.water, 'water').range)}.</p>
+        <p class="wr-sub">Bottle size: ${EQ.bottleMl} mL. Tap the card to flip between bottles and range.</p>
+      </div>
     </div>
   `, { wait: true });
 
   // 6. CO2 in 2026 Honda Pilot miles
   add('co2', 'CO2 in 2026 Honda Pilot miles', `
-    <p class="wr-kicker">CO2</p>
-    <h2 class="wr-h2">The same CO2 as driving miles.</h2>
-    <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big" data-count="${eq.miles.mid}" data-fmt="eq">${fmtEq(eq.miles.mid)}</span><span class="wr-unit">miles</span></div>
-    <p class="wr-lead wr-anim" style="--d:.12s">In a 2026 Honda Pilot. Range ${fmtEq(eq.miles.low)} to ${fmtEq(eq.miles.high)} miles.</p>
-    <div class="wr-road" aria-hidden="true"><span class="wr-road-line"></span><span class="wr-road-dot"></span></div>
+    <div class="wr-head">
+      <p class="wr-kicker">CO2</p>
+      <h2 class="wr-h2">The same CO2 as driving miles.</h2>
+    </div>
+    <div class="wr-body wr-co2-body">
+      <div class="wr-anchor">
+        <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big" data-count="${eq.miles.mid}" data-fmt="eq">${fmtEq(eq.miles.mid)}</span><span class="wr-unit">miles</span></div>
+        <p class="wr-range">Range ${fmtEq(eq.miles.low)} to ${fmtEq(eq.miles.high)} miles</p>
+        <p class="wr-lead wr-anim" style="--d:.12s">In a 2026 Honda Pilot.</p>
+      </div>
+      <div class="wr-co2-side wr-anim" style="--d:.18s">
+        <span class="wr-mini-label">One car trip</span>
+        <div class="wr-road" aria-hidden="true"><span class="wr-road-line"></span><span class="wr-road-dot"></span></div>
+      </div>
+    </div>
   `);
 
   // 7. Cost (honest empty state when no spend is recorded)
   add('cost', 'Cost', `
-    <p class="wr-kicker">Spend</p>
-    <h2 class="wr-h2">What it cost.</h2>
+    <div class="wr-head">
+      <p class="wr-kicker">Spend</p>
+      <h2 class="wr-h2">What it cost.</h2>
+    </div>
     ${hasSpend
-      ? `    <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big wr-big-green" data-count="${spend}" data-fmt="usd">${fmtUSD(spend)}</span></div>
-         <p class="wr-lead wr-anim" style="--d:.12s">Measured spend across ${fmtInt(spendCount)} saved ${spendCount === 1 ? 'result' : 'results'}.</p>`
-      : `<div class="wr-empty-inline wr-anim" style="--d:.06s">
-           <p class="wr-lead">No spend recorded in these saved results.</p>
-           <a class="wr-btn wr-btn-secondary" href="#/">Run a calculation</a>
+      ? `<div class="wr-body wr-cost-body">
+           <div class="wr-anchor">
+             <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big wr-big-green" data-count="${spend}" data-fmt="usd">${fmtUSD(spend)}</span></div>
+             <p class="wr-lead wr-anim" style="--d:.12s">Measured spend across ${fmtInt(spendCount)} saved ${spendCount === 1 ? 'result' : 'results'}.</p>
+           </div>
+         </div>`
+      : `<div class="wr-body wr-cost-body">
+           <div class="wr-anchor wr-cost-empty wr-anim" style="--d:.06s">
+             <p class="wr-empty-big">No spend recorded in these saved results.</p>
+             <div class="wr-hair" aria-hidden="true"></div>
+             <p class="wr-lead">Spend appears here when a saved result includes measured spend.</p>
+             <a class="wr-btn wr-btn-secondary" href="#/">Run a calculation</a>
+           </div>
          </div>`}
   `);
 
@@ -381,14 +438,18 @@ export function viewWrapped(_state, account, year) {
   }
   const guessButtons = guessOptions.map((o) => `<button type="button" class="wr-guess-btn" data-wr-guess data-guess-id="${esc(o.id)}"${o.correct ? ' data-wr-correct="true"' : ''}><span class="wr-guess-name">${esc(o.label)}</span><span class="wr-guess-sub">${esc(o.sub)}</span></button>`).join('');
   add('guess', 'Guess before the reveal', `
-    <p class="wr-kicker">Guess first</p>
-    <h2 class="wr-h2">${esc(guessQuestion)}</h2>
-    <div class="wr-guess-options wr-anim" style="--d:.08s" role="group" aria-label="Pick one answer">${guessButtons}</div>
-    <div class="wr-guess-reveal" data-wr-reveal hidden>
-      <p class="wr-guess-result" data-wr-guess-result role="status"></p>
-      <p class="wr-guess-detail" data-wr-guess-detail></p>
+    <div class="wr-head">
+      <p class="wr-kicker">Guess first</p>
+      <h2 class="wr-h2">${esc(guessQuestion)}</h2>
     </div>
-    <p class="wr-guess-hint wr-anim" style="--d:.16s">Pick an answer.</p>
+    <div class="wr-body wr-guess-body">
+      <div class="wr-guess-options wr-anim" style="--d:.08s" role="group" aria-label="Pick one answer">${guessButtons}</div>
+      <div class="wr-guess-reveal" data-wr-reveal hidden>
+        <p class="wr-guess-result" data-wr-guess-result role="status"></p>
+        <p class="wr-guess-detail" data-wr-guess-detail></p>
+      </div>
+      <p class="wr-guess-hint wr-anim" style="--d:.16s">Pick an answer.</p>
+    </div>
   `, {
     wait: true,
     extra: ` data-wr-answer-label="${esc(guessAnswerLabel)}" data-wr-answer-detail="${esc(guessAnswerDetail)}"${guessTie ? ' data-wr-tie="true"' : ''}`,
@@ -399,18 +460,25 @@ export function viewWrapped(_state, account, year) {
     const modelName = modelDisplayName(topModel.model);
     const modelShare = topModel.share || 0;
     add('model', 'Top model', `
-      <p class="wr-kicker">Top model</p>
-      <h2 class="wr-h2 wr-model-title">${esc(modelName)}</h2>
-      <p class="wr-lead">${esc(providerName(topModel.provider))} used the most estimated energy in your year.</p>
-      <div class="wr-hair" aria-hidden="true"></div>
-      <div class="wr-mini-label">Share of tokens</div>
-      <div class="wr-bar-track wr-model-bar"><span class="wr-split-fill" style="--p:${(modelShare * 100).toFixed(2)};--d:.16s"></span></div>
-      <div class="wr-chips">
-        <span class="wr-chip"><strong data-count="${topModel.tokens}" data-fmt="tokens">${fmtTokens(topModel.tokens)}</strong> tokens</span>
-        <span class="wr-chip"><strong>${fmtPct(modelShare, 0)}</strong> of tokens</span>
-        <span class="wr-chip"><strong>${fmtWh(topModel.energy.mid * 1000)} Wh</strong> estimated</span>
+      <div class="wr-head">
+        <p class="wr-kicker">Top model</p>
+        <h2 class="wr-h2 wr-model-title">${esc(modelName)}</h2>
       </div>
-      <p class="wr-range">Energy range ${fmtWh(topModel.energy.low * 1000)} to ${fmtWh(topModel.energy.high * 1000)} Wh.</p>
+      <div class="wr-body wr-model-body">
+        <div class="wr-anchor">
+          <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big wr-big-green">${fmtPct(modelShare, 0)}</span><span class="wr-unit">of tokens</span></div>
+          <p class="wr-range">Energy range ${fmtWh(topModel.energy.low * 1000)} to ${fmtWh(topModel.energy.high * 1000)} Wh.</p>
+          <p class="wr-lead">${esc(providerName(topModel.provider))} used the most estimated energy in your year.</p>
+        </div>
+        <div class="wr-model-side wr-anim" style="--d:.16s">
+          <div class="wr-mini-label">Share of tokens</div>
+          <div class="wr-bar-track wr-model-bar"><span class="wr-split-fill" style="--p:${(modelShare * 100).toFixed(2)};--d:.16s"></span></div>
+          <div class="wr-chips">
+            <span class="wr-chip"><strong data-count="${topModel.tokens}" data-fmt="tokens">${fmtTokens(topModel.tokens)}</strong> tokens</span>
+            <span class="wr-chip"><strong>${fmtWh(topModel.energy.mid * 1000)} Wh</strong> estimated</span>
+          </div>
+        </div>
+      </div>
     `);
   }
 
@@ -425,10 +493,15 @@ export function viewWrapped(_state, account, year) {
       </div>`;
     }).join('');
     add('day', 'Busiest day', `
-      <p class="wr-kicker">Busiest day</p>
-      <h2 class="wr-h2 wr-day-title">${esc(fmtDayYear(busiest.key))}</h2>
-      <p class="wr-lead">${fmtWh(busiest.energy * 1000)} Wh across ${fmtInt(busiest.count)} saved ${busiest.count === 1 ? 'result' : 'results'}.</p>
-      <div class="wr-bars" role="img" aria-label="Top ${topDays.length} days by estimated energy: ${esc(barAria)}">${bars}</div>
+      <div class="wr-head">
+        <p class="wr-kicker">Busiest day</p>
+        <h2 class="wr-h2 wr-day-title">${esc(fmtDayYear(busiest.key))}</h2>
+      </div>
+      <div class="wr-body wr-day-body">
+        <span class="wr-mini-label">${topDays.length === 1 ? 'Top day' : `Top ${topDays.length} days`} by estimated energy</span>
+        <div class="wr-bars" role="img" aria-label="Top ${topDays.length} days by estimated energy: ${esc(barAria)}">${bars}</div>
+        <p class="wr-lead">${fmtWh(busiest.energy * 1000)} Wh across ${fmtInt(busiest.count)} saved ${busiest.count === 1 ? 'result' : 'results'}.</p>
+      </div>
     `);
   }
 
@@ -439,31 +512,55 @@ export function viewWrapped(_state, account, year) {
     for (let i = 0; i < dotCount; i++) dots += `<span class="wr-streak-dot" style="--i:${i}" aria-hidden="true"></span>`;
     const more = streak.len > 14 ? `<span class="wr-streak-more">+${streak.len - 14} more</span>` : '';
     add('streak', 'Streak', `
-      <p class="wr-kicker">Streak</p>
-      <h2 class="wr-h2">Your longest streak was <span data-count="${streak.len}" data-fmt="int">${fmtInt(streak.len)}</span> ${streak.len === 1 ? 'day' : 'days'}.</h2>
-      <div class="wr-streak-dots" aria-hidden="true">${dots}${more}</div>
-      <p class="wr-lead">${streak.len === 1 ? `One saved result on ${esc(fmtDayYear(streak.start))}.` : `Saved results on ${fmtInt(streak.len)} days in a row, ${esc(fmtDayYear(streak.start))} to ${esc(fmtDayYear(streak.end))}.`}</p>
-      <p class="wr-sub">Saved on ${fmtInt(activeDays)} ${activeDays === 1 ? 'day' : 'days'} in ${esc(y)}.</p>
+      <div class="wr-head">
+        <p class="wr-kicker">Streak</p>
+        <h2 class="wr-h2">Your longest streak.</h2>
+      </div>
+      <div class="wr-body wr-streak-body">
+        <div class="wr-anchor">
+          <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big wr-big-green" data-count="${streak.len}" data-fmt="int">${fmtInt(streak.len)}</span><span class="wr-unit">${streak.len === 1 ? 'day' : 'days'}</span></div>
+          <p class="wr-range">${streak.len === 1 ? `One saved result on ${esc(fmtDayYear(streak.start))}.` : `Saved results on ${fmtInt(streak.len)} days in a row, ${esc(fmtDayYear(streak.start))} to ${esc(fmtDayYear(streak.end))}.`}</p>
+          <p class="wr-lead">Saved on ${fmtInt(activeDays)} ${activeDays === 1 ? 'day' : 'days'} in ${esc(y)}.</p>
+        </div>
+        <div class="wr-streak-side wr-anim" style="--d:.16s">
+          <span class="wr-mini-label">Days in a row</span>
+          <div class="wr-streak-dots" aria-hidden="true">${dots}${more}</div>
+          <span class="wr-mini-note">One green square for each saved day in the run.</span>
+        </div>
+      </div>
     `);
   }
 
   // 12. Top data center or region with pixel map ripple
   if (topRegion) {
     add('region', 'Top data center or region', `
-      <div class="wr-map-bg wr-map-region" aria-hidden="true">${mapSvg()}</div>
-      <p class="wr-kicker">Where it ran</p>
-      <h2 class="wr-h2 wr-region-title">${esc(topRegion.name)}</h2>
-      <p class="wr-lead">${esc(topRegion.operator)} · ${esc(topRegion.region || topRegion.country)}</p>
-      <p class="wr-sub">${fmtPct(topRegion.share, 0)} of tokens · confidence ${esc(topRegion.confidence)}</p>
-      <div class="wr-hair" aria-hidden="true"></div>
-      <p class="wr-range">${fmtWh(topRegion.energy.mid * 1000)} Wh estimated. Range ${fmtWh(topRegion.energy.low * 1000)} to ${fmtWh(topRegion.energy.high * 1000)} Wh.</p>
+      <div class="wr-head">
+        <p class="wr-kicker">Where it ran</p>
+        <h2 class="wr-h2 wr-region-title">${esc(topRegion.name)}</h2>
+      </div>
+      <div class="wr-body wr-region-body">
+        <div class="wr-anchor">
+          <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big wr-big-green" data-count="${topRegion.energy.mid * 1000}" data-fmt="wh">${fmtWh(topRegion.energy.mid * 1000)}</span><span class="wr-unit">Wh</span></div>
+          <p class="wr-range">Range ${fmtWh(topRegion.energy.low * 1000)} to ${fmtWh(topRegion.energy.high * 1000)} Wh</p>
+          <p class="wr-lead">${esc(topRegion.operator)} · ${esc(topRegion.region || topRegion.country)}</p>
+          <p class="wr-sub">${fmtPct(topRegion.share, 0)} of tokens · confidence ${esc(topRegion.confidence)}</p>
+        </div>
+        <div class="wr-map-bg wr-map-region wr-anim" style="--d:.14s" aria-hidden="true">${mapSvg()}</div>
+      </div>
     `);
   } else {
     add('region', 'Top data center or region', `
-      <p class="wr-kicker">Where it ran</p>
-      <h2 class="wr-h2">No data center matched these results.</h2>
-      <div class="wr-hair" aria-hidden="true"></div>
-      <a class="wr-btn wr-btn-secondary" href="#/">Run a calculation</a>
+      <div class="wr-head">
+        <p class="wr-kicker">Where it ran</p>
+        <h2 class="wr-h2">No data center matched these results.</h2>
+      </div>
+      <div class="wr-body wr-region-body">
+        <div class="wr-anchor">
+          <p class="wr-lead">These saved results did not match a known data center.</p>
+          <div class="wr-hair" aria-hidden="true"></div>
+          <a class="wr-btn wr-btn-secondary" href="#/">Run a calculation</a>
+        </div>
+      </div>
     `);
   }
 
@@ -472,25 +569,31 @@ export function viewWrapped(_state, account, year) {
     ? `<p class="wr-limit-note">Your plan shows ${fmtInt(visible.length)} of ${fmtInt(allSaved.length)} saved results${rules.historyDays ? ` (newest ${rules.maxSavedResults}, last ${rules.historyDays} days)` : ''}. <a href="#/billing">See plans</a></p>`
     : '';
   add('close', `Your ${y} share card`, `
-    <p class="wr-kicker wr-anim" style="--d:.04s">That's a wrap</p>
-    <h2 class="wr-h2 wr-anim" style="--d:.08s">Your ${esc(y)} in one card.</h2>
-    <p class="wr-lead wr-anim" style="--d:.12s">From saved results.</p>
-    <div class="wr-share-card wr-anim" style="--d:.18s" aria-label="Share card">
-      <div class="wr-share-top"><span class="wr-share-brand"><span class="wr-share-mark" aria-hidden="true"></span>Kleen</span><span class="wr-share-tag">Wrapped</span></div>
-      <div class="wr-share-year" aria-hidden="true">${esc(y)}</div>
-      <p class="wr-share-title">Your year in AI use.</p>
-      <div class="wr-share-stats">
-        ${shareStats.map((st) => `<div><span class="k">${esc(st.k)}</span><span class="v${st.k === 'Top model' ? ' is-model' : ''}">${esc(st.v)}</span></div>`).join('')}
+    <div class="wr-head">
+      <p class="wr-kicker wr-anim" style="--d:.04s">That's a wrap</p>
+      <h2 class="wr-h2 wr-anim" style="--d:.08s">Your ${esc(y)} in one card.</h2>
+    </div>
+    <div class="wr-body wr-close-body">
+      <div class="wr-share-card wr-anim" style="--d:.18s" aria-label="Share card">
+        <div class="wr-share-top"><span class="wr-share-brand"><span class="wr-share-mark" aria-hidden="true"></span>Kleen</span><span class="wr-share-tag">Wrapped</span></div>
+        <div class="wr-share-year" aria-hidden="true">${esc(y)}</div>
+        <p class="wr-share-title">Your year in AI use.</p>
+        <div class="wr-share-stats">
+          ${shareStats.map((st) => `<div><span class="k">${esc(st.k)}</span><span class="v${st.k === 'Top model' ? ' is-model' : ''}">${esc(st.v)}</span></div>`).join('')}
+        </div>
+        <p class="wr-share-foot">${esc(rules.name)} plan</p>
       </div>
-      <p class="wr-share-foot">${esc(rules.name)} plan</p>
+      <div class="wr-share-side">
+        <p class="wr-lead wr-anim" style="--d:.12s">From saved results.</p>
+        <div class="wr-share-actions wr-anim" style="--d:.26s">
+          <button type="button" class="wr-btn wr-btn-primary" data-wr-download>${DOWNLOAD_ICON}Download PNG</button>
+          <button type="button" class="wr-btn wr-btn-secondary" data-wr-replay>${REPLAY_ICON}Replay</button>
+        </div>
+        <p class="wr-share-status" role="status" data-wr-share-status></p>
+        <p class="wr-source"><a class="inline-link" href="${withBase('/mockup/method/')}">Method</a></p>
+        ${limitedNote}
+      </div>
     </div>
-    <div class="wr-share-actions wr-anim" style="--d:.26s">
-      <button type="button" class="wr-btn wr-btn-primary" data-wr-download>${DOWNLOAD_ICON}Download PNG</button>
-      <button type="button" class="wr-btn wr-btn-secondary" data-wr-replay>${REPLAY_ICON}Replay</button>
-    </div>
-    <p class="wr-share-status" role="status" data-wr-share-status></p>
-    <p class="wr-source"><a class="inline-link" href="${withBase('/mockup/method/')}">Method</a></p>
-    ${limitedNote}
   `);
 
   const deckLabel = `Kleen Wrapped ${y}`;

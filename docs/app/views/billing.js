@@ -181,7 +181,7 @@ export function viewBilling(state, account) {
   const receiptRows = receipts.map((r) => `<tr>
       <td class="num stack-lead-a" data-label="Date">${esc(receiptDateText(r))}</td>
       <td class="stack-pair" data-label="Order"><span class="stack-val"><span class="model-name">${esc(r.id)}</span><span class="sub">${esc(r.title)}</span></span></td>
-      <td class="r num stack-lead-b" data-label="Amount">${esc(fmtReceiptUsd(r.amountUsd))}</td>
+      <td class="r num stack-pair" data-label="Amount"><span class="stack-val">${esc(fmtReceiptUsd(r.amountUsd))}</span></td>
       <td class="r stack-action"><button type="button" class="btn btn-secondary btn-sm" data-action="download-receipt" data-id="${esc(r.id)}">Download receipt</button></td>
     </tr>`).join('');
   const receiptsHtml = `<section class="panel" aria-label="Receipts">

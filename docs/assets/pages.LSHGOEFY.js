@@ -69,8 +69,8 @@ import{a as H,b as Ta,d as vt,e as ca,f as Oa}from"./chunk.WODD53F7.js";import{a
       <td class="r num stack-pair" data-label="Saved"><span class="stack-val">${t.count}</span></td>
       <td class="r num stack-pair" data-label="Energy"><span class="stack-val">${l.mid}<span class="range">${l.rangeNum} ${l.unit}</span></span></td>
       <td class="r num stack-pair" data-label="Water"><span class="stack-val">${s.mid}<span class="range">${s.rangeNum} ${s.unit}</span></span></td>
-      <td class="r num stack-lead-b" data-label="CO2">${o.mid}<span class="range">${o.rangeNum} ${o.unit}</span></td>
-    </tr>`}).join(""),Ua=`<section class="panel" aria-label="Trend">
+      <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${o.mid}<span class="range">${o.rangeNum} ${o.unit}</span></span></td>
+    </tr>`}).join(""),Ua=`<section class="panel trend-panel" aria-label="Trend">
     <div class="panel-head"><h2 class="section-title">Trend by ${S}</h2><span class="pill pill-estimated">Estimated</span></div>
     <div class="trend-chart" role="group" aria-label="Energy by ${S} chart">
       <span class="trend-hint" aria-hidden="true">Hover or focus a bar for the date and value.</span>
@@ -91,7 +91,7 @@ import{a as H,b as Ta,d as vt,e as ca,f as Oa}from"./chunk.WODD53F7.js";import{a
       <td class="r num stack-pair" data-label="Tokens"><span class="stack-val">${la(t.tokens)}<span class="range">${Ka(t.share)} of tokens</span></span></td>
       <td class="r num stack-pair" data-label="Energy"><span class="stack-val">${l.mid}<span class="range">${l.rangeNum} ${l.unit}</span></span></td>
       <td class="r num stack-pair" data-label="Water"><span class="stack-val">${s.mid}<span class="range">${s.rangeNum} ${s.unit}</span></span></td>
-      <td class="r num stack-lead-b" data-label="CO2">${o.mid}<span class="range">${o.rangeNum} ${o.unit}</span></td>
+      <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${o.mid}<span class="range">${o.rangeNum} ${o.unit}</span></span></td>
     </tr>`}).join(""),ha=`<section class="panel" aria-label="Top models">
     <div class="panel-head"><h2 class="section-title">Top models</h2><span class="pill pill-estimated">Estimated</span></div>
     ${x.models.length===0?'<p class="hint">No model rows in these saved results.</p>':`<div class="table-wrap stack-wrap">
@@ -106,7 +106,7 @@ import{a as H,b as Ta,d as vt,e as ca,f as Oa}from"./chunk.WODD53F7.js";import{a
       <td class="r num stack-pair" data-label="Token share"><span class="stack-val">${Ka(t.share)}<span class="range">of tokens</span></span></td>
       <td class="r num stack-pair" data-label="Energy"><span class="stack-val">${l.mid}<span class="range">${l.rangeNum} ${l.unit}</span></span></td>
       <td class="r num stack-pair" data-label="Water"><span class="stack-val">${s.mid}<span class="range">${s.rangeNum} ${s.unit}</span></span></td>
-      <td class="r num stack-lead-b" data-label="CO2">${o.mid}<span class="range">${o.rangeNum} ${o.unit}</span></td>
+      <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${o.mid}<span class="range">${o.rangeNum} ${o.unit}</span></span></td>
     </tr>`}).join(""),Wa=`<section class="panel" aria-label="Top regions">
     <div class="panel-head"><h2 class="section-title">Top regions</h2><span class="pill pill-estimated">Likely</span></div>
     ${x.regions.length===0?'<p class="hint">No region rows in these saved results.</p>':`<div class="table-wrap stack-wrap">
@@ -133,7 +133,7 @@ import{a as H,b as Ta,d as vt,e as ca,f as Oa}from"./chunk.WODD53F7.js";import{a
       <td class="r num stack-pair" data-label="Tokens"><span class="stack-val">${la(t.tokens&&t.tokens.total||0)}</span></td>
       <td class="r num stack-pair" data-label="Energy"><span class="stack-val">${U.mid}<span class="range">${U.rangeNum} ${U.unit}</span></span></td>
       <td class="r num stack-pair" data-label="Water"><span class="stack-val">${V.mid}<span class="range">${V.rangeNum} ${V.unit}</span></span></td>
-      <td class="r num stack-lead-b" data-label="CO2">${Ha.mid}<span class="range">${Ha.rangeNum} ${Ha.unit}</span></td>
+      <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${Ha.mid}<span class="range">${Ha.rangeNum} ${Ha.unit}</span></span></td>
       <td class="r stack-action"><div class="row-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="open-saved" data-id="${a(t.id)}">Open</button><button type="button" class="btn btn-quiet btn-sm" data-action="delete-saved-ask" data-id="${a(t.id)}">Delete</button></div></td>
     </tr>${xt}`}).join(""),Za=`<section class="panel" aria-label="Saved results">
     <div class="panel-head"><h2 class="section-title">Saved results</h2><span class="pill pill-measured">${N.length}</span></div>
@@ -200,7 +200,7 @@ import{a as H,b as Ta,d as vt,e as ca,f as Oa}from"./chunk.WODD53F7.js";import{a
       </section>`,x=Ta().filter(d=>d.kind==="credit"),S=x.reduce((d,v)=>d+(Number(v.tonnes)||0),0),f=x.reduce((d,v)=>d+(Number(v.amountUsd)||0),0),D=n.fields||{},I=D["cr-portfolio"]||"value",B=D["cr-tonnes"]!==void 0?D["cr-tonnes"]:"1",W=Ia.find(d=>d[0]===I)||Ia[0],M=Number(B)>0?Number(B)*W[2]:0,K=x.map(d=>`<tr>
       <td class="num stack-lead-a" data-label="Date">${a(ca(d))}</td>
       <td class="stack-pair" data-label="Order"><span class="stack-val"><span class="model-name">${a(d.id)}</span><span class="sub">${a(d.portfolioName||d.portfolio)}</span></span></td>
-      <td class="r num stack-lead-b" data-label="CO2">${a(Z(Number(d.tonnes)||0,3))} t</td>
+      <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${a(Z(Number(d.tonnes)||0,3))} t</span></td>
       <td class="r num stack-pair" data-label="Amount"><span class="stack-val">${a(ta(Number(d.amountUsd)||0))}</span></td>
       <td class="stack-pair" data-label="Reference"><span class="stack-val">${a(d.referenceId||H)}</span></td>
       <td class="stack-pair" data-label="Project"><span class="stack-val">${a(d.projectName||H)}</span></td>
@@ -210,7 +210,7 @@ import{a as H,b as Ta,d as vt,e as ca,f as Oa}from"./chunk.WODD53F7.js";import{a
     </tr>`).join(""),F=i.filter(d=>d.status==="paid").map(d=>`<tr>
       <td class="num stack-lead-a" data-label="Date">${a(kt(d.ts))}</td>
       <td class="stack-pair" data-label="Batch"><span class="stack-val"><span class="model-name">${a(d.id)}</span><span class="sub">${a(d.portfolioName||d.portfolio)}</span></span></td>
-      <td class="r num stack-lead-b" data-label="CO2">${a(Number(d.paidOffKg||d.kg||0).toLocaleString("en-US",{maximumFractionDigits:4}))} kg</td>
+      <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${a(Number(d.paidOffKg||d.kg||0).toLocaleString("en-US",{maximumFractionDigits:4}))} kg</span></td>
       <td class="stack-pair" data-label="Reference"><span class="stack-val">${a(va(d.referenceId))}</span></td>
       <td class="stack-pair" data-label="Project"><span class="stack-val">${a(va(d.projectName))}</span></td>
       <td class="stack-pair" data-label="Registry"><span class="stack-val">${a(va(d.registryName))}</span></td>
@@ -256,7 +256,7 @@ import{a as H,b as Ta,d as vt,e as ca,f as Oa}from"./chunk.WODD53F7.js";import{a
         <option value="viewer" ${f.role==="viewer"?"selected":""}>Viewer</option>
       </select>`,`<tr>
       <td class="stack-lead-a" data-label="Person"><span class="model-name">${a(f.email)}</span>${D?'<span class="sub">You</span>':""}</td>
-      <td class="stack-lead-b" data-label="Role">${I}</td>
+      <td class="stack-pair" data-label="Role"><span class="stack-val">${I}</span></td>
       <td class="stack-pair" data-label="Status"><span class="stack-val"><span class="pill ${f.status==="active"?"pill-connected":"pill-off"}">${f.status==="active"?"Active":"In team list"}</span></span></td>
       <td class="r stack-action">${!D&&$?`<button type="button" class="btn btn-quiet btn-sm" data-action="team-remove" data-id="${a(f.id)}" aria-label="Remove ${a(f.email)}">Remove</button>`:""}</td>
     </tr>`}).join(""),b=typeof m=="number"?`${y} of ${m} included ${m===1?"seat":"seats"} used.`:`${y} ${y===1?"seat":"seats"} used. Seats for ${a(u.name)} are set by custom terms.`,C=n.fields||{},x=C["team-role-select"]==="viewer"?"viewer":"member",S=$a(e)?k?`<div class="invite-grid">
@@ -353,7 +353,7 @@ import{a as H,b as Ta,d as vt,e as ca,f as Oa}from"./chunk.WODD53F7.js";import{a
     </section>`})():"",ba=Ta(),Ua=ba.map(s=>`<tr>
       <td class="num stack-lead-a" data-label="Date">${a(ca(s))}</td>
       <td class="stack-pair" data-label="Order"><span class="stack-val"><span class="model-name">${a(s.id)}</span><span class="sub">${a(s.title)}</span></span></td>
-      <td class="r num stack-lead-b" data-label="Amount">${a(Oa(s.amountUsd))}</td>
+      <td class="r num stack-pair" data-label="Amount"><span class="stack-val">${a(Oa(s.amountUsd))}</span></td>
       <td class="r stack-action"><button type="button" class="btn btn-secondary btn-sm" data-action="download-receipt" data-id="${a(s.id)}">Download receipt</button></td>
     </tr>`).join(""),ja=`<section class="panel" aria-label="Receipts">
     <div class="panel-head"><h2 class="section-title">Receipts</h2><span class="pill pill-measured">${ba.length}</span></div>

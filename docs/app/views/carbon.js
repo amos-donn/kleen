@@ -57,7 +57,7 @@ export async function viewCarbon(state, account) {
   const receiptRows = receipts.map((r) => `<tr>
       <td class="num stack-lead-a" data-label="Date">${esc(receiptDateText(r))}</td>
       <td class="stack-pair" data-label="Order"><span class="stack-val"><span class="model-name">${esc(r.id)}</span><span class="sub">${esc(r.portfolioName || r.portfolio)}</span></span></td>
-      <td class="r num stack-lead-b" data-label="CO2">${esc(sig(Number(r.tonnes) || 0, 3))} t</td>
+      <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${esc(sig(Number(r.tonnes) || 0, 3))} t</span></td>
       <td class="r num stack-pair" data-label="Amount"><span class="stack-val">${esc(fmtUSD(Number(r.amountUsd) || 0))}</span></td>
       <td class="stack-pair" data-label="Reference"><span class="stack-val">${esc(r.referenceId || TEST_FIELD)}</span></td>
       <td class="stack-pair" data-label="Project"><span class="stack-val">${esc(r.projectName || TEST_FIELD)}</span></td>
@@ -68,7 +68,7 @@ export async function viewCarbon(state, account) {
   const retiredRows = ledgerPayments.filter((p) => p.status === 'paid').map((p) => `<tr>
       <td class="num stack-lead-a" data-label="Date">${esc(fmtISODay(p.ts))}</td>
       <td class="stack-pair" data-label="Batch"><span class="stack-val"><span class="model-name">${esc(p.id)}</span><span class="sub">${esc(p.portfolioName || p.portfolio)}</span></span></td>
-      <td class="r num stack-lead-b" data-label="CO2">${esc(Number(p.paidOffKg || p.kg || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }))} kg</td>
+      <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${esc(Number(p.paidOffKg || p.kg || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }))} kg</span></td>
       <td class="stack-pair" data-label="Reference"><span class="stack-val">${esc(displayField(p.referenceId))}</span></td>
       <td class="stack-pair" data-label="Project"><span class="stack-val">${esc(displayField(p.projectName))}</span></td>
       <td class="stack-pair" data-label="Registry"><span class="stack-val">${esc(displayField(p.registryName))}</span></td>
