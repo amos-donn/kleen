@@ -42,10 +42,10 @@ export function viewTeam(state, account) {
         <option value="viewer" ${m.role === 'viewer' ? 'selected' : ''}>Viewer</option>
       </select>`;
     return `<tr>
-      <td><span class="model-name">${esc(m.email)}</span>${isSelf ? '<span class="sub">You</span>' : ''}</td>
-      <td>${roleCell}</td>
-      <td><span class="pill ${m.status === 'active' ? 'pill-connected' : 'pill-off'}">${m.status === 'active' ? 'Active' : 'In team list'}</span></td>
-      <td class="r">${(!isSelf && owner) ? `<button type="button" class="btn btn-quiet btn-sm" data-action="team-remove" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.email)}">Remove</button>` : ''}</td>
+      <td class="stack-lead-a" data-label="Person"><span class="model-name">${esc(m.email)}</span>${isSelf ? '<span class="sub">You</span>' : ''}</td>
+      <td class="stack-lead-b" data-label="Role">${roleCell}</td>
+      <td class="stack-pair" data-label="Status"><span class="stack-val"><span class="pill ${m.status === 'active' ? 'pill-connected' : 'pill-off'}">${m.status === 'active' ? 'Active' : 'In team list'}</span></span></td>
+      <td class="r stack-action">${(!isSelf && owner) ? `<button type="button" class="btn btn-quiet btn-sm" data-action="team-remove" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.email)}">Remove</button>` : ''}</td>
     </tr>`;
   }).join('');
 
@@ -90,8 +90,8 @@ export function viewTeam(state, account) {
     </section>
     <section class="panel" aria-label="Members">
       <div class="panel-head"><h2 class="section-title">Members</h2><span class="pill pill-measured">${members.length}</span></div>
-      <div class="table-wrap scroll" tabindex="0" role="region" aria-label="Team members table, scroll sideways if needed">
-        <table class="table">
+      <div class="table-wrap stack-wrap">
+        <table class="table stack-table team-table">
           <caption class="sr-only">Team members</caption>
           <thead><tr><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
           <tbody>${membersHtml}</tbody>

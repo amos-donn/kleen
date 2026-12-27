@@ -150,18 +150,18 @@ export async function viewDashboard(state, account, engine) {
     const c = fmtRange(b.co2, 'co2');
     const label = trendMode === 'week' ? `Week of ${b.key}` : b.key;
     return `<tr>
-      <td class="num">${esc(label)}</td>
-      <td class="r num">${b.count}</td>
-      <td class="r num">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></td>
-      <td class="r num">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></td>
-      <td class="r num">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></td>
+      <td class="num stack-lead-a" data-label="${trendMode === 'week' ? 'Week starting' : 'Day'}">${esc(label)}</td>
+      <td class="r num stack-pair" data-label="Saved"><span class="stack-val">${b.count}</span></td>
+      <td class="r num stack-pair" data-label="Energy"><span class="stack-val">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></span></td>
+      <td class="r num stack-pair" data-label="Water"><span class="stack-val">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></span></td>
+      <td class="r num stack-lead-b" data-label="CO2">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></td>
     </tr>`;
   }).join('');
   const trendHtml = `<section class="panel" aria-label="Trend">
     <div class="panel-head"><h2 class="section-title">Trend by ${trendMode}</h2><span class="pill pill-estimated">Estimated</span></div>
     <div class="bar-scroll" aria-hidden="true"><div class="bars">${bars}</div></div>
-    <div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Trend by ${trendMode} table, scroll sideways if needed">
-      <table class="table">
+    <div class="table-wrap stack-wrap mt12">
+      <table class="table stack-table">
         <caption class="sr-only">Saved results trend by ${trendMode}</caption>
         <thead><tr><th scope="col">${trendMode === 'week' ? 'Week starting' : 'Day'}</th><th scope="col" class="r">Saved</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th></tr></thead>
         <tbody>${trendRows}</tbody>
@@ -174,17 +174,17 @@ export async function viewDashboard(state, account, engine) {
     const w = fmtRange(m.water, 'water');
     const c = fmtRange(m.co2, 'co2');
     return `<tr>
-      <td><span class="model-name">${esc(modelDisplayName(m.model))}</span><span class="sub">${esc(providerName(m.provider))}</span></td>
-      <td class="r num">${fmtTokens(m.tokens)}<span class="range">${fmtPct(m.share)} of tokens</span></td>
-      <td class="r num">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></td>
-      <td class="r num">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></td>
-      <td class="r num">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></td>
+      <td class="stack-lead-a" data-label="Model"><span class="model-name">${esc(modelDisplayName(m.model))}</span><span class="sub">${esc(providerName(m.provider))}</span></td>
+      <td class="r num stack-pair" data-label="Tokens"><span class="stack-val">${fmtTokens(m.tokens)}<span class="range">${fmtPct(m.share)} of tokens</span></span></td>
+      <td class="r num stack-pair" data-label="Energy"><span class="stack-val">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></span></td>
+      <td class="r num stack-pair" data-label="Water"><span class="stack-val">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></span></td>
+      <td class="r num stack-lead-b" data-label="CO2">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></td>
     </tr>`;
   }).join('');
   const modelsHtml = `<section class="panel" aria-label="Top models">
     <div class="panel-head"><h2 class="section-title">Top models</h2><span class="pill pill-estimated">Estimated</span></div>
-    ${agg.models.length === 0 ? '<p class="hint">No model rows in these saved results.</p>' : `<div class="table-wrap scroll" tabindex="0" role="region" aria-label="Top models table, scroll sideways if needed">
-      <table class="table">
+    ${agg.models.length === 0 ? '<p class="hint">No model rows in these saved results.</p>' : `<div class="table-wrap stack-wrap">
+      <table class="table stack-table">
         <caption class="sr-only">Top models by energy use</caption>
         <thead><tr><th scope="col">Model</th><th scope="col" class="r">Tokens</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th></tr></thead>
         <tbody>${modelRows}</tbody>
@@ -197,17 +197,17 @@ export async function viewDashboard(state, account, engine) {
     const w = fmtRange(c.water, 'water');
     const co = fmtRange(c.co2, 'co2');
     return `<tr>
-      <td><span class="model-name">${esc(c.name)}</span><span class="sub">${esc(c.operator)} · ${esc(c.region || c.country)}</span></td>
-      <td class="r num">${fmtPct(c.share)}<span class="range">of tokens</span></td>
-      <td class="r num">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></td>
-      <td class="r num">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></td>
-      <td class="r num">${co.mid}<span class="range">${co.rangeNum} ${co.unit}</span></td>
+      <td class="stack-lead-a" data-label="Data center"><span class="model-name">${esc(c.name)}</span><span class="sub">${esc(c.operator)} · ${esc(c.region || c.country)}</span></td>
+      <td class="r num stack-pair" data-label="Token share"><span class="stack-val">${fmtPct(c.share)}<span class="range">of tokens</span></span></td>
+      <td class="r num stack-pair" data-label="Energy"><span class="stack-val">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></span></td>
+      <td class="r num stack-pair" data-label="Water"><span class="stack-val">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></span></td>
+      <td class="r num stack-lead-b" data-label="CO2">${co.mid}<span class="range">${co.rangeNum} ${co.unit}</span></td>
     </tr>`;
   }).join('');
   const regionsHtml = `<section class="panel" aria-label="Top regions">
     <div class="panel-head"><h2 class="section-title">Top regions</h2><span class="pill pill-estimated">Likely</span></div>
-    ${agg.regions.length === 0 ? '<p class="hint">No region rows in these saved results.</p>' : `<div class="table-wrap scroll" tabindex="0" role="region" aria-label="Top regions table, scroll sideways if needed">
-      <table class="table">
+    ${agg.regions.length === 0 ? '<p class="hint">No region rows in these saved results.</p>' : `<div class="table-wrap stack-wrap">
+      <table class="table stack-table">
         <caption class="sr-only">Top data centers by energy use</caption>
         <thead><tr><th scope="col">Data center</th><th scope="col" class="r">Token share</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th></tr></thead>
         <tbody>${regionRows}</tbody>
@@ -227,8 +227,8 @@ export async function viewDashboard(state, account, engine) {
     const c = fmtRange(r.co2, 'co2');
     const models = (r.models || []).map((m) => modelDisplayName(m)).join(', ') || 'Unknown model';
     const confirming = state.confirmDeleteId === r.id;
-    const confirmRow = confirming ? `<tr class="confirm-row">
-      <td colspan="7">
+    const confirmRow = confirming ? `<tr class="confirm-row stack-confirm">
+      <td colspan="7" class="stack-span">
         <div class="confirm-row-in">
           <p class="hint grow">Delete this saved result (${esc(r.range.from)} to ${esc(r.range.to)})? This cannot be undone.</p>
           <div class="row-actions">
@@ -240,20 +240,20 @@ export async function viewDashboard(state, account, engine) {
       </td>
     </tr>` : '';
     return `<tr>
-      <td class="num">${esc(r.day || String(r.savedAt).slice(0, 10))}</td>
-      <td><span class="model-name">${esc(models)}</span><span class="sub" data-saved-pair="${esc(routingPair)}">${periodLine}</span>${routingLine ? `<span class="sub" data-saved-routing="${esc(routingLine)}">${esc(routingLine)}</span>` : ''}</td>
-      <td class="r num">${fmtTokens((r.tokens && r.tokens.total) || 0)}</td>
-      <td class="r num">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></td>
-      <td class="r num">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></td>
-      <td class="r num">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></td>
-      <td class="r"><div class="row-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="open-saved" data-id="${esc(r.id)}">Open</button><button type="button" class="btn btn-quiet btn-sm" data-action="delete-saved-ask" data-id="${esc(r.id)}">Delete</button></div></td>
+      <td class="num stack-lead-a" data-label="Saved">${esc(r.day || String(r.savedAt).slice(0, 10))}</td>
+      <td class="stack-pair" data-label="Model"><span class="stack-val"><span class="model-name">${esc(models)}</span><span class="sub" data-saved-pair="${esc(routingPair)}">${periodLine}</span>${routingLine ? `<span class="sub" data-saved-routing="${esc(routingLine)}">${esc(routingLine)}</span>` : ''}</span></td>
+      <td class="r num stack-pair" data-label="Tokens"><span class="stack-val">${fmtTokens((r.tokens && r.tokens.total) || 0)}</span></td>
+      <td class="r num stack-pair" data-label="Energy"><span class="stack-val">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></span></td>
+      <td class="r num stack-pair" data-label="Water"><span class="stack-val">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></span></td>
+      <td class="r num stack-lead-b" data-label="CO2">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></td>
+      <td class="r stack-action"><div class="row-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="open-saved" data-id="${esc(r.id)}">Open</button><button type="button" class="btn btn-quiet btn-sm" data-action="delete-saved-ask" data-id="${esc(r.id)}">Delete</button></div></td>
     </tr>${confirmRow}`;
   }).join('');
   const savedHtml = `<section class="panel" aria-label="Saved results">
     <div class="panel-head"><h2 class="section-title">Saved results</h2><span class="pill pill-measured">${inRange.length}</span></div>
     ${state.savedNote ? `<p class="hint mt8" role="status">${esc(state.savedNote)}</p>` : ''}
-    <div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Saved results table, scroll sideways if needed">
-      <table class="table saved-table">
+    <div class="table-wrap stack-wrap mt12">
+      <table class="table stack-table saved-table">
         <caption class="sr-only">Saved results</caption>
         <thead><tr><th scope="col">Saved</th><th scope="col">Model</th><th scope="col" class="r">Tokens</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
         <tbody>${savedRows}</tbody>

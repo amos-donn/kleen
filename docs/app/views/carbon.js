@@ -55,24 +55,24 @@ export async function viewCarbon(state, account) {
   const current = CARBON_PORTFOLIOS.find((x) => x[0] === port) || CARBON_PORTFOLIOS[0];
   const liveUsd = Number(tonnesDraft) > 0 ? Number(tonnesDraft) * current[2] : 0;
   const receiptRows = receipts.map((r) => `<tr>
-      <td class="num">${esc(receiptDateText(r))}</td>
-      <td><span class="model-name">${esc(r.id)}</span><span class="sub">${esc(r.portfolioName || r.portfolio)}</span></td>
-      <td class="r num">${esc(sig(Number(r.tonnes) || 0, 3))} t</td>
-      <td class="r num">${esc(fmtUSD(Number(r.amountUsd) || 0))}</td>
-      <td>${esc(r.referenceId || TEST_FIELD)}</td>
-      <td>${esc(r.projectName || TEST_FIELD)}</td>
-      <td>${esc(r.registryName || TEST_FIELD)}</td>
-      <td>${esc(r.retirementDate || TEST_FIELD)}</td>
-      <td class="r"><button type="button" class="btn btn-secondary btn-sm" data-action="download-receipt" data-id="${esc(r.id)}">Download receipt</button></td>
+      <td class="num stack-lead-a" data-label="Date">${esc(receiptDateText(r))}</td>
+      <td class="stack-pair" data-label="Order"><span class="stack-val"><span class="model-name">${esc(r.id)}</span><span class="sub">${esc(r.portfolioName || r.portfolio)}</span></span></td>
+      <td class="r num stack-lead-b" data-label="CO2">${esc(sig(Number(r.tonnes) || 0, 3))} t</td>
+      <td class="r num stack-pair" data-label="Amount"><span class="stack-val">${esc(fmtUSD(Number(r.amountUsd) || 0))}</span></td>
+      <td class="stack-pair" data-label="Reference"><span class="stack-val">${esc(r.referenceId || TEST_FIELD)}</span></td>
+      <td class="stack-pair" data-label="Project"><span class="stack-val">${esc(r.projectName || TEST_FIELD)}</span></td>
+      <td class="stack-pair" data-label="Registry"><span class="stack-val">${esc(r.registryName || TEST_FIELD)}</span></td>
+      <td class="stack-pair" data-label="Retirement date"><span class="stack-val">${esc(r.retirementDate || TEST_FIELD)}</span></td>
+      <td class="r stack-action"><button type="button" class="btn btn-secondary btn-sm" data-action="download-receipt" data-id="${esc(r.id)}">Download receipt</button></td>
     </tr>`).join('');
   const retiredRows = ledgerPayments.filter((p) => p.status === 'paid').map((p) => `<tr>
-      <td class="num">${esc(fmtISODay(p.ts))}</td>
-      <td><span class="model-name">${esc(p.id)}</span><span class="sub">${esc(p.portfolioName || p.portfolio)}</span></td>
-      <td class="r num">${esc(Number(p.paidOffKg || p.kg || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }))} kg</td>
-      <td>${esc(displayField(p.referenceId))}</td>
-      <td>${esc(displayField(p.projectName))}</td>
-      <td>${esc(displayField(p.registryName))}</td>
-      <td>${esc(displayField(p.retirementDate, 'Not published'))}</td>
+      <td class="num stack-lead-a" data-label="Date">${esc(fmtISODay(p.ts))}</td>
+      <td class="stack-pair" data-label="Batch"><span class="stack-val"><span class="model-name">${esc(p.id)}</span><span class="sub">${esc(p.portfolioName || p.portfolio)}</span></span></td>
+      <td class="r num stack-lead-b" data-label="CO2">${esc(Number(p.paidOffKg || p.kg || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }))} kg</td>
+      <td class="stack-pair" data-label="Reference"><span class="stack-val">${esc(displayField(p.referenceId))}</span></td>
+      <td class="stack-pair" data-label="Project"><span class="stack-val">${esc(displayField(p.projectName))}</span></td>
+      <td class="stack-pair" data-label="Registry"><span class="stack-val">${esc(displayField(p.registryName))}</span></td>
+      <td class="stack-pair" data-label="Retirement date"><span class="stack-val">${esc(displayField(p.retirementDate, 'Not published'))}</span></td>
     </tr>`).join('');
   return `<div class="stack">
     ${head}
@@ -92,12 +92,12 @@ export async function viewCarbon(state, account) {
         <div class="panel-head"><h2 class="section-title">Test receipts</h2><span class="pill pill-measured">${receipts.length}</span></div>
         ${receipts.length === 0
           ? '<p class="hint">No test orders yet.</p>'
-          : `<p class="hint">Test tonnes: <strong class="mono">${esc(sig(totalTonnes, 3))} t</strong> · ${esc(fmtUSD(totalUsd))}.</p><div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><caption class="sr-only">Carbon credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">CO2</th><th scope="col" class="r">Amount</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
+          : `<p class="hint">Test tonnes: <strong class="mono">${esc(sig(totalTonnes, 3))} t</strong> · ${esc(fmtUSD(totalUsd))}.</p><div class="table-wrap stack-wrap mt12"><table class="table stack-table"><caption class="sr-only">Carbon credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">CO2</th><th scope="col" class="r">Amount</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
       </section>
     </div>
     <section class="panel" aria-label="Carbon ledger">
       <div class="panel-head"><h2 class="section-title">Public ledger retired batches</h2><span class="pill pill-measured">${ledgerPayments.filter((p) => p.status === 'paid').length} paid</span></div>
-      ${retiredRows ? `<div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Public ledger retired batches, scroll sideways if needed"><table class="table"><caption class="sr-only">Public ledger retired batches</caption><thead><tr><th scope="col">Date</th><th scope="col">Batch</th><th scope="col" class="r">CO2</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th></tr></thead><tbody>${retiredRows}</tbody></table></div>` : ''}
+      ${retiredRows ? `<div class="table-wrap stack-wrap mt12"><table class="table stack-table"><caption class="sr-only">Public ledger retired batches</caption><thead><tr><th scope="col">Date</th><th scope="col">Batch</th><th scope="col" class="r">CO2</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th></tr></thead><tbody>${retiredRows}</tbody></table></div>` : ''}
       <p class="mt12"><a class="btn btn-secondary btn-sm" href="${withBase('/ledger/')}">View the public ledger</a></p>
     </section>
   </div>`;

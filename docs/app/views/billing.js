@@ -119,6 +119,14 @@ export function viewBilling(state, account) {
     ['Seats in team list', (p) => esc(!p.teamDashboard ? 'No team list' : (typeof p.seats === 'number' ? (p.id === 'business' ? `${p.seats} seats included` : String(p.seats)) : 'Custom seats'))],
     ['Team workspace and dashboard', (p) => yes(p.teamDashboard)],
   ];
+  const matrixPhones = PLAN_ORDER.map((id) => {
+    const p = PLAN_RULES[id];
+    const cur = id === planId;
+    return `<div class="mp-row${cur ? ' is-current' : ''}">
+      <div class="mp-head"><span class="mp-name">${esc(p.name)}${cur ? '<span class="mp-cur">Current</span>' : ''}</span><span class="mp-price">${esc(p.price)}</span></div>
+      ${matrixRows.filter(([label]) => label !== 'Price').map(([label, fn]) => `<div class="mp-field"><span class="mp-label">${esc(label)}</span><span class="mp-val">${fn(p)}</span></div>`).join('')}
+    </div>`;
+  }).join('');
   const matrixHtml = `<section class="panel" aria-label="Plan matrix">
     <div class="panel-head"><h2 class="section-title">Compare plans</h2><span class="pill pill-optional">Prices</span></div>
     <div class="table-wrap matrix-wrap">
@@ -129,6 +137,7 @@ export function viewBilling(state, account) {
           ${matrixRows.map(([label, fn]) => `<tr><th scope="row">${esc(label)}</th>${PLAN_ORDER.map((id) => `<td class="${id === planId ? 'is-current' : ''}" data-plan="${esc(PLAN_RULES[id].name)}">${fn(PLAN_RULES[id])}</td>`).join('')}</tr>`).join('')}
         </tbody>
       </table>
+      <div class="matrix-phones" aria-hidden="true">${matrixPhones}</div>
     </div>
   </section>`;
 
@@ -170,16 +179,16 @@ export function viewBilling(state, account) {
 
   const receipts = loadReceipts();
   const receiptRows = receipts.map((r) => `<tr>
-      <td class="num">${esc(receiptDateText(r))}</td>
-      <td><span class="model-name">${esc(r.id)}</span><span class="sub">${esc(r.title)}</span></td>
-      <td class="r num">${esc(fmtReceiptUsd(r.amountUsd))}</td>
-      <td class="r"><button type="button" class="btn btn-secondary btn-sm" data-action="download-receipt" data-id="${esc(r.id)}">Download receipt</button></td>
+      <td class="num stack-lead-a" data-label="Date">${esc(receiptDateText(r))}</td>
+      <td class="stack-pair" data-label="Order"><span class="stack-val"><span class="model-name">${esc(r.id)}</span><span class="sub">${esc(r.title)}</span></span></td>
+      <td class="r num stack-lead-b" data-label="Amount">${esc(fmtReceiptUsd(r.amountUsd))}</td>
+      <td class="r stack-action"><button type="button" class="btn btn-secondary btn-sm" data-action="download-receipt" data-id="${esc(r.id)}">Download receipt</button></td>
     </tr>`).join('');
   const receiptsHtml = `<section class="panel" aria-label="Receipts">
     <div class="panel-head"><h2 class="section-title">Receipts</h2><span class="pill pill-measured">${receipts.length}</span></div>
     ${receipts.length === 0
       ? '<p class="hint mt8">No receipts yet.</p>'
-      : `<div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><caption class="sr-only">Plan and credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">Amount</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
+      : `<div class="table-wrap stack-wrap mt12"><table class="table stack-table"><caption class="sr-only">Plan and credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">Amount</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
   </section>`;
   const lastExp = loadLastExport();
   const lastExportHtml = grace ? `<section class="panel" aria-label="Last export">

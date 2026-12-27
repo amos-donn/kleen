@@ -326,7 +326,7 @@ function routingGridSection(result) {
         </div>
       </div>
     </div>
-    <div class="table-wrap scroll" tabindex="0" role="region" aria-label="Every route table, scroll sideways if needed">
+    <div class="table-wrap rg-wrap">
       <table class="rg-table">
         <caption class="sr-only">Every route</caption>
         <thead>${head}</thead>

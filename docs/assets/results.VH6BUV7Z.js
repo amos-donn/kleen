@@ -115,7 +115,7 @@ import{d as _e}from"./chunk.3X7MUUYB.js";import{a as ye}from"./chunk.FLQ2JNXD.js
         </div>
       </div>
     </div>
-    <div class="table-wrap scroll" tabindex="0" role="region" aria-label="Every route table, scroll sideways if needed">
+    <div class="table-wrap rg-wrap">
       <table class="rg-table">
         <caption class="sr-only">Every route</caption>
         <thead>${o}</thead>
