@@ -893,11 +893,14 @@ function embedMessageHtml(msg) {
 
 async function emptyHtml(range) {
   const { exampleEstimateHtml } = await import('./example.js');
-  const note = `No usage in ${range.from} to ${range.to}.`;
-  const actions = '<a class="btn btn-primary" href="#/">Open Connect</a><a class="btn btn-secondary" href="#/results">Open Results</a>';
   return `<div class="stack rg-page">
     <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Regions</h1><p class="lead">CO2, water and energy by region.</p></div>
-    ${await exampleEstimateHtml(ctx.engine, { regionLine: true, note, actions })}
+    <section class="panel empty-state" aria-label="No usage in this period">
+      <h2 class="panel-title">No results in this period.</h2>
+      <p class="hint mt8">No usage from ${esc(range.from)} to ${esc(range.to)}.</p>
+      <p class="mt16"><a class="btn btn-primary" href="#/">Run your first calculation</a></p>
+    </section>
+    ${await exampleEstimateHtml(ctx.engine, { title: 'Example saved result' })}
   </div>`;
 }
 

@@ -1,7 +1,6 @@
 // Shared example estimate for first-run empty states.
 // Every number comes from engine.estimate() for the default example model and region.
 import { esc, fmtInt, fmtRange, todayISO } from './format.js';
-import { withBase } from '../src/base.js';
 
 export const EXAMPLE_ESTIMATE = Object.freeze({
   modelId: 'gpt-5',
@@ -22,19 +21,17 @@ function statHtml(label, kind, range) {
   </div>`;
 }
 
-function fallbackHtml(note, actions) {
-  return `<section class="panel empty-state example-panel" aria-label="Example estimate">
-    <div class="panel-head example-head"><h2 class="section-title">Example estimate</h2><span class="pill pill-optional">Example</span></div>
-    <p class="hint mt8">The example estimate needs the Kleen engine data. Check your connection, then try again.</p>
-    ${note ? `<p class="hint mt12">${esc(note)}</p>` : ''}
-    ${actions ? `<div class="row-actions mt16">${actions}</div>` : ''}
+function fallbackHtml(title) {
+  return `<section class="panel example-panel" aria-label="${esc(title)}">
+    <div class="panel-head example-head"><h2 class="section-title">${esc(title)}</h2></div>
+    <p class="hint mt8">This example needs the Kleen engine data. Check your connection, then try again.</p>
   </section>`;
 }
 
-// opts: { note, actions, regionLine }
+// opts: { title }
 export async function exampleEstimateHtml(engine, opts = {}) {
-  const { note = '', actions = '', regionLine = false } = opts;
-  if (!engine || typeof engine.estimate !== 'function') return fallbackHtml(note, actions);
+  const { title = 'Example estimate' } = opts;
+  if (!engine || typeof engine.estimate !== 'function') return fallbackHtml(title);
   const x = EXAMPLE_ESTIMATE;
   const day = todayISO();
   let result;
@@ -51,28 +48,22 @@ export async function exampleEstimateHtml(engine, opts = {}) {
       context: { region: x.region },
     });
   } catch (e) {
-    return fallbackHtml(note, actions);
+    return fallbackHtml(title);
   }
   const t = result && result.totals;
   if (!result || result.unavailable || !t || !t.energy || !t.water || !t.water.total || !t.co2) {
-    return fallbackHtml(note, actions);
+    return fallbackHtml(title);
   }
   const modelName = (result.routing && result.routing.modelName) || x.model;
   const regionName = (result.region && result.region.name) || x.regionName;
-  const sourceCount = Array.isArray(result.sources) ? result.sources.length : 0;
-  const context = `Example: ${modelName} in ${regionName} · ${fmtInt(x.inputTokens)} input · ${fmtInt(x.outputTokens)} output tokens${sourceCount ? ` · ${sourceCount} sources` : ''}.`;
-  const rline = regionLine && result.region && result.region.line ? result.region.line : '';
-  return `<section class="panel example-panel" aria-label="Example estimate" data-example-estimate>
-    <div class="panel-head example-head"><h2 class="section-title">Example estimate</h2><span class="pill pill-optional">Example</span></div>
+  const context = `${modelName} in ${regionName} · ${fmtInt(x.inputTokens)} input · ${fmtInt(x.outputTokens)} output tokens.`;
+  return `<section class="panel example-panel" aria-label="${esc(title)}" data-example-estimate>
+    <div class="panel-head example-head"><h2 class="section-title">${esc(title)}</h2></div>
     <p class="hint">${esc(context)}</p>
-    ${rline ? `<p class="hint mt8">${esc(rline)}</p>` : ''}
     <div class="stats example-stats">
       ${statHtml('Energy', 'energy', t.energy)}
       ${statHtml('Water', 'water', t.water.total)}
       ${statHtml('CO2', 'co2', t.co2)}
     </div>
-    <p class="meta-line"><a class="inline-link" href="${withBase('/mockup/method/')}">Method</a></p>
-    ${note ? `<p class="hint mt12">${esc(note)}</p>` : ''}
-    ${actions ? `<div class="row-actions mt16">${actions}</div>` : ''}
   </section>`;
 }

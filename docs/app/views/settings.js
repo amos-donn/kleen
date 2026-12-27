@@ -60,7 +60,7 @@ export function viewSettings(state, account) {
       <p class="mt12"><button type="button" class="btn btn-secondary" id="show-tour-btn" data-action="show-tour">Show the tour</button></p>
     </section>
     <section class="panel" aria-label="Workspace">
-      <div class="panel-head"><h2 class="section-title">Workspace name</h2><span class="pill pill-optional">${esc(rules.name)}</span></div>
+      <div class="panel-head"><h2 class="section-title">Workspace</h2><span class="pill pill-optional">${esc(rules.name)}</span></div>
       <div class="setting-row">
         <label class="grow"><span class="field-label">Workspace name</span><input class="input" id="ws-input" data-field="ws-name" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(wsDraft)}"${wsEditable ? '' : ' disabled'}></label>
         <button type="button" class="btn btn-primary" data-action="save-workspace"${wsEditable ? '' : ' disabled aria-disabled="true"'}>Save name</button>
@@ -78,7 +78,7 @@ export function viewSettings(state, account) {
       ${note('region')}
     </section>
     <section class="panel" aria-label="Units">
-      <div class="panel-head"><h2 class="section-title">Units</h2><span class="pill pill-optional">Metric</span></div>
+      <div class="panel-head"><h2 class="section-title">Display units</h2><span class="pill pill-optional">Metric</span></div>
       <div class="setting-row">
         <label class="grow"><span class="field-label">Units</span><select class="input" id="set-units" disabled aria-disabled="true"><option value="metric">Metric: kWh, L, kg CO2</option></select></label>
       </div>

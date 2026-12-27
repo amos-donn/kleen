@@ -92,6 +92,8 @@ html[data-theme="light"] .account-menu,
 html[data-theme="light"] .search-panel,
 html[data-theme="light"] .combo-list { box-shadow: 0 12px 28px rgba(11, 12, 13, .12); }
 html[data-theme="light"] .avatar-btn { background: var(--surface-2); }
+@media (hover: hover) { html[data-theme="light"] .avatar-btn:hover { background: var(--surface-3); } }
+html[data-theme="light"] .avatar-btn:active, html[data-theme="light"] .avatar-btn.is-pressed { background: var(--accent); color: var(--accent-ink); }
 html[data-theme="light"] .pin-ico path { fill: var(--text-2); }
 html[data-theme="light"] .pin-ico circle { fill: var(--surface); }
 

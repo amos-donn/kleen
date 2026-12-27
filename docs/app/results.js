@@ -454,27 +454,34 @@ async function resultsEmpty() {
   const has = hasAnySource();
   const apiAllowed = can(getAccount(), 'apiKeys');
   const name = planRules(getAccount()).name;
+  const head = `<div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">Usage from your AI requests.</p></div>`;
   if (!has) {
-    const head = `<div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">No results yet.</p></div>`;
     if (!apiAllowed) {
       const hiddenKeys = hasStoredKeyData();
-      const note = hiddenKeys
-        ? 'Provider keys on Trial and above. 30 day history on Free.'
-        : `Enter tokens by hand on ${name}.`;
-      const actions = `<button type="button" class="btn btn-primary" data-action="goto-manual">Enter tokens by hand</button>${hiddenKeys ? `<a class="btn btn-secondary" href="${signinHref('Personal')}">Upgrade to Personal</a>` : `<a class="btn btn-secondary" href="#/billing">See plans</a>`}`;
+      const keyNote = hiddenKeys
+        ? `<p class="hint mt8">Provider keys are hidden on ${esc(name)}. <a class="inline-link" href="${signinHref('Personal')}">See plans</a></p>`
+        : '';
       return `<div class="stack">
         ${head}
-        ${await exampleEstimateHtml(ctx.engine, { note, actions })}
+        <section class="panel empty-state" aria-label="No results">
+          <h2 class="panel-title">No results yet.</h2>
+          ${keyNote}
+          <p class="mt16"><button type="button" class="btn btn-primary" data-action="goto-manual">Enter tokens by hand</button></p>
+        </section>
+        ${await exampleEstimateHtml(ctx.engine, { title: 'Example saved result' })}
       </div>`;
     }
-    const actions = '<a class="btn btn-primary" href="#/">Go to Connect</a>';
     return `<div class="stack">
       ${head}
-      ${await exampleEstimateHtml(ctx.engine, { note: 'Add a key on Connect, or a manual row.', actions })}
+      <section class="panel empty-state" aria-label="No results">
+        <h2 class="panel-title">No results yet.</h2>
+        <p class="mt16"><a class="btn btn-primary" href="#/">Go to Connect</a></p>
+      </section>
+      ${await exampleEstimateHtml(ctx.engine, { title: 'Example saved result' })}
     </div>`;
   }
   return `<div class="stack">
-    <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">Nothing matched the current period.</p></div>
+    ${head}
     <section aria-label="Period">${periodBar('r-')}</section>
     <section class="panel empty-state">
       <h2 class="panel-title">No usage found for this period.</h2>
@@ -503,7 +510,7 @@ function usageDateBounds() {
 }
 
 // Free history dead end: an older row or an older custom period gets a plain
-// limit message and a direct path back to the recent window or a paid plan.
+// limit message and one direct path to a paid plan.
 function historyEmpty(range) {
   const rules = planRules(getAccount());
   const days = rules.historyDays || 30;
@@ -516,13 +523,12 @@ function historyEmpty(range) {
     ? `Selected period ends ${esc(range.to)}.`
     : `Usage is older than the ${days} day window.`;
   return `<div class="stack">
-    <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">Your usage is older than the history on ${esc(rules.name)}.</p></div>
+    <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1><p class="lead">Usage from your AI requests.</p></div>
     <section aria-label="Period">${periodBar('r-')}</section>
-    <section class="panel lock-box" aria-label="Plan history limit">
-      <div class="lock-head"><h2 class="section-title">${esc(rules.name)} keeps ${days} days of history</h2><span class="pill pill-optional">History limit</span></div>
-      <p class="lock-line mt8">${esc(who)} ${explain}</p>
-      <p class="hint mt8">Personal keeps full history.</p>
-      <p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="set-period" data-value="30d">Show last 30 days</button><a class="btn btn-primary" href="${signinHref('Personal')}">Upgrade to Personal</a><a class="btn btn-secondary" href="#/billing">See plans</a></p>
+    <section class="panel empty-state" aria-label="Plan history limit">
+      <h2 class="panel-title">History on ${esc(rules.name)}</h2>
+      <p class="hint mt8">${esc(who)} ${explain}</p>
+      <p class="mt16"><a class="btn btn-primary" href="${signinHref('Personal')}">Upgrade to Personal</a></p>
     </section>
   </div>`;
 }

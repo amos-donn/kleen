@@ -731,9 +731,6 @@ html[data-theme="light"] .side-tip { background: var(--surface); box-shadow: 0 8
 .stat-range { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 12px; line-height: 17px; color: var(--text-2); margin-top: 2px; overflow-wrap: anywhere; }
 .stat-src { font-size: 12px; line-height: 16px; color: var(--text-3); margin-top: 6px; overflow-wrap: anywhere; }
 .stat-src a { color: var(--text-2); }
-.meta-line { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; line-height: 16px; color: var(--text-3); }
-.meta-line a { color: var(--text-2); }
-.meta-line a:hover { color: var(--accent-hover); }
 .dash-cols { display: grid; grid-template-columns: 1fr; gap: 16px; }
 @media (min-width: 1100px) { .dash-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 .empty-state { padding: 24px 16px; }
@@ -1210,11 +1207,8 @@ a:active { color: var(--text-2); }
 .inbox-item:focus-within { box-shadow: inset 2px 0 0 var(--accent); }
 
 /* Plan cards and names in the app. */
-.plan-card { transition: background-color 130ms linear, transform 130ms var(--ease), color 130ms linear; }
 .plan-card .plan-name { font-family: var(--serif); font-weight: 400; font-size: clamp(1.35rem, 1.15rem + .55vw, 1.7rem); line-height: 1.02; letter-spacing: -.022em; }
 .plan-card .plan-who { font-size: 12px; line-height: 1.4; }
-@media (hover: hover) { .plan-card:hover { background: var(--surface); transform: translateY(-2px); } }
-.plan-card:active, .plan-card.is-pressed { transform: translateY(1px); transition-duration: 70ms; }
 
 /* Sidebar: group labels, a clear current-page bar, a readable plan block. */
 @media (min-width: 900px) { .shell { grid-template-columns: 236px minmax(0, 1fr); } }
@@ -1298,6 +1292,14 @@ a:active { color: var(--text-2); }
 .period-row { gap: 8px 0; }
 .period-row .seg { display: flex; flex-wrap: wrap; gap: 0; width: 100%; max-width: none; padding: 0; border-radius: 0; background: transparent; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .period-row .seg button { min-height: 38px; padding: 0 14px; border-radius: 0; background: transparent; color: var(--text-2); box-shadow: none; }
+/* Plan cards: same height, price rhythm and one action row. */
+.plan-grid { align-items: stretch; }
+.plan-card { height: 100%; }
+.plan-card .plan-act { display: flex; align-items: flex-end; width: 100%; margin-top: auto; padding-top: 10px; }
+.plan-card .plan-act .btn { margin-top: 0; }
+.plan-card .plan-current { display: inline-flex; align-items: center; min-height: 30px; padding: 0 10px; font-family: var(--sans); font-size: 10px; line-height: 1; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
+@media (max-width: 767.98px) { .plan-card .plan-current { min-height: 44px; } }
+
 @media (hover: hover) { .period-row .seg button:hover { background: var(--surface); color: var(--text); } }
 .period-row .seg button:active { background: var(--surface-2); color: var(--text); transform: translateY(1px); }
 .period-row .seg button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent); font-weight: 650; box-shadow: none; }

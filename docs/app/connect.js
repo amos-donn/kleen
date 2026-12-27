@@ -478,15 +478,15 @@ export function viewConnect() {
     const status = connected ? 'connected' : manual ? 'manual' : 'not connected';
     const pillCls = connected ? 'pill-connected' : manual ? 'pill-medium' : 'pill-off';
     const pillLbl = connected ? 'Connected' : manual ? 'Manual' : 'Not connected';
-    let keyPath;
-    if (!keySupport) keyPath = '';
-    else if (!apiAllowed) keyPath = `<a class="btn btn-secondary btn-sm" href="#/billing">See Personal plans</a>`;
-    else keyPath = `<button type="button" class="btn btn-secondary btn-sm" data-action="goto-key" data-id="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Paste a key</button>`;
+    const keyPath = keySupport && apiAllowed
+      ? `<button type="button" class="btn btn-secondary btn-sm" data-action="goto-key" data-id="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Paste a key</button>`
+      : '';
+    const provHint = keySupport ? '' : 'Manual entry only.';
     return `<article class="prov-row" aria-label="${esc(pname)}" data-status="${status}">
       <div class="prov-id"><h2 class="prov-name">${esc(pname)}</h2></div>
       <div class="prov-meta">
         <span class="pill ${pillCls}">${pillLbl}</span>
-        <p class="prov-hint">${keySupport ? (apiAllowed ? 'Paste a key or enter tokens.' : 'Provider keys on Trial and above. Manual entry works on Free.') : 'Manual entry only.'}</p>
+        ${provHint ? `<p class="prov-hint">${provHint}</p>` : ''}
       </div>
       <div class="prov-actions">
         <button type="button" class="btn btn-secondary btn-sm" data-action="manual-for-provider" data-provider="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Enter tokens by hand</button>
@@ -631,7 +631,14 @@ export function viewConnect() {
 
   const see = hasAnySource()
     ? `<div class="row-actions"><a class="btn btn-primary" href="#/results">See results</a></div>`
-    : `<p class="muted">Add a key or a manual row to see results.</p>`;
+    : '';
+  const lockedKeys = !apiAllowed
+    ? `<section class="panel key-band lock-box" aria-label="Provider keys locked">
+        <div class="title-row"><h2 class="panel-title">Provider keys</h2><span class="pill pill-optional">Locked</span></div>
+        <p class="lock-line">${esc(apiLock.text)}</p>
+        <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${esc(apiLock.ctaLabel)}</a></p>
+      </section>`
+    : panels;
 
   return `<div class="stack">
     <div class="page-head">
@@ -643,16 +650,11 @@ export function viewConnect() {
 
     <section aria-label="Providers">
       <div class="panel-head prov-head"><h2 class="section-title">Providers</h2><span class="pill pill-optional">${esc(planRules(account).name)}</span></div>
-      <p class="hint">Paste a key, or enter tokens by hand.</p>
       <div class="prov-list mt12">${providerCards}</div>
     </section>
 
-    <section class="stack" aria-label="Period">
-      ${periodBar('c-')}
-    </section>
-
     <section class="stack" aria-label="Provider keys">
-      ${panels}
+      ${lockedKeys}
     </section>
 
     <section class="panel" id="manual" aria-label="Manual entry">

@@ -15,7 +15,7 @@ export function viewInbox(state) {
       ${head}
       <section class="panel empty-state" aria-label="No notifications">
         <h2 class="panel-title">No notifications yet.</h2>
-        <p class="mt16"><a class="btn btn-primary" href="#/">Open the calculator</a></p>
+        <p class="mt16"><a class="btn btn-primary" href="#/">Run your first calculation</a></p>
       </section>
     </div>`;
   }

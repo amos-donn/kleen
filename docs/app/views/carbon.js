@@ -29,7 +29,7 @@ export async function viewCarbon(state, account) {
   const savedHtml = t.count === 0
     ? `<section class="panel empty-state" aria-label="No saved usage">
         <h2 class="panel-title">No saved results yet.</h2>
-        <p class="mt16"><a class="btn btn-primary" href="#/">Open the calculator</a></p>
+        <p class="mt16"><a class="btn btn-primary" href="#/">Run your first calculation</a></p>
       </section>`
     : `<section class="panel" aria-label="Saved usage">
         <div class="panel-head"><h2 class="section-title">CO2 from saved results</h2><span class="pill pill-estimated">Estimated</span></div>
@@ -90,10 +90,9 @@ export async function viewCarbon(state, account) {
       </section>
       <section class="panel" aria-label="Test receipts">
         <div class="panel-head"><h2 class="section-title">Test receipts</h2><span class="pill pill-measured">${receipts.length}</span></div>
-        <p class="hint">Test tonnes: <strong class="mono">${esc(sig(totalTonnes, 3))} t</strong>${receipts.length ? ` · ${esc(fmtUSD(totalUsd))}` : ''}.</p>
         ${receipts.length === 0
-          ? '<p class="hint mt8">No test orders yet.</p>'
-          : `<div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><caption class="sr-only">Carbon credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">CO2</th><th scope="col" class="r">Amount</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
+          ? '<p class="hint">No test orders yet.</p>'
+          : `<p class="hint">Test tonnes: <strong class="mono">${esc(sig(totalTonnes, 3))} t</strong> · ${esc(fmtUSD(totalUsd))}.</p><div class="table-wrap scroll mt12" tabindex="0" role="region" aria-label="Receipts table, scroll sideways if needed"><table class="table"><caption class="sr-only">Carbon credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">CO2</th><th scope="col" class="r">Amount</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
       </section>
     </div>
     <section class="panel" aria-label="Carbon ledger">

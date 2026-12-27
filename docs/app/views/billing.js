@@ -37,27 +37,29 @@ export function viewBilling(state, account) {
     const on = planId === id;
     let foot = '';
     if (on) foot = '';
-    else if (id === 'trial') foot = planId !== 'free' ? '' : (account.signedIn
-      ? `<button type="button" class="btn btn-secondary btn-sm mt8" data-action="start-trial">Start 14 day trial</button>`
-      : `<a class="btn btn-secondary btn-sm mt8" href="${signinFor('Trial')}">Start 14 day trial</a>`);
+    else if (id === 'trial') foot = planId === 'free'
+      ? (account.signedIn
+        ? `<button type="button" class="btn btn-secondary btn-sm" data-action="start-trial">Start 14 day trial</button>`
+        : `<a class="btn btn-secondary btn-sm" href="${signinFor('Trial')}">Start 14 day trial</a>`)
+      : `<button type="button" class="btn btn-secondary btn-sm" disabled aria-disabled="true" title="Trial is available on Free">Start 14 day trial</button>`;
     else if (id === 'personal') foot = planId === 'business'
-      ? `<button type="button" class="btn btn-secondary btn-sm mt8" data-action="downgrade-ask" data-plan="personal">Downgrade to Personal</button>`
-      : `<button type="button" class="btn btn-secondary btn-sm mt8" data-action="checkout-plan" data-plan="personal">Choose Personal</button>`;
-    else if (id === 'business') foot = `<button type="button" class="btn btn-secondary btn-sm mt8" data-action="checkout-plan" data-plan="business">Choose Business</button>`;
+      ? `<button type="button" class="btn btn-secondary btn-sm" data-action="downgrade-ask" data-plan="personal">Downgrade to Personal</button>`
+      : `<button type="button" class="btn btn-secondary btn-sm" data-action="checkout-plan" data-plan="personal">Choose Personal</button>`;
+    else if (id === 'business') foot = `<button type="button" class="btn btn-secondary btn-sm" data-action="checkout-plan" data-plan="business">Choose Business</button>`;
     else if (id === 'free') foot = account.signedIn && currentRank > PLAN_ORDER.indexOf('free')
-      ? `<button type="button" class="btn btn-secondary btn-sm mt8" data-action="downgrade-ask" data-plan="free">Switch to Free</button>`
+      ? `<button type="button" class="btn btn-secondary btn-sm" data-action="downgrade-ask" data-plan="free">Switch to Free</button>`
       : '';
-    else foot = `<a class="btn btn-secondary btn-sm mt8" href="${withBase('/contact/')}">Contact Kleen</a>`;
-    return `<div class="plan-card" role="group" aria-label="${esc(p.name)} plan${on ? ', current plan' : ''}">
-      <span class="plan-top"><span class="plan-name">${esc(p.name)}</span>${on ? '<span class="pill pill-measured">Current</span>' : ''}</span>
+    else foot = `<a class="btn btn-secondary btn-sm" href="${withBase('/contact/')}">Contact Kleen</a>`;
+    return `<div class="plan-card${on ? ' is-current' : ''}" role="group" aria-label="${esc(p.name)} plan${on ? ', current plan' : ''}">
+      <span class="plan-top"><span class="plan-name">${esc(p.name)}</span></span>
       <span class="plan-who">${esc(p.who)}</span>
       <span class="plan-price">${esc(p.price)}</span>
-      ${foot}
+      <div class="plan-act">${on ? '<span class="plan-current">Current</span>' : foot}</div>
     </div>`;
   }).join('');
   const planNote = account.signedIn && account.role !== 'owner'
     ? (roleNote(account) || 'Only an owner can change the plan.')
-    : 'Choose a plan.';
+    : 'Change your plan.';
 
   function meter(label, used, limit, note = '', unlimitedLabel = 'No limit', override = '') {
     const numeric = typeof limit === 'number';

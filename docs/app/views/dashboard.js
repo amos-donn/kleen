@@ -83,13 +83,25 @@ export async function viewDashboard(state, account, engine) {
     const hiddenAll = allSaved.length > 0;
     const limitLine = hiddenAll
       ? `${allSaved.length} saved ${allSaved.length === 1 ? 'result' : 'results'} outside your plan limits.${rules.historyDays ? ` Free keeps the newest ${rules.maxSavedResults} from the last ${rules.historyDays} days.` : ''}`
-      : 'No saved results yet.';
-    const note = state.savedNote ? `${limitLine} ${state.savedNote}` : limitLine;
-    const actions = `<a class="btn btn-primary" href="#/">${hiddenAll ? 'Open the calculator' : 'Run your first calculation'}</a>${hiddenAll ? '<a class="btn btn-secondary" href="#/billing">See plans</a>' : ''}`;
-    const example = await exampleEstimateHtml(engine, { note, actions });
+      : '';
+    const note = hiddenAll
+      ? `${limitLine}${state.savedNote ? ` ${state.savedNote}` : ''}`
+      : (state.savedNote || '');
+    const empty = hiddenAll
+      ? `<section class="panel empty-state" aria-label="Saved results outside plan limits">
+          <h2 class="panel-title">No saved results to show.</h2>
+          <p class="hint mt8">${esc(note)}</p>
+          <p class="mt16"><a class="btn btn-primary" href="#/billing">See plans</a></p>
+        </section>`
+      : `<section class="panel empty-state" aria-label="No saved results">
+          <h2 class="panel-title">No saved results yet.</h2>
+          ${note ? `<p class="hint mt8" role="status">${esc(note)}</p>` : ''}
+          <p class="mt16"><a class="btn btn-primary" href="#/">Run your first calculation</a></p>
+        </section>`;
+    const example = await exampleEstimateHtml(engine, { title: 'Example estimate' });
     return `<div class="stack">
       ${head}
-      ${hiddenAll ? clipNote : ''}
+      ${empty}
       ${example}
       ${wrappedCard}
     </div>`;
@@ -103,7 +115,7 @@ export async function viewDashboard(state, account, engine) {
       <section class="panel empty-state" aria-label="No saved results in period">
         <h2 class="panel-title">No saved results in this period.</h2>
         <p class="hint mt8">${saved.length} saved ${saved.length === 1 ? 'result' : 'results'} in total.</p>
-        <p class="mt16 row-actions"><button type="button" class="btn btn-secondary" data-action="dash-period" data-value="all">Show all saved results</button><a class="btn btn-primary" href="#/">Open the calculator</a></p>
+        <p class="mt16"><button type="button" class="btn btn-primary" data-action="dash-period" data-value="all">Show all saved results</button></p>
       </section>
       ${wrappedCard}
     </div>`;
