@@ -2,6 +2,24 @@ import { esc, fmtRange } from '../format.js';
 import { roleNote } from '../plans.js';
 
 export const DAY_MS = 86400000;
+
+// One owner for saved-result routing copy and the locked chip row.
+export function cleanRouteMeta(rt) {
+  if (!rt) return rt;
+  const pair = (s) => String(s || '').replace(/\s*·\s*Region:\s*[^·]+$/, '');
+  const line = (s) => String(s || '').replace(/(using your region):\s*[^·]+/g, '$1');
+  const out = { ...rt, pair: pair(rt.pair), line: line(rt.line) };
+  if (Array.isArray(rt.items)) out.items = rt.items.map((i) => ({ ...i, pair: pair(i.pair), line: line(i.line) }));
+  return out;
+}
+export function lockChips(lock) {
+  if (!lock) return '';
+  return `<span class="lock-chips"><span class="pill pill-optional">Locked</span><span class="lock-sep" aria-hidden="true">·</span><span class="lock-short">${esc(lock.short)}</span></span>`;
+}
+export function isoDateInput({ id, value, attrs = '', enter = '' }) {
+  const more = attrs ? ` ${attrs}` : '';
+  return `<input class="input date-iso" id="${id}"${more} type="text" inputmode="numeric" pattern="\\d{4}-\\d{2}-\\d{2}" placeholder="YYYY-MM-DD" maxlength="10" autocomplete="off" spellcheck="false"${enter ? ` enterkeyhint="${enter}"` : ''} value="${esc(value)}">`;
+}
 export function fmtDay(ms) {
   if (!ms) return '';
   const d = new Date(ms);

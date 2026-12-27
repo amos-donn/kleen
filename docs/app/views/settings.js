@@ -1,4 +1,4 @@
-import { fmtDay, roleBanner } from './shared.js';
+import { fmtDay, lockChips, roleBanner } from './shared.js';
 import { esc } from '../format.js';
 import { canEdit, exportGraceActive, isOwner, lockNote, planRules, workspaceLabel } from '../plans.js';
 
@@ -63,7 +63,7 @@ export function viewSettings(state, account) {
       <p class="mt12"><button type="button" class="btn btn-secondary" id="show-tour-btn" data-action="show-tour">Show the tour</button></p>
     </section>
     <section class="panel" aria-label="Workspace">
-      <div class="panel-head"><h2 class="section-title">Workspace</h2>${wsLock ? `<span class="pill pill-optional">Locked</span><span class="lock-short">${esc(wsLock.short)}</span>` : `<span class="pill pill-optional">${esc(rules.name)}</span>`}</div>
+      <div class="panel-head"><h2 class="section-title">Workspace</h2>${wsLock ? lockChips(wsLock) : `<span class="pill pill-optional">${esc(rules.name)}</span>`}</div>
       <div class="setting-row">
         <label class="grow"><span class="field-label">Workspace name</span><input class="input" id="ws-input" data-field="ws-name" data-ws-value="${esc(wsValue)}" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(wsDraft)}"${wsEditable ? '' : ' disabled'}></label>
         <button type="button" class="btn btn-primary" data-action="save-workspace"${wsDirty ? '' : ' hidden disabled aria-disabled="true"'}>Save name</button>
@@ -89,7 +89,7 @@ export function viewSettings(state, account) {
       <p class="hint mt8">Wh or kWh, mL or L, g or kg.</p>
     </section>
     <section class="panel" aria-label="Export all data">
-      <div class="panel-head"><h2 class="section-title">Export all data</h2><span class="pill ${canExportAll ? 'pill-measured' : 'pill-optional'}">${canExportAll ? 'Included' : 'Locked'}</span>${exportLock ? `<span class="lock-short">${esc(exportLock.short)}</span>` : ''}</div>
+      <div class="panel-head"><h2 class="section-title">Export all data</h2>${canExportAll ? '<span class="pill pill-measured">Included</span>' : lockChips(exportLock)}</div>
       ${exportNote ? `<p class="hint">${esc(exportNote)}</p>` : ''}
       <div class="row-actions mt12">
         <button type="button" class="btn btn-secondary" data-action="export-all"${canExportAll ? '' : ' disabled aria-disabled="true"'}>Export all data (JSON)</button>

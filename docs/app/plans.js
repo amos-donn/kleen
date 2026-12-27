@@ -150,6 +150,12 @@ export const FEATURE_INFO = {
   workspace: { label: 'Team workspace', unlock: 'business', lock: 'Team workspace on Business and above.', short: 'Business and above' },
 };
 
+// One owner for short plan-gate labels used in rows and chips.
+export function featureShort(feature) {
+  const info = FEATURE_INFO[feature];
+  return info ? (info.short || info.lock) : 'Not on this plan';
+}
+
 export const ACCOUNT_KEY = 'kleen.account.v1';
 
 export const SIGNIN_HREF = signinHref('Free', '/#/billing');
@@ -421,7 +427,7 @@ export function lockNote(account, feature) {
   if (can(account, feature)) return null;
   const info = FEATURE_INFO[feature];
   if (!info) return { text: 'This feature is not on your plan.', short: 'Not on this plan', ctaPlan: 'billing', ctaLabel: 'See plans' };
-  return { text: info.lock, short: info.short || info.lock, ctaPlan: info.unlock, ctaLabel: `See ${PLAN_RULES[info.unlock].name} plans` };
+  return { text: info.lock, short: featureShort(feature), ctaPlan: info.unlock, ctaLabel: `See ${PLAN_RULES[info.unlock].name} plans` };
 }
 
 export function historyStartISO(account) {

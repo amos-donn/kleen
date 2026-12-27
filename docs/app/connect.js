@@ -1,6 +1,7 @@
 import { signinHref } from '../src/base.js';
 import { addDays, daysBetween, esc, fmtInt, isValidISO, maxISO, minISO, todayISO } from './format.js';
 import { locationControls, pill, wideFetchFrom } from './helpers.js';
+import { isoDateInput, lockChips } from './views/shared.js';
 import { ICON } from './icons.js';
 import { inboxAdd, loadInbox, saveInbox } from './inbox.js';
 import { CUSTOM_MODEL, MODEL_GROUPS, findModel, modelDisplayName, modelFieldLabel, providerName } from './models.js';
@@ -431,8 +432,8 @@ export function periodBar(prefix = '') {
     const fromV = state.fields[prefix + 'period-from'] || (isValidISO(p.from) ? p.from : addDays(today, -29));
     const toV = state.fields[prefix + 'period-to'] || (isValidISO(p.to) ? p.to : today);
     custom = `<div class="custom-dates">
-      <label><span class="field-label">From</span><input class="input" type="date" id="${prefix}period-from" data-field="${prefix}period-from" data-period-date="from" value="${esc(fromV)}" max="${today}"></label>
-      <label><span class="field-label">To</span><input class="input" type="date" id="${prefix}period-to" data-field="${prefix}period-to" data-period-date="to" value="${esc(toV)}" max="${today}"></label>
+      <label><span class="field-label">From</span>${isoDateInput({ id: `${prefix}period-from`, attrs: `data-field="${prefix}period-from" data-period-date="from"`, value: fromV, enter: 'next' })}</label>
+      <label><span class="field-label">To</span>${isoDateInput({ id: `${prefix}period-to`, attrs: `data-field="${prefix}period-to" data-period-date="to"`, value: toV, enter: 'done' })}</label>
     </div>`;
   }
   return `<div class="period-row"><div class="seg" role="group" aria-label="Period">${seg}</div>${custom}</div>`;
@@ -481,12 +482,10 @@ export function viewConnect() {
     const keyPath = keySupport && apiAllowed
       ? `<button type="button" class="btn btn-secondary btn-sm" data-action="goto-key" data-id="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Paste a key</button>`
       : '';
-    const provHint = keySupport ? '' : 'Manual entry only.';
     return `<article class="prov-row" aria-label="${esc(pname)}" data-status="${status}">
       <div class="prov-id"><h2 class="prov-name">${esc(pname)}</h2></div>
       <div class="prov-meta">
         <span class="pill ${pillCls}">${pillLbl}</span>
-        ${provHint ? `<p class="prov-hint">${provHint}</p>` : ''}
       </div>
       <div class="prov-actions">
         <button type="button" class="btn btn-secondary btn-sm" data-action="manual-for-provider" data-provider="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Enter tokens by hand</button>
@@ -498,7 +497,7 @@ export function viewConnect() {
     const cfg = PROVIDER_CFG[id];
     if (!apiAllowed) {
       return `<section class="panel key-band key-panel lock-box" aria-label="${esc(cfg.name)} key locked">
-      <div class="title-row"><h2 class="panel-title">${esc(cfg.name)}</h2><span class="pill pill-optional">Locked</span><span class="lock-short">${esc(apiLock.short)}</span></div>
+      <div class="title-row"><h2 class="panel-title">${esc(cfg.name)}</h2>${lockChips(apiLock)}</div>
       <p class="hint">${esc(cfg.hint)}</p>
       <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${esc(apiLock.ctaLabel)}</a></p>
     </section>`;
@@ -593,8 +592,8 @@ export function viewConnect() {
     <label><span class="field-label">Input tokens</span><input class="input mono" id="m-in" data-field="m-in" type="number" min="0" max="1000000000000" step="any" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="5000" value="${esc(f['m-in'] || '')}"></label>
     <label><span class="field-label">Output tokens</span><input class="input mono" id="m-out" data-field="m-out" type="number" min="0" max="1000000000000" step="any" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="40000" value="${esc(f['m-out'] || '')}"></label>
     <span class="hide-sm"></span>
-    <label><span class="field-label">From</span><input class="input" id="m-from" data-field="m-from" type="date" value="${esc(f['m-from'] || addDays(today, -29))}" max="${today}" autocomplete="off" enterkeyhint="next"></label>
-    <label><span class="field-label">To</span><input class="input" id="m-to" data-field="m-to" type="date" value="${esc(f['m-to'] || today)}" max="${today}" autocomplete="off" enterkeyhint="done"></label>
+    <label><span class="field-label">From</span>${isoDateInput({ id: 'm-from', attrs: 'data-field="m-from"', value: f['m-from'] || addDays(today, -29), enter: 'next' })}</label>
+    <label><span class="field-label">To</span>${isoDateInput({ id: 'm-to', attrs: 'data-field="m-to"', value: f['m-to'] || today, enter: 'done' })}</label>
     <div class="span-3 row-actions"><button type="button" class="btn btn-secondary" data-action="add-manual"${!editor ? ' disabled aria-disabled="true"' : ''}>Add row</button>
     ${state.manualError ? `<span class="key-status error" role="alert">${esc(state.manualError)}</span>` : ''}${state.manualNote ? `<span class="key-status" role="status">${esc(state.manualNote)}</span>` : ''}</div>
   </div>`;
@@ -633,7 +632,7 @@ export function viewConnect() {
     : '';
   const lockedKeys = !apiAllowed
     ? `<section class="panel key-band lock-box" aria-label="Provider keys locked">
-        <div class="title-row"><h2 class="panel-title">Provider keys</h2><span class="pill pill-optional">Locked</span><span class="lock-short">${esc(apiLock.short)}</span></div>
+        <div class="title-row"><h2 class="panel-title">Provider keys</h2>${lockChips(apiLock)}</div>
         <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${esc(apiLock.ctaLabel)}</a></p>
       </section>`
     : panels;

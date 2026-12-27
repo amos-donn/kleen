@@ -3,7 +3,7 @@ import { signinHref, withBase } from '../../src/base.js';
 import { loadSaved } from '../analytics.js';
 import { loadLastExport } from '../export.js';
 import { esc } from '../format.js';
-import { PLAN_ORDER, PLAN_RULES, SIGNIN_HREF, canChangePlan, effectivePlanId, exportGraceActive, planRules, rawPlanRules, roleNote, seatsUsed, trialDaysLeft, trialEndISO, trialExpired, visibleResults } from '../plans.js';
+import { PLAN_ORDER, PLAN_RULES, SIGNIN_HREF, canChangePlan, effectivePlanId, exportGraceActive, featureShort, planRules, rawPlanRules, roleNote, seatsUsed, trialDaysLeft, trialEndISO, trialExpired, visibleResults } from '../plans.js';
 import { fmtReceiptUsd, loadReceipts, receiptDateText } from '../receipts.js';
 
 export function viewBilling(state, account) {
@@ -82,11 +82,11 @@ export function viewBilling(state, account) {
   const seatPct = rules.teamDashboard && seatLimitNum && rules.seats > 0 ? Math.min(100, Math.round((usedSeats / rules.seats) * 100)) : null;
   const seatsLocked = !rules.teamDashboard;
   const keysLocked = !rules.apiKeys;
-  const seatsValue = seatsLocked ? 'Business and above' : (seatLimitNum ? `${usedSeats} / ${rules.seats}` : `${usedSeats} / Custom seats`);
-  const keysValue = rules.apiKeys ? `${keysUsed} connected` : 'Trial and above';
+  const seatsValue = seatsLocked ? featureShort('teamDashboard') : (seatLimitNum ? `${usedSeats} / ${rules.seats}` : `${usedSeats} / Custom seats`);
+  const keysValue = rules.apiKeys ? `${keysUsed} connected` : featureShort('apiKeys');
   const grace = exportGraceActive(account);
   const exportsLocked = !rules.exports;
-  const exportsValue = rules.exports ? 'On' : (grace ? 'Last export only' : 'Trial and above');
+  const exportsValue = rules.exports ? 'On' : (grace ? 'Last export only' : featureShort('exports'));
   const usageHtml = `<section class="panel" aria-label="Usage against plan limits">
     <div class="panel-head"><h2 class="section-title">Usage against plan limits</h2></div>
     <div class="usage-list">

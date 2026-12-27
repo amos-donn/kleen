@@ -104,8 +104,27 @@ export function createRegions(ctx) {
   function gapsHtml(d) {
     if (!d.data.length || !d.gaps.length) return '';
     const n = d.gaps.length;
-    const count = `${n} ${n === 1 ? 'region' : 'regions'} not covered`;
-    return `<details class="rgx-gaps"><summary class="rgx-gaps-summary">${count}</summary><ul class="rgx-gap-list" aria-label="Regions not covered by this estimate">${d.gaps.map((r) => `<li>${esc(r.name)}</li>`).join('')}</ul></details>`;
+    return `<details class="rgx-gaps"><summary class="rgx-gaps-summary">Show regions with no data (${n})</summary><ul class="rgx-gap-list" aria-label="Regions with no data">${d.gaps.map((r) => `<li>${esc(r.name)}</li>`).join('')}</ul></details>`;
+  }
+  function summaryHtml(d) {
+    const s = d && d.summary;
+    if (!s) return '';
+    const tokenItem = s.tokenStat
+      ? `<div class="rgx-sum-item"><span class="rgx-sum-k">Tokens</span><span class="rgx-sum-v">${esc(s.tokenStat.midText)}</span><span class="rgx-sum-range">${esc(s.tokenStat.detailText)}</span></div>`
+      : '';
+    const rows = s.totals.map((t) => `<tr><th scope="row">${esc(t.label)}</th><td class="r num">${esc(t.regionText)}</td><td class="r num">${esc(t.midText)} ${esc(t.unit)}</td><td class="r num">${esc(t.shareText)}</td></tr>`).join('');
+    return `<section class="rgx-summary" aria-label="Period summary">
+      <h3 class="rgx-summary-title">Period totals</h3>
+      <div class="rgx-summary-grid">
+        ${tokenItem}${s.totals.map((t) => `<div class="rgx-sum-item"><span class="rgx-sum-k">${esc(t.label)}</span><span class="rgx-sum-v">${esc(t.midText)} ${esc(t.unit)}</span><span class="rgx-sum-range">Range ${esc(t.lowText)} – ${esc(t.highText)} ${esc(t.unit)}</span></div>`).join('')}
+      </div>
+      <table class="rgx-share-table">
+        <caption>${esc(s.topName)} share of period totals</caption>
+        <thead><tr><th scope="col">Metric</th><th scope="col" class="r">Region</th><th scope="col" class="r">Total</th><th scope="col" class="r">Share</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      ${s.gapNote ? `<p class="rgx-sum-note">${esc(s.gapNote)}</p>` : ''}
+    </section>`;
   }
   function emptyStateHtml(d) {
     const msg = d.emptyMsg || M.EMPTY_MSG;
@@ -222,6 +241,7 @@ export function createRegions(ctx) {
       <div class="sr-only" id="rgx-live" role="status" aria-live="polite" aria-atomic="true"></div>
       <div class="rgx-chart" id="rgx-chart" data-rgx-view="${ui.st.view}" data-rgx-metric="${ui.st.metric}">${chartInner()}</div>
       <div id="rgx-legend">${ui.st.view === 'map' ? legendHtml(ui.curData) : ''}</div>
+      <div id="rgx-summary">${summaryHtml(ui.curData)}</div>
       <div class="rgx-foot"><a class="inline-link" href="${withBase('/mockup/method/')}">Method</a></div>
     </section>
   </div>`;
@@ -346,6 +366,8 @@ export function createRegions(ctx) {
     }
     const legend = host().querySelector('#rgx-legend');
     if (legend) legend.innerHTML = ui.st.view === 'map' ? legendHtml(ui.curData) : '';
+    const summary = host().querySelector('#rgx-summary');
+    if (summary) summary.innerHTML = summaryHtml(ui.curData);
     updateReadout(null, true);
     if (ui.st.view === 'map' && ui.curData && !ui.curData.empty) layoutMap();
   }

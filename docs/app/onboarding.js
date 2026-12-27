@@ -3,6 +3,7 @@
 // Step 4: connect a provider key or integration, or skip. Completion stays in this browser.
 import { esc, fmtRange, fmtInt } from './format.js';
 import { MODEL_GROUPS, MODEL_CATALOG } from './models.js';
+import { featureShort } from './plans.js';
 import { fetchTextTimeout } from '../src/base.js';
 
 export const ONBOARDING_DONE_KEY = 'kleen.onboarding.done.v1';
@@ -314,7 +315,7 @@ function step4Html() {
       <section class="ob-panel ob-connect-card" aria-labelledby="ob-key-title">
         <div class="ob-card-head">
           <h2 class="ob-card-title" id="ob-key-title">Connect a provider key</h2>
-          ${keyLocked ? '<span class="pill pill-optional">Locked</span><span class="lock-short">Trial and above</span>' : '<span class="pill pill-optional">Optional</span>'}
+          ${keyLocked ? `<span class="lock-chips"><span class="pill pill-optional">Locked</span><span class="lock-sep" aria-hidden="true">·</span><span class="lock-short">${esc(featureShort('apiKeys'))}</span></span>` : '<span class="pill pill-optional">Optional</span>'}
         </div>
         <p class="ob-hint">OpenAI, Anthropic or OpenRouter. Key stays in this browser.</p>
         <div class="ob-form-grid ob-form-grid-1">

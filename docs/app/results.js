@@ -10,6 +10,7 @@ import { buildExportJson, buildExportCsv, exportFileName, saveLastExport } from 
 import { loadInbox, saveInbox, inboxAdd, resultSummaryLine } from './inbox.js';
 import { CONFIDENCE_LABEL } from '../src/constants.js';
 import { exampleEstimateHtml } from './example.js';
+import { cleanRouteMeta, lockChips } from './views/shared.js';
 
 const RICON_SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const RICON = {
@@ -34,16 +35,6 @@ function regionPartsFor(result) {
 
 function inboxCopyLine(result) {
   return resultSummaryLine(result);
-}
-
-// Older saved results store the region in both routing strings; show it once.
-function cleanRouteCopy(rt) {
-  if (!rt) return rt;
-  const pair = (s) => String(s || '').replace(/\s*·\s*Region:\s*[^·]+$/, '');
-  const line = (s) => String(s || '').replace(/(using your region):\s*[^·]+/g, '$1');
-  const out = { ...rt, pair: pair(rt.pair), line: line(rt.line) };
-  if (Array.isArray(rt.items)) out.items = rt.items.map((i) => ({ ...i, pair: pair(i.pair), line: line(i.line) }));
-  return out;
 }
 
 export function createResults(ctx) {
@@ -674,7 +665,7 @@ async function viewResults(seq) {
   if (seq !== ctx.getRenderSeq()) return null;
 
   const t = result.totals;
-  const rt = cleanRouteCopy(result.routing || null);
+  const rt = cleanRouteMeta(result.routing || null);
   const rangeLabel = rt && rt.vendorAverage ? (rt.rangeLabel || 'Vendor-average range') : '';
   const rangeLead = (txt) => rangeLabel ? `<span class="t-range-label">${esc(rangeLabel)}:</span> ${txt}` : txt;
   const e = fmtRange(t.energy, 'energy');
@@ -805,8 +796,6 @@ async function viewResults(seq) {
     ${result.notes && result.notes.length ? `<details class="mt12" ${result.notes.length <= 3 ? 'open' : ''}><summary class="hint" style="cursor:pointer">Engine notes (${result.notes.length})</summary><ul class="notes mt8" aria-label="Engine notes">${result.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}
   </section>`;
 
-  const orNote = '';
-
   const regionParts = regionPartsFor(result);
   const regionPanel = `<section class="panel" aria-label="Estimate region">
     <div class="panel-head"><h2 class="section-title">Estimate region</h2><a class="btn btn-secondary btn-sm" href="${regionsHref}">Open Regions</a></div>
@@ -838,7 +827,7 @@ async function viewResults(seq) {
     <p class="export-status" role="status">${esc(state.exportStatus)}</p>
   </section>`
     : `<section class="panel" aria-label="Export">
-    <div class="panel-head"><h2 class="section-title">Export</h2><span class="pill pill-optional">Locked</span><span class="lock-short">${esc(lockNote(getAccount(), 'exports').short)}</span></div>
+    <div class="panel-head"><h2 class="section-title">Export</h2>${lockChips(lockNote(getAccount(), 'exports'))}</div>
     <p class="hint">Current result.</p>
     <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${esc(lockNote(getAccount(), 'exports').ctaLabel)}</a></p>
   </section>`;
@@ -854,7 +843,7 @@ async function viewResults(seq) {
   const keysLock = lockNote(getAccount(), 'apiKeys');
   const keysLockedNote = !savedRec && !can(getAccount(), 'apiKeys') && hasStoredKeyData()
     ? `<section class="panel lock-box" aria-label="Plan provider key limit">
-      <div class="title-row"><h2 class="panel-title">Provider keys</h2><span class="pill pill-optional">Locked</span>${keysLock ? `<span class="lock-short">${esc(keysLock.short)}</span>` : ''}</div>
+      <div class="title-row"><h2 class="panel-title">Provider keys</h2>${lockChips(keysLock)}</div>
       <p class="hint mt8">Saved keys are hidden on ${esc(planRules(getAccount()).name)}.</p>
       <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${keysLock ? esc(keysLock.ctaLabel) : 'See plans'}</a></p>
     </section>`
@@ -874,7 +863,7 @@ async function viewResults(seq) {
     </div>
     ${savedRec ? `<section class="panel saved-banner" aria-label="Saved result"><p class="hint">Viewing a saved result from ${esc(savedRec.day)}. <button type="button" class="linkbtn" data-action="close-saved">Back to current calculation</button></p></section>` : ''}
     ${keysLockedNote}
-    <section aria-label="Period">${periodBar('r-')}${orNote}</section>
+    <section aria-label="Period">${periodBar('r-')}</section>
     ${clampInfo.limited ? `<section class="panel lock-box" aria-label="Plan history limit"><p class="hint">Free keeps ${planRules(getAccount()).historyDays} days. Showing ${esc(range.from)} to ${esc(range.to)}. <a href="${signinHref('Personal')}">Upgrade to Personal</a> <a href="#/billing">See plans</a></p></section>` : ''}
     ${saveHtml}
     ${regionPanel}

@@ -2,7 +2,7 @@
 // source resolution, center aggregation, the Results unit rule, map bins,
 // legend labels and axis ticks all live here so they can be checked directly.
 
-import { unitFor } from './format.js';
+import { fmtTokens, unitFor } from './format.js';
 import { buildRegionGeometry, MARKER_RADIUS_SVG, MARKER_TARGET_HALF_SVG } from './region-hits.js';
 
 export const LS_KEY = 'kleen.regions.v1';
@@ -182,6 +182,41 @@ export function readoutFor(code, data) {
   };
 }
 
+/* ---------- period summary: engine totals and the top region share ---------- */
+function buildSummary(result, data, rawBy) {
+  if (!result || !result.totals || !data.data.length) return null;
+  const top = data.data[0];
+  const rawTop = rawBy.get(top.code);
+  const tok = result.totals.tokens || {};
+  const tin = Number.isFinite(tok.in) ? tok.in : 0;
+  const tout = Number.isFinite(tok.out) ? tok.out : 0;
+  const tokenStat = (tin + tout) > 0
+    ? { midText: fmtTokens(tin + tout), detailText: `in ${fmtTokens(tin)} · out ${fmtTokens(tout)}` }
+    : null;
+  const spec = [
+    ['co2', 'CO2', result.totals.co2],
+    ['water', 'Water', result.totals.water && result.totals.water.total],
+    ['energy', 'Energy', result.totals.energy],
+  ];
+  const totals = [];
+  for (const [key, label, rec] of spec) {
+    if (!rec || !Number.isFinite(rec.mid)) continue;
+    const p = regionParts(rec, key);
+    const u = unitFor(key, rec.mid);
+    const raw = rawTop && rawTop[key];
+    const partMid = raw && Number.isFinite(raw.mid) ? raw.mid : null;
+    const pct = rec.mid > 0 && partMid != null ? (partMid / rec.mid) * 100 : null;
+    const regionText = partMid != null ? `${regionNum(partMid * u.factor)} ${u.unit}` : '—';
+    totals.push({ key, label, midText: p.midText, lowText: p.lowText, highText: p.highText, unit: p.unit, regionText, shareText: pct == null ? '—' : `${regionNum(pct)}%` });
+  }
+  if (!totals.length) return null;
+  const gapN = data.gaps.length;
+  const gapNote = gapN
+    ? `${gapN} ${gapN === 1 ? 'region has' : 'regions have'} no data: no serving data center for these usage rows. Add a usage row for a provider or model that runs there to show it here.`
+    : '';
+  return { topName: top.name, tokenStat, totals, gapNote };
+}
+
 /* ---------- view model ---------- */
 export function buildViewData({ metric, result, regions, areas, geo }) {
   const unavailable = !!(result && result.unavailable);
@@ -219,13 +254,14 @@ export function buildViewData({ metric, result, regions, areas, geo }) {
   const out = {
     metric, data, gaps, byCode, nameByCode, maxHigh, maxScale: maxHigh > 0 ? maxHigh : 1,
     total, hasEstimate, unavailable, emptyMsg, empty: false, single: data.length === 1,
-    bins: [], legendHead: '',
+    bins: [], legendHead: '', summary: null,
   };
   // Plain empty state (no usage rows) is separate from an unavailable region
   // estimate, which keeps the engine's own explanation.
   out.empty = !unavailable && !data.length;
   out.bins = mapBins(out);
   out.legendHead = mapLegendHead(out);
+  out.summary = hasEstimate && out.data.length ? buildSummary(result, out, rawBy) : null;
   return out;
 }
 

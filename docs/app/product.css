@@ -6,7 +6,7 @@ body.kleen-app { font-size: 13px; line-height: 19px; --status-on: #A6FAC2; --sta
 html[data-theme="light"] body.kleen-app { --status-on: #0E7337; --status-off: #53585D; }
 
 /* ---------- shell ---------- */
-body.kleen-app .app { max-width: 1260px; padding: 16px 12px 0; }
+body.kleen-app .app { width: 100%; margin: 0; padding: 16px 12px 0; }
 @media (min-width: 640px) { body.kleen-app .app { padding: 22px 26px 0; } }
 body.kleen-app .shell { transition: none; }
 body.kleen-app .shell-main > .page { padding-bottom: 28px; }
@@ -19,18 +19,17 @@ body.kleen-app .topbar { background: var(--bg); }
 /* Pass 41: the desktop shell is owned here at 1024px and wider.
    Sidebar stays visible at rest (232px), the top bar is one row, and the page fills the rest. */
 @media (min-width: 1024px) {
-  body.kleen-app .app { width: 100%; max-width: none; margin: 0; padding: 22px 26px 0; }
   body.kleen-app .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); width: 100%; min-height: calc(100dvh - 45px); }
   body.kleen-app.side-collapsed .shell { grid-template-columns: 60px minmax(0, 1fr); }
   body.kleen-app .sidebar {
-    display: flex; position: sticky; top: 45px; left: auto; bottom: auto; z-index: auto; align-self: start;
-    width: 232px; max-width: none; height: calc(100dvh - 45px); overflow-y: auto;
+    display: flex; position: sticky; left: auto; bottom: auto; z-index: auto; align-self: start;
+    width: 232px; max-width: none; overflow-y: auto;
     transform: none; visibility: visible; background: transparent; box-shadow: none;
     border-right: 1px solid var(--line);
   }
   body.kleen-app.side-collapsed .sidebar { width: 60px; padding-left: 6px; padding-right: 6px; align-items: center; gap: 8px; }
   body.kleen-app .menu-btn { display: none; }
-  body.kleen-app .topbar-in { display: flex; flex-wrap: nowrap; align-items: center; height: 44px; padding: 0 22px; gap: 8px; }
+  body.kleen-app .topbar-in { display: flex; flex-wrap: nowrap; align-items: center; }
   body.kleen-app .topbar-in .ws-name { display: inline-block; }
   body.kleen-app .topbar-in .top-search { display: block; order: 0; flex: 1 1 220px; width: auto; max-width: 320px; min-width: 120px; margin-left: auto; }
   body.kleen-app .topbar-in .top-new { display: inline-flex; order: 0; margin-left: 0; }
@@ -91,7 +90,12 @@ body.kleen-app .lock-head h2 {
 }
 body.kleen-app .panel-head.prov-head,
 body.kleen-app .panel-head.example-head { align-items: baseline; gap: 4px 10px; }
-body.kleen-app .panel-title { font-size: 15px; line-height: 20px; }
+body.kleen-app .lock-chips { display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 4px 6px; white-space: nowrap; }
+body.kleen-app .lock-short { font-family: var(--sans); font-size: 11px; line-height: 16px; color: var(--text-2); white-space: nowrap; }
+body.kleen-app .lock-sep { font-size: 11px; line-height: 16px; color: var(--text-3); }
+body.kleen-app .panel-head:has(.lock-short),
+body.kleen-app .title-row:has(.lock-short),
+body.kleen-app .ob-card-head:has(.lock-short) { display: flex; justify-content: flex-start; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 body.kleen-app .hint { font-size: 12px; line-height: 17px; }
 body.kleen-app .field-label { font-size: 12px; line-height: 16px; color: var(--text-2); }
 body.kleen-app .pill,
@@ -105,17 +109,14 @@ body.kleen-app .pill-optional,
 body.kleen-app .pill-estimated,
 body.kleen-app .pill-off,
 body.kleen-app .pill-medium { color: var(--text-2); }
-body.kleen-app .pill-measured,
-body.kleen-app .pill-connected { color: var(--text); }
-body.kleen-app .pill-rejected { color: var(--danger); }
+body.kleen-app .pill-measured, body.kleen-app .pill-connected { color: var(--text); --pill-dot: var(--status-on); }
+body.kleen-app .pill-rejected { color: var(--danger); --pill-dot: var(--danger); }
 body.kleen-app .pill:not(.tag-pill)::before,
 body.kleen-app .int-state::before {
   content: ""; width: 6px; height: 6px; border-radius: 50%; flex: none;
   background: var(--pill-dot, var(--status-off)); box-shadow: none; opacity: 1;
 }
-body.kleen-app .pill-measured,
-body.kleen-app .pill-connected { --pill-dot: var(--status-on); }
-body.kleen-app .pill-rejected { --pill-dot: var(--danger); }
+
 body.kleen-app .int-state { margin-top: 3px; color: var(--text-2); }
 body.kleen-app .int-row[data-status="saved"] .int-state { color: var(--text); }
 body.kleen-app .int-row[data-status="saved"] .int-state::before { background: var(--status-on); box-shadow: none; }
@@ -136,8 +137,7 @@ body.kleen-app .panel.empty-state .mt16,
 body.kleen-app .panel.empty-state p.mt16 { margin-top: 10px; }
 body.kleen-app .stack > .page-head + .panel { margin-top: 0; padding-top: 13px; }
 body.kleen-app .stack > .page-head + .int-list { margin-top: 0; }
-body.kleen-app .stack > .panel:last-child,
-body.kleen-app .stack > .panel:last-of-type { border-bottom: 1px solid var(--line); }
+body.kleen-app .stack > .panel:last-child { border-bottom: 1px solid var(--line); }
 body.kleen-app .dash-cols { gap: 14px 28px; }
 body.kleen-app .dash-cols .panel { padding: 13px 0; }
 body.kleen-app .example-panel .example-stats { margin-top: 8px; }
@@ -210,6 +210,29 @@ body.kleen-app .stats .stat-big { animation: none !important; }
   body.kleen-app .total:nth-child(even) { border-left: 0; }
   body.kleen-app .total:nth-child(2) { border-top: 1px solid var(--line); }
 }
+@media (min-width: 640px) and (max-width: 1099.98px) {
+  body.kleen-app .totals { grid-template-columns: calc(50% - 7px) minmax(0, 1fr); }
+  body.kleen-app .totals .total:nth-child(3) { padding-left: 0; }
+}
+@media (min-width: 1100px) {
+  body.kleen-app .totals { grid-template-columns: calc(25% - 12px) repeat(3, minmax(0, 1fr)); }
+}
+body.kleen-app .carbon-saved-panel .panel-head { flex-wrap: nowrap; align-items: center; gap: 6px 8px; }
+body.kleen-app .carbon-saved-panel .panel-head h2 { min-width: 0; font-size: clamp(14px, 4.5vw, 19px); line-height: 22px; }
+body.kleen-app .carbon-saved-panel .panel-head .pill { flex: none; }
+body.kleen-app .carbon-stats .stat-head { flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 6px 8px; }
+body.kleen-app .carbon-stats .stat-head .stat-name { min-width: 0; }
+body.kleen-app .carbon-stats .stat-head .pill { flex: none; white-space: nowrap; }
+@media (max-width: 699.98px) {
+  body.kleen-app .stats.carbon-stats { grid-template-columns: 1fr; row-gap: 0; }
+  body.kleen-app .carbon-stats .stat { border-left: 0; border-top: 1px solid var(--line); padding: 10px 0; width: auto; }
+  body.kleen-app .carbon-stats .stat:first-child { border-top: 0; padding-top: 0; }
+  body.kleen-app .carbon-stats .stat-head .stat-name { font-size: 12.5px; line-height: 17px; }
+  body.kleen-app .carbon-stats .stat-head .pill { gap: 4px; padding: 0 6px; font-size: 10px; line-height: 15px; letter-spacing: .02em; }
+  body.kleen-app .carbon-stats .stat-head .pill::before { width: 4px; height: 4px; }
+  body.kleen-app .carbon-stats .stat-big { font-size: clamp(24px, 7.5vw, 28px); line-height: 32px; margin-top: 2px; }
+  body.kleen-app .carbon-stats .stat-range { display: block; margin-top: 2px; }
+}
 
 /* ---------- rows, lists, tabs and tables ---------- */
 body.kleen-app .prov-list,
@@ -218,9 +241,8 @@ body.kleen-app .inbox-list { margin-left: -6px; margin-right: -6px; border-top-c
 body.kleen-app .prov-row { min-height: 50px; padding: 9px 6px; gap: 8px 20px; }
 @media (min-width: 1100px) { body.kleen-app .prov-row { grid-template-columns: minmax(150px, .9fr) minmax(0, 1.15fr) auto; } }
 body.kleen-app .prov-name { font-family: var(--sans); font-size: 14px; line-height: 19px; font-weight: 600; letter-spacing: -.005em; }
-body.kleen-app .prov-meta { gap: 3px; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; }
+body.kleen-app .prov-meta { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; }
 body.kleen-app .prov-meta .pill { font-size: 10px; }
-body.kleen-app .prov-hint { font-size: 12px; line-height: 16px; }
 body.kleen-app .prov-row .btn { min-height: 30px; font-size: 12px; padding: 0 10px; }
 body.kleen-app .key-band { padding: 12px 6px; margin-left: -6px; margin-right: -6px; }
 @media (min-width: 760px) { body.kleen-app .key-band { grid-template-columns: 190px minmax(0, 1fr); column-gap: 22px; } }
@@ -303,6 +325,35 @@ body.kleen-app .period-row { gap: 6px 0; }
 body.kleen-app .period-row .seg button { min-height: 32px; padding: 0 11px; font-size: 12px; }
 body.kleen-app .seg { padding: 2px; }
 body.kleen-app .seg button { min-height: 28px; padding: 0 9px; font-size: 12px; }
+@media (max-width: 519.98px) {
+  body.kleen-app .period-row .seg[aria-label="Period"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.kleen-app .period-row .seg[aria-label="Dashboard period"] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body.kleen-app .period-row .seg[aria-label="Period"] button,
+  body.kleen-app .period-row .seg[aria-label="Dashboard period"] button { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+}
+body.kleen-app .period-row .seg[aria-label="Trend by"] {
+  display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 196px; max-width: 100%;
+  gap: 2px; padding: 3px; background: var(--surface-2); border: 0; border-radius: 6px;
+}
+body.kleen-app .period-row .seg[aria-label="Trend by"] button {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%;
+  padding: 0 10px; border-radius: 4px; background: transparent; color: var(--text-2);
+  font-size: 12px; line-height: 16px; font-weight: 500; box-shadow: none;
+}
+body.kleen-app .period-row .seg button::before { content: none; }
+@media (hover: hover) {
+  body.kleen-app .period-row .seg[aria-label="Trend by"] button:hover { background: var(--surface-3); color: var(--text); }
+  body.kleen-app .seg[aria-label="Breakdown by"] button[aria-pressed="true"]:hover,
+  body.kleen-app .seg[aria-label="Group rows"] button[aria-pressed="true"]:hover { background: var(--surface-3); color: var(--text); }
+}
+body.kleen-app .period-row .seg[aria-label="Trend by"] button:active { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+body.kleen-app .period-row .seg[aria-label="Trend by"] button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent); font-weight: 500; box-shadow: none; }
+@media (hover: hover) {
+  body.kleen-app .period-row .seg button[aria-pressed="true"]:hover { background: var(--accent-tint); color: var(--accent-hover); }
+}
+body.kleen-app .region-name { font-family: var(--sans); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--text); }
+body.kleen-app .region-profile { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+body.kleen-app .batch-registry-note { display: block; margin-top: 2px; font-size: 11.5px; line-height: 16px; font-weight: 400; color: var(--text-3); white-space: normal; }
 body.kleen-app .trial-panel,
 body.kleen-app .lock-box,
 body.kleen-app .saved-banner,
@@ -326,10 +377,55 @@ body.kleen-app select.input:active,
 body.kleen-app .rg-input:active,
 body.kleen-app textarea.input:active,
 body.kleen-app .ob-input:active { background: var(--surface-2); border-color: var(--text-2); }
+body.kleen-app .input.date-iso,
+body.kleen-app .int-row input::placeholder { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+body.kleen-app .int-row input::placeholder { color: var(--text-3); opacity: 1; }
 body.kleen-app .btn { min-height: 34px; font-size: 13px; }
 body.kleen-app .btn-sm { min-height: 28px; font-size: 12px; padding: 0 9px; }
 body.kleen-app .btn-icon { padding: 0; width: 34px; min-height: 34px; }
 body.kleen-app .btn-sm.btn-icon { width: 28px; min-height: 28px; }
+/* One secondary palette for plain secondary buttons and map mode controls. */
+body.kleen-app .btn.btn-secondary,
+body.kleen-app .map-tools > .seg button {
+  background: #15171A; color: var(--text); font-weight: 500; border: 0; box-shadow: none;
+}
+html[data-theme="light"] body.kleen-app .btn.btn-secondary,
+html[data-theme="light"] body.kleen-app .map-tools > .seg button { background: #EDEDE8; color: var(--text); }
+@media (hover: hover) {
+  body.kleen-app .btn.btn-secondary:not([disabled]):not([aria-disabled="true"]):hover,
+  body.kleen-app .map-tools > .seg button:hover { background: #1E2125; color: var(--text); }
+  html[data-theme="light"] body.kleen-app .btn.btn-secondary:not([disabled]):not([aria-disabled="true"]):hover,
+  html[data-theme="light"] body.kleen-app .map-tools > .seg button:hover { background: #E4E4DF; color: var(--text); }
+}
+body.kleen-app .btn.btn-secondary:not([disabled]):not([aria-disabled="true"]):active,
+body.kleen-app .btn.btn-secondary.is-pressed,
+body.kleen-app .map-tools > .seg button:active,
+body.kleen-app .map-tools > .seg button.is-pressed { background: #272B30; color: var(--text); transform: translateY(1px); }
+html[data-theme="light"] body.kleen-app .btn.btn-secondary:not([disabled]):not([aria-disabled="true"]):active,
+html[data-theme="light"] body.kleen-app .btn.btn-secondary.is-pressed,
+html[data-theme="light"] body.kleen-app .map-tools > .seg button:active,
+html[data-theme="light"] body.kleen-app .map-tools > .seg button.is-pressed { background: #D9D9D3; color: var(--text); }
+body.kleen-app .btn.btn-secondary:focus-visible,
+body.kleen-app .map-tools > .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.kleen-app .btn.btn-secondary[disabled],
+body.kleen-app .btn.btn-secondary[aria-disabled="true"] {
+  background: #15171A; color: #6F757C; opacity: 1; box-shadow: none; cursor: default;
+}
+html[data-theme="light"] body.kleen-app .btn.btn-secondary[disabled],
+html[data-theme="light"] body.kleen-app .btn.btn-secondary[aria-disabled="true"] { background: #EDEDE8; color: #898E93; }
+body.kleen-app .map-tools > .seg { background: transparent; padding: 0; gap: 6px; }
+body.kleen-app .map-tools > .seg button {
+  border-radius: 6px; min-height: 28px; padding: 0 10px;
+  font-size: 12px; line-height: 16px;
+}
+body.kleen-app .map-tools > .seg button[aria-pressed="true"] {
+  background: var(--accent-tint); color: var(--accent); font-weight: 600; box-shadow: none;
+}
+@media (hover: hover) {
+  body.kleen-app .map-tools > .seg button[aria-pressed="true"]:hover { background: var(--accent-tint); color: var(--accent-hover); }
+}
+body.kleen-app .map-tools > .seg button[aria-pressed="true"]:active,
+body.kleen-app .map-tools > .seg button[aria-pressed="true"].is-pressed { background: var(--accent-pressed); color: var(--accent-ink); transform: translateY(1px); }
 body.kleen-app .int-row .btn,
 body.kleen-app .prov-row .btn,
 body.kleen-app .key-band .btn { min-height: 30px; font-size: 12px; }
@@ -346,18 +442,24 @@ body.kleen-app .map-main { padding: 11px 0; }
 body.kleen-app .map-layout { gap: 12px; }
 body.kleen-app .chain-panel { padding: 13px 0; }
 body.kleen-app .chain-head { padding: 9px 0; }
-body.kleen-app .loc-prompt { padding: 9px 0; }
+body.kleen-app .loc-prompt { padding: 9px 0; display: flex; flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 8px; }
+body.kleen-app .loc-prompt .loc-prompt-text { margin: 0; font-size: 12px; line-height: 16px; color: var(--text-2); }
+body.kleen-app .loc-prompt .loc-prompt-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px 10px; }
+body.kleen-app .loc-prompt .loc-prompt-fields { width: 100%; }
 body.kleen-app .chain-block { padding-top: 9px; margin-top: 9px; }
 body.kleen-app .chain-lines { gap: 3px; font-size: 12.5px; line-height: 18px; }
 body.kleen-app .rg-table th { padding: 6px 6px; font-size: 10.5px; }
 body.kleen-app .rg-table td { padding: 5px 6px; font-size: 12.5px; line-height: 18px; }
-body.kleen-app .route-card { padding: 9px 2px; }
-body.kleen-app .route-card .rc-model { font-size: 13px; line-height: 18px; }
-body.kleen-app .route-card .rc-nums { margin-top: 4px; }
-body.kleen-app .rg-cards .group-head { padding: 9px 2px 3px; }
+body.kleen-app .route-card .rc-meta { display: block; margin-top: 1px; font-size: 11.5px; line-height: 16px; color: var(--text-3); overflow-wrap: anywhere; }
 body.kleen-app .pin-row { padding: 6px 6px; font-size: 12.5px; line-height: 18px; }
 body.kleen-app .rg-opt { min-height: 30px; padding: 0 10px; font-size: 12px; }
 body.kleen-app .rg-input { min-height: 30px; font-size: 12.5px; }
+@media (hover: hover) {
+  body.kleen-app .rgx-opt:hover { background: var(--surface-2); color: var(--text); }
+  body.kleen-app .rgx-opt[aria-pressed="true"]:hover { background: var(--accent-hover); color: var(--accent-ink); }
+  body.kleen-app .route-card:hover,
+  body.kleen-app .route-card[aria-pressed="true"]:hover { background: var(--surface-2); }
+}
 
 /* ---------- empty states and cards ---------- */
 body.kleen-app .card-grid > .panel { padding: 13px 16px 15px; }
@@ -588,7 +690,7 @@ body.kleen-app .table-wrap.rg-wrap {
   body.kleen-app .table-wrap.rg-wrap { overflow-x: visible; }
 }
 
-/* Pass 50: dashboard data pass — trend chart, neutral totals, stacked top panels. */
+/* ---------- dashboard: trend chart, neutral totals, stacked top panels ---------- */
 body.kleen-app .stats:not(.stats-2) .stat:last-child .stat-big,
 body.kleen-app .stats .stat .stat-big { color: var(--text); font-weight: 600; }
 body.kleen-app .totals .total:last-child .t-big,
@@ -693,134 +795,3 @@ body.kleen-app .trend-panel .table td { padding-top: 3px; padding-bottom: 3px; }
   body.kleen-app .trend-panel .table th { padding-top: 6px; padding-bottom: 6px; line-height: 14px; }
   body.kleen-app .trend-panel .table td { padding-top: 6px; padding-bottom: 6px; }
 }
-
-
-
-/* ---------- Pass 54: small controls, units, region line ---------- */
-@media (min-width: 640px) and (max-width: 1099.98px) {
-  body.kleen-app .totals { grid-template-columns: calc(50% - 7px) minmax(0, 1fr); }
-  body.kleen-app .totals .total:nth-child(3) { padding-left: 0; }
-}
-@media (min-width: 1100px) {
-  body.kleen-app .totals { grid-template-columns: calc(25% - 12px) repeat(3, minmax(0, 1fr)); }
-}
-body.kleen-app .region-name { font-family: var(--sans); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--text); }
-body.kleen-app .region-profile { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--text-3); }
-body.kleen-app .int-row input::placeholder { color: var(--text-3); opacity: 1; }
-@media (max-width: 519.98px) {
-  body.kleen-app .period-row .seg[aria-label="Period"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  body.kleen-app .period-row .seg[aria-label="Dashboard period"] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  body.kleen-app .period-row .seg[aria-label="Period"] button,
-  body.kleen-app .period-row .seg[aria-label="Dashboard period"] button { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding-left: 4px; padding-right: 4px; white-space: nowrap; }
-}
-body.kleen-app .period-row .seg[aria-label="Trend by"] {
-  display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 196px; max-width: 100%;
-  gap: 2px; padding: 3px; background: var(--surface-2); border: 0; border-radius: 6px;
-}
-body.kleen-app .period-row .seg[aria-label="Trend by"] button {
-  display: inline-flex; align-items: center; justify-content: center; width: 100%;
-  padding: 0 10px; border-radius: 4px; background: transparent; color: var(--text-2);
-  font-size: 12px; line-height: 16px; font-weight: 500; box-shadow: none;
-}
-body.kleen-app .period-row .seg button::before { content: none; }
-@media (hover: hover) {
-  body.kleen-app .period-row .seg[aria-label="Trend by"] button:hover { background: var(--surface-3); color: var(--text); }
-}
-body.kleen-app .period-row .seg[aria-label="Trend by"] button:active { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
-body.kleen-app .period-row .seg[aria-label="Trend by"] button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent); font-weight: 500; box-shadow: none; }
-@media (hover: hover) {
-  body.kleen-app .period-row .seg button[aria-pressed="true"]:hover { background: var(--accent-tint); color: var(--accent-hover); }
-}
-
-/* ---------- Pass 55: small controls and narrow layouts ---------- */
-/* One secondary button style: quiet fill, full-strength label, no border, real states. */
-body.kleen-app .btn.btn-secondary {
-  background: #15171A; color: var(--text); font-weight: 500; border: 0; box-shadow: none;
-}
-html[data-theme="light"] body.kleen-app .btn.btn-secondary { background: #EDEDE8; color: var(--text); }
-@media (hover: hover) {
-  body.kleen-app .btn.btn-secondary:not([disabled]):not([aria-disabled="true"]):hover { background: #1E2125; color: var(--text); }
-  html[data-theme="light"] body.kleen-app .btn.btn-secondary:not([disabled]):not([aria-disabled="true"]):hover { background: #E4E4DF; color: var(--text); }
-}
-body.kleen-app .btn.btn-secondary:not([disabled]):not([aria-disabled="true"]):active,
-body.kleen-app .btn.btn-secondary.is-pressed { background: #272B30; color: var(--text); transform: translateY(1px); }
-html[data-theme="light"] body.kleen-app .btn.btn-secondary:not([disabled]):not([aria-disabled="true"]):active,
-html[data-theme="light"] body.kleen-app .btn.btn-secondary.is-pressed { background: #D9D9D3; color: var(--text); }
-body.kleen-app .btn.btn-secondary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-body.kleen-app .btn.btn-secondary[disabled],
-body.kleen-app .btn.btn-secondary[aria-disabled="true"] {
-  background: #15171A; color: #6F757C; opacity: 1; box-shadow: none; cursor: default;
-}
-html[data-theme="light"] body.kleen-app .btn.btn-secondary[disabled],
-html[data-theme="light"] body.kleen-app .btn.btn-secondary[aria-disabled="true"] { background: #EDEDE8; color: #898E93; }
-
-/* Map mode buttons use the same secondary reading, with a clear selected state. */
-body.kleen-app .map-tools > .seg { background: transparent; padding: 0; gap: 6px; }
-body.kleen-app .map-tools > .seg button {
-  background: #15171A; color: var(--text); font-weight: 500; border: 0; border-radius: 6px;
-  min-height: 28px; padding: 0 10px; font-size: 12px; line-height: 16px; box-shadow: none;
-}
-html[data-theme="light"] body.kleen-app .map-tools > .seg button { background: #EDEDE8; color: var(--text); }
-@media (hover: hover) {
-  body.kleen-app .map-tools > .seg button:hover { background: #1E2125; color: var(--text); }
-  html[data-theme="light"] body.kleen-app .map-tools > .seg button:hover { background: #E4E4DF; color: var(--text); }
-}
-body.kleen-app .map-tools > .seg button:active,
-body.kleen-app .map-tools > .seg button.is-pressed { background: #272B30; color: var(--text); transform: translateY(1px); }
-html[data-theme="light"] body.kleen-app .map-tools > .seg button:active,
-html[data-theme="light"] body.kleen-app .map-tools > .seg button.is-pressed { background: #D9D9D3; color: var(--text); }
-body.kleen-app .map-tools > .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-body.kleen-app .map-tools > .seg button[aria-pressed="true"] {
-  background: var(--accent-tint); color: var(--accent); font-weight: 600; box-shadow: none;
-}
-@media (hover: hover) {
-  body.kleen-app .map-tools > .seg button[aria-pressed="true"]:hover { background: var(--accent-tint); color: var(--accent-hover); }
-}
-body.kleen-app .map-tools > .seg button[aria-pressed="true"]:active,
-body.kleen-app .map-tools > .seg button[aria-pressed="true"].is-pressed { background: var(--accent-pressed); color: var(--accent-ink); transform: translateY(1px); }
-
-/* Carbon saved figures: stack below 700px; heading and chip stay on one line. */
-body.kleen-app .carbon-saved-panel .panel-head { flex-wrap: nowrap; align-items: center; gap: 6px 8px; }
-body.kleen-app .carbon-saved-panel .panel-head h2 { min-width: 0; font-size: clamp(14px, 4.5vw, 19px); line-height: 22px; }
-body.kleen-app .carbon-saved-panel .panel-head .pill { flex: none; }
-body.kleen-app .carbon-stats .stat-head { flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 6px 8px; }
-body.kleen-app .carbon-stats .stat-head .stat-name { min-width: 0; }
-body.kleen-app .carbon-stats .stat-head .pill { flex: none; white-space: nowrap; }
-@media (max-width: 699.98px) {
-  body.kleen-app .stats.carbon-stats { grid-template-columns: 1fr; row-gap: 0; }
-  body.kleen-app .carbon-stats .stat { border-left: 0; border-top: 1px solid var(--line); padding: 10px 0; width: auto; }
-  body.kleen-app .carbon-stats .stat:first-child { border-top: 0; padding-top: 0; }
-  body.kleen-app .carbon-stats .stat-head .stat-name { font-size: 12.5px; line-height: 17px; }
-  body.kleen-app .carbon-stats .stat-head .pill { gap: 4px; padding: 0 6px; font-size: 10px; line-height: 15px; letter-spacing: .02em; }
-  body.kleen-app .carbon-stats .stat-head .pill::before { width: 4px; height: 4px; }
-  body.kleen-app .carbon-stats .stat-big { font-size: clamp(24px, 7.5vw, 28px); line-height: 32px; margin-top: 2px; }
-  body.kleen-app .carbon-stats .stat-range { display: block; margin-top: 2px; }
-}
-
-/* Route cards: one region path, plus provider when it adds information. */
-body.kleen-app .route-card .rc-meta { display: block; margin-top: 1px; font-size: 11.5px; line-height: 16px; color: var(--text-3); overflow-wrap: anywhere; }
-
-/* Ledger batches: one quiet registry line under the batch. */
-body.kleen-app .batch-registry-note { display: block; margin-top: 2px; font-size: 11.5px; line-height: 16px; font-weight: 400; color: var(--text-3); white-space: normal; }
-
-/* Plan gate: LOCKED chip plus one short label in the row. */
-body.kleen-app .lock-short { font-family: var(--sans); font-size: 11px; line-height: 16px; color: var(--text-2); white-space: nowrap; }
-body.kleen-app .panel-head:has(.lock-short),
-body.kleen-app .title-row:has(.lock-short),
-body.kleen-app .ob-card-head:has(.lock-short) { justify-content: flex-start; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-
-/* Pass 56: complete hover states for the remaining app controls. */
-@media (hover: hover) {
-  body.kleen-app .rgx-opt:hover { background: var(--surface-2); color: var(--text); }
-  body.kleen-app .rgx-opt[aria-pressed="true"]:hover { background: var(--accent-hover); color: var(--accent-ink); }
-  body.kleen-app .seg[aria-label="Breakdown by"] button[aria-pressed="true"]:hover,
-  body.kleen-app .seg[aria-label="Group rows"] button[aria-pressed="true"]:hover { background: var(--surface-3); color: var(--text); }
-  body.kleen-app .route-card:hover,
-  body.kleen-app .route-card[aria-pressed="true"]:hover { background: var(--surface-2); }
-}
-
-/* Pass 57: map location prompt on its own line, controls in one row below. */
-body.kleen-app .loc-prompt { display: flex; flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 8px; }
-body.kleen-app .loc-prompt .loc-prompt-text { margin: 0; font-size: 12px; line-height: 16px; color: var(--text-2); }
-body.kleen-app .loc-prompt .loc-prompt-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px 10px; }
-body.kleen-app .loc-prompt .loc-prompt-fields { width: 100%; }

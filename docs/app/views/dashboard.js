@@ -1,4 +1,4 @@
-import { statCard } from './shared.js';
+import { cleanRouteMeta, isoDateInput, statCard } from './shared.js';
 import { withBase } from '../../src/base.js';
 import { aggregate, filterByPeriod, loadSaved, nonOverlappingSaved, trendBuckets, weekStart } from '../analytics.js';
 import { exampleEstimateHtml } from '../example.js';
@@ -56,8 +56,8 @@ export async function viewDashboard(state, account, engine) {
       <button type="button" data-action="dash-trend" data-value="week" aria-pressed="${trendMode === 'week'}">By week</button>
     </div>
     ${dash.preset === 'custom' ? `<div class="custom-dates">
-      <label><span class="field-label">From</span><input class="input" type="date" id="dash-from" data-dash-date="from" value="${esc(dash.from || addDays(today, -29))}" max="${today}"></label>
-      <label><span class="field-label">To</span><input class="input" type="date" id="dash-to" data-dash-date="to" value="${esc(dash.to || today)}" max="${today}"></label>
+      <label><span class="field-label">From</span>${isoDateInput({ id: 'dash-from', attrs: 'data-dash-date="from"', value: dash.from || addDays(today, -29), enter: 'next' })}</label>
+      <label><span class="field-label">To</span>${isoDateInput({ id: 'dash-to', attrs: 'data-dash-date="to"', value: dash.to || today, enter: 'done' })}</label>
     </div>` : ''}
   </div>`;
 
@@ -334,7 +334,7 @@ export async function viewDashboard(state, account, engine) {
     const regionSub = rm && rm.mode === 'selected' ? ` · Region ${esc(rm.name || rm.code)}` : '';
     const rt = (r.result && r.result.routing) || r.routing || null;
     const routingPair = rt && rt.pair ? rt.pair : '';
-    const routingLine = rt && rt.line ? String(rt.line).replace(/(using your region):\s*[^·]+/g, '$1') : '';
+    const routingLine = rt && rt.line ? (cleanRouteMeta(rt).line || '') : '';
     const periodLine = routingPair ? `Period ${esc(r.range.from)} to ${esc(r.range.to)} · ${esc(routingPair)}` : `Period ${esc(r.range.from)} to ${esc(r.range.to)}${regionSub}`;
     const metaLine = routingLine ? `${periodLine} ·\u00a0${esc(routingLine)}` : periodLine;
     const e = fmtRange(r.energy, 'energy');
