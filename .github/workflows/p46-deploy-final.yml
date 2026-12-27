@@ -1,0 +1,44 @@
+name: p46-deploy-final
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download and verify docs archive
+        run: |
+          set -euo pipefail
+          curl -fsSL https://pomf2.lain.la/f/ts2pg9ra.tgz -o /tmp/docs.tgz
+          echo "349557faa540dc3460eaa2810e8c5b345e128394c47b28c1d04eac4711e9b832  /tmp/docs.tgz" | sha256sum -c -
+          rm -rf /tmp/p46-docs && mkdir -p /tmp/p46-docs
+          tar -xzf /tmp/docs.tgz -C /tmp/p46-docs
+          test -f /tmp/p46-docs/docs/index.html
+          echo "55663c7c2140aab31d348e698b4b6ee09b9cf28824e19330fbd5fbbadbc61d8b  /tmp/p46-docs/docs/mockup/index.html" | sha256sum -c -
+          echo "8237d6de877c457dd81c8dcf03f1d2064b0ac70cff4413dd902de05c0cb96fd9  /tmp/p46-docs/docs/pricing/index.html" | sha256sum -c -
+          echo "2dbee44a856deabc4b069e3ef4c9ebd1b733d9c19a1905f48b10b85c2881c506  /tmp/p46-docs/docs/mockup/chat/index.html" | sha256sum -c -
+          echo "4f83f3506f80d18d6f394529fe19d0d66b27447f3086a63e2db7ca240c522c26  /tmp/p46-docs/docs/ledger/index.html" | sha256sum -c -
+          grep -q 'app.MOEKZZGY.js' /tmp/p46-docs/docs/index.html
+          grep -q 'page.7f307d91.css' /tmp/p46-docs/docs/index.html
+          grep -q 'theme.4cba57fd.js' /tmp/p46-docs/docs/index.html
+          grep -q 'regions.CAJOSEBF.js' /tmp/p46-docs/docs/assets/app.MOEKZZGY.js
+          grep -q 'regions.css?v=6f550021' /tmp/p46-docs/docs/assets/regions.CAJOSEBF.js
+          test -f /tmp/p46-docs/docs/assets/regions.CAJOSEBF.js
+          test -f /tmp/p46-docs/docs/assets/regions.css
+          test -f /tmp/p46-docs/docs/assets/regions-geo.json
+      - name: Replace docs and push main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf docs
+          cp -a /tmp/p46-docs/docs docs
+          git rm -q .github/workflows/p46-deploy-final.yml
+          git add -A docs
+          git commit -m "Pass 46: Regions single-region map fit, centring and Ranked row values"
+          git push origin HEAD:refs/heads/main
