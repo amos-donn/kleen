@@ -1,0 +1,34 @@
+name: p60-deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify Pass 60 docs
+        run: |
+          curl -fL --retry 3 --retry-delay 2 -o /tmp/p60-docs.tgz https://pomf2.lain.la/f/3idapvkb.tgz
+          echo "b248b0a6062b42a850a5b797675e95fe6e9cde1245670de9de21402d557bc260  /tmp/p60-docs.tgz" | sha256sum -c -
+          rm -rf docs
+          mkdir -p docs
+          tar -xzf /tmp/p60-docs.tgz -C docs
+          echo "9bb45f02295c4cc78a1e68c8e7abafa56203050b6b7ab9c7e05ade117db93029  docs/assets/app.LTEBWMC6.js" | sha256sum -c -
+          echo "85522216bd90a0990fc5299ec6f6fc12cd1ccae20a5a5df2f17494c9304f54c3  docs/assets/regions.css" | sha256sum -c -
+          echo "e9974d5f05aa47fd187603e6d8a4655f3c9cdc0c25b677b553d3adba67bc7267  docs/assets/page.e9974d5f.css" | sha256sum -c -
+          echo "55663c7c2140aab31d348e698b4b6ee09b9cf28824e19330fbd5fbbadbc61d8b  docs/mockup/index.html" | sha256sum -c -
+          echo "8237d6de877c457dd81c8dcf03f1d2064b0ac70cff4413dd902de05c0cb96fd9  docs/pricing/index.html" | sha256sum -c -
+          echo "2dbee44a856deabc4b069e3ef4c9ebd1b733d9c19a1905f48b10b85c2881c506  docs/mockup/chat/index.html" | sha256sum -c -
+          echo "4f83f3506f80d18d6f394529fe19d0d66b27447f3086a63e2db7ca240c522c26  docs/ledger/index.html" | sha256sum -c -
+      - name: Commit docs and remove temporary workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/p60-deploy.yml
+          git add -A
+          git commit -m "Kleen Pass 60: Regions chart depth, legacy future row warning, date fields module, product.css flatten"
+          git push origin main
