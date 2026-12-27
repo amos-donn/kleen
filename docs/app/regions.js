@@ -4,9 +4,14 @@
 
 import { esc } from './format.js';
 import { fetchJsonTimeout, withBase } from '../src/base.js';
-import { hitRegionAt } from './region-hits.js';
+import { hitRegionAt, HIT_TARGET_PX } from './region-hits.js';
 import * as M from './regions-model.js';
 
+const PHONE_MQ = `(max-width: ${M.PHONE_MAP_BREAKPOINT}px)`;
+const VISUAL_MARKER_PX = 6;
+function isPhoneViewport() {
+  return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia(PHONE_MQ).matches);
+}
 function readStored() {
   try { return JSON.parse(localStorage.getItem(M.LS_KEY) || 'null'); } catch (e) { return null; }
 }
@@ -23,6 +28,7 @@ export function createRegions(ctx) {
     cssPromise: null, seq: 0,
     pinned: null, hover: null, ro: null,
     root: null, abort: null, raf: 0, lastMove: null,
+    phone: isPhoneViewport(), layoutRaf: 0,
   };
 
   function ensureCss() {
@@ -65,7 +71,11 @@ export function createRegions(ctx) {
   }
   function readoutMarkup(code) {
     const r = M.readoutFor(code, ui.curData);
-    if (r.kind === 'empty') return `<span class="rgx-ro-val">${esc(r.value)}</span>`;
+    if (r.kind === 'empty') {
+      // The plain empty state shows its line and action in the chart; no duplicate readout.
+      if (ui.curData && ui.curData.empty) return '';
+      return `<span class="rgx-ro-val">${esc(r.value)}</span>`;
+    }
     return `<span class="rgx-ro-name">${esc(r.name)}</span><span class="rgx-ro-val${r.kind === 'data' ? ' num' : ''}">${esc(r.value)}</span>`;
   }
   function controlsHtml() {
@@ -76,17 +86,38 @@ export function createRegions(ctx) {
     return `<div class="rgx-bar" role="group" aria-label="Region explorer controls">${group('metric', M.METRICS)}<span class="rgx-sep" aria-hidden="true"></span>${group('view', M.VIEWS)}</div>`;
   }
   function legendHtml(d) {
-    if (!d) return '';
+    if (!d || d.empty) return '';
     const bins = d.bins || [];
+    const head = d.legendHead ? `<span class="rgx-leg rgx-leg-key">${esc(d.legendHead)}</span>` : '';
     const items = bins.map((b) => `<span class="rgx-leg"><i class="rgx-sw ${b.cls}" aria-hidden="true"></i>${esc(b.label)}</span>`).join('');
     const gap = d.gaps.length ? `<span class="rgx-leg"><i class="rgx-sw rgx-fill-nodata" aria-hidden="true"></i>Region not covered</span>` : '';
-    const key = bins.length && d.data.length > 1 ? '<span class="rgx-leg rgx-leg-key">Midpoint</span>' : '';
-    if (!items && !gap) return '';
-    return `<div class="rgx-legend" role="group" aria-label="Map legend">${key}${items}${gap}</div>`;
+    if (!head && !items && !gap) return '';
+    return `<div class="rgx-legend" role="group" aria-label="Map legend">${head}${items}${gap}</div>`;
   }
   function gapsHtml(d) {
     if (!d.data.length || !d.gaps.length) return '';
-    return `<div class="rgx-gaps"><p class="rgx-gaps-label">Region not covered</p><ul class="rgx-gap-list" aria-label="Regions not covered by this estimate">${d.gaps.map((r) => `<li>${esc(r.name)}</li>`).join('')}</ul></div>`;
+    const n = d.gaps.length;
+    const count = `${n} ${n === 1 ? 'region' : 'regions'} not covered`;
+    return `<details class="rgx-gaps"><summary class="rgx-gaps-summary">${count}</summary><ul class="rgx-gap-list" aria-label="Regions not covered by this estimate">${d.gaps.map((r) => `<li>${esc(r.name)}</li>`).join('')}</ul></details>`;
+  }
+  function emptyStateHtml(d) {
+    const msg = d.emptyMsg || M.EMPTY_MSG;
+    const action = d.empty ? '<button type="button" class="btn btn-primary btn-sm" data-action="goto-manual">Enter tokens by hand</button>' : '';
+    return `<div class="rgx-empty-state"><p class="rgx-empty">${esc(msg)}</p>${action}</div>`;
+  }
+  function panFocusX() {
+    const g = geomOut();
+    const W = (g && g.W) || 1000;
+    const xs = [];
+    if (g && ui.curData) {
+      for (const r of ui.curData.data) {
+        const sh = g.shapes && g.shapes[r.code];
+        if (sh) xs.push(sh.center.x);
+      }
+    }
+    if (!xs.length) return W / 2;
+    xs.sort((a, b) => a - b);
+    return xs[Math.floor(xs.length / 2)];
   }
   function mapHtml(d) {
     const geom = geomOut();
@@ -98,12 +129,32 @@ export function createRegions(ctx) {
     // Micro-regions draw last so their marker dots sit above larger neighbours.
     const isMarker = (code) => !!(shapes[code] && shapes[code].marker);
     const draw = [...order.filter((c) => !isMarker(c)), ...order.filter(isMarker)];
-    const roving = ui.pinned && draw.includes(ui.pinned) ? ui.pinned : draw[0];
+    const plan = M.mapPlan(geom, d, draw, ui.phone);
+    const band = plan.bands[0];
+    const box = band.box;
+    const visible = new Set();
+    for (const code of draw) if (M.shapeIntersectsBox(shapes[code], box)) visible.add(code);
+    let preferred = draw[0];
+    if (plan.pan) {
+      const focus = panFocusX();
+      const near = draw.find((c) => {
+        const rec = d.byCode.get(c), sh = shapes[c];
+        return rec && rec.hasData && sh && sh.center && Math.abs(sh.center.x - focus) <= 270;
+      });
+      if (near) preferred = near;
+    }
+    const roving = ui.pinned && visible.has(ui.pinned) ? ui.pinned : (visible.has(preferred) ? preferred : (draw.find((c) => visible.has(c)) || draw[0]));
     const groups = draw.map((code) => {
       const rec = d.byCode.get(code) || { code, name: d.nameByCode.get(code) || code, hasData: false };
-      return `<g class="rgx-region ${M.fillClass(rec, d)}" data-rgx-region="${esc(code)}" role="button" tabindex="${code === roving ? '0' : '-1'}" aria-label="${esc(M.mapLabel(rec, d.metric))}">${M.shapeSvg(shapes[code])}</g>`;
+      const clip = visible.has(code) ? '' : ' data-rgx-clipped="1" aria-hidden="true"';
+      return `<g class="rgx-region ${M.fillClass(rec, d)}" data-rgx-region="${esc(code)}"${clip} role="button" tabindex="${code === roving ? '0' : '-1'}" aria-label="${esc(M.mapLabel(rec, d.metric))}">${M.shapeSvg(shapes[code])}</g>`;
     }).join('');
-    return `<div class="rgx-map-wrap"><svg class="rgx-map" viewBox="0 0 ${geom.W} ${geom.H}" role="group" aria-label="Map of ${d.total} regions">${groups}</svg></div>`;
+    const vb = `${box.x.toFixed(2)} ${box.y.toFixed(2)} ${box.w.toFixed(2)} ${box.h.toFixed(2)}`;
+    const ar = box.w / box.h;
+    const svg = `<svg class="rgx-map" viewBox="${vb}" style="--rgx-map-ar:${ar.toFixed(4)}" role="group" aria-label="${esc(band.label)}">${groups}</svg>`;
+    const cls = `rgx-map-wrap${plan.focused ? ' is-focus' : ''}${plan.pan ? ' is-pan' : ''}`;
+    const hint = plan.pan ? '<p class="rgx-map-hint">Swipe to pan map.</p>' : '';
+    return `<div class="${cls}">${svg}</div>${hint}`;
   }
   function rowTrack(rec, d, ranked) {
     const p = M.rowGeometry(rec, d);
@@ -117,19 +168,20 @@ export function createRegions(ctx) {
     return `<button type="button" class="rgx-row ${ranked ? 'rgx-rank-row' : 'rgx-bar-row'}" ${attr} aria-label="${esc(M.mapLabel(rec, d.metric))}"><span class="rgx-row-name">${rank}${esc(rec.name)}</span>${rowTrack(rec, d, ranked)}<span class="rgx-row-val num">${esc(M.rowValue(rec, d.metric))}</span></button>`;
   }
   function barHtml(d) {
-    if (!d.data.length) return `<p class="rgx-empty">${esc(d.emptyMsg || M.EMPTY_MSG)}</p>`;
+    if (!d.data.length) return emptyStateHtml(d);
     const t = M.axisTicks(d);
     const axis = `<div class="rgx-axis" aria-hidden="true"><span class="rgx-axis-pad"></span><span class="rgx-axis-ticks"><span>0</span><span>${esc(t.mid)}</span><span>${esc(t.max)}</span></span><span class="rgx-axis-pad"></span></div>`;
     const label = `${M.LABEL.metric[d.metric]} by region, high to low`;
     return `<div class="rgx-bars" role="group" aria-label="${esc(label)}">${axis}${d.data.map((r) => rowHtml(r, d, false, 0)).join('')}</div>${gapsHtml(d)}`;
   }
   function rankedHtml(d) {
-    if (!d.data.length) return `<p class="rgx-empty">${esc(d.emptyMsg || M.EMPTY_MSG)}</p>`;
+    if (!d.data.length) return emptyStateHtml(d);
     const label = `${M.LABEL.metric[d.metric]} ranked by region, high to low`;
     return `<div class="rgx-rows" role="group" aria-label="${esc(label)}">${d.data.map((r, i) => rowHtml(r, d, true, i)).join('')}</div>${gapsHtml(d)}`;
   }
   function chartInner() {
     if (!ui.curData) return '';
+    if (ui.curData.empty) return emptyStateHtml(ui.curData);
     if (ui.st.view === 'map') return mapHtml(ui.curData);
     return ui.st.view === 'bar' ? barHtml(ui.curData) : rankedHtml(ui.curData);
   }
@@ -205,16 +257,64 @@ export function createRegions(ctx) {
   function setRoving(code) {
     const root = chartRoot();
     if (!root) return;
-    root.querySelectorAll('.rgx-region').forEach((g) => g.setAttribute('tabindex', g.dataset.rgxRegion === code ? '0' : '-1'));
+    root.querySelectorAll('.rgx-region').forEach((g) => {
+      const on = g.dataset.rgxRegion === code && !g.hasAttribute('data-rgx-clipped');
+      g.setAttribute('tabindex', on ? '0' : '-1');
+    });
   }
   function focusMapRegion(code) {
     const root = chartRoot();
     if (!root) return;
     let target = null;
-    root.querySelectorAll('.rgx-region').forEach((g) => { if (g.dataset.rgxRegion === code) target = g; });
+    root.querySelectorAll('.rgx-region:not([data-rgx-clipped])').forEach((g) => { if (g.dataset.rgxRegion === code) target = g; });
     if (!target) return;
     setRoving(code);
     try { target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (e2) { /* ignore */ } }
+    const wrap = root.querySelector('.rgx-map-wrap.is-pan');
+    const g = geomOut();
+    const svg = wrap && wrap.querySelector('.rgx-map');
+    const sh = g && g.shapes && g.shapes[code];
+    const vb = svg && svg.viewBox && svg.viewBox.baseVal;
+    if (wrap && svg && sh && vb && vb.width) {
+      const px = ((sh.center.x - vb.x) / vb.width) * svg.getBoundingClientRect().width;
+      wrap.scrollLeft = Math.max(0, px - wrap.clientWidth / 2);
+    }
+  }
+  // The visible marker stays a small dot; the transparent hit circle is a full
+  // 44.1 CSS px across on every map width, including focused single-region crops.
+  function sizeMapTargets() {
+    const root = chartRoot();
+    if (!root) return;
+    root.querySelectorAll('.rgx-map').forEach((svg) => {
+      const vb = svg.viewBox && svg.viewBox.baseVal;
+      const rect = svg.getBoundingClientRect();
+      if (!vb || !(vb.width > 0) || !(rect.width > 0)) return;
+      const unitsPerPx = vb.width / rect.width;
+      const hitR = (HIT_TARGET_PX / 2) * unitsPerPx;
+      const markR = VISUAL_MARKER_PX * unitsPerPx;
+      svg.querySelectorAll('.rgx-hit').forEach((c) => c.setAttribute('r', hitR.toFixed(2)));
+      svg.querySelectorAll('.rgx-marker').forEach((c) => c.setAttribute('r', markR.toFixed(2)));
+    });
+  }
+  function centerPanMap() {
+    const root = chartRoot();
+    const wrap = root && root.querySelector('.rgx-map-wrap.is-pan');
+    const svg = wrap && wrap.querySelector('.rgx-map');
+    const vb = svg && svg.viewBox && svg.viewBox.baseVal;
+    if (!wrap || !svg || !vb || !(vb.width > 0) || !(wrap.clientWidth > 0)) return;
+    const sw = svg.getBoundingClientRect().width;
+    if (!(sw > 0)) return;
+    const focus = panFocusX();
+    const frac = (focus - vb.x) / vb.width;
+    wrap.scrollLeft = Math.max(0, frac * sw - wrap.clientWidth / 2);
+  }
+  function layoutMap() {
+    sizeMapTargets();
+    centerPanMap();
+  }
+  function scheduleLayout() {
+    if (ui.layoutRaf) cancelAnimationFrame(ui.layoutRaf);
+    ui.layoutRaf = requestAnimationFrame(() => { ui.layoutRaf = 0; sizeMapTargets(); });
   }
   function renderChart() {
     ui.curData = M.buildViewData({ metric: ui.st.metric, result: ui.curSource && ui.curSource.result, regions: ui.regions, areas: ctx.state.areas, geo: ui.geo });
@@ -229,6 +329,7 @@ export function createRegions(ctx) {
     const legend = host().querySelector('#rgx-legend');
     if (legend) legend.innerHTML = ui.st.view === 'map' ? legendHtml(ui.curData) : '';
     updateReadout(null, true);
+    if (ui.st.view === 'map' && ui.curData && !ui.curData.empty) layoutMap();
   }
   function setMetric(v) {
     if (!M.METRICS.some(([k]) => k === v) || ui.st.metric === v) return;
@@ -274,8 +375,16 @@ export function createRegions(ctx) {
       const svg = t.closest('.rgx-map') || (t.closest('.rgx-map-wrap') && t.closest('.rgx-map-wrap').querySelector('.rgx-map'));
       if (svg) {
         const g = t.closest('[data-rgx-region]');
-        const code = g ? g.dataset.rgxRegion : hitAt(svg, e.clientX, e.clientY);
+        // The transparent marker circle owns its full 44 px target even where
+        // a larger neighbour polygon sits underneath it. Other clicks resolve
+        // by geometry so overlapping targets pick the nearest shape.
+        const markerHit = !!(t.closest('.rgx-hit') || t.closest('.rgx-marker'));
+        const code = markerHit && g ? g.dataset.rgxRegion : (hitAt(svg, e.clientX, e.clientY) || (g ? g.dataset.rgxRegion : null));
         if (code) {
+          // A click can land before the hover frame queued by pointermove;
+          // cancel that frame so stale hover cannot overwrite the pinned readout.
+          if (ui.raf) { cancelAnimationFrame(ui.raf); ui.raf = 0; }
+          ui.lastMove = null;
           ui.pinned = code; ui.hover = null;
           setRoving(code); markHot(null); setReadout(code);
           announce(M.readoutFor(code, ui.curData).plain);
@@ -300,14 +409,16 @@ export function createRegions(ctx) {
     if (e.pointerType === 'touch') return;
     const svg = e.target && e.target.closest ? e.target.closest('.rgx-map') : null;
     if (!svg || ui.st.view !== 'map') return;
-    ui.lastMove = { svg, x: e.clientX, y: e.clientY };
+    ui.lastMove = { svg, x: e.clientX, y: e.clientY, target: e.target };
     if (ui.raf) return;
     ui.raf = requestAnimationFrame(() => {
       ui.raf = 0;
       const m = ui.lastMove;
       ui.lastMove = null;
       if (!m || !document.contains(m.svg)) return;
-      const code = hitAt(m.svg, m.x, m.y) || null;
+      const hitEl = m.target && m.target.closest ? m.target.closest('.rgx-hit, .rgx-marker') : null;
+      const hitGroup = hitEl && hitEl.closest('[data-rgx-region]');
+      const code = hitGroup ? hitGroup.dataset.rgxRegion : (hitAt(m.svg, m.x, m.y) || null);
       if (code === ui.hover) return;
       markHot(code);
       updateReadout(code);
@@ -366,7 +477,7 @@ export function createRegions(ctx) {
     const root = chartRoot();
     if (!root) return;
     const order = [];
-    root.querySelectorAll('.rgx-region').forEach((el) => order.push(el.dataset.rgxRegion));
+    root.querySelectorAll('.rgx-region:not([data-rgx-clipped])').forEach((el) => order.push(el.dataset.rgxRegion));
     const code = g.dataset.rgxRegion;
     const i = order.indexOf(code);
     if (i < 0) return;
@@ -396,9 +507,19 @@ export function createRegions(ctx) {
     }
   }
 
+  function onViewportResize() {
+    const phone = isPhoneViewport();
+    if (phone !== ui.phone) {
+      ui.phone = phone;
+      if (ui.st.view === 'map' && ui.curData && !ui.curData.empty) { renderChart(); return; }
+    }
+    scheduleLayout();
+  }
+
   function destroy() {
     if (ui.abort) { ui.abort.abort(); ui.abort = null; }
     if (ui.raf) { cancelAnimationFrame(ui.raf); ui.raf = 0; }
+    if (ui.layoutRaf) { cancelAnimationFrame(ui.layoutRaf); ui.layoutRaf = 0; }
     ui.root = null;
     ui.lastMove = null;
   }
@@ -417,13 +538,16 @@ export function createRegions(ctx) {
     root.addEventListener('focusin', onFocusIn, o);
     root.addEventListener('focusout', onFocusOut, o);
     root.addEventListener('keydown', onKeyDown, o);
+    window.addEventListener('resize', onViewportResize, { signal: o.signal, passive: true });
     ui.ro = targetCode();
+    if (ui.st.view === 'map' && ui.curData && !ui.curData.empty) layoutMap();
   }
 
   /* ---------- route entry ---------- */
   async function viewRegions(params) {
     const my = ++ui.seq;
     await ensureCss();
+    ui.phone = isPhoneViewport();
     ui.st = M.normalizeState(readStored());
     const queryId = params && typeof params.get === 'function' ? params.get('result') : '';
     let source;

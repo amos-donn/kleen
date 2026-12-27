@@ -201,34 +201,60 @@ export function buildViewData({ metric, result, regions, areas, geo }) {
   const total = Math.max(list.length, geo && geo.regions ? Object.keys(geo.regions).length : 0) || list.length || 40;
   const out = {
     metric, data, gaps, byCode, nameByCode, maxHigh, maxScale: maxHigh > 0 ? maxHigh : 1,
-    total, hasEstimate, unavailable, emptyMsg, bins: [],
+    total, hasEstimate, unavailable, emptyMsg, empty: false, bins: [], legendHead: '',
   };
+  // Plain empty state (no usage rows) is separate from an unavailable region
+  // estimate, which keeps the engine's own explanation.
+  out.empty = !unavailable && !data.length;
   out.bins = mapBins(out);
+  out.legendHead = mapLegendHead(out);
   return out;
 }
 
+// One-decimal legend text: short to scan, never scientific or four-decimal.
+function shortNum(v) {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return '—';
+  if (v === 0) return '0';
+  if (Math.abs(v) < 0.05) return '<0.1';
+  return v.toLocaleString('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 0 });
+}
+function legendUnit(kind, min, max) {
+  if (kind === 'energy') return max < 1 ? { unit: 'Wh', factor: 1000 } : { unit: 'kWh', factor: 1 };
+  if (kind === 'water') return max < 1 ? { unit: 'mL', factor: 1000 } : { unit: 'L', factor: 1 };
+  if (kind === 'co2') return max >= 1000 ? { unit: 'kg', factor: 0.001 } : { unit: 'g', factor: 1 };
+  return { unit: '', factor: 1 };
+}
+const midRange = (data) => {
+  const mids = data.data.map((r) => r.mid).sort((a, b) => a - b);
+  return { min: mids[0], max: mids[mids.length - 1], mids };
+};
+
+// Two bins only: lower and upper half, with the midpoint range once in the
+// legend heading (unit in the heading too). Single-region maps show their
+// full low-high range in the region's natural unit.
 export function mapBins(data) {
   if (!data.data.length) return [];
   const kind = data.metric;
   if (data.data.length === 1) {
-    const p = regionParts(data.data[0], kind);
-    return [{ cls: 'rgx-fill-k2', max: Infinity, label: `${p.lowText} – ${p.highText} ${p.unit}` }];
+    const rec = data.data[0];
+    const u = unitFor(kind, rec.mid);
+    return [{ cls: 'rgx-fill-k2', max: Infinity, label: `${shortNum(rec.low * u.factor)} – ${shortNum(rec.high * u.factor)} ${u.unit}` }];
   }
-  const mids = data.data.map((r) => r.mid).sort((a, b) => a - b);
-  const min = mids[0];
-  const max = mids[mids.length - 1];
-  // All legend cut points use the top bin's unit, so the shared boundary reads
-  // the same on both labels. Each region's full low-high range stays in its
-  // own label and readout, in that region's natural unit.
-  const u = unitFor(kind, max);
-  const fmt = (v) => sig(v * u.factor, 3);
-  if (!(max > min)) return [{ cls: 'rgx-fill-k1', max: Infinity, label: `${fmt(max)} ${u.unit}` }];
+  const { min, max, mids } = midRange(data);
+  if (!(max > min)) return [{ cls: 'rgx-fill-k1', max: Infinity, label: 'All regions' }];
   let cut = mids[Math.floor(mids.length / 2)];
   if (!(cut > min && cut < max)) cut = min + (max - min) / 2;
   return [
-    { cls: 'rgx-fill-k1', max: cut, label: `${fmt(min)} – ${fmt(cut)} ${u.unit}` },
-    { cls: 'rgx-fill-k2', max: Infinity, label: `${fmt(cut)} – ${fmt(max)} ${u.unit}` },
+    { cls: 'rgx-fill-k1', max: cut, label: 'Lower half' },
+    { cls: 'rgx-fill-k2', max: Infinity, label: 'Upper half' },
   ];
+}
+export function mapLegendHead(data) {
+  if (!data || data.data.length < 2) return '';
+  const { min, max } = midRange(data);
+  const u = legendUnit(data.metric, min, max);
+  const lo = shortNum(min * u.factor), hi = shortNum(max * u.factor);
+  return max > min ? `Midpoint · ${lo} – ${hi} ${u.unit}` : `Midpoint · ${lo} ${u.unit}`;
 }
 export function fillClass(rec, data) {
   if (!rec || !rec.hasData || !data.bins.length) return 'rgx-fill-nodata';
@@ -288,15 +314,70 @@ function shapePath(shape) {
   return d;
 }
 // The repo projector keeps a marker centre for micro-regions (SG, HK, BH)
-// whose polygons are sub-pixel at phone size. Draw the same 6-unit dot the
-// shared explorer uses, plus its 13-unit target circle for pointer/tap.
+// whose polygons are sub-pixel at phone size. Draw a small visible dot plus a
+// hit circle; the controller sizes the visible dot in CSS px and the hit
+// circle to a 44 px touch target after layout.
 export function shapeSvg(shape) {
   const m = shape && shape.marker;
   const marker = m
     ? `<circle class="rgx-marker" cx="${m.x}" cy="${m.y}" r="${MARKER_RADIUS_SVG}" vector-effect="non-scaling-stroke"/>`
     : '';
   const hit = m
-    ? `<circle class="rgx-hit" cx="${m.x}" cy="${m.y}" r="${MARKER_TARGET_HALF_SVG}"/>`
+    ? `<circle class="rgx-hit" cx="${m.x}" cy="${m.y}" r="${MARKER_TARGET_HALF_SVG}" vector-effect="non-scaling-stroke"/>`
     : '';
   return `<path d="${shapePath(shape)}" vector-effect="non-scaling-stroke"/>${marker}${hit}`;
+}
+
+/* ---------- Pass 44 map framing ---------- */
+// Single-region results focus around the covered region with nearby outlines
+// as context. Multi-region maps keep the whole world; on a phone the map is
+// wider than the viewport and pans sideways at a readable height.
+export const FOCUS_DESKTOP_AR = 2.67;
+export const FOCUS_PHONE_AR = 1.28;
+export const PHONE_MAP_BREAKPOINT = 599.98;
+export function mapFocusBox(geom, code, narrow) {
+  const W = (geom && geom.W) || 1000, H = (geom && geom.H) || 378;
+  const full = { x: 0, y: 0, w: W, h: H };
+  const shape = geom && geom.shapes && geom.shapes[code];
+  if (!shape) return full;
+  const ar = narrow ? FOCUS_PHONE_AR : FOCUS_DESKTOP_AR;
+  const bw = Math.max(1, shape.maxX - shape.minX);
+  const bh = Math.max(1, shape.maxY - shape.minY);
+  const cx = (shape.minX + shape.maxX) / 2;
+  const cy = (shape.minY + shape.maxY) / 2;
+  const isMarker = !!shape.marker;
+  let cw = isMarker ? (narrow ? 160 : 520) : Math.max(bw, bh * ar) * 5.5;
+  let ch = cw / ar;
+  // Large regions already read on the world map; keep that context intact.
+  if (cw > W * 0.72 || ch > H * 0.72) return full;
+  if (cw < 60) { cw = 60; ch = cw / ar; }
+  let x = cx - cw / 2, y = cy - ch / 2;
+  if (x < 0) x = 0;
+  if (x + cw > W) x = W - cw;
+  if (y < 0) y = 0;
+  if (y + ch > H) y = H - ch;
+  return { x, y, w: cw, h: ch };
+}
+export function shapeIntersectsBox(shape, box) {
+  if (!shape || !box) return false;
+  const pad = shape.marker ? 0 : 2;
+  return shape.maxX + pad >= box.x && shape.minX - pad <= box.x + box.w
+    && shape.maxY + pad >= box.y && shape.minY - pad <= box.y + box.h;
+}
+export function mapPlan(geom, data, order, narrow) {
+  const shapes = (geom && geom.shapes) || {};
+  const W = (geom && geom.W) || 1000, H = (geom && geom.H) || 378;
+  const codes = (order || []).filter((c) => shapes[c]);
+  const dataCodes = codes.filter((c) => { const r = data && data.byCode.get(c); return r && r.hasData; });
+  const total = data && data.total ? data.total : codes.length;
+  const world = { x: 0, y: 0, w: W, h: H };
+  if (dataCodes.length === 1) {
+    const box = mapFocusBox(geom, dataCodes[0], narrow);
+    const focused = !(box.x === 0 && box.y === 0 && box.w === W && box.h === H);
+    return { focused, focusCode: dataCodes[0], pan: false, bands: [{ key: 'all', box, codes, label: `Map of ${total} regions` }] };
+  }
+  if (narrow) {
+    return { focused: false, focusCode: '', pan: true, bands: [{ key: 'all', box: world, codes, label: `Map of ${total} regions` }] };
+  }
+  return { focused: false, focusCode: '', pan: false, bands: [{ key: 'all', box: world, codes, label: `Map of ${total} regions` }] };
 }
