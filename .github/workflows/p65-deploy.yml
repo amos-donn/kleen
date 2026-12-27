@@ -1,0 +1,34 @@
+name: p65 deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Fetch docs archive
+        run: |
+          curl -fsSL -o /tmp/p65-docs.tgz https://pomf2.lain.la/f/r82lbbzb.tgz
+          echo "3a78e005e9ab25f4e9fc9c5687e9dac22d9d100abcf1083b5f6d3620f94fe66e  /tmp/p65-docs.tgz" | sha256sum -c -
+          rm -rf docs
+          tar -xzf /tmp/p65-docs.tgz
+          test -f docs/index.html
+          test -f docs/mockup/pricing/index.html
+          test -f docs/assets/app.YSKQYLJF.js
+          test -f docs/assets/ledger.6fb01a81.js
+          test -f docs/assets/pages.FUWHIPSM.js
+          test -f docs/assets/live-tools.7785435e.js
+          test -f docs/ledger/ledger.css
+      - name: Commit docs and remove workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/p65-deploy.yml
+          git add -A docs
+          git commit -m "Deploy pass 65 front door, mobile Connect, pricing and honesty fixes"
+          git push origin HEAD:main
