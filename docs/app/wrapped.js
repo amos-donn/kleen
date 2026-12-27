@@ -622,32 +622,8 @@ export function initWrapped(root) {
     const els = [...slide.querySelectorAll('[data-count]')];
     for (const el of els) {
       if (el.dataset.wrFinal == null) el.dataset.wrFinal = el.textContent;
-      const finalText = el.dataset.wrFinal;
-      if (reduced) { el.textContent = finalText; continue; }
-      const target = parseFloat(el.dataset.count);
-      if (!Number.isFinite(target)) { el.textContent = finalText; continue; }
-      const fmt = el.dataset.fmt || 'int';
-      el.textContent = formatCount(0, fmt);
-      const duration = 1100;
-      let count = 0;
-      let prev = 0;
-      const step = (now) => {
-        if (destroyed) return;
-        if (!prev) prev = now;
-        const dt = Math.min(80, now - prev);
-        prev = now;
-        if (!holding && !document.hidden) count += dt;
-        const k = Math.min(1, count / duration);
-        const eased = 1 - Math.pow(1 - k, 3);
-        if (k < 1) {
-          el.textContent = formatCount(target * eased, fmt);
-          const id = requestAnimationFrame(step);
-          countRafs.push(id);
-        } else {
-          el.textContent = finalText;
-        }
-      };
-      countRafs.push(requestAnimationFrame(step));
+      // Pass 40: figures show their final value immediately. No count-up.
+      el.textContent = el.dataset.wrFinal;
     }
   }
 
@@ -712,38 +688,13 @@ export function initWrapped(root) {
     const prev = prevIdx >= 0 ? slides[prevIdx] : null;
     const next = slides[target];
     if (!next) return;
-    const direction = dir != null ? dir : (target > prevIdx ? 1 : -1);
-    if (prev && prev !== next) {
-      prev.classList.remove('is-active', 'is-pre', 'is-reset-below');
-      prev.classList.add(direction >= 0 ? 'is-leaving-next' : 'is-leaving-prev');
-      const old = prev._wrLeaveTimer;
-      if (old) clearTimeout(old);
-      prev._wrLeaveTimer = setTimeout(() => {
-        if (!prev.classList.contains('is-active')) {
-          prev.classList.remove('is-leaving-next', 'is-leaving-prev');
-        }
-      }, reduced ? 260 : 760);
-    }
-    slides.forEach((s, i) => {
-      if (s === prev || s === next) return;
-      resetLeaving(s);
+    // Pass 40: slide changes switch at once. No slide, rise, or fade transition.
+    if (prev && prev !== next) resetLeaving(prev);
+    slides.forEach((s) => {
+      if (s !== next) resetLeaving(s);
     });
-    if (initial) {
-      resetLeaving(next);
-      next.classList.add('is-active');
-    } else if (direction >= 0) {
-      resetLeaving(next);
-      next.classList.add('is-reset-below');
-      void next.offsetWidth;
-      next.classList.remove('is-reset-below');
-      next.classList.add('is-active');
-    } else {
-      resetLeaving(next);
-      next.classList.add('is-pre');
-      void next.offsetWidth;
-      next.classList.remove('is-pre');
-      next.classList.add('is-active');
-    }
+    resetLeaving(next);
+    next.classList.add('is-active');
     idx = target;
     elapsed = 0;
     const done = next.dataset.wrDone === 'true';
@@ -863,7 +814,7 @@ export function initWrapped(root) {
     ctx.fillStyle = text;
     ctx.font = '600 36px Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
     ctx.fillText('Kleen', 114, 92);
-    ctx.font = '400 24px "Instrument Serif", Georgia, "Times New Roman", serif';
+    ctx.font = '600 22px Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
     ctx.fillStyle = text2;
     ctx.textAlign = 'right';
     ctx.fillText('WRAPPED', 1008, 90);
@@ -871,7 +822,7 @@ export function initWrapped(root) {
     ctx.fillStyle = line;
     ctx.fillRect(72, 140, 936, 2);
     ctx.fillStyle = green;
-    ctx.font = '400 188px "Instrument Serif", Georgia, "Times New Roman", serif';
+    ctx.font = '600 176px Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
     ctx.fillText(String(data && data.year ? data.year : ''), 64, 338);
     ctx.fillStyle = text;
     ctx.font = '600 44px Inter, system-ui, sans-serif';
@@ -888,7 +839,7 @@ export function initWrapped(root) {
       const x = 72 + col * 486;
       const y = startY + row * rowH;
       ctx.fillStyle = text2;
-      ctx.font = '400 20px "Instrument Serif", Georgia, "Times New Roman", serif';
+      ctx.font = '500 20px Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
       ctx.fillText(String(s.k || '').toUpperCase(), x, y);
       ctx.fillStyle = text;
       drawFittedText(ctx, String(s.v || ''), x, y + 66, 440, 46, 22, 600);

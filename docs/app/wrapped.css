@@ -90,7 +90,7 @@ body.wr-open .app { max-width: none; margin: 0; padding: 0; }
 }
 .wr-kicker::before { content: ""; width: 6px; height: 6px; background: var(--wr-green); border-radius: 1px; flex: none; }
 .wr-h2 {
-  margin: 0; font-family: var(--serif); font-size: clamp(26px, 5vw, 56px); line-height: 1.06; font-weight: 400;
+  margin: 0; font-family: var(--sans); font-size: clamp(26px, 5vw, 56px); line-height: 1.06; font-weight: 400;
   letter-spacing: -0.015em; color: var(--wr-text); max-width: 20ch; text-wrap: balance; overflow-wrap: anywhere;
 }
 .wr-lead { margin: 0; font-size: clamp(15px, 1.8vw, 20px); line-height: 1.4; color: var(--wr-text); max-width: 38ch; }
@@ -114,9 +114,9 @@ body.wr-open .app { max-width: none; margin: 0; padding: 0; }
 .wr-kind-open .wr-slide-inner { align-items: center; text-align: center; }
 .wr-kind-open .wr-kicker { justify-content: center; }
 .wr-kind-open .wr-hair { width: min(220px, 60vw); }
-.wr-title { margin: 0; font-family: var(--serif); font-weight: 400; letter-spacing: -0.03em; line-height: 0.94; }
+.wr-title { margin: 0; font-family: var(--sans); font-weight: 400; letter-spacing: -0.03em; line-height: 0.94; }
 .wr-year {
-  display: block; font-family: var(--serif); font-variant-numeric: tabular-nums;
+  display: block; font-family: var(--sans); font-variant-numeric: tabular-nums;
   font-size: clamp(84px, 20vw, 210px); line-height: 0.94; color: var(--wr-green);
 }
 .wr-kind-open .wr-lead { max-width: 34ch; }
@@ -143,7 +143,7 @@ body.wr-open .app { max-width: none; margin: 0; padding: 0; }
 /* numbers */
 .wr-big-wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; max-width: 100%; }
 .wr-big {
-  font-family: var(--serif); font-variant-numeric: tabular-nums; font-size: clamp(48px, 9vw, 112px);
+  font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: clamp(48px, 9vw, 112px);
   line-height: 0.98; font-weight: 400; letter-spacing: -0.02em; color: var(--wr-text); overflow-wrap: anywhere;
 }
 .wr-big-green { color: var(--wr-green); }
@@ -152,7 +152,7 @@ body.wr-open .app { max-width: none; margin: 0; padding: 0; }
 /* count slide */
 .wr-two { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; }
 .wr-mini { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.wr-mini-val { font-family: var(--serif); font-variant-numeric: tabular-nums; font-size: clamp(24px, 4vw, 40px); line-height: 1.02; font-weight: 400; letter-spacing: -0.012em; color: var(--wr-text); overflow-wrap: anywhere; }
+.wr-mini-val { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: clamp(24px, 4vw, 40px); line-height: 1.02; font-weight: 400; letter-spacing: -0.012em; color: var(--wr-text); overflow-wrap: anywhere; }
 .wr-mini-val-sm { font-size: clamp(13px, 1.8vw, 20px); line-height: 1.35; }
 .wr-mini-note { font-size: 12px; line-height: 1.4; color: var(--wr-2); }
 .wr-muted { color: var(--wr-2); font-family: var(--sans); font-size: clamp(20px, 3vw, 28px); font-weight: 500; }
@@ -184,7 +184,7 @@ body.wr-open .app { max-width: none; margin: 0; padding: 0; }
 .wr-slide.is-active .wr-ring-fill { animation: wr-ring-draw 1.25s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 0.15s; }
 @keyframes wr-ring-draw { from { stroke-dashoffset: 314.16; } to { stroke-dashoffset: 0; } }
 .wr-ring-center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 14px; text-align: center; }
-.wr-ring-center > span:first-child { font-family: var(--serif); font-variant-numeric: tabular-nums; font-size: clamp(16px, 2.4vw, 24px); line-height: 1.05; font-weight: 400; color: var(--wr-text); overflow-wrap: anywhere; }
+.wr-ring-center > span:first-child { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: clamp(16px, 2.4vw, 24px); line-height: 1.05; font-weight: 400; color: var(--wr-text); overflow-wrap: anywhere; }
 .wr-ring-center > span:last-child { font-family: var(--sans); font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wr-2); }
 
 /* water flip card */
@@ -206,7 +206,7 @@ body.wr-open .app { max-width: none; margin: 0; padding: 0; }
 .wr-flip:active .wr-flip-face, .wr-flip.is-pressed .wr-flip-face { background: var(--wr-surface-2); }
 .wr-flip:active .wr-flip-back, .wr-flip.is-pressed .wr-flip-back { background: var(--wr-surface-3); }
 .wr-flip-kicker { font-family: var(--sans); font-size: 10px; line-height: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wr-2); }
-.wr-flip-big { max-width: 100%; font-family: var(--serif); font-variant-numeric: tabular-nums; font-size: clamp(44px, 8vw, 80px); line-height: 0.98; font-weight: 400; letter-spacing: -0.02em; color: var(--wr-green); overflow-wrap: anywhere; }
+.wr-flip-big { max-width: 100%; font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: clamp(44px, 8vw, 80px); line-height: 0.98; font-weight: 400; letter-spacing: -0.02em; color: var(--wr-green); overflow-wrap: anywhere; }
 .wr-bottles { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 4px; min-height: 28px; max-width: 100%; }
 .wr-bottle-pop { display: inline-flex; width: 12px; height: 28px; opacity: 1; transform: none; }
 .wr-bottle { display: block; width: 100%; height: 100%; }
@@ -216,7 +216,7 @@ body.wr-open .app { max-width: none; margin: 0; padding: 0; }
 @keyframes wr-bottle-pop { from { opacity: 0; transform: scale(0.4) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 .wr-flip-caption { max-width: 36ch; font-size: 12px; line-height: 1.4; color: var(--wr-2); }
 .wr-flip-cue { font-family: var(--sans); font-size: 10px; line-height: 14px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wr-mint); }
-.wr-flip-range { max-width: 100%; font-family: var(--serif); font-variant-numeric: tabular-nums; font-size: clamp(20px, 3vw, 28px); line-height: 1.12; letter-spacing: -0.01em; color: var(--wr-green); overflow-wrap: anywhere; }
+.wr-flip-range { max-width: 100%; font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: clamp(20px, 3vw, 28px); line-height: 1.12; letter-spacing: -0.01em; color: var(--wr-green); overflow-wrap: anywhere; }
 .wr-flip-detail { max-width: 38ch; font-size: clamp(12px, 1.4vw, 14px); line-height: 1.45; color: var(--wr-text); }
 
 /* CO2 road line */
@@ -290,7 +290,7 @@ body.wr-open .app { max-width: none; margin: 0; padding: 0; }
 .wr-share-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--wr-text); }
 .wr-share-mark { display: inline-block; width: 8px; height: 8px; border-radius: 1px; background: var(--wr-green); }
 .wr-share-tag { font-family: var(--sans); font-size: 10px; line-height: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wr-2); }
-.wr-share-year { font-family: var(--serif); font-variant-numeric: tabular-nums; font-size: clamp(38px, 6vw, 62px); line-height: 0.98; font-weight: 400; letter-spacing: -0.02em; color: var(--wr-green); }
+.wr-share-year { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: clamp(38px, 6vw, 62px); line-height: 0.98; font-weight: 400; letter-spacing: -0.02em; color: var(--wr-green); }
 .wr-share-title { margin: 0; font-size: clamp(14px, 1.8vw, 18px); line-height: 1.3; font-weight: 600; color: var(--wr-text); }
 .wr-share-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; margin-top: 2px; }
 .wr-share-stats .k { display: block; font-family: var(--sans); font-size: 9px; line-height: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wr-2); }
@@ -357,7 +357,7 @@ html[data-theme="light"] .wr-btn-primary:active, html[data-theme="light"] .wr-bt
 .wr-empty .wr-lead { max-width: 42ch; color: var(--wr-2); }
 .wr-empty .wr-btn { margin-top: 8px; }
 .wr-empty-year {
-  font-family: var(--serif); font-variant-numeric: tabular-nums; font-size: clamp(64px, 16vw, 150px);
+  font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: clamp(64px, 16vw, 150px);
   line-height: 0.95; font-weight: 400; letter-spacing: -0.02em; color: var(--wr-green);
 }
 

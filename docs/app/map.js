@@ -280,6 +280,8 @@ function rippleColor(mix, alpha) {
 }
 
 function applyRippleCells(ui, now, reduce, strength, inner) {
+  // Pass 40: the map stays still. No character ripple or ambient motion.
+  return;
   const vp = document.getElementById('map-viewport');
   if (!vp || !vp._grid) return;
   const G = vp._grid;
@@ -350,6 +352,7 @@ function ensureRippleFrame(ui) {
 
 function rippleFrame(ui) {
   R.raf = 0;
+  return;
   const vp = document.getElementById('map-viewport');
   if (!vp || !vp._grid) {
     resetRippleState();

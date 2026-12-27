@@ -3,7 +3,7 @@ import { esc } from './format.js';
 import { ensureOnboarding, loadExplorer, loadPages, loadResults, loadWrapped, wrappedMod } from './loaders.js';
 import { activeRoute } from './router.js';
 import { app, engine, mapMod, mapUi } from './runtime.js';
-import { animateResultNumbers, announce, captureFocus, renderShell, restoreFocus, routeErrorView, syncTableScrollHints } from './shell.js';
+import { announce, captureFocus, renderShell, restoreFocus, routeErrorView, syncTableScrollHints } from './shell.js';
 import { account, bumpRenderSeq, onboardingPending, renderSeq, state, syncInboxWithAccount } from './store.js';
 
 export let lastRoutePath = '';
@@ -96,22 +96,10 @@ export async function render(opts = {}) {
     return;
   }
   const storageBanner = state.storageNotice ? `<section class="panel" role="alert" data-storage-notice><p class="hint">${esc(state.storageNotice)}</p></section>` : '';
-  const routeChanged = lastPaintPath !== route.path;
-  const prevStack = app.querySelector(':scope > .stack');
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (routeChanged && prevStack && !reduceMotion) {
-    prevStack.classList.add('is-route-out');
-    await new Promise((resolve) => setTimeout(resolve, 110));
-    if (seq !== renderSeq) return;
-  }
+  if (seq !== renderSeq) return;
   app.innerHTML = storageBanner + html;
   lastPaintPath = route.path;
   renderShell(nav);
-  if (routeChanged) {
-    const stack = app.querySelector('.stack');
-    if (stack) stack.classList.add('is-route-in');
-  }
-  animateResultNumbers(app);
   syncTableScrollHints();
   if (mapMod) mapMod.layoutMap(mapUi);
   let restored = false;

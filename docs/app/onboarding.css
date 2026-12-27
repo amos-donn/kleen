@@ -302,7 +302,7 @@ html[data-theme="light"] .ob-region:active, html[data-theme="light"] .ob-region.
 .ob-result-title { margin: 0 0 4px; font-size: 13px; line-height: 1.4; font-weight: 500; letter-spacing: 0; color: var(--text-2); }
 .ob-result-title:focus { outline: none; }
 .ob-result-big {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-variant-numeric: tabular-nums;
   font-size: clamp(30px, 6vw, 46px);
   line-height: 1.04;
@@ -440,7 +440,7 @@ html[data-theme="light"] .ob-btn-primary:active, html[data-theme="light"] .ob-bt
 }
 
 /* Pass 16: onboarding titles use Instrument Serif */
-.ob-title, .ob-card-title { font-family: var(--serif); font-weight: 400; letter-spacing: -0.012em; line-height: 1.08; }
+.ob-title, .ob-card-title { font-family: var(--sans); font-weight: 400; letter-spacing: -0.012em; line-height: 1.08; }
 
 /* Pass 17: flat index, no cards. Panels become hairline sections on the page background. */
 .ob-panel {

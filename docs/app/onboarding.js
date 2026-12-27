@@ -420,11 +420,7 @@ function setStep(index, opts = {}) {
   const scroller = document.getElementById('ob-scroll');
   if (scroller) scroller.scrollTop = 0;
   const stage = document.getElementById('ob-stage');
-  if (stage) {
-    stage.classList.remove('ob-in-next', 'ob-in-back', 'ob-in-initial');
-    void stage.offsetWidth;
-    stage.classList.add(opts.initial ? 'ob-in-initial' : (next >= prev ? 'ob-in-next' : 'ob-in-back'));
-  }
+  if (stage) stage.classList.remove('ob-in-next', 'ob-in-back', 'ob-in-initial');
   const heading = document.getElementById('ob-step-title');
   if (heading) heading.focus({ preventScroll: true });
   if (ctx && ctx.announce) ctx.announce(`Step ${next + 1} of ${STEP_COUNT}. ${heading ? heading.textContent : ''}`);
