@@ -201,7 +201,8 @@ export function buildViewData({ metric, result, regions, areas, geo }) {
   const total = Math.max(list.length, geo && geo.regions ? Object.keys(geo.regions).length : 0) || list.length || 40;
   const out = {
     metric, data, gaps, byCode, nameByCode, maxHigh, maxScale: maxHigh > 0 ? maxHigh : 1,
-    total, hasEstimate, unavailable, emptyMsg, empty: false, bins: [], legendHead: '',
+    total, hasEstimate, unavailable, emptyMsg, empty: false, single: data.length === 1,
+    bins: [], legendHead: '',
   };
   // Plain empty state (no usage rows) is separate from an unavailable region
   // estimate, which keeps the engine's own explanation.
@@ -235,10 +236,11 @@ const midRange = (data) => {
 export function mapBins(data) {
   if (!data.data.length) return [];
   const kind = data.metric;
-  if (data.data.length === 1) {
+  if (data.single) {
     const rec = data.data[0];
     const u = unitFor(kind, rec.mid);
-    return [{ cls: 'rgx-fill-k2', max: Infinity, label: `${shortNum(rec.low * u.factor)} – ${shortNum(rec.high * u.factor)} ${u.unit}` }];
+    const range = `${shortNum(rec.low * u.factor)} – ${shortNum(rec.high * u.factor)} ${u.unit}`;
+    return [{ cls: 'rgx-fill-k2', max: Infinity, label: `${rec.name ? `${rec.name}, ` : ''}${range}` }];
   }
   const { min, max, mids } = midRange(data);
   if (!(max > min)) return [{ cls: 'rgx-fill-k1', max: Infinity, label: 'All regions' }];
@@ -278,7 +280,13 @@ export function mapOrder(data, geo) {
 export function rowGeometry(rec, data) {
   const pct = (v) => Math.max(0, Math.min(100, (v / data.maxScale) * 100));
   const lo = pct(rec.low), hi = pct(rec.high), mid = pct(rec.mid);
-  return { lo, hi, mid, w: Math.max(0, hi - lo) };
+  // Where the value sits inside its own low-high bar (0-100). Used as a
+  // percentage of the bar so the value mark stays inside the bar even when
+  // CSS gives a near-zero range a larger minimum visible width.
+  const midPct = rec.high > rec.low
+    ? Math.max(0, Math.min(100, ((rec.mid - rec.low) / (rec.high - rec.low)) * 100))
+    : 50;
+  return { lo, hi, mid, w: Math.max(0, hi - lo), midPct };
 }
 
 export function axisTicks(data) {
@@ -356,13 +364,44 @@ export function mapFocusBox(geom, code, narrow) {
   if (x + cw > W) x = W - cw;
   if (y < 0) y = 0;
   if (y + ch > H) y = H - ch;
-  return { x, y, w: cw, h: ch };
+  let box = { x, y, w: cw, h: ch };
+  // Grow the crop around the focus shape until complete neighbour outlines
+  // fit inside, so sparse single-region crops keep context without slicing a
+  // polygon at the frame edge. Large crops fall back to the world map.
+  const insideCount = (b) => {
+    let n = 0;
+    for (const codeKey of Object.keys(geom.shapes || {})) {
+      if (shapeInsideBox(geom.shapes[codeKey], b)) n++;
+    }
+    return n;
+  };
+  const maxW = W * 0.72, maxH = H * 0.72;
+  for (let i = 0; i < 6 && insideCount(box) < 4; i++) {
+    const nw = box.w * 1.35, nh = nw / ar;
+    if (nw > maxW || nh > maxH) break;
+    let nx = cx - nw / 2, ny = cy - nh / 2;
+    if (nx < 0) nx = 0;
+    if (nx + nw > W) nx = W - nw;
+    if (ny < 0) ny = 0;
+    if (ny + nh > H) ny = H - nh;
+    box = { x: nx, y: ny, w: nw, h: nh };
+  }
+  if (insideCount(box) < 2) return full;
+  return box;
 }
 export function shapeIntersectsBox(shape, box) {
   if (!shape || !box) return false;
   const pad = shape.marker ? 0 : 2;
   return shape.maxX + pad >= box.x && shape.minX - pad <= box.x + box.w
     && shape.maxY + pad >= box.y && shape.minY - pad <= box.y + box.h;
+}
+// Focused crops only draw shapes that fit wholly inside the crop frame, so
+// no coarse polygon is sliced at the frame edge and no stray fragment shows.
+export function shapeInsideBox(shape, box) {
+  if (!shape || !box) return false;
+  const eps = 0.01;
+  return shape.minX >= box.x - eps && shape.maxX <= box.x + box.w + eps
+    && shape.minY >= box.y - eps && shape.maxY <= box.y + box.h + eps;
 }
 export function mapPlan(geom, data, order, narrow) {
   const shapes = (geom && geom.shapes) || {};

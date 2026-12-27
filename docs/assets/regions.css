@@ -232,43 +232,29 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
   display: block;
   height: 8px;
   min-width: 0;
-  background: var(--surface-2);
+  background: var(--surface-3);
   border-radius: 2px;
   overflow: hidden;
 }
-.rgx-rank-row .rgx-row-track { height: 6px; }
+.rgx-bar-row .rgx-row-track { height: 10px; }
+/* One flat range bar per row: the track runs 0 to the largest value, the
+   green bar spans low to high, and the dark tick marks the value inside it. */
 .rgx-row-range {
   position: absolute;
   top: 0;
   bottom: 0;
-  min-width: 2px;
+  min-width: 10px;
   background: #3AE374;
   border-radius: 2px;
 }
-.rgx-row-mid { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #04140A; }
-/* bar view: a value bar from zero with a subtle low-high span marker below */
-.rgx-bar-row .rgx-row-track { height: 12px; background: transparent; border-radius: 0; overflow: visible; }
-.rgx-bar-row .rgx-row-bar {
+.rgx-row-mid {
   position: absolute;
-  left: 0;
-  top: 1px;
-  height: 7px;
-  min-width: 1px;
-  background: #3AE374;
-  border-radius: 2px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #04140A;
 }
-.rgx-bar-row .rgx-row-range { top: 10px; bottom: auto; height: 2px; min-width: 2px; background: var(--text-3); border-radius: 0; }
-.rgx-bar-row .rgx-row-range::before,
-.rgx-bar-row .rgx-row-range::after {
-  content: "";
-  position: absolute;
-  top: -2px;
-  width: 1px;
-  height: 6px;
-  background: var(--text-3);
-}
-.rgx-bar-row .rgx-row-range::before { left: 0; }
-.rgx-bar-row .rgx-row-range::after { right: 0; }
 
 /* compact disclosure for regions without data in Bar and Ranked */
 .rgx-gaps { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); min-width: 0; }
@@ -336,23 +322,25 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
 /* Desktop and tablet: the explorer panel takes the page height, and the map
    height is capped so the legend and Method link stay in the first screen. */
 @media (min-width: 600px) {
-  body.kleen-app main.page:has(.rgx-page) { display: flex; flex-direction: column; }
-  body.kleen-app main.page:has(.rgx-page) > #app {
+  /* Only the Map view stretches the panel to the page height. Bar and Ranked
+     size to their rows so a small result set has no empty panel field. */
+  body.kleen-app main.page:has(.rgx-chart[data-rgx-view="map"]) { display: flex; flex-direction: column; }
+  body.kleen-app main.page:has(.rgx-chart[data-rgx-view="map"]) > #app {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     min-height: 0;
     padding-bottom: 0;
   }
-  .rgx-page { flex: 1 1 auto; display: flex; flex-direction: column; }
-  .rgx-explorer { flex: 1 1 auto; display: flex; flex-direction: column; }
-  .rgx-chart {
+  .rgx-page:has(.rgx-chart[data-rgx-view="map"]) { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .rgx-page:has(.rgx-chart[data-rgx-view="map"]) .rgx-explorer { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .rgx-chart[data-rgx-view="map"] {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
+    justify-content: center;
     --rgx-map-cap: clamp(210px, calc(100dvh - 470px), 430px);
   }
-  .rgx-chart[data-rgx-view="map"] { justify-content: center; }
   .rgx-map-wrap { display: flex; justify-content: center; align-items: center; }
   .rgx-map {
     width: min(100%, calc(var(--rgx-map-cap) * var(--rgx-map-ar, 2.6455)));
@@ -360,6 +348,9 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
     max-width: 100%;
   }
   .rgx-map-hint { text-align: center; }
+  .rgx-bars.is-single .rgx-axis,
+  .rgx-bars.is-single .rgx-row,
+  .rgx-rows.is-single .rgx-row { grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); }
 }
 
 @media (pointer: coarse), (max-width: 767.98px) {
@@ -385,6 +376,11 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
   .rgx-row-name { grid-area: name; white-space: normal; overflow-wrap: anywhere; }
   .rgx-row-val { grid-area: val; }
   .rgx-row-track { grid-area: track; }
+  .rgx-bars.is-single .rgx-row,
+  .rgx-rows.is-single .rgx-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "name" "track";
+  }
 }
 
 @media (max-width: 359.98px) {

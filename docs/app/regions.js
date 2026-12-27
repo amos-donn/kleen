@@ -67,9 +67,15 @@ export function createRegions(ctx) {
 
   /* ---------- markup ---------- */
   function targetCode() {
-    return ui.pinned || (ui.curData && ui.curData.data.length ? ui.curData.data[0].code : null);
+    if (ui.pinned) return ui.pinned;
+    if (!ui.curData || !ui.curData.data.length) return null;
+    // Multi-row Bar/Ranked keeps each value on its own row; the header readout
+    // appears only when a row is hovered, focused or pinned.
+    if (ui.st.view !== 'map' && !ui.curData.single) return null;
+    return ui.curData.data[0].code;
   }
   function readoutMarkup(code) {
+    if (!code && ui.curData && ui.curData.data.length) return '';
     const r = M.readoutFor(code, ui.curData);
     if (r.kind === 'empty') {
       // The plain empty state shows its line and action in the chart; no duplicate readout.
@@ -90,7 +96,7 @@ export function createRegions(ctx) {
     const bins = d.bins || [];
     const head = d.legendHead ? `<span class="rgx-leg rgx-leg-key">${esc(d.legendHead)}</span>` : '';
     const items = bins.map((b) => `<span class="rgx-leg"><i class="rgx-sw ${b.cls}" aria-hidden="true"></i>${esc(b.label)}</span>`).join('');
-    const gap = d.gaps.length ? `<span class="rgx-leg"><i class="rgx-sw rgx-fill-nodata" aria-hidden="true"></i>Region not covered</span>` : '';
+    const gap = d.gaps.length && !d.single ? `<span class="rgx-leg"><i class="rgx-sw rgx-fill-nodata" aria-hidden="true"></i>Region not covered</span>` : '';
     if (!head && !items && !gap) return '';
     return `<div class="rgx-legend" role="group" aria-label="Map legend">${head}${items}${gap}</div>`;
   }
@@ -133,7 +139,8 @@ export function createRegions(ctx) {
     const band = plan.bands[0];
     const box = band.box;
     const visible = new Set();
-    for (const code of draw) if (M.shapeIntersectsBox(shapes[code], box)) visible.add(code);
+    const inFrame = plan.focused ? M.shapeInsideBox : M.shapeIntersectsBox;
+    for (const code of draw) if (inFrame(shapes[code], box)) visible.add(code);
     let preferred = draw[0];
     if (plan.pan) {
       const focus = panFocusX();
@@ -144,7 +151,10 @@ export function createRegions(ctx) {
       if (near) preferred = near;
     }
     const roving = ui.pinned && visible.has(ui.pinned) ? ui.pinned : (visible.has(preferred) ? preferred : (draw.find((c) => visible.has(c)) || draw[0]));
-    const groups = draw.map((code) => {
+    // A focused crop drops outlines that cross the crop frame; the remaining
+    // context shapes sit wholly inside the frame with no sliced edge.
+    const drawn = plan.focused ? draw.filter((code) => visible.has(code)) : draw;
+    const groups = drawn.map((code) => {
       const rec = d.byCode.get(code) || { code, name: d.nameByCode.get(code) || code, hasData: false };
       const clip = visible.has(code) ? '' : ' data-rgx-clipped="1" aria-hidden="true"';
       return `<g class="rgx-region ${M.fillClass(rec, d)}" data-rgx-region="${esc(code)}"${clip} role="button" tabindex="${code === roving ? '0' : '-1'}" aria-label="${esc(M.mapLabel(rec, d.metric))}">${M.shapeSvg(shapes[code])}</g>`;
@@ -156,28 +166,31 @@ export function createRegions(ctx) {
     const hint = plan.pan ? '<p class="rgx-map-hint">Swipe to pan map.</p>' : '';
     return `<div class="${cls}">${svg}</div>${hint}`;
   }
-  function rowTrack(rec, d, ranked) {
+  function rowTrack(rec, d) {
     const p = M.rowGeometry(rec, d);
-    const range = `<span class="rgx-row-range" style="left:${p.lo.toFixed(2)}%;width:${p.w.toFixed(2)}%"></span>`;
-    if (!ranked) return `<span class="rgx-row-track" aria-hidden="true"><span class="rgx-row-bar" style="width:${p.mid.toFixed(2)}%"></span>${range}</span>`;
-    return `<span class="rgx-row-track" aria-hidden="true">${range}<span class="rgx-row-mid" style="left:${p.mid.toFixed(2)}%"></span></span>`;
+    return `<span class="rgx-row-track" aria-hidden="true"><span class="rgx-row-range" style="left:${p.lo.toFixed(2)}%;width:${p.w.toFixed(2)}%"><span class="rgx-row-mid" style="left:clamp(1px, ${p.midPct.toFixed(2)}%, calc(100% - 1px))"></span></span></span>`;
   }
-  function rowHtml(rec, d, ranked, i) {
+  function rowHtml(rec, d, ranked, i, single) {
     const attr = ranked ? `data-rgx-rank="${esc(rec.code)}"` : `data-rgx-bar="${esc(rec.code)}"`;
     const rank = ranked ? `<span class="rgx-rank-no num" aria-hidden="true">${i + 1}</span>` : '';
-    return `<button type="button" class="rgx-row ${ranked ? 'rgx-rank-row' : 'rgx-bar-row'}" ${attr} aria-label="${esc(M.mapLabel(rec, d.metric))}"><span class="rgx-row-name">${rank}${esc(rec.name)}</span>${rowTrack(rec, d, ranked)}<span class="rgx-row-val num">${esc(M.rowValue(rec, d.metric))}</span></button>`;
+    // A one-row chart shows its value once, in the header readout; the row
+    // keeps only the short region name and the range track.
+    const val = single ? '' : `<span class="rgx-row-val num">${esc(M.rowValue(rec, d.metric))}</span>`;
+    return `<button type="button" class="rgx-row ${ranked ? 'rgx-rank-row' : 'rgx-bar-row'}" ${attr} aria-label="${esc(M.mapLabel(rec, d.metric))}"><span class="rgx-row-name">${rank}${esc(rec.name)}</span>${rowTrack(rec, d)}${val}</button>`;
   }
   function barHtml(d) {
     if (!d.data.length) return emptyStateHtml(d);
+    const single = d.single;
     const t = M.axisTicks(d);
-    const axis = `<div class="rgx-axis" aria-hidden="true"><span class="rgx-axis-pad"></span><span class="rgx-axis-ticks"><span>0</span><span>${esc(t.mid)}</span><span>${esc(t.max)}</span></span><span class="rgx-axis-pad"></span></div>`;
+    const axis = `<div class="rgx-axis" aria-hidden="true"><span class="rgx-axis-pad"></span><span class="rgx-axis-ticks"><span>0</span><span>${esc(t.mid)}</span><span>${esc(t.max)}</span></span>${single ? '' : '<span class="rgx-axis-pad"></span>'}</div>`;
     const label = `${M.LABEL.metric[d.metric]} by region, high to low`;
-    return `<div class="rgx-bars" role="group" aria-label="${esc(label)}">${axis}${d.data.map((r) => rowHtml(r, d, false, 0)).join('')}</div>${gapsHtml(d)}`;
+    return `<div class="rgx-bars${single ? ' is-single' : ''}" role="group" aria-label="${esc(label)}">${axis}${d.data.map((r) => rowHtml(r, d, false, 0, single)).join('')}</div>${gapsHtml(d)}`;
   }
   function rankedHtml(d) {
     if (!d.data.length) return emptyStateHtml(d);
+    const single = d.single;
     const label = `${M.LABEL.metric[d.metric]} ranked by region, high to low`;
-    return `<div class="rgx-rows" role="group" aria-label="${esc(label)}">${d.data.map((r, i) => rowHtml(r, d, true, i)).join('')}</div>${gapsHtml(d)}`;
+    return `<div class="rgx-rows${single ? ' is-single' : ''}" role="group" aria-label="${esc(label)}">${d.data.map((r, i) => rowHtml(r, d, true, i, single)).join('')}</div>${gapsHtml(d)}`;
   }
   function chartInner() {
     if (!ui.curData) return '';
