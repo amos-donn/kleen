@@ -1,0 +1,25 @@
+name: p40-deploy-final
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Fetch and verify docs archive
+        run: |
+          curl -fsSL -o /tmp/kleen-p40-docs.tar.gz "https://pomf2.lain.la/f/y3jas2es.tar.gz"
+          echo "0c00f51eecf401d22dca0780f7dd5dec692c2fd4fa8c9688642222a13395f1f5  /tmp/kleen-p40-docs.tar.gz" | sha256sum -c -
+      - name: Replace docs and remove this workflow
+        run: |
+          rm -rf docs
+          tar -xzf /tmp/kleen-p40-docs.tar.gz -C .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/p40-deploy-final.yml
+          git add -A docs
+          git commit -m "Pass 40: product typography, instant motion and compact app density"
+          git push origin HEAD:main
