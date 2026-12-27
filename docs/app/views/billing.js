@@ -39,17 +39,17 @@ export function viewBilling(state, account) {
     if (on) foot = '';
     else if (id === 'trial') foot = planId === 'free'
       ? (account.signedIn
-        ? `<button type="button" class="btn btn-secondary btn-sm" data-action="start-trial">Start 14 day trial</button>`
-        : `<a class="btn btn-secondary btn-sm" href="${signinFor('Trial')}">Start 14 day trial</a>`)
-      : `<button type="button" class="btn btn-secondary btn-sm" disabled aria-disabled="true" title="Trial is available on Free">Start 14 day trial</button>`;
+        ? `<button type="button" class="btn btn-primary btn-sm" data-action="start-trial">Start 14 day trial</button>`
+        : `<a class="btn btn-primary btn-sm" href="${signinFor('Trial')}">Start 14 day trial</a>`)
+      : `<button type="button" class="btn btn-quiet btn-sm" disabled aria-disabled="true" title="Trial is available on Free">Start 14 day trial</button>`;
     else if (id === 'personal') foot = planId === 'business'
-      ? `<button type="button" class="btn btn-secondary btn-sm" data-action="downgrade-ask" data-plan="personal">Downgrade to Personal</button>`
-      : `<button type="button" class="btn btn-secondary btn-sm" data-action="checkout-plan" data-plan="personal">Choose Personal</button>`;
-    else if (id === 'business') foot = `<button type="button" class="btn btn-secondary btn-sm" data-action="checkout-plan" data-plan="business">Choose Business</button>`;
+      ? `<button type="button" class="btn btn-quiet btn-sm" data-action="downgrade-ask" data-plan="personal">Downgrade to Personal</button>`
+      : `<button type="button" class="btn btn-primary btn-sm" data-action="checkout-plan" data-plan="personal">Choose Personal</button>`;
+    else if (id === 'business') foot = `<button type="button" class="btn btn-primary btn-sm" data-action="checkout-plan" data-plan="business">Choose Business</button>`;
     else if (id === 'free') foot = account.signedIn && currentRank > PLAN_ORDER.indexOf('free')
-      ? `<button type="button" class="btn btn-secondary btn-sm" data-action="downgrade-ask" data-plan="free">Switch to Free</button>`
+      ? `<button type="button" class="btn btn-quiet btn-sm" data-action="downgrade-ask" data-plan="free">Switch to Free</button>`
       : '';
-    else foot = `<a class="btn btn-secondary btn-sm" href="${withBase('/contact/')}">Contact Kleen</a>`;
+    else foot = `<a class="btn btn-quiet btn-sm" href="${withBase('/contact/')}">Contact Kleen</a>`;
     return `<div class="plan-card${on ? ' is-current' : ''}" role="group" aria-label="${esc(p.name)} plan${on ? ', current plan' : ''}">
       <span class="plan-top"><span class="plan-name">${esc(p.name)}</span></span>
       <span class="plan-who">${esc(p.who)}</span>

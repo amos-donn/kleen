@@ -25,6 +25,19 @@ function regionLineFor(result) {
   return 'No region selected. Kleen uses the default provider routing split.';
 }
 
+function regionPartsFor(result) {
+  const rm = result && result.region;
+  if (rm && rm.mode === 'selected') {
+    const name = rm.name || rm.code || 'Region';
+    const line = rm.line || '';
+    const m = /\(([^)]+)\)/.exec(line);
+    let profile = m ? m[1].trim() : '';
+    if (!profile && rm.site) profile = `${rm.site}, ${rm.code || ''} profile`.replace(',  profile', ' profile').trim();
+    return { name, profile };
+  }
+  return { name: 'No region selected', profile: 'Kleen uses the default provider routing split.' };
+}
+
 function inboxCopyLine(result) {
   return resultSummaryLine(result);
 }
@@ -792,9 +805,11 @@ async function viewResults(seq) {
 
   const orNote = '';
 
+  const regionParts = regionPartsFor(result);
   const regionPanel = `<section class="panel" aria-label="Estimate region">
     <div class="panel-head"><h2 class="section-title">Estimate region</h2><a class="btn btn-secondary btn-sm" href="${regionsHref}">Open Regions</a></div>
-    <p class="hint" data-estimate-region>${esc(regionLineFor(result))}</p>
+    <p class="region-name" data-estimate-region>${esc(regionParts.name)}</p>
+    ${regionParts.profile ? `<p class="hint region-profile" data-estimate-region-profile>${esc(regionParts.profile)}</p>` : ''}
   </section>`;
   const routePanel = `<section class="panel" aria-label="Model routing" data-model-routing>
     <div class="panel-head"><h2 class="section-title">Model routing</h2></div>

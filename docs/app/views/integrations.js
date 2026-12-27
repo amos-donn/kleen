@@ -23,7 +23,7 @@ export async function viewIntegrations(state, account) {
           <h2 class="int-name">${esc(d.name)}</h2><span class="int-state">${on ? 'Saved' : dirty ? 'Unsaved changes' : 'Not saved'}</span>
         </div>
         <div class="int-form">
-          <label><span class="field-label">${esc(d.label)}</span><input class="input" id="int-${d.id}-target" data-field="int-${d.id}-target" type="${d.id === 'webhook' ? 'url' : 'text'}" inputmode="${d.id === 'webhook' ? 'url' : 'text'}" enterkeyhint="done" value="${esc(val)}" placeholder="${esc(d.def)}" autocomplete="off"${on ? ' disabled' : ''}></label>
+          <label><span class="field-label">${esc(d.label)}</span><input class="input" id="int-${d.id}-target" data-field="int-${d.id}-target" type="${d.id === 'webhook' ? 'url' : 'text'}" inputmode="${d.id === 'webhook' ? 'url' : 'text'}" enterkeyhint="done" value="${esc(val)}" placeholder="Example: ${esc(d.def)}" autocomplete="off"${on ? ' disabled' : ''}></label>
           <label><span class="field-label">When</span><select class="input" id="int-${d.id}-when" data-field="int-${d.id}-when"${on ? ' disabled' : ''}>${d.opts.map(([v, l]) => `<option value="${v}"${when === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         </div>
         <div class="int-act">

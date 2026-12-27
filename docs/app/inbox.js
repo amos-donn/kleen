@@ -25,9 +25,11 @@ export function resultSummaryLine(result) {
   const parts = [];
   if (model) parts.push(model);
   if (region) parts.push(region);
-  if (t.energy) parts.push(fmtRange(t.energy, 'energy').mid);
-  if (t.water) parts.push(`${fmtRange(t.water.total || t.water, 'water').mid} water`);
-  if (t.co2) parts.push(`${fmtRange(t.co2, 'co2').mid} CO2`);
+  const NB = String.fromCharCode(160);
+  const nbUnit = (s) => String(s).replace(/ /g, NB);
+  if (t.energy) parts.push(nbUnit(fmtRange(t.energy, 'energy').mid));
+  if (t.water) parts.push(`${nbUnit(fmtRange(t.water.total || t.water, 'water').mid)}${NB}water`);
+  if (t.co2) parts.push(`${nbUnit(fmtRange(t.co2, 'co2').mid)}${NB}CO2`);
   return parts.join(' · ');
 }
 

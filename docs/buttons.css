@@ -179,6 +179,8 @@ body.landing-home a.btn-secondary:focus-visible { outline: 2px solid var(--accen
 :where(body.kleen-app) .btn-secondary:not([disabled]):not([aria-disabled="true"]):active,
 :where(body.kleen-app) .btn-secondary.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
 
+:where(body.kleen-app) .btn-quiet[disabled],
+:where(body.kleen-app) .btn-quiet[aria-disabled="true"] { background: transparent; color: var(--text-3); }
 :where(body.kleen-app) .btn-quiet { background: transparent; color: var(--text-2); padding: 0 8px; }
 @media (hover: hover) {
   :where(body.kleen-app) .btn-quiet:not([disabled]):not([aria-disabled="true"]):hover { background: var(--surface-2); color: var(--text); }

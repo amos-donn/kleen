@@ -694,3 +694,40 @@ body.kleen-app .trend-panel .table td { padding-top: 3px; padding-bottom: 3px; }
   body.kleen-app .trend-panel .table td { padding-top: 6px; padding-bottom: 6px; }
 }
 
+
+
+/* ---------- Pass 54: small controls, units, region line ---------- */
+@media (min-width: 640px) and (max-width: 1099.98px) {
+  body.kleen-app .totals { grid-template-columns: calc(50% - 7px) minmax(0, 1fr); }
+  body.kleen-app .totals .total:nth-child(3) { padding-left: 0; }
+}
+@media (min-width: 1100px) {
+  body.kleen-app .totals { grid-template-columns: calc(25% - 12px) repeat(3, minmax(0, 1fr)); }
+}
+body.kleen-app .region-name { font-family: var(--sans); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--text); }
+body.kleen-app .region-profile { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+body.kleen-app .int-row input::placeholder { color: var(--text-3); opacity: 1; }
+@media (max-width: 519.98px) {
+  body.kleen-app .period-row .seg[aria-label="Period"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.kleen-app .period-row .seg[aria-label="Dashboard period"] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body.kleen-app .period-row .seg[aria-label="Period"] button,
+  body.kleen-app .period-row .seg[aria-label="Dashboard period"] button { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+}
+body.kleen-app .period-row .seg[aria-label="Trend by"] {
+  display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 196px; max-width: 100%;
+  gap: 2px; padding: 3px; background: var(--surface-2); border: 0; border-radius: 6px;
+}
+body.kleen-app .period-row .seg[aria-label="Trend by"] button {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%;
+  padding: 0 10px; border-radius: 4px; background: transparent; color: var(--text-2);
+  font-size: 12px; line-height: 16px; font-weight: 500; box-shadow: none;
+}
+body.kleen-app .period-row .seg button::before { content: none; }
+@media (hover: hover) {
+  body.kleen-app .period-row .seg[aria-label="Trend by"] button:hover { background: var(--surface-3); color: var(--text); }
+}
+body.kleen-app .period-row .seg[aria-label="Trend by"] button:active { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+body.kleen-app .period-row .seg[aria-label="Trend by"] button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent); font-weight: 500; box-shadow: none; }
+@media (hover: hover) {
+  body.kleen-app .period-row .seg button[aria-pressed="true"]:hover { background: var(--accent-tint); color: var(--accent-hover); }
+}

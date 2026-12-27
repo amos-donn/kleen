@@ -20,6 +20,16 @@ import { CARBON_NAMES, CARBON_PRICES, INT_NAMES, account, clearOnboardingPending
 export function initInteractions() {
 let wrappedOpenerFocus = null;
 const actionGuard = new Map();
+function syncWorkspaceSave(el) {
+  const input = el && el.id === 'ws-input' ? el : document.getElementById('ws-input');
+  const btn = document.querySelector('[data-action="save-workspace"]');
+  if (!input || !btn) return;
+  const dirty = !input.disabled && String(input.value || '').trim() !== String(input.dataset.wsValue || '').trim();
+  btn.disabled = !dirty;
+  btn.setAttribute('aria-disabled', dirty ? 'false' : 'true');
+  btn.classList.toggle('btn-primary', dirty);
+  btn.classList.toggle('btn-quiet', !dirty);
+}
 function syncIntegrationRow(el) {
   const row = el && el.closest ? el.closest('.int-row') : null;
   if (!row) return;
@@ -852,6 +862,7 @@ app.addEventListener('input', (e) => {
   if (el.dataset.field) {
     state.fields[el.dataset.field] = el.value;
   }
+  if (el.id === 'ws-input') syncWorkspaceSave(el);
   if (el.closest && el.closest('.int-row')) syncIntegrationRow(el);
 });
 
@@ -866,6 +877,7 @@ app.addEventListener('change', (e) => {
   if (el.dataset.field) {
     state.fields[el.dataset.field] = el.value;
   }
+  if (el.id === 'ws-input') syncWorkspaceSave(el);
   if (el.closest && el.closest('.int-row')) syncIntegrationRow(el);
   if (el.dataset.periodDate) {
     state.openResultId = null;

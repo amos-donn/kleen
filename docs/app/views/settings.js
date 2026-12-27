@@ -15,6 +15,7 @@ export function viewSettings(state, account) {
   const wsValue = workspaceLabel(account);
   const f = state.fields || {};
   const wsDraft = f['ws-name'] !== undefined ? f['ws-name'] : wsValue;
+  const wsDirty = wsEditable && wsDraft.trim() !== wsValue.trim();
 
   const loc = state.location || {};
   const countries = new Map();
@@ -62,8 +63,8 @@ export function viewSettings(state, account) {
     <section class="panel" aria-label="Workspace">
       <div class="panel-head"><h2 class="section-title">Workspace</h2><span class="pill pill-optional">${esc(rules.name)}</span></div>
       <div class="setting-row">
-        <label class="grow"><span class="field-label">Workspace name</span><input class="input" id="ws-input" data-field="ws-name" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(wsDraft)}"${wsEditable ? '' : ' disabled'}></label>
-        <button type="button" class="btn btn-primary" data-action="save-workspace"${wsEditable ? '' : ' disabled aria-disabled="true"'}>Save name</button>
+        <label class="grow"><span class="field-label">Workspace name</span><input class="input" id="ws-input" data-field="ws-name" data-ws-value="${esc(wsValue)}" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(wsDraft)}"${wsEditable ? '' : ' disabled'}></label>
+        <button type="button" class="btn ${wsDirty ? 'btn-primary' : 'btn-quiet'}" data-action="save-workspace"${wsDirty ? '' : ' disabled aria-disabled="true"'}>Save name</button>
       </div>
       ${wsNote ? `<p class="hint mt8">${wsNote}</p>` : '<p class="hint mt8">Shown in the top bar.</p>'}
       ${note('workspace')}

@@ -10,6 +10,26 @@ export let lastRoutePath = '';
 let wrappedInstance = null;
 let regionsUi = null;
 let lastPaintPath = null;
+function keepUnits(root) {
+  if (!root) return;
+  const rx = /(\d)\s+(kWh|Wh|mL|kg|mi|miles?|tonnes?|g|L|t)\b/g;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const p = node.parentElement;
+      if (!p || p.closest('code, pre, script, style, textarea, select, option')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const n of nodes) {
+    const v = n.nodeValue;
+    if (!v || !/\d/.test(v)) continue;
+    const nv = v.replace(rx, '$1\u00A0$2');
+    if (nv !== v) n.nodeValue = nv;
+  }
+}
+
 export async function render(opts = {}) {
   const seq = bumpRenderSeq();
   if (regionsUi) { regionsUi.destroy(); regionsUi = null; }
@@ -102,6 +122,7 @@ export async function render(opts = {}) {
   const storageBanner = state.storageNotice ? `<section class="panel" role="alert" data-storage-notice><p class="hint">${esc(state.storageNotice)}</p></section>` : '';
   if (seq !== renderSeq) return;
   app.innerHTML = storageBanner + html;
+  keepUnits(app);
   lastPaintPath = route.path;
   renderShell(nav);
   if (regionsNext) { regionsUi = regionsNext; regionsUi.mount(); }
