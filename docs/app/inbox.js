@@ -30,7 +30,7 @@ export function resultSummaryLine(result) {
   if (t.energy) parts.push(nbUnit(fmtRange(t.energy, 'energy').mid));
   if (t.water) parts.push(`${nbUnit(fmtRange(t.water.total || t.water, 'water').mid)}${NB}water`);
   if (t.co2) parts.push(`${nbUnit(fmtRange(t.co2, 'co2').mid)}${NB}CO2`);
-  return parts.join(' · ');
+  return parts.join(' \u00b7\u00a0');
 }
 
 const ICONS = {

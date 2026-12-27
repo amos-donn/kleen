@@ -19,12 +19,6 @@ const RICON = {
   chevronUp: RICON_SVG('<path d="m6 15 6-6 6 6"/>'),
 };
 
-function regionLineFor(result) {
-  const rm = result && result.region;
-  if (rm && rm.mode === 'selected') return rm.line || `Region: ${rm.name || rm.code}.`;
-  return 'No region selected. Kleen uses the default provider routing split.';
-}
-
 function regionPartsFor(result) {
   const rm = result && result.region;
   if (rm && rm.mode === 'selected') {
@@ -325,9 +319,17 @@ function routingGridSection(result) {
       <td class="r num">${c.mid}<span class="range">${c.rangeNum} ${c.unit}</span></td>
       <td>${confPill(g.confidence)}${gridTagsHtml(g)}</td>
     </tr>`);
+    const normPath = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const routeParts = [];
+    for (const part of [g.area.label, g.region.name, g.center.name]) {
+      if (!part || routeParts.some((x) => normPath(x) === normPath(part))) continue;
+      routeParts.push(part);
+    }
+    const routeMeta = [providerName(g.provider), g.host || ''].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ');
     cards.push(`<button type="button" class="route-card" data-action="select-center" data-center="${esc(g.center.id)}" data-focus="${esc(focus)}" aria-pressed="${pressed ? 'true' : 'false'}">
       <span class="rc-top"><span class="rc-model">${esc(g.model)}</span>${confPill(g.confidence)}</span>
-      <span class="rc-path">${esc(g.area.label)} → ${esc(g.region.name)} → ${esc(g.center.name)}</span>
+      <span class="rc-path">${esc(routeParts.join(' → '))}</span>
+      ${routeMeta ? `<span class="rc-meta">${esc(routeMeta)}</span>` : ''}
       <span class="rc-nums"><span><span class="lbl">Share </span>${fmtPct(g.share)}</span><span><span class="lbl">CO2 </span>${c.mid}</span><span><span class="lbl">Water </span>${w.mid}</span></span>
       ${gridTagsHtml(g)}
     </button>`);
@@ -836,9 +838,8 @@ async function viewResults(seq) {
     <p class="export-status" role="status">${esc(state.exportStatus)}</p>
   </section>`
     : `<section class="panel" aria-label="Export">
-    <div class="panel-head"><h2 class="section-title">Export</h2><span class="pill pill-optional">Locked</span></div>
+    <div class="panel-head"><h2 class="section-title">Export</h2><span class="pill pill-optional">Locked</span><span class="lock-short">${esc(lockNote(getAccount(), 'exports').short)}</span></div>
     <p class="hint">${esc(range.from)} to ${esc(range.to)}.</p>
-    <p class="lock-line mt8">${esc(lockNote(getAccount(), 'exports').text)}</p>
     <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${esc(lockNote(getAccount(), 'exports').ctaLabel)}</a></p>
   </section>`;
 
@@ -850,8 +851,13 @@ async function viewResults(seq) {
   const resultNotesHtml = `<div class="result-notes mt12">
     <p class="hint"><a class="inline-link" href="${withBase('/mockup/method/')}">Method</a></p>
   </div>`;
+  const keysLock = lockNote(getAccount(), 'apiKeys');
   const keysLockedNote = !savedRec && !can(getAccount(), 'apiKeys') && hasStoredKeyData()
-    ? `<section class="panel lock-box" aria-label="Plan provider key limit"><p class="hint">Provider keys on Trial and above. Saved keys are hidden on ${esc(planRules(getAccount()).name)}. <a href="#/billing">See plans</a></p></section>`
+    ? `<section class="panel lock-box" aria-label="Plan provider key limit">
+      <div class="title-row"><h2 class="panel-title">Provider keys</h2><span class="pill pill-optional">Locked</span>${keysLock ? `<span class="lock-short">${esc(keysLock.short)}</span>` : ''}</div>
+      <p class="hint mt8">Saved keys are hidden on ${esc(planRules(getAccount()).name)}.</p>
+      <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${keysLock ? esc(keysLock.ctaLabel) : 'See plans'}</a></p>
+    </section>`
     : '';
   const saveHtml = `<section class="panel" aria-label="Save result">
     <div class="panel-head"><h2 class="section-title">Save result</h2><span class="pill pill-optional">${esc(range.from)} to ${esc(range.to)}</span></div>

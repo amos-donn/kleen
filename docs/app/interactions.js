@@ -25,10 +25,11 @@ function syncWorkspaceSave(el) {
   const btn = document.querySelector('[data-action="save-workspace"]');
   if (!input || !btn) return;
   const dirty = !input.disabled && String(input.value || '').trim() !== String(input.dataset.wsValue || '').trim();
+  btn.hidden = !dirty;
   btn.disabled = !dirty;
   btn.setAttribute('aria-disabled', dirty ? 'false' : 'true');
   btn.classList.toggle('btn-primary', dirty);
-  btn.classList.toggle('btn-quiet', !dirty);
+  btn.classList.remove('btn-quiet');
 }
 function syncIntegrationRow(el) {
   const row = el && el.closest ? el.closest('.int-row') : null;
@@ -43,7 +44,8 @@ function syncIntegrationRow(el) {
   btn.disabled = !dirty;
   btn.setAttribute('aria-disabled', dirty ? 'false' : 'true');
   btn.classList.toggle('btn-primary', dirty);
-  btn.classList.toggle('btn-quiet', !dirty);
+  btn.classList.toggle('btn-secondary', !dirty);
+  btn.classList.remove('btn-quiet');
 }
 const REPEAT_GUARD = new Set(['checkout-plan', 'start-trial', 'checkout-confirm', 'delete-account-ask', 'delete-account-confirm', 'clear-ask', 'clear-confirm', 'delete-saved-ask', 'delete-saved-confirm', 'download-receipt', 'save-result', 'add-manual', 'export-all', 'cancel-renewal', 'resume-renewal', 'downgrade-confirm', 'team-invite', 'save-workspace', 'set-role', 'int-connect', 'int-disconnect', 'int-test', 'credits-buy', 'inbox-read-all', 'inbox-read']);
 document.addEventListener('click', async (e) => {

@@ -18,7 +18,7 @@ import{a as st}from"./chunk.3BHV7IKO.js";import{a as y,i as ot}from"./chunk.7UU5
       <div class="map-zoom" role="group" aria-label="Map zoom">
         <button type="button" class="btn btn-secondary btn-icon" data-action="map-zoom" data-value="out" aria-label="Zoom out">−</button>
         <button type="button" class="btn btn-secondary btn-icon" data-action="map-zoom" data-value="in" aria-label="Zoom in">+</button>
-        <button type="button" class="btn btn-quiet btn-sm" data-action="map-reset" aria-label="Reset map view">Reset</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="map-reset" aria-label="Reset map view">Reset</button>
       </div>
       <button type="button" class="btn btn-secondary btn-sm" data-action="use-my-location" data-focus="map-use-my-location" ${s.geoBusy?'aria-busy="true"':""}>${s.geoBusy?"Finding location…":"Use my location"}</button>
     </div>

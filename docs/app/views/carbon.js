@@ -31,9 +31,9 @@ export async function viewCarbon(state, account) {
         <h2 class="panel-title">No saved results yet.</h2>
         <p class="mt16"><a class="btn btn-primary" href="#/">Run your first calculation</a></p>
       </section>`
-    : `<section class="panel" aria-label="Saved usage">
+    : `<section class="panel carbon-saved-panel" aria-label="Saved usage">
         <div class="panel-head"><h2 class="section-title">CO2 from saved results</h2><span class="pill pill-estimated">Estimated</span></div>
-        <div class="stats stats-2">
+        <div class="stats stats-2 carbon-stats">
           <div class="stat">
             <div class="stat-head"><span class="stat-name">CO2 from saved results</span></div>
             <div class="stat-big">${co2.mid}</div>
@@ -65,14 +65,17 @@ export async function viewCarbon(state, account) {
       <td class="stack-pair" data-label="Retirement date"><span class="stack-val">${esc(r.retirementDate || TEST_FIELD)}</span></td>
       <td class="r stack-action"><button type="button" class="btn btn-secondary btn-sm" data-action="download-receipt" data-id="${esc(r.id)}">Download receipt</button></td>
     </tr>`).join('');
-  const retiredRows = ledgerPayments.filter((p) => p.status === 'paid').map((p) => `<tr>
+  const paidBatches = ledgerPayments.filter((p) => p.status === 'paid');
+  const published = (v) => displayField(v, '');
+  const registryLine = (p) => {
+    const details = [published(p.projectName), published(p.registryName), published(p.retirementDate)].filter(Boolean);
+    return details.length ? details.join(' · ') : 'Registry details not published';
+  };
+  const retiredRows = paidBatches.map((p) => `<tr>
       <td class="num stack-lead-a" data-label="Date">${esc(fmtISODay(p.ts))}</td>
-      <td class="stack-pair" data-label="Batch"><span class="stack-val"><span class="model-name">${esc(p.id)}</span><span class="sub">${esc(p.portfolioName || p.portfolio)}</span></span></td>
+      <td class="stack-pair" data-label="Batch"><span class="stack-val"><span class="model-name">${esc(p.id)}</span><span class="sub">${esc(p.portfolioName || p.portfolio)}</span><span class="batch-registry-note">${esc(registryLine(p))}</span></span></td>
       <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${esc(Number(p.paidOffKg || p.kg || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }))} kg</span></td>
       <td class="stack-pair" data-label="Reference"><span class="stack-val">${esc(displayField(p.referenceId))}</span></td>
-      <td class="stack-pair" data-label="Project"><span class="stack-val">${esc(displayField(p.projectName))}</span></td>
-      <td class="stack-pair" data-label="Registry"><span class="stack-val">${esc(displayField(p.registryName))}</span></td>
-      <td class="stack-pair" data-label="Retirement date"><span class="stack-val">${esc(displayField(p.retirementDate, 'Not published'))}</span></td>
     </tr>`).join('');
   return `<div class="stack">
     ${head}
@@ -96,8 +99,8 @@ export async function viewCarbon(state, account) {
       </section>
     </div>
     <section class="panel" aria-label="Carbon ledger">
-      <div class="panel-head"><h2 class="section-title">Public ledger retired batches</h2><span class="pill pill-measured">${ledgerPayments.filter((p) => p.status === 'paid').length} paid</span></div>
-      ${retiredRows ? `<div class="table-wrap stack-wrap mt12"><table class="table stack-table"><caption class="sr-only">Public ledger retired batches</caption><thead><tr><th scope="col">Date</th><th scope="col">Batch</th><th scope="col" class="r">CO2</th><th scope="col">Reference</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th></tr></thead><tbody>${retiredRows}</tbody></table></div>` : ''}
+      <div class="panel-head"><h2 class="section-title">Public ledger retired batches</h2><span class="pill pill-measured">${paidBatches.length} paid</span></div>
+      ${retiredRows ? `<div class="table-wrap stack-wrap mt12"><table class="table stack-table"><caption class="sr-only">Public ledger retired batches</caption><thead><tr><th scope="col">Date</th><th scope="col">Batch</th><th scope="col" class="r">CO2</th><th scope="col">Reference</th></tr></thead><tbody>${retiredRows}</tbody></table></div>` : ''}
       <p class="mt12"><a class="btn btn-secondary btn-sm" href="${withBase('/ledger/')}">View the public ledger</a></p>
     </section>
   </div>`;

@@ -3,7 +3,7 @@ import { signinHref, withBase } from '../../src/base.js';
 import { loadSaved } from '../analytics.js';
 import { loadLastExport } from '../export.js';
 import { esc } from '../format.js';
-import { PLAN_ORDER, PLAN_RULES, SIGNIN_HREF, canChangePlan, effectivePlanId, exportGraceActive, lockNote, planRules, rawPlanRules, roleNote, seatsUsed, trialDaysLeft, trialEndISO, trialExpired, visibleResults } from '../plans.js';
+import { PLAN_ORDER, PLAN_RULES, SIGNIN_HREF, canChangePlan, effectivePlanId, exportGraceActive, planRules, rawPlanRules, roleNote, seatsUsed, trialDaysLeft, trialEndISO, trialExpired, visibleResults } from '../plans.js';
 import { fmtReceiptUsd, loadReceipts, receiptDateText } from '../receipts.js';
 
 export function viewBilling(state, account) {
@@ -49,7 +49,7 @@ export function viewBilling(state, account) {
     else if (id === 'free') foot = account.signedIn && currentRank > PLAN_ORDER.indexOf('free')
       ? `<button type="button" class="btn btn-quiet btn-sm" data-action="downgrade-ask" data-plan="free">Switch to Free</button>`
       : '';
-    else foot = `<a class="btn btn-quiet btn-sm" href="${withBase('/contact/')}">Contact Kleen</a>`;
+    else foot = `<a class="btn btn-secondary btn-sm" href="${withBase('/contact/')}">Contact Kleen</a>`;
     return `<div class="plan-card${on ? ' is-current' : ''}" role="group" aria-label="${esc(p.name)} plan${on ? ', current plan' : ''}">
       <span class="plan-top"><span class="plan-name">${esc(p.name)}</span></span>
       <span class="plan-who">${esc(p.who)}</span>
@@ -61,11 +61,12 @@ export function viewBilling(state, account) {
     ? (roleNote(account) || 'Only an owner can change the plan.')
     : '';
 
-  function usageRow(label, value, pct = null) {
+  function usageRow(label, value, pct = null, locked = false) {
     const hasMeter = typeof pct === 'number';
     return `<div class="usage-row${hasMeter ? ' has-meter' : ''}">
       <div class="usage-top">
         <span class="usage-name">${esc(label)}</span>
+        ${locked ? '<span class="pill pill-optional">Locked</span>' : ''}
         ${hasMeter ? `<span class="usage-meter" aria-hidden="true"><span style="width:${pct}%"></span></span>` : ''}
         <span class="usage-val num">${esc(value)}</span>
       </div>
@@ -79,26 +80,22 @@ export function viewBilling(state, account) {
   const historyValue = rules.historyDays ? `${rules.historyDays} days` : 'Full history';
   const seatLimitNum = typeof rules.seats === 'number';
   const seatPct = rules.teamDashboard && seatLimitNum && rules.seats > 0 ? Math.min(100, Math.round((usedSeats / rules.seats) * 100)) : null;
-  const seatsValue = !rules.teamDashboard ? 'Locked' : (seatLimitNum ? `${usedSeats} / ${rules.seats}` : `${usedSeats} / Custom seats`);
-  const keysValue = rules.apiKeys ? `${keysUsed} connected` : 'Locked';
-  const apiNote = rules.apiKeys ? '' : esc(lockNote(account, 'apiKeys').text);
+  const seatsLocked = !rules.teamDashboard;
+  const keysLocked = !rules.apiKeys;
+  const seatsValue = seatsLocked ? 'Business and above' : (seatLimitNum ? `${usedSeats} / ${rules.seats}` : `${usedSeats} / Custom seats`);
+  const keysValue = rules.apiKeys ? `${keysUsed} connected` : 'Trial and above';
   const grace = exportGraceActive(account);
-  const exportNote = rules.exports ? '' : (grace ? `Last export available until ${esc(fmtDay(account.exportGraceUntil))}.` : esc(lockNote(account, 'exports').text));
-  const exportsValue = rules.exports ? 'On' : (grace ? 'Last export only' : 'Locked');
-  const usageNotes = [
-    apiNote ? `<p class="hint"><strong class="k-inline">Provider keys:</strong> ${apiNote}</p>` : '',
-    exportNote ? `<p class="hint"><strong class="k-inline">Exports:</strong> ${exportNote}</p>` : '',
-  ].join('');
+  const exportsLocked = !rules.exports;
+  const exportsValue = rules.exports ? 'On' : (grace ? 'Last export only' : 'Trial and above');
   const usageHtml = `<section class="panel" aria-label="Usage against plan limits">
     <div class="panel-head"><h2 class="section-title">Usage against plan limits</h2></div>
     <div class="usage-list">
       ${usageRow('Saved results', savedValue, savedPct)}
       ${usageRow('History kept', historyValue)}
-      ${usageRow('Seats in team list', seatsValue, seatPct)}
-      ${usageRow('Provider keys', keysValue)}
-      ${usageRow('Exports', exportsValue)}
+      ${usageRow('Seats in team list', seatsValue, seatPct, seatsLocked)}
+      ${usageRow('Provider keys', keysValue, null, keysLocked)}
+      ${usageRow('Exports', exportsValue, null, exportsLocked)}
     </div>
-    ${usageNotes ? `<div class="usage-notes">${usageNotes}</div>` : ''}
   </section>`;
 
   const markYes = '<svg class="cmp-mark" role="img" aria-label="Yes" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';

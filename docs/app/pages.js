@@ -7,4 +7,3 @@ export { viewBilling } from './views/billing.js';
 export { viewCheckout } from './views/checkout.js';
 export { viewSettings } from './views/settings.js';
 export { viewInbox } from './views/inbox.js';
-export { lockPanel } from './views/shared.js';

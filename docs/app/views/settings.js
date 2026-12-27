@@ -7,8 +7,9 @@ export function viewSettings(state, account) {
   const owner = isOwner(account);
   const editor = canEdit(account);
   const wsEditable = rules.workspace && owner && editor;
+  const wsLock = rules.workspace ? null : lockNote(account, 'workspace');
   const wsNote = !rules.workspace
-    ? `${esc(lockNote(account, 'workspace').text)} <a href="#/billing">See plans</a>`
+    ? ''
     : !owner
       ? 'Only an owner can rename the workspace.'
       : '';
@@ -39,9 +40,10 @@ export function viewSettings(state, account) {
   const regionNow = loc.place || (loc.area && (state.areas || []).find((a) => a.id === loc.area)?.site) || regionCountryName || 'Not set';
   const canExportAll = rules.exports;
   const exportsGrace = exportGraceActive(account);
+  const exportLock = canExportAll ? null : lockNote(account, 'exports');
   const exportNote = canExportAll
     ? 'JSON. Saved keys are left out.'
-    : `${esc(lockNote(account, 'exports').text)}${exportsGrace ? ` Last export available until ${esc(fmtDay(account.exportGraceUntil))}.` : ''} <a href="#/billing">${exportsGrace ? 'Open Billing' : 'See plans'}</a>`;
+    : (exportsGrace ? `Last export available until ${fmtDay(account.exportGraceUntil)}.` : '');
   const clearAllowed = isOwner(account) && editor;
   const clearNote = clearAllowed ? '' : 'Only an owner can clear browser data.';
   const hasAccount = !!(account.email || account.name || account.plan !== 'free' || account.chatPlan);
@@ -61,12 +63,13 @@ export function viewSettings(state, account) {
       <p class="mt12"><button type="button" class="btn btn-secondary" id="show-tour-btn" data-action="show-tour">Show the tour</button></p>
     </section>
     <section class="panel" aria-label="Workspace">
-      <div class="panel-head"><h2 class="section-title">Workspace</h2><span class="pill pill-optional">${esc(rules.name)}</span></div>
+      <div class="panel-head"><h2 class="section-title">Workspace</h2>${wsLock ? `<span class="pill pill-optional">Locked</span><span class="lock-short">${esc(wsLock.short)}</span>` : `<span class="pill pill-optional">${esc(rules.name)}</span>`}</div>
       <div class="setting-row">
         <label class="grow"><span class="field-label">Workspace name</span><input class="input" id="ws-input" data-field="ws-name" data-ws-value="${esc(wsValue)}" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(wsDraft)}"${wsEditable ? '' : ' disabled'}></label>
-        <button type="button" class="btn ${wsDirty ? 'btn-primary' : 'btn-quiet'}" data-action="save-workspace"${wsDirty ? '' : ' disabled aria-disabled="true"'}>Save name</button>
+        <button type="button" class="btn btn-primary" data-action="save-workspace"${wsDirty ? '' : ' hidden disabled aria-disabled="true"'}>Save name</button>
       </div>
-      ${wsNote ? `<p class="hint mt8">${wsNote}</p>` : '<p class="hint mt8">Shown in the top bar.</p>'}
+      ${wsLock ? `<div class="row-actions mt8"><a class="btn btn-secondary btn-sm" href="#/billing">${esc(wsLock.ctaLabel)}</a></div>` : ''}
+      ${wsNote ? `<p class="hint mt8">${wsNote}</p>` : (wsLock ? '' : '<p class="hint mt8">Shown in the top bar.</p>')}
       ${note('workspace')}
     </section>
     <section class="panel" aria-label="Default region">
@@ -86,9 +89,12 @@ export function viewSettings(state, account) {
       <p class="hint mt8">Wh or kWh, mL or L, g or kg.</p>
     </section>
     <section class="panel" aria-label="Export all data">
-      <div class="panel-head"><h2 class="section-title">Export all data</h2><span class="pill ${canExportAll ? 'pill-measured' : 'pill-optional'}">${canExportAll ? 'Included' : 'Locked'}</span></div>
-      <p class="hint">${exportNote}</p>
-      <p class="mt12"><button type="button" class="btn btn-secondary" data-action="export-all"${canExportAll ? '' : ' disabled aria-disabled="true"'}>Export all data (JSON)</button></p>
+      <div class="panel-head"><h2 class="section-title">Export all data</h2><span class="pill ${canExportAll ? 'pill-measured' : 'pill-optional'}">${canExportAll ? 'Included' : 'Locked'}</span>${exportLock ? `<span class="lock-short">${esc(exportLock.short)}</span>` : ''}</div>
+      ${exportNote ? `<p class="hint">${esc(exportNote)}</p>` : ''}
+      <div class="row-actions mt12">
+        <button type="button" class="btn btn-secondary" data-action="export-all"${canExportAll ? '' : ' disabled aria-disabled="true"'}>Export all data (JSON)</button>
+        ${exportLock ? `<a class="btn btn-secondary" href="#/billing">${exportsGrace ? 'Open Billing' : esc(exportLock.ctaLabel)}</a>` : ''}
+      </div>
       ${note('export')}
     </section>
     <section class="panel" aria-label="Clear browser data">

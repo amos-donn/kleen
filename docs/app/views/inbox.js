@@ -2,6 +2,14 @@ import { inboxIcon, inboxTime, inboxUnread, loadInbox, resultSummaryLine } from 
 import { loadSaved } from '../analytics.js';
 import { esc } from '../format.js';
 
+// Keep each separator with the text that follows it, so a line never ends on a dot.
+function inboxBody(text) {
+  return String(text == null ? '' : text)
+    .replace(/\s*·\s*/g, ' ·\u00a0')
+    .replace(/^[ \t]+/, '')
+    .replace(/·\u00a0+$/, '');
+}
+
 export function viewInbox(state) {
   const store = loadInbox();
   const items = store.items;
@@ -46,7 +54,7 @@ export function viewInbox(state) {
           <h3 class="inbox-title">${esc(n.title)}</h3>
           ${unreadItem ? '<span class="inbox-unread"><span class="inbox-dot" aria-hidden="true"></span>Unread</span>' : ''}
         </div>
-        <p class="inbox-text">${esc(body)}</p>
+        <p class="inbox-text">${esc(inboxBody(body))}</p>
         <div class="inbox-meta">
           <time datetime="${esc(n.at)}">${esc(inboxTime(n.at))}</time>
           <span class="inbox-actions">${actionHtml}${readHtml}</span>

@@ -1,5 +1,5 @@
 import { esc, fmtRange } from '../format.js';
-import { lockNote, roleNote } from '../plans.js';
+import { roleNote } from '../plans.js';
 
 export const DAY_MS = 86400000;
 export function fmtDay(ms) {
@@ -21,17 +21,6 @@ export function displayField(value, fallback = 'Not published') {
 }
 export function kvLine(label, value) {
   return `<div class="kv"><span class="k">${esc(label)}</span><span class="v">${value}</span></div>`;
-}
-
-export function lockPanel(account, feature, title, intro = '') {
-  const note = lockNote(account, feature);
-  if (!note) return '';
-  return `<section class="panel lock-box" aria-label="${esc(title)} locked">
-    <div class="lock-head"><h2 class="section-title">${esc(title)}</h2><span class="pill pill-optional">Locked</span></div>
-    ${intro ? `<p class="hint mt8">${esc(intro)}</p>` : ''}
-    <p class="lock-line mt8">${esc(note.text)}</p>
-    <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${esc(note.ctaLabel || 'See plans')}</a></p>
-  </section>`;
 }
 
 export function roleBanner(account) {

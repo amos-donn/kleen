@@ -334,7 +334,7 @@ export async function viewDashboard(state, account, engine) {
     const regionSub = rm && rm.mode === 'selected' ? ` · Region ${esc(rm.name || rm.code)}` : '';
     const rt = (r.result && r.result.routing) || r.routing || null;
     const routingPair = rt && rt.pair ? rt.pair : '';
-    const routingLine = rt && rt.line ? rt.line : '';
+    const routingLine = rt && rt.line ? String(rt.line).replace(/(using your region):\s*[^·]+/g, '$1') : '';
     const periodLine = routingPair ? `Period ${esc(r.range.from)} to ${esc(r.range.to)} · ${esc(routingPair)}` : `Period ${esc(r.range.from)} to ${esc(r.range.to)}${regionSub}`;
     const e = fmtRange(r.energy, 'energy');
     const w = fmtRange(r.water, 'water');

@@ -31,7 +31,7 @@ export async function viewIntegrations(state, account) {
             ? `<button type="button" class="btn btn-secondary btn-sm${testSaved[d.id] ? ' btn-wrap' : ''}" data-action="int-test" data-id="${d.id}">${testSaved[d.id] ? 'Saved to Inbox' : 'Save test to Inbox'}</button><button type="button" class="btn btn-quiet btn-sm" data-action="int-disconnect" data-id="${d.id}">Remove</button>`
             : dirty
               ? `<button type="button" class="btn btn-primary btn-sm" data-action="int-connect" data-id="${d.id}">Save in browser</button>`
-              : `<button type="button" class="btn btn-quiet btn-sm" data-action="int-connect" data-id="${d.id}" disabled aria-disabled="true">Save in browser</button>`}</p>
+              : `<button type="button" class="btn btn-secondary btn-sm" data-action="int-connect" data-id="${d.id}" disabled aria-disabled="true">Save in browser</button>`}</p>
           ${noteHere ? `<p class="hint mt8" data-int-result role="status">${esc(noteHere)}</p>` : ''}
         </div>
       </section>`;

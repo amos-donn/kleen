@@ -260,7 +260,7 @@ export function clearLocation() {
 export function locationControls() {
   return `<div class="loc-actions">
       <button type="button" class="btn btn-secondary btn-sm" data-action="use-my-location" ${state.geoBusy ? 'aria-busy="true"' : ''}>${state.geoBusy ? 'Finding location…' : 'Use my location'}</button>
-      ${(hasCoords() || state.location.country || state.location.area) ? `<button type="button" class="btn btn-quiet btn-sm" data-action="clear-location">Clear location</button>` : ''}
+      ${(hasCoords() || state.location.country || state.location.area) ? `<button type="button" class="btn btn-secondary btn-sm" data-action="clear-location">Clear location</button>` : ''}
     </div>
     ${state.geoMsg ? `<p class="key-status error" role="alert">${esc(state.geoMsg)}</p>` : ''}
     ${resolvedBlock()}`;

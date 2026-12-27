@@ -498,9 +498,8 @@ export function viewConnect() {
     const cfg = PROVIDER_CFG[id];
     if (!apiAllowed) {
       return `<section class="panel key-band key-panel lock-box" aria-label="${esc(cfg.name)} key locked">
-      <div class="title-row"><h2 class="panel-title">${esc(cfg.name)}</h2><span class="pill pill-optional">Locked</span></div>
+      <div class="title-row"><h2 class="panel-title">${esc(cfg.name)}</h2><span class="pill pill-optional">Locked</span><span class="lock-short">${esc(apiLock.short)}</span></div>
       <p class="hint">${esc(cfg.hint)}</p>
-      <p class="lock-line">${esc(apiLock.text)}</p>
       <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${esc(apiLock.ctaLabel)}</a></p>
     </section>`;
     }
@@ -634,8 +633,7 @@ export function viewConnect() {
     : '';
   const lockedKeys = !apiAllowed
     ? `<section class="panel key-band lock-box" aria-label="Provider keys locked">
-        <div class="title-row"><h2 class="panel-title">Provider keys</h2><span class="pill pill-optional">Locked</span></div>
-        <p class="lock-line">${esc(apiLock.text)}</p>
+        <div class="title-row"><h2 class="panel-title">Provider keys</h2><span class="pill pill-optional">Locked</span><span class="lock-short">${esc(apiLock.short)}</span></div>
         <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${esc(apiLock.ctaLabel)}</a></p>
       </section>`
     : panels;

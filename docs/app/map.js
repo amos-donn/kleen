@@ -716,7 +716,7 @@ export function renderMapSection(result, ui) {
       <div class="map-zoom" role="group" aria-label="Map zoom">
         <button type="button" class="btn btn-secondary btn-icon" data-action="map-zoom" data-value="out" aria-label="Zoom out">−</button>
         <button type="button" class="btn btn-secondary btn-icon" data-action="map-zoom" data-value="in" aria-label="Zoom in">+</button>
-        <button type="button" class="btn btn-quiet btn-sm" data-action="map-reset" aria-label="Reset map view">Reset</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="map-reset" aria-label="Reset map view">Reset</button>
       </div>
       <button type="button" class="btn btn-secondary btn-sm" data-action="use-my-location" data-focus="map-use-my-location" ${st.geoBusy ? 'aria-busy="true"' : ''}>${st.geoBusy ? 'Finding location…' : 'Use my location'}</button>
     </div>

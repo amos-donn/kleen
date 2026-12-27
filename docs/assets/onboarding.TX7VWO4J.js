@@ -90,7 +90,7 @@ import{c as G,d as q}from"./chunk.4Q5HE5QJ.js";import{a as Y,c as x}from"./chunk
       <section class="ob-panel ob-connect-card" aria-labelledby="ob-key-title">
         <div class="ob-card-head">
           <h2 class="ob-card-title" id="ob-key-title">Connect a provider key</h2>
-          <span class="pill pill-optional">Optional</span>
+          ${n?'<span class="pill pill-optional">Locked</span><span class="lock-short">Trial and above</span>':'<span class="pill pill-optional">Optional</span>'}
         </div>
         <p class="ob-hint">OpenAI, Anthropic or OpenRouter. Key stays in this browser.</p>
         <div class="ob-form-grid ob-form-grid-1">
@@ -103,7 +103,7 @@ import{c as G,d as q}from"./chunk.4Q5HE5QJ.js";import{a as Y,c as x}from"./chunk
             <input class="ob-input" id="ob-key-input" type="password" autocomplete="off" enterkeyhint="done" spellcheck="false" autocapitalize="off" placeholder="${c(a.placeholder)}">
           </label>
         </div>
-        <p class="ob-hint">${n?"Keys on Trial and above.":"Sent only to the provider."}</p>
+        ${n?"":'<p class="ob-hint">Sent only to the provider.</p>'}
         <div class="ob-card-actions">
           <button type="button" class="ob-btn ob-btn-soft" id="ob-key-connect">Connect key</button>
         </div>

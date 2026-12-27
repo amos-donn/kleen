@@ -141,13 +141,13 @@ export const PLAN_RULES = {
 
 // One plain line per locked feature: why it is locked and what plan unlocks it.
 export const FEATURE_INFO = {
-  apiKeys: { label: 'Provider keys', unlock: 'personal', lock: 'Keys on Trial and above. Manual entry works on Free.' },
-  exports: { label: 'Exports', unlock: 'personal', lock: 'Exports on Trial and above.' },
+  apiKeys: { label: 'Provider keys', unlock: 'personal', lock: 'Provider keys need Trial or above.', short: 'Trial and above' },
+  exports: { label: 'Exports', unlock: 'personal', lock: 'Exports need Trial or above.', short: 'Trial and above' },
   apiSdk: { label: 'API and SDK', unlock: 'personal', lock: 'API and SDK previews are open to every plan.' },
   carbonCredits: { label: 'Carbon credits', unlock: 'personal', lock: 'Test orders only.' },
-  teamDashboard: { label: 'Team workspace', unlock: 'business', lock: 'Team workspace on Business and above.' },
-  integrations: { label: 'Integrations', unlock: 'business', lock: 'Integrations save in this browser.' },
-  workspace: { label: 'Team workspace', unlock: 'business', lock: 'Team workspace on Business and above.' },
+  teamDashboard: { label: 'Team workspace', unlock: 'business', lock: 'Team workspace on Business and above.', short: 'Business and above' },
+  integrations: { label: 'Integrations', unlock: 'business', lock: 'Integrations save in this browser.', short: 'Business and above' },
+  workspace: { label: 'Team workspace', unlock: 'business', lock: 'Team workspace on Business and above.', short: 'Business and above' },
 };
 
 export const ACCOUNT_KEY = 'kleen.account.v1';
@@ -420,8 +420,8 @@ export function roleNote(account) {
 export function lockNote(account, feature) {
   if (can(account, feature)) return null;
   const info = FEATURE_INFO[feature];
-  if (!info) return { text: 'This feature is not on your plan.', ctaPlan: 'billing', ctaLabel: 'See plans' };
-  return { text: info.lock, ctaPlan: info.unlock, ctaLabel: `See ${PLAN_RULES[info.unlock].name} plans` };
+  if (!info) return { text: 'This feature is not on your plan.', short: 'Not on this plan', ctaPlan: 'billing', ctaLabel: 'See plans' };
+  return { text: info.lock, short: info.short || info.lock, ctaPlan: info.unlock, ctaLabel: `See ${PLAN_RULES[info.unlock].name} plans` };
 }
 
 export function historyStartISO(account) {
