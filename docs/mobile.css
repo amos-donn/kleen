@@ -45,8 +45,6 @@ html { -webkit-text-size-adjust: 100%; }
   padding-right: max(24px, env(safe-area-inset-right, 0px));
   padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
 }
-.wr-top { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
-.wr-footer { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
 
 /* a drawer open locks the page behind it; closing restores the scroll position */
 html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not([hidden])) { overflow: hidden; height: 100%; }
@@ -162,17 +160,6 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
   .ob-btn { min-height: 46px; }
   .ob-theme { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 
-  /* wrapped */
-  .wr-back, .wr-toggle { min-height: 44px; min-width: 44px; }
-  .wr-top { flex-wrap: wrap; }
-  .wr-toggle { margin-left: auto; }
-  .wr-progress { order: 3; flex: 1 0 100%; flex-wrap: wrap; gap: 0 4px; }
-  .wr-seg { flex: 1 0 44px; min-width: 44px; height: 44px; }
-  .wr-nav { gap: 8px; }
-  .wr-share-actions { gap: 8px; }
-  .wr-guess-btn { min-height: 44px; }
-  .wr-flip { min-height: 44px; }
-
   /* signed-in Kleen Chat app */
   .map-viewport .map-pin, .map-viewport .map-me { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
   .map-pin::before, .map-me::before { inset: 0; }
@@ -263,7 +250,6 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
   .ob-top { padding: max(10px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); }
   .ob-foot-in { padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); gap: 8px; }
   .ob-foot-right { gap: 8px; }
-  .wr-back, .wr-toggle { width: 44px; min-width: 44px; }
 }
 
 /* Pass 22: keep the full search placeholder visible at 320. */

@@ -297,6 +297,11 @@ export function viewWrapped(_state, account, year) {
     </div>
   `);
 
+  function co2Pct(value, high) {
+    if (!(high > 0) || !Number.isFinite(value)) return 0;
+    return Math.max(0, Math.min(100, (value / high) * 100)).toFixed(2) * 1;
+  }
+
   // 5. Water in 500 mL bottles, with tap to flip
   const bottleCount = Math.min(14, Math.max(0, Math.ceil(eq.bottles.mid)));
   let bottleIcons = '';
@@ -310,8 +315,8 @@ export function viewWrapped(_state, account, year) {
     : eq.bottles.mid > 14
       ? `Showing 14 of ${fmtEq(eq.bottles.mid)} bottles.`
       : 'Each icon is one 500 mL bottle.';
-  const waterFrontLabel = 'Water card. Showing water use in 500 mL bottles. Flip for range.';
-  const waterBackLabel = 'Water card. Showing range. Flip for bottles.';
+  const waterFrontLabel = 'Water use in 500 mL bottles. Flip for range.';
+  const waterBackLabel = 'Water range. Flip for bottles.';
   add('water', 'Water in 500 mL bottles', `
     <div class="wr-head">
       <p class="wr-kicker">Water</p>
@@ -341,7 +346,7 @@ export function viewWrapped(_state, account, year) {
       <div class="wr-water-side">
         <p class="wr-range">Range ${fmtEq(eq.bottles.low)} to ${fmtEq(eq.bottles.high)} bottles</p>
         <p class="wr-lead">Water total: ${sig(t.water.mid, 3)} L. Range ${esc(fmtRange(t.water, 'water').range)}.</p>
-        <p class="wr-sub">Bottle size: ${EQ.bottleMl} mL. Tap the card to flip between bottles and range.</p>
+        <p class="wr-sub">Bottle size: ${EQ.bottleMl} mL. Flip between bottles and range.</p>
       </div>
     </div>
   `, { wait: true });
@@ -359,8 +364,25 @@ export function viewWrapped(_state, account, year) {
         <p class="wr-lead wr-anim" style="--d:.12s">In a 2026 Honda Pilot.</p>
       </div>
       <div class="wr-co2-side wr-anim" style="--d:.18s">
-        <span class="wr-mini-label">One car trip</span>
-        <div class="wr-road" aria-hidden="true"><span class="wr-road-line"></span><span class="wr-road-dot"></span></div>
+        <div class="wr-trip-head">
+          <span class="wr-mini-label">One car trip</span>
+          <span class="wr-trip-car">2026 Honda Pilot</span>
+        </div>
+        <div class="wr-trip-read" aria-hidden="true"><span class="wr-trip-num">${fmtEq(eq.miles.mid)}</span><span class="wr-trip-unit">miles</span></div>
+        <div class="wr-trip-road" role="img" aria-label="Road distance scale from 0 to ${fmtEq(eq.miles.high)} miles. ${fmtEq(eq.miles.mid)} miles marked, range ${fmtEq(eq.miles.low)} to ${fmtEq(eq.miles.high)} miles.">
+          <span class="wr-trip-lane is-top" aria-hidden="true"></span>
+          <span class="wr-trip-lane is-mid" aria-hidden="true"></span>
+          <span class="wr-trip-lane is-bot" aria-hidden="true"></span>
+          <span class="wr-trip-run" style="--p:${co2Pct(eq.miles.mid, eq.miles.high)}%" aria-hidden="true"></span>
+          <span class="wr-trip-tick is-low" style="--p:${co2Pct(eq.miles.low, eq.miles.high)}%" aria-hidden="true"></span>
+          <span class="wr-trip-tick is-high" style="--p:100%" aria-hidden="true"></span>
+          <span class="wr-trip-pin" style="--p:${co2Pct(eq.miles.mid, eq.miles.high)}%" aria-hidden="true"><span class="wr-trip-pin-head"></span><span class="wr-trip-pin-stem"></span></span>
+        </div>
+        <div class="wr-trip-foot">
+          <span>0</span>
+          <span class="wr-trip-range">Range ${fmtEq(eq.miles.low)} to ${fmtEq(eq.miles.high)} miles</span>
+          <span>${fmtEq(eq.miles.high)} mi</span>
+        </div>
       </div>
     </div>
   `);
@@ -488,6 +510,7 @@ export function viewWrapped(_state, account, year) {
     const bars = topDays.map((b, i) => {
       const pct = maxDayEnergy > 0 ? Math.max(6, Math.round((b.energy / maxDayEnergy) * 100)) : 6;
       return `<div class="wr-bar-col" aria-hidden="true">
+        <span class="wr-bar-val">${fmtWh(b.energy * 1000)} Wh</span>
         <span class="wr-bar-fill${i === 0 ? ' is-top' : ''}" style="--h:${pct}%;--d:${(0.12 + i * 0.07).toFixed(2)}s"></span>
         <span class="wr-bar-label">${esc(fmtDay(b.key))}</span>
       </div>`;

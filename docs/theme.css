@@ -59,7 +59,6 @@ html[data-theme="light"] .mark,
 html[data-theme="light"] .sq { background: #3AE374; }
 html[data-theme="light"] .ledger-bar .paid,
 html[data-theme="light"] .ledger-legend i { background: #3AE374; }
-html[data-theme="light"] .wr-seg-fill { background: #3AE374; }
 
 /* light surfaces and hairlines where dark rules were hardcoded */
 html[data-theme="light"] .app-mock,
@@ -102,24 +101,6 @@ html[data-theme="light"] .map-viewport { background: var(--field); border: 1px s
 html[data-theme="light"] .map-grid .m-i { color: #A9AFA7; }
 html[data-theme="light"] .map-grid .m-c { color: #D9DCD6; }
 html[data-theme="light"] .map-pin .pin-glyph { background: var(--surface); border: 1px solid var(--line); }
-
-/* Wrapped story in light */
-html[data-theme="light"] body.wr-open { background: var(--bg); }
-html[data-theme="light"] .wr-deck {
-  background: var(--bg); color: #0B0C0D;
-  --wr-bg: #F5F5F1; --wr-surface: #FFFFFF; --wr-surface-2: #EDEDE7; --wr-surface-3: #E2E2DB;
-  --wr-line: #E1E1D9; --wr-line-strong: #C6C6BC; --wr-edge: #80847E; --wr-text: #0B0C0D; --wr-2: #474C51; --wr-3: #666B70;
-  --wr-green: #0E7337; --wr-green-hover: #0C6A33; --wr-green-pressed: #0A5528; --wr-mint: #0E7337;
-  --wr-ink: #FFFFFF; --wr-tint: #E3F6EA; --wr-danger: #C0261F; --wr-danger-bg: #FDECEA;
-}
-html[data-theme="light"] .wr-seg-track { background: var(--wr-surface-3); }
-html[data-theme="light"] .wr-seg.is-current .wr-seg-track { background: var(--wr-line-strong); }
-html[data-theme="light"] .wr-pixel { fill: rgba(18, 129, 63, .16); }
-html[data-theme="light"] .wr-ring-track { stroke: var(--wr-line); }
-@media (hover: hover) {
-  html[data-theme="light"] .wr-flip:hover .wr-flip-face { background: var(--wr-surface-2); }
-  html[data-theme="light"] .wr-flip:hover .wr-flip-back { background: var(--wr-surface-3); }
-}
 
 /* ============================================================ layout: plan compare tables */
 /* Both tables fit the frame at every width. On phones each feature row becomes a card. */

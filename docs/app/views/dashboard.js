@@ -78,7 +78,7 @@ export async function viewDashboard(state, account, engine) {
 
   const wrappedCard = new Date().getMonth() === 11
     ? `<section class="panel wrapped-card" aria-label="Wrapped">
-        <div class="panel-head"><h2 class="section-title">Your ${new Date().getFullYear()} wrapped</h2><span class="pill pill-optional">December</span></div>
+        <div class="panel-head"><h2 class="section-title">Wrapped ${new Date().getFullYear()}</h2><span class="pill pill-optional">December</span></div>
         <p class="hint">Your year in saved results.</p>
         <p class="mt12"><a class="btn btn-primary" href="#/wrapped/${new Date().getFullYear()}" data-focus="open-wrapped">Open Wrapped ${new Date().getFullYear()}</a></p>
       </section>`
