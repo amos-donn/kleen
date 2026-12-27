@@ -349,8 +349,7 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
   }
   .rgx-map-hint { text-align: center; }
   .rgx-bars.is-single .rgx-axis,
-  .rgx-bars.is-single .rgx-row,
-  .rgx-rows.is-single .rgx-row { grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); }
+  .rgx-bars.is-single .rgx-row { grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); }
 }
 
 @media (pointer: coarse), (max-width: 767.98px) {
@@ -376,8 +375,7 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
   .rgx-row-name { grid-area: name; white-space: normal; overflow-wrap: anywhere; }
   .rgx-row-val { grid-area: val; }
   .rgx-row-track { grid-area: track; }
-  .rgx-bars.is-single .rgx-row,
-  .rgx-rows.is-single .rgx-row {
+  .rgx-bars.is-single .rgx-row {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "name" "track";
   }

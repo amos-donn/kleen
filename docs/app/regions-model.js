@@ -336,13 +336,19 @@ export function shapeSvg(shape) {
   return `<path d="${shapePath(shape)}" vector-effect="non-scaling-stroke"/>${marker}${hit}`;
 }
 
-/* ---------- Pass 44 map framing ---------- */
+/* ---------- Pass 44/46 map framing ---------- */
 // Single-region results focus around the covered region with nearby outlines
 // as context. Multi-region maps keep the whole world; on a phone the map is
 // wider than the viewport and pans sideways at a readable height.
 export const FOCUS_DESKTOP_AR = 2.67;
 export const FOCUS_PHONE_AR = 1.28;
 export const PHONE_MAP_BREAKPOINT = 599.98;
+// The focused crop keeps whole shapes only, then fits their union box inside
+// a frame with this even margin on all four sides at the reference widths.
+export const FOCUS_PAD_DESKTOP_PX = 24;
+export const FOCUS_PAD_PHONE_PX = 16;
+export const FOCUS_FRAME_DESKTOP_PX = 1148;
+export const FOCUS_FRAME_PHONE_PX = 351;
 export function mapFocusBox(geom, code, narrow) {
   const W = (geom && geom.W) || 1000, H = (geom && geom.H) || 378;
   const full = { x: 0, y: 0, w: W, h: H };
@@ -376,15 +382,25 @@ export function mapFocusBox(geom, code, narrow) {
     return n;
   };
   const maxW = W * 0.72, maxH = H * 0.72;
-  for (let i = 0; i < 6 && insideCount(box) < 4; i++) {
-    const nw = box.w * 1.35, nh = nw / ar;
-    if (nw > maxW || nh > maxH) break;
+  const target = narrow ? 6 : 4;
+  const centered = (nw, nh) => {
     let nx = cx - nw / 2, ny = cy - nh / 2;
     if (nx < 0) nx = 0;
     if (nx + nw > W) nx = W - nw;
     if (ny < 0) ny = 0;
     if (ny + nh > H) ny = H - nh;
-    box = { x: nx, y: ny, w: nw, h: nh };
+    return { x: nx, y: ny, w: nw, h: nh };
+  };
+  for (let i = 0; i < 10 && insideCount(box) < target; i++) {
+    const nw = box.w * 1.22, nh = nw / ar;
+    if (nw > maxW || nh > maxH) break;
+    box = centered(nw, nh);
+  }
+  // A very sparse crop (no neighbours close by) still keeps at least a few
+  // whole context shapes by using the largest allowed crop before world fallback.
+  if (insideCount(box) < 4) {
+    const nw = Math.min(maxW, maxH * ar), nh = nw / ar;
+    if (nw > box.w) box = centered(nw, nh);
   }
   if (insideCount(box) < 2) return full;
   return box;
@@ -411,9 +427,27 @@ export function mapPlan(geom, data, order, narrow) {
   const total = data && data.total ? data.total : codes.length;
   const world = { x: 0, y: 0, w: W, h: H };
   if (dataCodes.length === 1) {
-    const box = mapFocusBox(geom, dataCodes[0], narrow);
-    const focused = !(box.x === 0 && box.y === 0 && box.w === W && box.h === H);
-    return { focused, focusCode: dataCodes[0], pan: false, bands: [{ key: 'all', box, codes, label: `Map of ${total} regions` }] };
+    const crop = mapFocusBox(geom, dataCodes[0], narrow);
+    const focused = !(crop.x === 0 && crop.y === 0 && crop.w === W && crop.h === H);
+    if (!focused) return { focused: false, focusCode: dataCodes[0], pan: false, bands: [{ key: 'all', box: world, codes, label: `Map of ${total} regions` }] };
+    const kept = codes.filter((c) => shapeInsideBox(shapes[c], crop));
+    if (kept.length < 2) return { focused: false, focusCode: dataCodes[0], pan: false, bands: [{ key: 'all', box: world, codes, label: `Map of ${total} regions` }] };
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const c of kept) {
+      const s = shapes[c];
+      if (s.minX < minX) minX = s.minX;
+      if (s.maxX > maxX) maxX = s.maxX;
+      if (s.minY < minY) minY = s.minY;
+      if (s.maxY > maxY) maxY = s.maxY;
+    }
+    const contentW = Math.max(1e-6, maxX - minX), contentH = Math.max(1e-6, maxY - minY);
+    const framePx = narrow ? FOCUS_FRAME_PHONE_PX : FOCUS_FRAME_DESKTOP_PX;
+    const padPx = narrow ? FOCUS_PAD_PHONE_PX : FOCUS_PAD_DESKTOP_PX;
+    // Padding in geometry units: at the reference frame width this renders
+    // as exactly padPx on every side, centred on the kept shapes' union box.
+    const pad = (padPx / Math.max(1, framePx - 2 * padPx)) * contentW;
+    const fit = { x: minX - pad, y: minY - pad, w: contentW + 2 * pad, h: contentH + 2 * pad };
+    return { focused: true, focusCode: dataCodes[0], pan: false, bands: [{ key: 'all', box: fit, crop, codes, label: `Map of ${total} regions` }] };
   }
   if (narrow) {
     return { focused: false, focusCode: '', pan: true, bands: [{ key: 'all', box: world, codes, label: `Map of ${total} regions` }] };

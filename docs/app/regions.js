@@ -69,8 +69,9 @@ export function createRegions(ctx) {
   function targetCode() {
     if (ui.pinned) return ui.pinned;
     if (!ui.curData || !ui.curData.data.length) return null;
-    // Multi-row Bar/Ranked keeps each value on its own row; the header readout
-    // appears only when a row is hovered, focused or pinned.
+    // Ranked rows carry their own value at rest; the header readout is for
+    // hover, focus or click only. Multi-row Bar works the same way.
+    if (ui.st.view === 'ranked') return null;
     if (ui.st.view !== 'map' && !ui.curData.single) return null;
     return ui.curData.data[0].code;
   }
@@ -138,9 +139,10 @@ export function createRegions(ctx) {
     const plan = M.mapPlan(geom, d, draw, ui.phone);
     const band = plan.bands[0];
     const box = band.box;
+    const selectBox = plan.focused && band.crop ? band.crop : box;
     const visible = new Set();
     const inFrame = plan.focused ? M.shapeInsideBox : M.shapeIntersectsBox;
-    for (const code of draw) if (inFrame(shapes[code], box)) visible.add(code);
+    for (const code of draw) if (inFrame(shapes[code], selectBox)) visible.add(code);
     let preferred = draw[0];
     if (plan.pan) {
       const focus = panFocusX();
@@ -173,9 +175,9 @@ export function createRegions(ctx) {
   function rowHtml(rec, d, ranked, i, single) {
     const attr = ranked ? `data-rgx-rank="${esc(rec.code)}"` : `data-rgx-bar="${esc(rec.code)}"`;
     const rank = ranked ? `<span class="rgx-rank-no num" aria-hidden="true">${i + 1}</span>` : '';
-    // A one-row chart shows its value once, in the header readout; the row
-    // keeps only the short region name and the range track.
-    const val = single ? '' : `<span class="rgx-row-val num">${esc(M.rowValue(rec, d.metric))}</span>`;
+    // Ranked rows always show their own value at the right. A one-row Bar
+    // keeps its value once in the header readout, with a short row label.
+    const val = (ranked || !single) ? `<span class="rgx-row-val num">${esc(M.rowValue(rec, d.metric))}</span>` : '';
     return `<button type="button" class="rgx-row ${ranked ? 'rgx-rank-row' : 'rgx-bar-row'}" ${attr} aria-label="${esc(M.mapLabel(rec, d.metric))}"><span class="rgx-row-name">${rank}${esc(rec.name)}</span>${rowTrack(rec, d)}${val}</button>`;
   }
   function barHtml(d) {
