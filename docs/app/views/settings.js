@@ -69,7 +69,7 @@ export function viewSettings(state, account) {
       ${note('workspace')}
     </section>
     <section class="panel" aria-label="Default region">
-      <div class="panel-head"><h2 class="section-title">Default region</h2><span class="pill pill-measured">${esc(regionNow)}</span></div>
+      <div class="panel-head"><h2 class="section-title">Default region</h2><span class="pill ${regionNow === 'Not set' ? 'pill-optional' : 'pill-measured'}">${esc(regionNow)}</span></div>
       <p class="hint">Sets the region for Results and Regions.</p>
       <div class="location-grid mt12">
         <label><span class="field-label">Country</span><select class="input" id="set-country" data-setting="region-country"${editor ? '' : ' disabled'}>${countryOpts}</select></label>

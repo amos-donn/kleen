@@ -1,4 +1,3 @@
-import { withBase } from '../../src/base.js';
 import { esc } from '../format.js';
 
 export async function viewIntegrations(state, account) {
@@ -40,7 +39,6 @@ export async function viewIntegrations(state, account) {
       <p class="lead">Slack, Google Sheets and webhook settings.</p>
     </div>
     <div class="int-list">${cardsHtml}</div>
-    <p><a class="btn btn-secondary btn-sm" href="${withBase('/mockup/integrations/')}">View integrations</a></p>
   </div>`;
 }
 

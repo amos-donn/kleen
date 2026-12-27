@@ -59,33 +59,46 @@ export function viewBilling(state, account) {
   }).join('');
   const planNote = account.signedIn && account.role !== 'owner'
     ? (roleNote(account) || 'Only an owner can change the plan.')
-    : 'Change your plan.';
+    : '';
 
-  function meter(label, used, limit, note = '', unlimitedLabel = 'No limit', override = '') {
-    const numeric = typeof limit === 'number';
-    const pct = numeric ? Math.min(100, Math.round((used / limit) * 100)) : (limit === false || limit === 0 ? 0 : 100);
-    const valueText = override || (limit === false ? 'Locked' : `${used} / ${numeric ? limit : unlimitedLabel}`);
-    return `<div class="usage-row">
-      <div class="usage-top"><span class="usage-name">${esc(label)}</span><span class="usage-val num">${esc(valueText)}</span></div>
-      <div class="meter-track" aria-hidden="true"><span class="meter-fill" style="width:${pct}%"></span></div>
-      ${note ? `<p class="hint mt8">${note}</p>` : ''}
+  function usageRow(label, value, pct = null) {
+    const hasMeter = typeof pct === 'number';
+    return `<div class="usage-row${hasMeter ? ' has-meter' : ''}">
+      <div class="usage-top">
+        <span class="usage-name">${esc(label)}</span>
+        ${hasMeter ? `<span class="usage-meter" aria-hidden="true"><span style="width:${pct}%"></span></span>` : ''}
+        <span class="usage-val num">${esc(value)}</span>
+      </div>
     </div>`;
   }
 
   const savedLimit = rules.maxSavedResults;
+  const savedLimitNum = typeof savedLimit === 'number';
+  const savedPct = savedLimitNum && savedLimit > 0 ? Math.min(100, Math.round((savedUsed / savedLimit) * 100)) : null;
+  const savedValue = savedLimitNum ? `${savedUsed} / ${savedLimit}` : `${savedUsed} / Unlimited`;
+  const historyValue = rules.historyDays ? `${rules.historyDays} days` : 'Full history';
+  const seatLimitNum = typeof rules.seats === 'number';
+  const seatPct = rules.teamDashboard && seatLimitNum && rules.seats > 0 ? Math.min(100, Math.round((usedSeats / rules.seats) * 100)) : null;
+  const seatsValue = !rules.teamDashboard ? 'Locked' : (seatLimitNum ? `${usedSeats} / ${rules.seats}` : `${usedSeats} / Custom seats`);
+  const keysValue = rules.apiKeys ? `${keysUsed} connected` : 'Locked';
   const apiNote = rules.apiKeys ? '' : esc(lockNote(account, 'apiKeys').text);
   const grace = exportGraceActive(account);
   const exportNote = rules.exports ? '' : (grace ? `Last export available until ${esc(fmtDay(account.exportGraceUntil))}.` : esc(lockNote(account, 'exports').text));
-  const exportMeterVal = rules.exports ? 'On' : (grace ? 'Last export only' : 'Locked');
+  const exportsValue = rules.exports ? 'On' : (grace ? 'Last export only' : 'Locked');
+  const usageNotes = [
+    apiNote ? `<p class="hint"><strong class="k-inline">Provider keys:</strong> ${apiNote}</p>` : '',
+    exportNote ? `<p class="hint"><strong class="k-inline">Exports:</strong> ${exportNote}</p>` : '',
+  ].join('');
   const usageHtml = `<section class="panel" aria-label="Usage against plan limits">
     <div class="panel-head"><h2 class="section-title">Usage against plan limits</h2></div>
-    ${meter('Saved results', savedUsed, savedLimit, '', 'Unlimited')}
-    ${meter('History kept', 1, 1, '', 'Full', rules.historyDays ? `${rules.historyDays} days` : 'Full history')}
-    ${rules.teamDashboard
-      ? meter('Seats in team list', usedSeats, rules.seats, '', 'Custom seats')
-      : meter('Seats in team list', 0, false, '', '', 'Locked')}
-    ${meter('Provider keys', keysUsed, rules.apiKeys ? true : false, apiNote, 'Unlimited', rules.apiKeys ? `${keysUsed} connected` : 'Locked')}
-    ${meter('Exports', rules.exports ? 1 : 0, rules.exports ? true : false, exportNote, 'On', exportMeterVal)}
+    <div class="usage-list">
+      ${usageRow('Saved results', savedValue, savedPct)}
+      ${usageRow('History kept', historyValue)}
+      ${usageRow('Seats in team list', seatsValue, seatPct)}
+      ${usageRow('Provider keys', keysValue)}
+      ${usageRow('Exports', exportsValue)}
+    </div>
+    ${usageNotes ? `<div class="usage-notes">${usageNotes}</div>` : ''}
   </section>`;
 
   const markYes = '<svg class="cmp-mark" role="img" aria-label="Yes" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
@@ -179,7 +192,7 @@ export function viewBilling(state, account) {
     ? `<p class="hint mt8">Signed in as ${esc(account.email || 'Account')}.</p>`
     : (account.email
       ? `<p class="hint mt8">Signed out. ${esc(account.email)}. <a href="${SIGNIN_HREF}">Sign in</a></p>`
-      : '<p class="hint mt8">No account.</p>');
+      : '<p class="hint mt8">Browser only. No account yet.</p>');
   const renewalHtml = isPaid ? `<div class="mt12">
     ${canceled
       ? `<p class="hint"><strong class="k-inline">Renewal canceled.</strong> ${esc(rules.name)} stays active until ${esc(accessText)}.</p>
@@ -215,8 +228,8 @@ export function viewBilling(state, account) {
     ${lastExportHtml}
     ${receiptsHtml}
     <section class="panel" aria-label="Change plan">
-      <div class="panel-head"><h2 class="section-title">Change plan</h2><span class="pill pill-optional">Plans</span></div>
-      <p class="hint">${esc(planNote)}</p>
+      <div class="panel-head"><h2 class="section-title">Change plan</h2></div>
+      ${planNote ? `<p class="hint">${esc(planNote)}</p>` : ''}
       <div class="plan-grid mt12">${planCards}</div>
     </section>
     ${usageHtml}

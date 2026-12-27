@@ -98,7 +98,12 @@ export async function viewDashboard(state, account, engine) {
           ${note ? `<p class="hint mt8" role="status">${esc(note)}</p>` : ''}
           <p class="mt16"><a class="btn btn-primary" href="#/">Run your first calculation</a></p>
         </section>`;
-    const example = await exampleEstimateHtml(engine, { title: 'Example estimate' });
+    const exampleRaw = await exampleEstimateHtml(engine, { title: 'Example estimate' });
+    const example = exampleRaw.replace(/<div class="stat-big">([^<]+)<\/div>/g, (m, text) => {
+      const i = text.lastIndexOf(' ');
+      if (i < 0) return m;
+      return `<div class="stat-big"><span class="example-num">${text.slice(0, i)}</span> <span class="stat-unit">${text.slice(i + 1)}</span></div>`;
+    });
     return `<div class="stack">
       ${head}
       ${empty}
