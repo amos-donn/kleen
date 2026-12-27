@@ -808,3 +808,13 @@ body.kleen-app .lock-short { font-family: var(--sans); font-size: 11px; line-hei
 body.kleen-app .panel-head:has(.lock-short),
 body.kleen-app .title-row:has(.lock-short),
 body.kleen-app .ob-card-head:has(.lock-short) { justify-content: flex-start; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+
+/* Pass 56: complete hover states for the remaining app controls. */
+@media (hover: hover) {
+  body.kleen-app .rgx-opt:hover { background: var(--surface-2); color: var(--text); }
+  body.kleen-app .rgx-opt[aria-pressed="true"]:hover { background: var(--accent-hover); color: var(--accent-ink); }
+  body.kleen-app .seg[aria-label="Breakdown by"] button[aria-pressed="true"]:hover,
+  body.kleen-app .seg[aria-label="Group rows"] button[aria-pressed="true"]:hover { background: var(--surface-3); color: var(--text); }
+  body.kleen-app .route-card:hover,
+  body.kleen-app .route-card[aria-pressed="true"]:hover { background: var(--surface-2); }
+}

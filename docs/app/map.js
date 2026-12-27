@@ -770,7 +770,7 @@ export function renderMapSection(result, ui) {
   if (result.areaUnknown && !st.locPromptDismissed) {
     prompt = `<div class="loc-prompt">
       <span class="grow">Add your location to sharpen the map.</span>
-      ${st.locFormOpen ? `${ui.locationFields()}<button type="button" class="btn btn-secondary btn-sm" data-action="close-inline-location">Close</button>` : `<button type="button" class="btn btn-secondary btn-sm" data-action="open-inline-location">Add location</button>`}
+      ${st.locFormOpen ? `${ui.locationFields()}<button type="button" class="btn btn-secondary btn-sm" data-action="close-inline-location">Close</button>` : `<button type="button" class="btn btn-secondary btn-sm" data-action="open-inline-location">Set location</button>`}
       <button type="button" class="btn btn-quiet btn-sm" data-action="dismiss-location">Dismiss</button>
     </div>`;
   }

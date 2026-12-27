@@ -336,6 +336,7 @@ export async function viewDashboard(state, account, engine) {
     const routingPair = rt && rt.pair ? rt.pair : '';
     const routingLine = rt && rt.line ? String(rt.line).replace(/(using your region):\s*[^·]+/g, '$1') : '';
     const periodLine = routingPair ? `Period ${esc(r.range.from)} to ${esc(r.range.to)} · ${esc(routingPair)}` : `Period ${esc(r.range.from)} to ${esc(r.range.to)}${regionSub}`;
+    const metaLine = routingLine ? `${periodLine} ·\u00a0${esc(routingLine)}` : periodLine;
     const e = fmtRange(r.energy, 'energy');
     const w = fmtRange(r.water, 'water');
     const c = fmtRange(r.co2, 'co2');
@@ -355,7 +356,7 @@ export async function viewDashboard(state, account, engine) {
     </tr>` : '';
     return `<tr>
       <td class="num stack-lead-a" data-label="Saved">${esc(r.day || String(r.savedAt).slice(0, 10))}</td>
-      <td class="stack-pair" data-label="Model"><span class="stack-val"><span class="model-name">${esc(models)}</span><span class="sub" data-saved-pair="${esc(routingPair)}">${periodLine}</span>${routingLine ? `<span class="sub" data-saved-routing="${esc(routingLine)}">${esc(routingLine)}</span>` : ''}</span></td>
+      <td class="stack-pair" data-label="Model"><span class="stack-val"><span class="model-name">${esc(models)}</span><span class="sub" data-saved-pair="${esc(routingPair)}"${routingLine ? ` data-saved-routing="${esc(routingLine)}"` : ''}>${metaLine}</span></span></td>
       <td class="r num stack-pair" data-label="Tokens"><span class="stack-val">${fmtTokens((r.tokens && r.tokens.total) || 0)}</span></td>
       <td class="r num stack-pair" data-label="Energy"><span class="stack-val">${e.mid}<span class="range">${e.rangeNum} ${e.unit}</span></span></td>
       <td class="r num stack-pair" data-label="Water"><span class="stack-val">${w.mid}<span class="range">${w.rangeNum} ${w.unit}</span></span></td>

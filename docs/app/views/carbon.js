@@ -35,7 +35,7 @@ export async function viewCarbon(state, account) {
         <div class="panel-head"><h2 class="section-title">CO2 from saved results</h2><span class="pill pill-estimated">Estimated</span></div>
         <div class="stats stats-2 carbon-stats">
           <div class="stat">
-            <div class="stat-head"><span class="stat-name">CO2 from saved results</span></div>
+            <div class="stat-head"><span class="stat-name">Total CO2</span></div>
             <div class="stat-big">${co2.mid}</div>
             <div class="stat-range">Range ${co2.range}</div>
           </div>
@@ -67,13 +67,21 @@ export async function viewCarbon(state, account) {
     </tr>`).join('');
   const paidBatches = ledgerPayments.filter((p) => p.status === 'paid');
   const published = (v) => displayField(v, '');
+  const registryMissing = 'Registry details not published';
   const registryLine = (p) => {
-    const details = [published(p.projectName), published(p.registryName), published(p.retirementDate)].filter(Boolean);
-    return details.length ? details.join(' · ') : 'Registry details not published';
+    const details = [];
+    const project = published(p.projectName);
+    const registry = published(p.registryName);
+    const retirement = published(p.retirementDate);
+    if (project) details.push(`Project ${project}`);
+    if (registry) details.push(`Registry ${registry}`);
+    if (retirement) details.push(`Retired ${retirement}`);
+    return details.length ? details.join(' · ') : registryMissing;
   };
+  const allRegistryMissing = paidBatches.length > 0 && paidBatches.every((p) => registryLine(p) === registryMissing);
   const retiredRows = paidBatches.map((p) => `<tr>
       <td class="num stack-lead-a" data-label="Date">${esc(fmtISODay(p.ts))}</td>
-      <td class="stack-pair" data-label="Batch"><span class="stack-val"><span class="model-name">${esc(p.id)}</span><span class="sub">${esc(p.portfolioName || p.portfolio)}</span><span class="batch-registry-note">${esc(registryLine(p))}</span></span></td>
+      <td class="stack-pair" data-label="Batch"><span class="stack-val"><span class="model-name">${esc(p.id)}</span><span class="sub">${esc(p.portfolioName || p.portfolio)}</span>${allRegistryMissing ? '' : `<span class="batch-registry-note">${esc(registryLine(p))}</span>`}</span></td>
       <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${esc(Number(p.paidOffKg || p.kg || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }))} kg</span></td>
       <td class="stack-pair" data-label="Reference"><span class="stack-val">${esc(displayField(p.referenceId))}</span></td>
     </tr>`).join('');
@@ -100,6 +108,7 @@ export async function viewCarbon(state, account) {
     </div>
     <section class="panel" aria-label="Carbon ledger">
       <div class="panel-head"><h2 class="section-title">Public ledger retired batches</h2><span class="pill pill-measured">${paidBatches.length} paid</span></div>
+      ${allRegistryMissing ? `<p class="hint mt8 batch-registry-section-note">${esc(registryMissing)}</p>` : ''}
       ${retiredRows ? `<div class="table-wrap stack-wrap mt12"><table class="table stack-table"><caption class="sr-only">Public ledger retired batches</caption><thead><tr><th scope="col">Date</th><th scope="col">Batch</th><th scope="col" class="r">CO2</th><th scope="col">Reference</th></tr></thead><tbody>${retiredRows}</tbody></table></div>` : ''}
       <p class="mt12"><a class="btn btn-secondary btn-sm" href="${withBase('/ledger/')}">View the public ledger</a></p>
     </section>

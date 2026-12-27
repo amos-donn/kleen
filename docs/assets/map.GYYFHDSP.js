@@ -48,7 +48,7 @@ import{a as st}from"./chunk.3BHV7IKO.js";import{a as y,i as ot}from"./chunk.7UU5
     ${v.length>lt?`<button type="button" class="btn btn-quiet btn-sm pin-list-toggle" id="pin-list-toggle" data-action="pin-list-toggle" data-focus="pin-list-toggle" data-total="${v.length}" aria-expanded="${w?"true":"false"}" aria-controls="pin-list-rows"><span class="pin-list-toggle-label">${w?"Show fewer":`Show all ${v.length} places`}</span><svg class="pin-list-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`:""}
   </div>`:"",A;i&&r?A=o.chainPanel(i,r,t):A=Xt(o,t)||'<div class="chain-panel" aria-live="polite" aria-label="Selected data center"><p class="empty">Select a pin.</p></div>';let D="";return t.areaUnknown&&!s.locPromptDismissed&&(D=`<div class="loc-prompt">
       <span class="grow">Add your location to sharpen the map.</span>
-      ${s.locFormOpen?`${o.locationFields()}<button type="button" class="btn btn-secondary btn-sm" data-action="close-inline-location">Close</button>`:'<button type="button" class="btn btn-secondary btn-sm" data-action="open-inline-location">Add location</button>'}
+      ${s.locFormOpen?`${o.locationFields()}<button type="button" class="btn btn-secondary btn-sm" data-action="close-inline-location">Close</button>`:'<button type="button" class="btn btn-secondary btn-sm" data-action="open-inline-location">Set location</button>'}
       <button type="button" class="btn btn-quiet btn-sm" data-action="dismiss-location">Dismiss</button>
     </div>`),`<section aria-label="Routing map">
     <h2 class="section-title">Where it runs</h2>
