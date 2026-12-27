@@ -189,6 +189,7 @@ function refreshRegionPanel() {
   const seq = ++regionPanelSeq;
   regionPanelChain = regionPanelChain.then(async () => {
     if (seq !== regionPanelSeq) return;
+    if (regionPanelHost && !regionExplorer) regionPanelHost.innerHTML = '<p class="hint rg-empty">Loading region map…</p>';
     await ensureRegionPanel();
     if (!regionExplorer || seq !== regionPanelSeq) return;
     regionPanelRendering = true;
@@ -682,3 +683,17 @@ initReveal();
 initHeroMap();
 initDiagrams();
 initSignature();
+
+/* Load the region map when its section comes into view, not on Estimate. */
+if (regionPanelHost) {
+  const regionSection = document.getElementById('regions');
+  const startRegionPanel = () => refreshRegionPanel();
+  if (regionSection && 'IntersectionObserver' in window) {
+    const regionIo = new IntersectionObserver((entries) => {
+      if (entries.some((en) => en.isIntersecting)) { regionIo.disconnect(); startRegionPanel(); }
+    }, { rootMargin: '200px 0px' });
+    regionIo.observe(regionSection);
+  } else {
+    startRegionPanel();
+  }
+}

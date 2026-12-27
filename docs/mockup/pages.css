@@ -652,6 +652,7 @@ body {
   gap: clamp(28px, 4vw, 56px); align-items: center;
 }
 .hero-craft .lede { margin-top: 0; max-width: 34em; font-size: clamp(1rem, .95rem + .25vw, 1.12rem); line-height: 1.6; }
+.hero-for { margin: 10px 0 0; max-width: 38em; font-size: 13px; line-height: 1.55; color: var(--text-2); }
 .hero-craft .actions { margin-top: 22px; gap: 12px; align-items: center; }
 .mark-arrow { width: 12px; height: 12px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 160ms var(--ease); }
 .hero-proof-line {

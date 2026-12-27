@@ -251,6 +251,7 @@ function accountMenuHtml() {
     ${rules.workspace && account.signedIn ? `<p class="menu-note">${esc('Workspace: ' + workspaceLabel(account))}</p>` : ''}
     <div class="menu-links">
       ${chatLink}
+      <a href="${withBase('/mockup/')}" data-action="menu-close">What is Kleen?</a>
       <a href="#/billing" data-action="menu-close">Billing</a>
       <a href="#/settings" data-action="menu-close">Settings</a>
       ${signIn}
@@ -324,6 +325,7 @@ ${g.items.map(linkHtml).join('\n')}
     <nav class="side-nav" id="side-nav" aria-label="App pages">${links}</nav>
     <div class="side-foot">
       <div class="side-plan"><span class="side-plan-k">Plan</span><span class="side-plan-v">${esc(planLine)}</span></div>
+      <a class="side-plan-link" href="${withBase('/mockup/')}">What is Kleen?</a>
       <a class="side-plan-link" href="#/billing">${canChangePlan(account) ? 'Change plan' : 'See plans'}</a>
     </div>`;
   setNav(active);

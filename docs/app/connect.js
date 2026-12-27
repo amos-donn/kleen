@@ -1,4 +1,4 @@
-import { signinHref } from '../src/base.js';
+import { signinHref, withBase } from '../src/base.js';
 import { addDays, daysBetween, esc, fmtInt, maxISO, minISO, todayISO } from './format.js';
 import { datePairErrors } from './date-rules.js';
 import { clearDateFieldErrors, manualDateFields, manualRowStatus, periodDateFields, setDateFieldError } from './date-fields.js';
@@ -640,8 +640,12 @@ export function viewConnect() {
         </div>`; }).join('')}</div>
       </div>`;
 
-  const see = hasAnySource()
-    ? `<div class="row-actions"><a class="btn btn-primary" href="#/results">See results</a></div>`
+  const hasSource = hasAnySource();
+  const see = hasSource
+    ? `<div class="row-actions connect-see-inline"><a class="btn btn-primary" href="#/results">See results</a></div>`
+    : '';
+  const stickySee = hasSource
+    ? `<div class="connect-sticky-actions" role="region" aria-label="Next step"><a class="btn btn-primary" href="#/results">See results</a></div>`
     : '';
   const lockedKeys = !apiAllowed
     ? `<section class="panel key-band lock-box" aria-label="Provider keys locked">
@@ -650,13 +654,22 @@ export function viewConnect() {
       </section>`
     : panels;
 
-  return `<div class="stack">
+  return `<div class="stack connect-view${hasSource ? ' has-sticky-actions' : ''}">
     <div class="page-head">
       <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p>
       <h1>Connect your AI use</h1>
       <p class="lead">Energy, water and CO2 for your AI use.</p>
+      <p class="page-what"><a class="inline-link" href="${withBase('/mockup/')}">What is Kleen?</a></p>
     </div>
     ${roleNote(account) ? `<section class="panel role-banner" aria-label="Role limits"><p class="hint">${esc(roleNote(account))}</p></section>` : ''}
+
+    <section class="panel" id="manual" aria-label="Manual entry">
+      <div class="panel-head"><h2 class="section-title">Manual entry</h2></div>
+      <div class="mt12">${manualForm}</div>
+      ${manualTable}
+    </section>
+
+    ${stickySee}
 
     <section aria-label="Providers">
       <div class="panel-head prov-head"><h2 class="section-title">Providers</h2><span class="pill pill-optional">${esc(planRules(account).name)}</span></div>
@@ -665,12 +678,6 @@ export function viewConnect() {
 
     <section class="stack" aria-label="Provider keys">
       ${lockedKeys}
-    </section>
-
-    <section class="panel" id="manual" aria-label="Manual entry">
-      <div class="panel-head"><h2 class="section-title">Manual entry</h2></div>
-      <div class="mt12">${manualForm}</div>
-      ${manualTable}
     </section>
 
     <section class="panel" aria-label="Location">

@@ -13,6 +13,12 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtSig = (n) => Number(n).toLocaleString('en-US', { maximumSignificantDigits: 3 });
+const fmtCredits = (n) => (Number(n) > 0 && Number(n) < 0.001 ? '<0.001' : fmtSig(n));
+const fmtCreditRange = (low, high) => {
+  const l = Number(low) || 0, h = Number(high) || 0;
+  if (h > 0 && h < 0.001) return '<0.001';
+  return `${l > 0 && l < 0.001 ? '<0.001' : fmtSig(l)} – ${fmtSig(h)}`;
+};
 const fmtUsd = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
 const readLS = (key, fallback) => {
@@ -394,8 +400,8 @@ if (crCalc) {
       const high = (t.high * n) / 1e6;
       if (co2El) co2El.textContent = `${fmtSig(mid)} t`;
       if (co2RangeEl) co2RangeEl.textContent = `Range ${fmtSig(low)} – ${fmtSig(high)} t CO2`;
-      if (creditsEl) creditsEl.textContent = `${fmtSig(mid)} ${Math.abs(mid - 1) < 0.0005 ? 'credit' : 'credits'}`;
-      if (creditsRangeEl) creditsRangeEl.textContent = `Range ${fmtSig(low)} – ${fmtSig(high)} credits`;
+      if (creditsEl) creditsEl.textContent = `${fmtCredits(mid)} ${Math.abs(mid - 1) < 0.0005 ? 'credit' : 'credits'}`;
+      if (creditsRangeEl) creditsRangeEl.textContent = `Range ${fmtCreditRange(low, high)} credits`;
       if (metaEl) metaEl.textContent = `${n.toLocaleString('en-US')} ${n === 1 ? 'request' : 'requests'} · 1,000 in / 2,000 out tokens each.`;
     } catch (err) {
       if (my !== seq) return;

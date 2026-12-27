@@ -166,21 +166,13 @@ function errorHtml(text) {
 }
 
 function step1Html() {
-  const choices = TEAM_OPTIONS.map((o) =>
-    `<button type="button" class="ob-choice" data-ob="team" data-value="${esc(o.value)}" aria-pressed="${tour.teamSize === o.value}">${esc(o.label)}</button>`
-  ).join('');
   return `<div class="ob-step ob-step-narrow">
-    ${stepHead('Profile', 'Make Kleen yours', 'Name and team size.')}
+    ${stepHead('Profile', 'Make Kleen yours', 'Add your name.')}
     <div class="ob-panel">
       <label class="ob-field" for="ob-name">
         <span class="ob-label">Your name</span>
         <input class="ob-input" id="ob-name" type="text" maxlength="60" autocomplete="name" enterkeyhint="next" spellcheck="false" placeholder="Your name" value="${esc(tour.name)}">
       </label>
-      <fieldset class="ob-fieldset">
-        <legend class="ob-label">Team size</legend>
-        <div class="ob-choices" role="group" aria-label="Team size">${choices}</div>
-        <p class="ob-hint" id="ob-team-hint">${esc(teamHint(tour.teamSize))}</p>
-      </fieldset>
       ${errorHtml(tour.error)}
     </div>
   </div>`;

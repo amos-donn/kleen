@@ -55,7 +55,7 @@
 .ledger-panel .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
 .ledger-panel .panel-head h2 { font-size: 19px; letter-spacing: -0.01em; }
 .ld-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.ld-entries { min-width: 1480px; }
+.ld-entries { min-width: 0; }
 .ld-payments { min-width: 1880px; }
 .ld-table th { padding: 8px 7px; text-align: left; font-family: var(--sans); font-size: 9.5px; line-height: 1.4; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); border-bottom: 1px solid var(--line); white-space: nowrap; }
 .ld-table th.r, .ld-table td.num { text-align: right; font-family: var(--sans); font-variant-numeric: tabular-nums; }
@@ -73,7 +73,22 @@
 .ld-count.is-not { background: var(--surface-2); color: var(--text-3); }
 .ld-table .ref-cell { color: var(--text-2); font-size: 12px; }
 .ld-table .refs-cell { white-space: normal; min-width: 150px; max-width: 240px; line-height: 1.55; }
-.ld-entries .refs-cell { min-width: 112px; max-width: 190px; }
+.ld-entries .refs-cell { min-width: 0; max-width: none; white-space: normal; }
+.ld-entries td.entry-details-cell { width: 1%; white-space: normal; vertical-align: top; }
+.ld-entry-details { display: inline-block; min-width: 60px; }
+.ld-entry-details summary { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; list-style: none; cursor: pointer; color: var(--text-2); font-family: var(--sans); font-size: 11px; line-height: 1.4; }
+.ld-entry-details summary::-webkit-details-marker { display: none; }
+.ld-entry-details summary::after { content: '+'; color: var(--text-3); font-size: 12px; line-height: 1; }
+.ld-entry-details[open] summary { color: var(--text); }
+.ld-entry-details[open] summary::after { content: '−'; }
+.ld-entry-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+@media (hover: hover) { .ld-entry-details summary:hover { color: var(--text); } }
+.ld-entry-detail-list { display: grid; gap: 5px; min-width: 200px; max-width: 280px; margin: 6px 0 2px; padding: 8px 0 0; border-top: 1px solid var(--line); }
+.ld-entry-detail-list > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.ld-entry-detail-list dt { flex: none; color: var(--text-3); font-family: var(--sans); font-size: 9.5px; line-height: 1.45; letter-spacing: .06em; text-transform: uppercase; }
+.ld-entry-detail-list dd { min-width: 0; margin: 0; text-align: right; color: var(--text); font-family: var(--sans); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+.ld-entry-detail-list dd.counts-cell { white-space: normal; }
+.ld-entry-detail-list dd.refs-cell { display: inline; min-width: 0; max-width: none; }
 .ld-table .confidence-cell { color: var(--text-2); font-family: var(--sans); font-size: 11px; }
 .ld-table .muted { color: var(--text-3); font-size: 11px; }
 .ld-table .ref-cell.is-missing { color: var(--text-3); font-size: 11.5px; font-style: italic; white-space: normal; line-height: 1.5; }
@@ -213,6 +228,13 @@
   .ld-entries.ld-stack tbody td.refs-cell { grid-column: 1 / -1; }
   .ld-entries.ld-stack tbody td.refs-cell { display: block; min-width: 0; max-width: none; text-align: left; }
   .ld-entries.ld-stack tbody td.refs-cell::before { display: block; max-width: none; margin-bottom: 1px; }
+  .ld-entries.ld-stack tbody td.entry-details-cell { grid-column: 1 / -1; display: block; width: auto; padding-top: 5px; text-align: left; }
+  .ld-entries.ld-stack tbody td.entry-details-cell::before { display: none; }
+  .ld-entries.ld-stack .ld-entry-details { display: block; width: 100%; }
+  .ld-entries.ld-stack .ld-entry-details summary { display: flex; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 2px; font-size: 12px; }
+  .ld-entries.ld-stack .ld-entry-detail-list { min-width: 0; max-width: none; width: 100%; margin-top: 2px; padding-top: 8px; }
+  .ld-entries.ld-stack .ld-entry-detail-list > div { gap: 12px; }
+  .ld-entries.ld-stack .ld-entry-detail-list dd { font-size: 12px; }
   .ld-entries.ld-stack tbody td .ld-pill, .ld-entries.ld-stack tbody td .ld-count { display: inline; }
   .ld-entries.ld-stack tbody td a.ref-link { min-height: 22px; margin-right: 6px; }
   .ld-entries.ld-stack tfoot { display: block; width: 100%; }
@@ -255,8 +277,8 @@
 }
 @media (max-width: 359.98px) {
   .ld-entries.ld-stack tbody td::before { max-width: 52%; }
-  .ld-entries.ld-stack tbody td.counted-cell,
-  .ld-entries.ld-stack tbody td.confidence-cell { grid-column: 1 / -1; }
+  .ld-entries.ld-stack tbody td.num,
+  .ld-entries.ld-stack tfoot td { grid-column: 1 / -1; }
 }
 
 /* ============================================================ Pass 17: flat index, no cards */

@@ -347,33 +347,39 @@ function render() {
         const refs = e.paymentIds.length
           ? e.paymentIds.map((id) => '<a class="ref-link" href="#pay-' + esc(id) + '" data-goto-pay="' + esc(id) + '" aria-label="Show payment ' + esc(id) + '">' + esc(id) + '</a>').join(' ')
           : '<span class="muted">No payment linked</span>';
+        const details =
+          '<details class="ld-entry-details"><summary>Details</summary>' +
+            '<dl class="ld-entry-detail-list">' +
+              '<div><dt>Model</dt><dd class="entry-model">' + esc(e.modelName || e.model || 'Not supplied') + '</dd></div>' +
+              '<div><dt>Tokens</dt><dd class="num entry-tokens">' + esc(fmtInt(e.tokens)) + '</dd></div>' +
+              '<div><dt>Payment reference</dt><dd class="ref-cell refs-cell">' + refs + '</dd></div>' +
+              '<div><dt>Counts toward</dt><dd class="counts-cell">' + esc(ENTRY_COUNTS[e.status] || statusText) + '</dd></div>' +
+              '<div><dt>Counted</dt><dd class="counted-cell"><span class="ld-count ' + (e.counted ? 'is-counted' : 'is-not') + '">' + (e.counted ? 'Counted' : 'Not counted') + '</span></dd></div>' +
+              '<div><dt>Confidence</dt><dd class="confidence-cell">' + esc(e.confidence || CONFIDENCE_LABEL) + '</dd></div>' +
+            '</dl>' +
+          '</details>';
         return '<tr id="entry-' + esc(e.id) + '" tabindex="-1" data-entry-id="' + esc(e.id) + '" data-status="' + esc(e.status) + '" data-counted="' + (e.counted ? 'true' : 'false') + '">' +
           '<td class="entry-date">' + esc(fmtDate(e.ts)) + '</td>' +
           '<td class="mono id-cell entry-id" data-label="Entry">' + esc(e.id) + '</td>' +
           '<td class="mono entry-account" data-label="Account">' + esc(e.account && e.account.label ? e.account.label : 'Not supplied') + '</td>' +
-          '<td class="entry-model" data-label="Model">' + esc(e.modelName || e.model || 'Not supplied') + '</td>' +
-          '<td class="num r entry-tokens" data-label="Tokens">' + esc(fmtInt(e.tokens)) + '</td>' +
           '<td class="num r co2-kg entry-co2" data-label="CO2 entered kg">' + esc(fmtKgExact(e.co2Kg)) + '</td>' +
           '<td class="num r paid-off-kg" data-label="Paid off kg">' + esc(fmtKgExact(e.paidKg)) + '</td>' +
           '<td class="num r pending-kg" data-label="Pending kg">' + esc(fmtKgExact(e.pendingKg)) + '</td>' +
           '<td class="num r unretired-kg" data-label="Unretired kg">' + esc(fmtKgExact(e.unretiredKg)) + '</td>' +
           '<td class="entry-status"><span class="ld-pill ' + statusClass(e.status) + '">' + esc(statusText) + '</span></td>' +
-          '<td class="counts-cell" data-label="Counts toward">' + esc(ENTRY_COUNTS[e.status] || statusText) + '</td>' +
-          '<td class="ref-cell refs-cell" data-label="Payment reference">' + refs + '</td>' +
-          '<td class="counted-cell" data-label="Counted"><span class="ld-count ' + (e.counted ? 'is-counted' : 'is-not') + '">' + (e.counted ? 'Counted' : 'Not counted') + '</span></td>' +
-          '<td class="confidence-cell" data-label="Confidence">' + esc(e.confidence || CONFIDENCE_LABEL) + '</td>' +
+          '<td class="entry-details-cell">' + details + '</td>' +
         '</tr>';
       }).join('');
       logEl.innerHTML = '<table class="ld-table ld-entries ld-stack">' +
         '<caption class="sr-only">Public ledger entries by account and model</caption>' +
-        '<thead><tr><th scope="col">Date</th><th scope="col">Entry</th><th scope="col">Account</th><th scope="col">Model</th><th scope="col" class="r">Tokens</th><th scope="col" class="r">CO2 entered kg</th><th scope="col" class="r">Paid off kg</th><th scope="col" class="r">Pending kg</th><th scope="col" class="r">Unretired kg</th><th scope="col">Status</th><th scope="col">Counts toward</th><th scope="col">Payment reference</th><th scope="col">Counted</th><th scope="col">Confidence</th></tr></thead>' +
+        '<thead><tr><th scope="col">Date</th><th scope="col">Entry</th><th scope="col">Account</th><th scope="col" class="r">CO2 entered kg</th><th scope="col" class="r">Paid off kg</th><th scope="col" class="r">Pending kg</th><th scope="col" class="r">Unretired kg</th><th scope="col">Status</th><th scope="col">Details</th></tr></thead>' +
         '<tbody>' + body + '</tbody>' +
-        '<tfoot><tr class="ld-total"><td colspan="5">Total · ' + esc(plural(logRows.length, 'entry', 'entries')) + ' (' + esc(fmtInt(t.countedEntries)) + ' counted · ' + esc(fmtInt(t.notCountedEntries)) + ' not counted)</td>' +
+        '<tfoot><tr class="ld-total"><td colspan="3">Total · ' + esc(plural(logRows.length, 'entry', 'entries')) + ' (' + esc(fmtInt(t.countedEntries)) + ' counted · ' + esc(fmtInt(t.notCountedEntries)) + ' not counted)</td>' +
           '<td class="num r foot-co2-kg" data-label="CO2 entered kg">' + esc(fmtKgExact(t.co2EnteredKg)) + '</td>' +
           '<td class="num r foot-paid-kg" data-label="Paid off kg">' + esc(fmtKgExact(t.entryPaidKg)) + '</td>' +
           '<td class="num r foot-pending-kg" data-label="Pending kg">' + esc(fmtKgExact(t.entryPendingKg)) + '</td>' +
           '<td class="num r foot-unretired-kg" data-label="Unretired kg">' + esc(fmtKgExact(t.entryUnretiredKg)) + '</td>' +
-          '<td colspan="5">Counted = paid off or partial row; the paid part counts in paid off</td></tr></tfoot>' +
+          '<td colspan="2">Counted = paid off or partial row; the paid part counts in paid off</td></tr></tfoot>' +
         '</table>';
     }
   }
