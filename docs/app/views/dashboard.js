@@ -276,7 +276,7 @@ export async function viewDashboard(state, account, engine) {
     </div>
     <div class="table-wrap stack-wrap mt12">
       <table class="table stack-table">
-        <caption class="sr-only">Saved results trend by ${trendMode}</caption>
+        <caption class="sr-only">Energy trend by ${trendMode}</caption>
         <thead><tr><th scope="col">${trendMode === 'week' ? 'Week starting' : 'Day'}</th><th scope="col" class="r">Saved</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th></tr></thead>
         <tbody>${trendRows}</tbody>
       </table>
@@ -364,12 +364,12 @@ export async function viewDashboard(state, account, engine) {
       <td class="r stack-action"><div class="row-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="open-saved" data-id="${esc(r.id)}">Open</button><button type="button" class="btn btn-quiet btn-sm" data-action="delete-saved-ask" data-id="${esc(r.id)}">Delete</button></div></td>
     </tr>${confirmRow}`;
   }).join('');
-  const savedHtml = `<section class="panel" aria-label="Saved results">
+  const savedHtml = `<section class="panel" aria-label="Saved results list">
     <div class="panel-head"><h2 class="section-title">Saved results</h2><span class="pill pill-measured">${inRange.length}</span></div>
     ${state.savedNote ? `<p class="hint mt8" role="status">${esc(state.savedNote)}</p>` : ''}
     <div class="table-wrap stack-wrap mt12">
       <table class="table stack-table saved-table">
-        <caption class="sr-only">Saved results</caption>
+        <caption class="sr-only">Saved result rows</caption>
         <thead><tr><th scope="col">Saved</th><th scope="col">Model</th><th scope="col" class="r">Tokens</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
         <tbody>${savedRows}</tbody>
       </table>

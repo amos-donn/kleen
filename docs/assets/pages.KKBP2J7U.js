@@ -76,7 +76,7 @@ import{a as V,b as Ca,d as gt,e as pa,f as Ra}from"./chunk.WODD53F7.js";import{a
     </div>
     <div class="table-wrap stack-wrap mt12">
       <table class="table stack-table">
-        <caption class="sr-only">Saved results trend by ${f}</caption>
+        <caption class="sr-only">Energy trend by ${f}</caption>
         <thead><tr><th scope="col">${f==="week"?"Week starting":"Day"}</th><th scope="col" class="r">Saved</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th></tr></thead>
         <tbody>${ha}</tbody>
       </table>
@@ -130,12 +130,12 @@ import{a as V,b as Ca,d as gt,e as pa,f as Ra}from"./chunk.WODD53F7.js";import{a
       <td class="r num stack-pair" data-label="Water"><span class="stack-val">${Wa.mid}<span class="range">${Wa.rangeNum} ${Wa.unit}</span></span></td>
       <td class="r num stack-pair" data-label="CO2"><span class="stack-val">${Fa.mid}<span class="range">${Fa.rangeNum} ${Fa.unit}</span></span></td>
       <td class="r stack-action"><div class="row-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="open-saved" data-id="${a(t.id)}">Open</button><button type="button" class="btn btn-quiet btn-sm" data-action="delete-saved-ask" data-id="${a(t.id)}">Delete</button></div></td>
-    </tr>${Nt}`}).join(""),Ja=`<section class="panel" aria-label="Saved results">
+    </tr>${Nt}`}).join(""),Ja=`<section class="panel" aria-label="Saved results list">
     <div class="panel-head"><h2 class="section-title">Saved results</h2><span class="pill pill-measured">${x.length}</span></div>
     ${n.savedNote?`<p class="hint mt8" role="status">${a(n.savedNote)}</p>`:""}
     <div class="table-wrap stack-wrap mt12">
       <table class="table stack-table saved-table">
-        <caption class="sr-only">Saved results</caption>
+        <caption class="sr-only">Saved result rows</caption>
         <thead><tr><th scope="col">Saved</th><th scope="col">Model</th><th scope="col" class="r">Tokens</th><th scope="col" class="r">Energy</th><th scope="col" class="r">Water</th><th scope="col" class="r">CO2</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
         <tbody>${Ba}</tbody>
       </table>

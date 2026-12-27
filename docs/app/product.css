@@ -818,3 +818,9 @@ body.kleen-app .ob-card-head:has(.lock-short) { justify-content: flex-start; fle
   body.kleen-app .route-card:hover,
   body.kleen-app .route-card[aria-pressed="true"]:hover { background: var(--surface-2); }
 }
+
+/* Pass 57: map location prompt on its own line, controls in one row below. */
+body.kleen-app .loc-prompt { display: flex; flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 8px; }
+body.kleen-app .loc-prompt .loc-prompt-text { margin: 0; font-size: 12px; line-height: 16px; color: var(--text-2); }
+body.kleen-app .loc-prompt .loc-prompt-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px 10px; }
+body.kleen-app .loc-prompt .loc-prompt-fields { width: 100%; }

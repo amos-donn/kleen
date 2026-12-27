@@ -29,12 +29,12 @@ import{a as Se}from"./chunk.FLQ2JNXD.js";import{b as _e,c as Ye,d as Je,e as Qe,
       </table>
       <div class="cards-sm">${u}</div>
     </div>`}
-  </section>`}function cs(e){let a=String(e||""),t=a.match(/^(FY\d+|\d{4})/),i=a.match(/source:\s*(https?:\/\/[^\s;]+)/);return{year:t?t[1]:"",url:i?i[1]:""}}function ds(e){if(!e)return"not published";let a=cs(e.wueNote),t=e.pue==null?"not published":`${s(ye(e.pue))}${e.pueYear?` (${s(String(e.pueYear))})`:""}`,i=e.wue==null?"not published":`${s(ye(e.wue))}${a.year?` (${s(a.year)})`:""}`,o=e.pue!=null&&e.pueSource?` · <a class="inline-link" href="${s(e.pueSource)}" target="_blank" rel="noopener noreferrer">PUE source</a>`:"",u=e.wue!=null&&a.url?` · <a class="inline-link" href="${s(a.url)}" target="_blank" rel="noopener noreferrer">WUE source</a>`:"";return`${s(e.name)} (facility operator) · PUE ${t}${o} · WUE ${i}${u}`}function ps(e,a,t){let i=n.sources||{},o=e.profile&&e.profile.pue?X(e.profile.pue):"not published",u=e.profile&&e.profile.wue?X(e.profile.wue):"not published",c=e.profile&&e.profile.gridCarbon?X(e.profile.gridCarbon,"g/kWh"):"not published",l=e.profile&&e.profile.gridWater?X(e.profile.gridWater,"L/kWh"):"not published",d=ds(e.sourcedProvider||null),m=ns(e.siteWater),f=os(e.siteEnergy),r=m?`<span title="${s(m.title)}">${s(m.label)}</span> (${s(m.meta)})`:'<span class="dim">not published</span>',b=f?`${s(f.label)} (${s(f.meta)})`:'<span class="dim">not published</span>',k=ls(),C=Z()&&n.locResolved&&(ts(n.locResolved)||pe())||e.areaLabel||e.paths[0]&&e.paths[0].area&&e.paths[0].area.label||pe()||"Unknown area",E=n.location.source==="gps"?"browser location":n.location.source==="pin"?"map pin":n.location.area?"area set":"",x=g(e.energy,"energy"),N=g(e.water,"water"),O=g(e.co2,"co2"),B=e.paths.map(y=>`<div class="path-row">
+  </section>`}function cs(e){let a=String(e||""),t=a.match(/^(FY\d+|\d{4})/),i=a.match(/source:\s*(https?:\/\/[^\s;]+)/);return{year:t?t[1]:"",url:i?i[1]:""}}function ds(e){if(!e)return"not published";let a=cs(e.wueNote),t=e.pue==null?"not published":`${s(ye(e.pue))}${e.pueYear?` (${s(String(e.pueYear))})`:""}`,i=e.wue==null?"not published":`${s(ye(e.wue))}${a.year?` (${s(a.year)})`:""}`,o=e.pue!=null&&e.pueSource?` · <a class="inline-link" href="${s(e.pueSource)}" target="_blank" rel="noopener noreferrer">PUE source</a>`:"",u=e.wue!=null&&a.url?` · <a class="inline-link" href="${s(a.url)}" target="_blank" rel="noopener noreferrer">WUE source</a>`:"";return`${s(e.name)} (facility operator) · PUE ${t}${o} · WUE ${i}${u}`}function ps(e,a,t){let i=n.sources||{},o=e.profile&&e.profile.pue?X(e.profile.pue):"not published",u=e.profile&&e.profile.wue?X(e.profile.wue):"not published",c=e.profile&&e.profile.gridCarbon?X(e.profile.gridCarbon,"g/kWh"):"not published",l=e.profile&&e.profile.gridWater?X(e.profile.gridWater,"L/kWh"):"not published",d=ds(e.sourcedProvider||null),m=ns(e.siteWater),f=os(e.siteEnergy),r=m?`<span title="${s(m.title)}">${s(m.label)}</span> (${s(m.meta)})`:'<span class="dim">not published</span>',b=f?`${s(f.label)} (${s(f.meta)})`:'<span class="dim">not published</span>',k=ls(),C=Z()&&n.locResolved&&(ts(n.locResolved)||pe())||e.areaLabel||e.paths[0]&&e.paths[0].area&&e.paths[0].area.label||pe()||"Unknown area",E=n.location.source==="gps"?"browser location":n.location.source==="pin"?"map pin":n.location.area?"area set":"",x=g(e.energy,"energy"),N=g(e.water,"water"),H=g(e.co2,"co2"),B=e.paths.map(y=>`<div class="path-row">
       <span class="pm">${s(y.model)}</span>
       <span class="pa">${s(y.area.label)}</span>
       <span class="ps">${K(y.share)}</span>
       <span class="pc">${g(y.co2,"co2").mid}</span>
-    </div>`).join(""),H=e.sources.map(y=>{let j=i[y.id]||{},G=j.url?` href="${s(j.url)}"`:"";return`<div class="src-item">${I.external}<a${G} target="_blank" rel="noopener noreferrer">${s(j.publisher||y.publisher||"")} — ${s(j.title||y.label)} — ${s(j.date||y.date||"")}</a></div>`}).join(""),L=a.centers.length>1?`<p class="chain-note">This pin groups ${a.centers.length} centers: ${s(a.centers.map(y=>y.name).join(", "))}. Showing ${s(e.name)}.</p>`:"",T=`${D(e.tokens.mid)} tokens`;return`<section class="chain-panel" aria-live="polite" aria-label="Selected data center">
+    </div>`).join(""),O=e.sources.map(y=>{let j=i[y.id]||{},G=j.url?` href="${s(j.url)}"`:"";return`<div class="src-item">${I.external}<a${G} target="_blank" rel="noopener noreferrer">${s(j.publisher||y.publisher||"")} — ${s(j.title||y.label)} — ${s(j.date||y.date||"")}</a></div>`}).join(""),L=a.centers.length>1?`<p class="chain-note">This pin groups ${a.centers.length} centers: ${s(a.centers.map(y=>y.name).join(", "))}. Showing ${s(e.name)}.</p>`:"",T=`${D(e.tokens.mid)} tokens`;return`<section class="chain-panel" aria-live="polite" aria-label="Selected data center">
     <div class="chain-head">
       <div>
         <h3>${s(e.name)}</h3>
@@ -66,7 +66,7 @@ import{a as Se}from"./chunk.FLQ2JNXD.js";import{b as _e,c as Ye,d as Je,e as Qe,
         <div class="pk"><span class="k">Tokens</span><span class="v"><span class="mid">${T}</span></span></div>
         <div class="pk"><span class="k">Energy</span><span class="v"><span class="mid">${x.mid}</span><span class="rng">${x.range}</span></span></div>
         <div class="pk"><span class="k">Water</span><span class="v"><span class="mid">${N.mid}</span><span class="rng">${N.range}</span></span></div>
-        <div class="pk"><span class="k">CO2</span><span class="v"><span class="mid">${O.mid}</span><span class="rng">${O.range}</span></span></div>
+        <div class="pk"><span class="k">CO2</span><span class="v"><span class="mid">${H.mid}</span><span class="rng">${H.range}</span></span></div>
       </div>
     </div>
     <div class="chain-block">
@@ -75,7 +75,7 @@ import{a as Se}from"./chunk.FLQ2JNXD.js";import{b as _e,c as Ye,d as Je,e as Qe,
     </div>
     <div class="chain-block">
       <h4>Sources</h4>
-      <div class="src-list">${H||'<span class="hint">No sources listed.</span>'}</div>
+      <div class="src-list">${O||'<span class="hint">No sources listed.</span>'}</div>
     </div>
   </section>`}let Le={model:e=>`${e.model} ${e.provider}`.toLowerCase(),area:e=>(e.area.label||"").toLowerCase(),region:e=>(e.region.name||"").toLowerCase(),center:e=>(e.center.name||"").toLowerCase(),share:e=>e.share,energy:e=>e.energy.mid,water:e=>e.water.mid,co2:e=>e.co2.mid,confidence:e=>({low:0,medium:1,high:2})[ss(e)]??0};function qe(e){let a=[];e.assumedShare&&a.push({kind:"assumed",field:"Share",from:"OpenRouter host share"});for(let d of e.tags||[])a.push(d);if(!a.length)return"";let t=d=>d.kind==="proxy"?"Proxy":d.kind==="fallback"?"Fallback":"Assumed",i=d=>`${t(d)} ${d.field}: ${d.from}`,o=d=>{let m=d.kind==="assumed"?d.from:`${d.field}: ${d.from}`;return`<span class="tagline"><span class="pill pill-optional tag-pill">${t(d)}</span><span class="from-name">${s(m)}</span></span>`},u=a.slice(0,2),c=a.slice(2),l=c.length?`<span class="tagline dim" title="${s(c.map(i).join("; "))}">+${c.length} more</span>`:"";return`<span class="row-tags">${u.map(o).join("")}${l}</span>`}function us(e){let{key:a,dir:t}=n.sort,i=Le[a]||Le.energy,o=t==="asc"?1:-1,u=n.groupBy,c=l=>u==="center"?`${l.center.name}|${l.center.id}`:`${l.model}|${l.provider}`;return[...e].sort((l,d)=>{let m=c(l),f=c(d);if(m!==f)return m<f?-1:1;let r=i(l),b=i(d);return r<b?-o:r>b?o:0})}function ms(e){let a=us(e.grid),t=n.isWide,i=n.groupBy,o=r=>n.selectedCenter===r.center.id,u=new Set(e.grid.map(r=>r.center.id)).size,c=(r,b,k=!1)=>{let C=n.sort.key===r,E=C&&n.sort.dir==="asc"?I.chevronUp:I.chevronDown;return`<button type="button" class="sortbtn" data-action="sort" data-key="${r}" aria-pressed="${C}" aria-label="Sort by ${s(b)}">${s(b)}${E}</button>`},l=`<tr>
     <th scope="col">${c("model","Model")}</th>
@@ -97,10 +97,10 @@ import{a as Se}from"./chunk.FLQ2JNXD.js";import{b as _e,c as Ye,d as Je,e as Qe,
       <td class="r num">${C.mid}<span class="range">${C.rangeNum} ${C.unit}</span></td>
       <td class="r num">${E.mid}<span class="range">${E.rangeNum} ${E.unit}</span></td>
       <td>${ce(r.confidence)}${qe(r)}</td>
-    </tr>`);let O=L=>String(L||"").trim().toLowerCase().replace(/\s+/g," "),B=[];for(let L of[r.area.label,r.region.name,r.center.name])!L||B.some(T=>O(T)===O(L))||B.push(L);let H=[F(r.provider),r.host||""].filter(Boolean).filter((L,T,y)=>y.indexOf(L)===T).join(" · ");f.push(`<button type="button" class="route-card" data-action="select-center" data-center="${s(r.center.id)}" data-focus="${s(x)}" aria-pressed="${N?"true":"false"}">
+    </tr>`);let H=L=>String(L||"").trim().toLowerCase().replace(/\s+/g," "),B=[];for(let L of[r.area.label,r.region.name,r.center.name])!L||B.some(T=>H(T)===H(L))||B.push(L);let O=[F(r.provider),r.host||""].filter(Boolean).filter((L,T,y)=>y.indexOf(L)===T).join(" · ");f.push(`<button type="button" class="route-card" data-action="select-center" data-center="${s(r.center.id)}" data-focus="${s(x)}" aria-pressed="${N?"true":"false"}">
       <span class="rc-top"><span class="rc-model">${s(r.model)}</span>${ce(r.confidence)}</span>
       <span class="rc-path">${s(B.join(" → "))}</span>
-      ${H?`<span class="rc-meta">${s(H)}</span>`:""}
+      ${O?`<span class="rc-meta">${s(O)}</span>`:""}
       <span class="rc-nums"><span><span class="lbl">Share </span>${K(r.share)}</span><span><span class="lbl">CO2 </span>${E.mid}</span><span><span class="lbl">Water </span>${C.mid}</span></span>
       ${qe(r)}
     </button>`)}return`<section class="panel" aria-label="Every route">
@@ -164,9 +164,9 @@ import{a as Se}from"./chunk.FLQ2JNXD.js";import{b as _e,c as Ye,d as Je,e as Qe,
       <p class="hint" data-route-pair data-model-region-pair>${s(o)}</p>
       ${i?`<div class="row-actions mt12"><button type="button" class="btn btn-primary" data-action="switch-model-region" data-code="${s(i.code)}" data-name="${s(i.name)}" data-model-id="${s(e.modelId||"")}">${s(m)}</button></div>`:""}
     </section>
-  </div>`}async function bs(e){n.locProvider=null,p.setCurrentExport(null);let a=null;if(n.openResultId){let h=n.openResultId;a=ze($(),Ke()).find(z=>z.id===h)||null,a||(n.openResultId=null)}let t,i,o,u=null,c={limited:!1};if(a)o=a.result,t=a.range,i=a.rowCount||0,u=a.daysCovered!=null?a.daysCovered:a.period&&a.period.daysCovered!=null?a.period.daysCovered:null,u==null&&(u=we(t.from,t.to)+1),p.setCurrentResult(o);else{let h=p.periodRange();t=Ge($(),h.from,h.to),c={limited:t.limited};let q=V($()),z=ue(t);if(z.length===0){if(c.limited&&q.historyDays)return Me(t);if(ue({from:"0000-01-01",to:"9999-12-31"}).length>0&&q.historyDays){let ge=ke($());if((ge?ue({from:ge,to:fe()}):[]).length===0)return Me(t)}return await vs()}i=rs(t);let oe=_($(),"apiKeys")?Object.values(n.usage).flatMap(W=>W&&W.rows||[]):[];u=Ve(t,n.manual,oe);let M=n.location.area?n.areas.find(W=>W.id===n.location.area):null;try{o=await P.estimate({rows:z,period:{from:t.from,to:t.to},context:{region:n.location.country||null,accountCountry:n.location.country||null,area:M?M.id:null,areaLabel:pe()||(M?M.site:n.location.country?`${n.location.country} (no area set)`:null),lat:Z()?n.location.lat:null,lon:Z()?n.location.lon:null,locationSource:n.location.source||null}})}catch{return`<div class="stack"><div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1></div><section class="panel"><p class="err" role="alert">${typeof navigator<"u"&&navigator.onLine===!1?"Kleen could not load the estimate data while this browser is offline. Check your connection, then try again.":"Kleen could not build the estimate from these rows. Check the data and try again."}</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="retry-route">Retry</button><a class="btn btn-secondary" href="#/">Open Connect</a></p></section></div>`}if(e!==p.getRenderSeq())return null;if(o&&o.unavailable)return Pe(o,t,a);p.setCurrentResult(o)}if(e!==p.getRenderSeq())return null;if(o&&o.unavailable)return Pe(o,t,a);if(p.setCurrentResult(o),p.setCurrentExport({result:o,range:{from:t.from,to:t.to},rowCount:i,daysCovered:u,savedId:a?a.id:null}),!n.sources||Object.keys(n.sources).length===0)try{n.sources=await P.getSources()}catch{}if(n.locProvider=null,Z()){let h=[...o.grid].sort((M,W)=>W.energy.mid-M.energy.mid),q=n.selectedCenter?h.find(M=>M.center.id===n.selectedCenter):null;q||(q=h[0]||null);let z=q?q.provider:"auto",oe=q?q.model:a&&a.models&&a.models[0]||o.byModel[0]&&o.byModel[0].model;if(oe)try{n.locProvider=await P.resolveProviderLocation({lat:n.location.lat,lon:n.location.lon,provider:z,model:oe})}catch{n.locProvider=null}}if(e!==p.getRenderSeq())return null;let l=o.totals,d=As(o.routing||null),m=d&&d.vendorAverage?d.rangeLabel||"Vendor-average range":"",f=h=>m?`<span class="t-range-label">${s(m)}:</span> ${h}`:h,r=g(l.energy,"energy"),b=g(l.water.total,"water"),k=g(l.co2,"co2"),C=g(l.water.direct,"water"),E=g(l.water.indirect,"water"),x=v.bulbW/1e3,N=l.energy.low/x,O=l.energy.mid/x,B=l.energy.high/x,H=v.co2PerGal/v.carMpg,L=l.co2.low/H,T=l.co2.mid/H,y=l.co2.high/H,j=l.water.total.low/v.bottleMl*1e3,G=l.water.total.mid/v.bottleMl*1e3,ae=l.water.total.high/v.bottleMl*1e3,te=l.tokens.in+l.tokens.out,Ne=v.odysseyWordsLow*v.odysseyTpwLow,Oe=v.odysseyWordsMid*v.odysseyTpwMid,He=v.odysseyWordsHigh*v.odysseyTpwHigh,ys=te/He,Te=te/Oe,fs=te/Ne,ws=Math.min(5,Math.ceil(G)),Ue="";for(let h=0;h<ws;h++)Ue+=xe(G-h);let We=Math.min(2e3,Math.ceil(ae)),Ie="";for(let h=0;h<We;h++)Ie+=xe(1);let he=!!n.eqOpen.bottles,ks=ae>5?`<button type="button" class="eq-more-toggle" data-action="toggle-eq" data-eq="bottles" data-focus="eq-toggle-bottles" aria-expanded="${he?"true":"false"}" aria-pressed="${he?"true":"false"}" aria-controls="eq-panel-bottles">Show every bottle (${w(We)} at most use)<span class="eq-chev">${I.chevronDown}</span></button>
+  </div>`}async function bs(e){n.locProvider=null,p.setCurrentExport(null);let a=null;if(n.openResultId){let h=n.openResultId;a=ze($(),Ke()).find(z=>z.id===h)||null,a||(n.openResultId=null)}let t,i,o,u=null,c={limited:!1};if(a)o=a.result,t=a.range,i=a.rowCount||0,u=a.daysCovered!=null?a.daysCovered:a.period&&a.period.daysCovered!=null?a.period.daysCovered:null,u==null&&(u=we(t.from,t.to)+1),p.setCurrentResult(o);else{let h=p.periodRange();t=Ge($(),h.from,h.to),c={limited:t.limited};let q=V($()),z=ue(t);if(z.length===0){if(c.limited&&q.historyDays)return Me(t);if(ue({from:"0000-01-01",to:"9999-12-31"}).length>0&&q.historyDays){let ge=ke($());if((ge?ue({from:ge,to:fe()}):[]).length===0)return Me(t)}return await vs()}i=rs(t);let oe=_($(),"apiKeys")?Object.values(n.usage).flatMap(W=>W&&W.rows||[]):[];u=Ve(t,n.manual,oe);let M=n.location.area?n.areas.find(W=>W.id===n.location.area):null;try{o=await P.estimate({rows:z,period:{from:t.from,to:t.to},context:{region:n.location.country||null,accountCountry:n.location.country||null,area:M?M.id:null,areaLabel:pe()||(M?M.site:n.location.country?`${n.location.country} (no area set)`:null),lat:Z()?n.location.lat:null,lon:Z()?n.location.lon:null,locationSource:n.location.source||null}})}catch{return`<div class="stack"><div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1></div><section class="panel"><p class="err" role="alert">${typeof navigator<"u"&&navigator.onLine===!1?"Kleen could not load the estimate data while this browser is offline. Check your connection, then try again.":"Kleen could not build the estimate from these rows. Check the data and try again."}</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="retry-route">Retry</button><a class="btn btn-secondary" href="#/">Open Connect</a></p></section></div>`}if(e!==p.getRenderSeq())return null;if(o&&o.unavailable)return Pe(o,t,a);p.setCurrentResult(o)}if(e!==p.getRenderSeq())return null;if(o&&o.unavailable)return Pe(o,t,a);if(p.setCurrentResult(o),p.setCurrentExport({result:o,range:{from:t.from,to:t.to},rowCount:i,daysCovered:u,savedId:a?a.id:null}),!n.sources||Object.keys(n.sources).length===0)try{n.sources=await P.getSources()}catch{}if(n.locProvider=null,Z()){let h=[...o.grid].sort((M,W)=>W.energy.mid-M.energy.mid),q=n.selectedCenter?h.find(M=>M.center.id===n.selectedCenter):null;q||(q=h[0]||null);let z=q?q.provider:"auto",oe=q?q.model:a&&a.models&&a.models[0]||o.byModel[0]&&o.byModel[0].model;if(oe)try{n.locProvider=await P.resolveProviderLocation({lat:n.location.lat,lon:n.location.lon,provider:z,model:oe})}catch{n.locProvider=null}}if(e!==p.getRenderSeq())return null;let l=o.totals,d=As(o.routing||null),m=d&&d.vendorAverage?d.rangeLabel||"Vendor-average range":"",f=h=>m?`<span class="t-range-label">${s(m)}:</span> ${h}`:h,r=g(l.energy,"energy"),b=g(l.water.total,"water"),k=g(l.co2,"co2"),C=g(l.water.direct,"water"),E=g(l.water.indirect,"water"),x=v.bulbW/1e3,N=l.energy.low/x,H=l.energy.mid/x,B=l.energy.high/x,O=v.co2PerGal/v.carMpg,L=l.co2.low/O,T=l.co2.mid/O,y=l.co2.high/O,j=l.water.total.low/v.bottleMl*1e3,G=l.water.total.mid/v.bottleMl*1e3,ae=l.water.total.high/v.bottleMl*1e3,te=l.tokens.in+l.tokens.out,Ne=v.odysseyWordsLow*v.odysseyTpwLow,He=v.odysseyWordsMid*v.odysseyTpwMid,Oe=v.odysseyWordsHigh*v.odysseyTpwHigh,ys=te/Oe,Te=te/He,fs=te/Ne,ws=Math.min(5,Math.ceil(G)),Ue="";for(let h=0;h<ws;h++)Ue+=xe(G-h);let We=Math.min(2e3,Math.ceil(ae)),Ie="";for(let h=0;h<We;h++)Ie+=xe(1);let he=!!n.eqOpen.bottles,ks=ae>5?`<button type="button" class="eq-more-toggle" data-action="toggle-eq" data-eq="bottles" data-focus="eq-toggle-bottles" aria-expanded="${he?"true":"false"}" aria-pressed="${he?"true":"false"}" aria-controls="eq-panel-bottles">Show every bottle (${w(We)} at most use)<span class="eq-chev">${I.chevronDown}</span></button>
       <div class="eq-more-panel" id="eq-panel-bottles"${he?"":" hidden"}><div class="eq-bottles mt8">${Ie}</div>${ae>2e3?'<p class="hint mt8">Showing the first 2,000 bottles.</p>':""}</div>`:"",Ss=`<div class="eq-panel" id="eq-panel-energy"${se("energy")}>
-      <p class="eq-detail"><strong>≈ ${w(O)} hours</strong> of running a ${s(v.bulbName)}.</p>
+      <p class="eq-detail"><strong>≈ ${w(H)} hours</strong> of running a ${s(v.bulbName)}.</p>
       <p class="eq-range">Range: ${w(N)} – ${w(B)} hours</p>
     </div>`,Rs=`<div class="eq-panel" id="eq-panel-water"${se("water")}>
       <p class="eq-detail"><strong>≈ ${w(G)} bottles</strong> of water (${v.bottleMl} mL each).</p>
@@ -180,7 +180,7 @@ import{a as Se}from"./chunk.FLQ2JNXD.js";import{b as _e,c as Ye,d as Je,e as Qe,
       <p class="eq-detail"><strong>≈ ${me(Te)} copies</strong> of ${s(v.odysseyEdition)}.</p>
       <p class="eq-range">Range: ${$s(ys,fs)} copies</p>
       <p class="eq-range">Words per copy: ${v.odysseyWordsLow.toLocaleString("en-US")} – ${v.odysseyWordsHigh.toLocaleString("en-US")} (mid ${v.odysseyWordsMid.toLocaleString("en-US")})</p>
-      <p class="eq-range">Tokens per copy: ≈ ${Math.round(Ne).toLocaleString("en-US")} – ${Math.round(He).toLocaleString("en-US")} (mid ≈ ${Math.round(Oe).toLocaleString("en-US")})</p>
+      <p class="eq-range">Tokens per copy: ≈ ${Math.round(Ne).toLocaleString("en-US")} – ${Math.round(Oe).toLocaleString("en-US")} (mid ≈ ${Math.round(He).toLocaleString("en-US")})</p>
     </div>`,Ls=`<section class="panel" aria-label="Totals">
     <h2 class="sr-only">Totals</h2>
     <div class="totals">
@@ -194,7 +194,7 @@ import{a as Se}from"./chunk.FLQ2JNXD.js";import{b as _e,c as Ye,d as Je,e as Qe,
       <div class="total">
         <div class="t-label"><span class="t-name">Energy</span>${Q()}</div>
         <div class="t-value-row"><span class="t-big"><span class="t-num">${r.midNum}</span> <span class="t-unit">${s(r.unit)}</span></span>${ee("energy","Energy comparison details")}</div>
-        <span class="t-eq">≈ ${w(O)} h of a Philips 8 W LED bulb</span>
+        <span class="t-eq">≈ ${w(H)} h of a Philips 8 W LED bulb</span>
         <span class="t-range" data-range-label="${s(m)}">${f(r.range)}</span>
         ${Ss}
       </div>
@@ -241,11 +241,11 @@ import{a as Se}from"./chunk.FLQ2JNXD.js";import{b as _e,c as Ye,d as Je,e as Qe,
     <p class="route-line" data-route-line data-model-routing-line>${s(d.line||"")}</p>
     ${d.rangeLabel?`<p class="hint route-range" data-routing-range-label>${s(d.rangeLabel)}</p>`:""}
     ${d.items&&d.items.length>1?`<ul class="route-items mt8">${d.items.map(h=>`<li><span class="route-item-pair">${s(h.pair||"")}</span> <span class="hint">${s(h.line||"")}</span></li>`).join("")}</ul>`:""}`:'<p class="hint" data-model-region-pair>Model routing not recorded for this saved result.</p>'}
-  </section>`,Os=`<section class="panel" aria-label="By region">
-    <div class="panel-head"><h2 class="section-title">By region</h2><a class="btn btn-secondary btn-sm" href="${$e}">Open Regions</a></div>
-  </section>`,Hs=`<div class="mt16">${p.mapMod.renderMapSection(o,S)}</div>`,Ts=_($(),"exports")?`<section class="panel" aria-label="Export">
+  </section>`,Hs=`<section class="panel" aria-label="By region">
+    <div class="panel-head"><h2 class="section-title">By region</h2><a class="btn btn-secondary btn-sm" href="${$e}">View all regions</a></div>
+  </section>`,Os=`<div class="mt16">${p.mapMod.renderMapSection(o,S)}</div>`,Ts=_($(),"exports")?`<section class="panel" aria-label="Export">
     <div class="panel-head"><h2 class="section-title">Export</h2></div>
-    <p class="hint">${s(t.from)} to ${s(t.to)}. No keys.</p>
+    <p class="hint">Current result. No keys.</p>
     <div class="export-row mt12">
       <button type="button" class="btn btn-secondary" data-action="export" data-kind="json">${I.download}Export JSON</button>
       <button type="button" class="btn btn-secondary" data-action="export" data-kind="csv">${I.download}Export CSV</button>
@@ -253,7 +253,7 @@ import{a as Se}from"./chunk.FLQ2JNXD.js";import{b as _e,c as Ye,d as Je,e as Qe,
     <p class="export-status" role="status">${s(n.exportStatus)}</p>
   </section>`:`<section class="panel" aria-label="Export">
     <div class="panel-head"><h2 class="section-title">Export</h2><span class="pill pill-optional">Locked</span><span class="lock-short">${s(J($(),"exports").short)}</span></div>
-    <p class="hint">${s(t.from)} to ${s(t.to)}.</p>
+    <p class="hint">Current result.</p>
     <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${s(J($(),"exports").ctaLabel)}</a></p>
   </section>`,Be=[...new Set((o.byModel||[]).map(h=>h.provider))],Us=Be.length?` Provider: ${Be.map(h=>F(h)).join(", ")}${o.meta&&o.meta.providerMode==="auto"?" (auto)":""}.`:"",Ws=`${a?`Saved result from ${a.day}. `:""}${t.from} to ${t.to} · ${i} usage ${i===1?"row":"rows"}.${Us}`,Is=`<div class="result-notes mt12">
     <p class="hint"><a class="inline-link" href="${je("/kleen/mockup/method/")}">Method</a></p>
@@ -261,8 +261,8 @@ import{a as Se}from"./chunk.FLQ2JNXD.js";import{b as _e,c as Ye,d as Je,e as Qe,
       <div class="title-row"><h2 class="panel-title">Provider keys</h2><span class="pill pill-optional">Locked</span>${ne?`<span class="lock-short">${s(ne.short)}</span>`:""}</div>
       <p class="hint mt8">Saved keys are hidden on ${s(V($()).name)}.</p>
       <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${ne?s(ne.ctaLabel):"See plans"}</a></p>
-    </section>`:"",js=`<section class="panel" aria-label="Save result">
-    <div class="panel-head"><h2 class="section-title">Save result</h2><span class="pill pill-optional">${s(t.from)} to ${s(t.to)}</span></div>
+    </section>`:"",js=`<section class="panel" aria-label="Save this estimate">
+    <div class="panel-head"><h2 class="section-title">Save this estimate</h2></div>
     <div class="row-actions mt12">
       <button type="button" class="btn btn-primary" data-action="save-result">Save result</button>
     </div>
@@ -282,10 +282,10 @@ import{a as Se}from"./chunk.FLQ2JNXD.js";import{b as _e,c as Ye,d as Je,e as Qe,
     ${Ns}
     ${Ls}
     ${Is}
-    ${Os}
+    ${Hs}
     ${xs}
     ${is(o)}
-    ${Hs}
+    ${Os}
     ${ms(o)}
     ${Ts}
   </div>`}return{viewResults:bs,chainPanel:ps,doExport:hs}}export{aa as createResults};

@@ -822,7 +822,7 @@ async function viewResults(seq) {
   </section>`;
 
   const regionCallout = `<section class="panel" aria-label="By region">
-    <div class="panel-head"><h2 class="section-title">By region</h2><a class="btn btn-secondary btn-sm" href="${regionsHref}">Open Regions</a></div>
+    <div class="panel-head"><h2 class="section-title">By region</h2><a class="btn btn-secondary btn-sm" href="${regionsHref}">View all regions</a></div>
   </section>`;
 
   const mapHtml = `<div class="mt16">${ctx.mapMod.renderMapSection(result, mapUi)}</div>`;
@@ -830,7 +830,7 @@ async function viewResults(seq) {
   const exportHtml = can(getAccount(), 'exports')
     ? `<section class="panel" aria-label="Export">
     <div class="panel-head"><h2 class="section-title">Export</h2></div>
-    <p class="hint">${esc(range.from)} to ${esc(range.to)}. No keys.</p>
+    <p class="hint">Current result. No keys.</p>
     <div class="export-row mt12">
       <button type="button" class="btn btn-secondary" data-action="export" data-kind="json">${RICON.download}Export JSON</button>
       <button type="button" class="btn btn-secondary" data-action="export" data-kind="csv">${RICON.download}Export CSV</button>
@@ -839,7 +839,7 @@ async function viewResults(seq) {
   </section>`
     : `<section class="panel" aria-label="Export">
     <div class="panel-head"><h2 class="section-title">Export</h2><span class="pill pill-optional">Locked</span><span class="lock-short">${esc(lockNote(getAccount(), 'exports').short)}</span></div>
-    <p class="hint">${esc(range.from)} to ${esc(range.to)}.</p>
+    <p class="hint">Current result.</p>
     <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${esc(lockNote(getAccount(), 'exports').ctaLabel)}</a></p>
   </section>`;
 
@@ -859,8 +859,8 @@ async function viewResults(seq) {
       <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${keysLock ? esc(keysLock.ctaLabel) : 'See plans'}</a></p>
     </section>`
     : '';
-  const saveHtml = `<section class="panel" aria-label="Save result">
-    <div class="panel-head"><h2 class="section-title">Save result</h2><span class="pill pill-optional">${esc(range.from)} to ${esc(range.to)}</span></div>
+  const saveHtml = `<section class="panel" aria-label="Save this estimate">
+    <div class="panel-head"><h2 class="section-title">Save this estimate</h2></div>
     <div class="row-actions mt12">
       <button type="button" class="btn btn-primary" data-action="save-result">Save result</button>
     </div>
