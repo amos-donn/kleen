@@ -1,0 +1,46 @@
+name: Pass 51 deploy final
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch and verify archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL 'https://pomf2.lain.la/f/3q2lzgkz.tgz' -o /tmp/p51.tgz
+          echo 'cf157e99754657bf6c8de96c9c48eaefb71dfa82bead0a646f3d8866b45ee979  /tmp/p51.tgz' | sha256sum -c -
+          rm -rf /tmp/p51 && mkdir -p /tmp/p51
+          tar -xzf /tmp/p51.tgz -C /tmp/p51
+          test -f /tmp/p51/docs/index.html
+          grep -q '/kleen/assets/app.HWQIMZI7.js' /tmp/p51/docs/index.html
+          grep -q '/kleen/assets/page.e6e7b221.css' /tmp/p51/docs/index.html
+          echo '4e86dbe0205ae70dad91be10dfb569b9e30d79298f4539c356a566555fa4e20b  /tmp/p51/docs/assets/app.HWQIMZI7.js' | sha256sum -c -
+          echo 'e6e7b22175841ccd5681d7b9f557386bbf48e3b4e0fc20b386b56869c504b310  /tmp/p51/docs/assets/page.e6e7b221.css' | sha256sum -c -
+          echo '55663c7c2140aab31d348e698b4b6ee09b9cf28824e19330fbd5fbbadbc61d8b  /tmp/p51/docs/mockup/index.html' | sha256sum -c -
+          echo '8237d6de877c457dd81c8dcf03f1d2064b0ac70cff4413dd902de05c0cb96fd9  /tmp/p51/docs/pricing/index.html' | sha256sum -c -
+          echo '2dbee44a856deabc4b069e3ef4c9ebd1b733d9c19a1905f48b10b85c2881c506  /tmp/p51/docs/mockup/chat/index.html' | sha256sum -c -
+          echo '4f83f3506f80d18d6f394529fe19d0d66b27447f3086a63e2db7ca240c522c26  /tmp/p51/docs/ledger/index.html' | sha256sum -c -
+          echo '1d065f0d9603960e62d036241a67b4c7747ce06dd682622884f5920f015c71d4  /tmp/p51/docs/assets/regions.6UGDPPPF.js' | sha256sum -c -
+          echo '6f550021357e9b2eb05aece8e30d3074e2f219bac128ed9b4821c1f82e964b13  /tmp/p51/docs/assets/regions.css' | sha256sum -c -
+          echo '6188b505e50dc16d2cbe831368236a908d855936c436a2f1aa289d4324e5105d  /tmp/p51/docs/assets/regions-geo.json' | sha256sum -c -
+      - name: Replace docs and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf docs
+          cp -a /tmp/p51/docs docs
+          git config user.name 'Kleen Deploy Bot'
+          git config user.email 'actions@users.noreply.github.com'
+          git add -A docs
+          git rm -f .github/workflows/p51-deploy-final.yml
+          git commit -m 'Pass 51: Wrapped 2026 composition pass'
+          git push origin HEAD:refs/heads/main
