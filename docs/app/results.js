@@ -7,9 +7,8 @@ import {
 import { signinHref, withBase } from '../src/base.js';
 import { loadSaved, daysWithUse } from './analytics.js';
 import { buildExportJson, buildExportCsv, exportFileName, saveLastExport } from './export.js';
-import { loadInbox, saveInbox, inboxAdd } from './inbox.js';
+import { loadInbox, saveInbox, inboxAdd, resultSummaryLine } from './inbox.js';
 import { CONFIDENCE_LABEL } from '../src/constants.js';
-import { routingCopyText } from './model-routing.js';
 import { exampleEstimateHtml } from './example.js';
 
 const RICON_SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -27,9 +26,17 @@ function regionLineFor(result) {
 }
 
 function inboxCopyLine(result) {
-  const base = regionLineFor(result);
-  const route = routingCopyText(result);
-  return route ? `${base} ${route}` : base;
+  return resultSummaryLine(result);
+}
+
+// Older saved results store the region in both routing strings; show it once.
+function cleanRouteCopy(rt) {
+  if (!rt) return rt;
+  const pair = (s) => String(s || '').replace(/\s*·\s*Region:\s*[^·]+$/, '');
+  const line = (s) => String(s || '').replace(/(using your region):\s*[^·]+/g, '$1');
+  const out = { ...rt, pair: pair(rt.pair), line: line(rt.line) };
+  if (Array.isArray(rt.items)) out.items = rt.items.map((i) => ({ ...i, pair: pair(i.pair), line: line(i.line) }));
+  return out;
 }
 
 export function createResults(ctx) {
@@ -652,7 +659,7 @@ async function viewResults(seq) {
   if (seq !== ctx.getRenderSeq()) return null;
 
   const t = result.totals;
-  const rt = result.routing || null;
+  const rt = cleanRouteCopy(result.routing || null);
   const rangeLabel = rt && rt.vendorAverage ? (rt.rangeLabel || 'Vendor-average range') : '';
   const rangeLead = (txt) => rangeLabel ? `<span class="t-range-label">${esc(rangeLabel)}:</span> ${txt}` : txt;
   const e = fmtRange(t.energy, 'energy');
@@ -723,26 +730,30 @@ async function viewResults(seq) {
     <div class="totals">
       <div class="total">
         <div class="t-label"><span class="t-name">Tokens</span>${tokenPill(t)}</div>
-        <div class="t-value-row"><span class="t-big"><span class="t-num">${fmtTokens(tokTotal)}</span></span><span class="t-eq">≈ ${odysseyNum(odMid)} copies of The Odyssey</span>${eqToggleHtml('tokens', 'Token comparison details')}</div>
+        <div class="t-value-row"><span class="t-big"><span class="t-num">${fmtTokens(tokTotal)}</span></span>${eqToggleHtml('tokens', 'Token comparison details')}</div>
+        <span class="t-eq">≈ ${odysseyNum(odMid)} copies of The Odyssey</span>
         <span class="t-range">in ${fmtTokens(t.tokens.in)} · out ${fmtTokens(t.tokens.out)}</span>
         ${odysseyPanel}
       </div>
       <div class="total">
         <div class="t-label"><span class="t-name">Energy</span>${estimatedPill()}</div>
-        <div class="t-value-row"><span class="t-big"><span class="t-num">${e.midNum}</span> <span class="t-unit">${esc(e.unit)}</span></span><span class="t-eq">≈ ${eqNum(hMid)} h of a Philips 8 W LED bulb</span>${eqToggleHtml('energy', 'Energy comparison details')}</div>
+        <div class="t-value-row"><span class="t-big"><span class="t-num">${e.midNum}</span> <span class="t-unit">${esc(e.unit)}</span></span>${eqToggleHtml('energy', 'Energy comparison details')}</div>
+        <span class="t-eq">≈ ${eqNum(hMid)} h of a Philips 8 W LED bulb</span>
         <span class="t-range" data-range-label="${esc(rangeLabel)}">${rangeLead(e.range)}</span>
         ${energyPanel}
       </div>
       <div class="total">
         <div class="t-label"><span class="t-name">Water</span>${estimatedPill()}</div>
-        <div class="t-value-row"><span class="t-big"><span class="t-num">${w.midNum}</span> <span class="t-unit">${esc(w.unit)}</span></span><span class="t-eq">≈ ${eqNum(bMid)} bottles of water</span>${eqToggleHtml('water', 'Water comparison details')}</div>
-        <span class="t-range" data-range-label="${esc(rangeLabel)}">${rangeLead(w.range)}</span>
-        ${waterPanel}
+        <div class="t-value-row"><span class="t-big"><span class="t-num">${w.midNum}</span> <span class="t-unit">${esc(w.unit)}</span></span>${eqToggleHtml('water', 'Water comparison details')}</div>
+        <span class="t-eq">≈ ${eqNum(bMid)} bottles of water</span>
         <span class="t-detail">direct ${wd.mid} · indirect ${wi.mid}</span>
+        <span class="t-range t-range-water" data-range-label="${esc(rangeLabel)}">Range ${rangeLead(w.range)}</span>
+        ${waterPanel}
       </div>
       <div class="total">
         <div class="t-label"><span class="t-name">CO2</span>${estimatedPill()}</div>
-        <div class="t-value-row"><span class="t-big"><span class="t-num">${c.midNum}</span> <span class="t-unit">${esc(c.unit)}</span></span><span class="t-eq">≈ ${eqNum(mMid)} mi in a 2026 Honda Pilot</span>${eqToggleHtml('co2', 'CO2 comparison details')}</div>
+        <div class="t-value-row"><span class="t-big"><span class="t-num">${c.midNum}</span> <span class="t-unit">${esc(c.unit)}</span></span>${eqToggleHtml('co2', 'CO2 comparison details')}</div>
+        <span class="t-eq">≈ ${eqNum(mMid)} mi in a 2026 Honda Pilot</span>
         <span class="t-range" data-range-label="${esc(rangeLabel)}">${rangeLead(c.range)}</span>
         ${co2Panel}
       </div>

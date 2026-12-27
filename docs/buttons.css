@@ -158,7 +158,7 @@ body.landing-home a.btn-secondary:focus-visible { outline: 2px solid var(--accen
 :where(body.kleen-app) .btn[disabled],
 :where(body.kleen-app) .btn[aria-busy="true"] { cursor: default; }
 :where(body.kleen-app) .btn[disabled],
-:where(body.kleen-app) .btn[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+:where(body.kleen-app) .btn[aria-disabled="true"] { opacity: 1; background: var(--surface-2); color: var(--text-3); box-shadow: none; cursor: default; }
 :where(body.kleen-app) .btn[disabled]:active,
 :where(body.kleen-app) .btn[aria-disabled="true"]:active { transform: none; }
 :where(body.kleen-app) .btn svg { width: 16px; height: 16px; flex: none; }
@@ -167,23 +167,23 @@ body.landing-home a.btn-secondary:focus-visible { outline: 2px solid var(--accen
 
 :where(body.kleen-app) .btn-primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 @media (hover: hover) {
-  :where(body.kleen-app) .btn-primary:hover { background: var(--accent-hover); color: var(--accent-ink); }
+  :where(body.kleen-app) .btn-primary:not([disabled]):not([aria-disabled="true"]):hover { background: var(--accent-hover); color: var(--accent-ink); }
 }
-:where(body.kleen-app) .btn-primary:active,
+:where(body.kleen-app) .btn-primary:not([disabled]):not([aria-disabled="true"]):active,
 :where(body.kleen-app) .btn-primary.is-pressed { background: var(--accent-pressed); color: var(--accent-ink); transform: translateY(1px); }
 
 :where(body.kleen-app) .btn-secondary { background: var(--surface-2); color: var(--text); box-shadow: none; }
 @media (hover: hover) {
-  :where(body.kleen-app) .btn-secondary:hover { background: var(--surface-3); color: var(--text); }
+  :where(body.kleen-app) .btn-secondary:not([disabled]):not([aria-disabled="true"]):hover { background: var(--surface-3); color: var(--text); }
 }
-:where(body.kleen-app) .btn-secondary:active,
+:where(body.kleen-app) .btn-secondary:not([disabled]):not([aria-disabled="true"]):active,
 :where(body.kleen-app) .btn-secondary.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
 
 :where(body.kleen-app) .btn-quiet { background: transparent; color: var(--text-2); padding: 0 8px; }
 @media (hover: hover) {
-  :where(body.kleen-app) .btn-quiet:hover { background: var(--surface-2); color: var(--text); }
+  :where(body.kleen-app) .btn-quiet:not([disabled]):not([aria-disabled="true"]):hover { background: var(--surface-2); color: var(--text); }
 }
-:where(body.kleen-app) .btn-quiet:active,
+:where(body.kleen-app) .btn-quiet:not([disabled]):not([aria-disabled="true"]):active,
 :where(body.kleen-app) .btn-quiet.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
 :where(body.kleen-app) .btn-quiet[aria-pressed="true"] { background: var(--surface-2); color: var(--text); box-shadow: none; }
 :where(body.kleen-app) .btn-icon { padding: 0; width: 36px; min-height: 36px; }
@@ -192,9 +192,9 @@ body.landing-home a.btn-secondary:focus-visible { outline: 2px solid var(--accen
 
 :where(body.kleen-app) .btn-danger { background: var(--danger-bg); color: var(--danger); }
 @media (hover: hover) {
-  :where(body.kleen-app) .btn-danger:hover { background: var(--danger-hover); color: var(--danger); }
+  :where(body.kleen-app) .btn-danger:not([disabled]):not([aria-disabled="true"]):hover { background: var(--danger-hover); color: var(--danger); }
 }
-:where(body.kleen-app) .btn-danger:active,
+:where(body.kleen-app) .btn-danger:not([disabled]):not([aria-disabled="true"]):active,
 :where(body.kleen-app) .btn-danger.is-pressed { background: var(--danger-pressed); color: var(--danger); transform: translateY(1px); }
 :where(body.kleen-app) .btn[aria-busy="true"] { background: var(--surface-2); color: var(--text-2); transform: none; }
 
@@ -230,6 +230,13 @@ html[data-theme="light"] .btn-primary:active,
 html[data-theme="light"] .btn-primary.is-pressed { background: #2CC963; color: #04140A; }
 html[data-theme="light"] .btn-primary:disabled,
 html[data-theme="light"] .btn-primary[aria-disabled="true"] { opacity: 1; background: #C9F2D9; color: #33513F; }
+@media (hover: hover) {
+  html[data-theme="light"] body.kleen-app .btn-primary:not([disabled]):not([aria-disabled="true"]):hover { background: #5AF08F; color: #04140A; }
+}
+html[data-theme="light"] body.kleen-app .btn-primary:not([disabled]):not([aria-disabled="true"]):active,
+html[data-theme="light"] body.kleen-app .btn-primary.is-pressed { background: #2CC963; color: #04140A; }
+html[data-theme="light"] body.kleen-app .btn-primary:disabled,
+html[data-theme="light"] body.kleen-app .btn-primary[aria-disabled="true"] { opacity: 1; background: var(--surface-2); color: var(--text-3); }
 
 /* Long button labels wrap instead of clipping. */
 .btn-wrap { white-space: normal; height: auto; min-height: 30px; padding-top: 6px; padding-bottom: 6px; line-height: 1.35; text-align: center; }

@@ -1,4 +1,5 @@
-import { inboxIcon, inboxTime, inboxUnread, loadInbox } from '../inbox.js';
+import { inboxIcon, inboxTime, inboxUnread, loadInbox, resultSummaryLine } from '../inbox.js';
+import { loadSaved } from '../analytics.js';
 import { esc } from '../format.js';
 
 export function viewInbox(state) {
@@ -19,8 +20,16 @@ export function viewInbox(state) {
       </section>
     </div>`;
   }
+  const saved = loadSaved();
   const rows = items.map((n) => {
     const unreadItem = !n.read;
+    let body = n.text;
+    if (n.kind === 'saved' && /Saved one result|Region:|Model routing:|No region selected/.test(n.text)) {
+      const m = /^Result saved for (\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})$/.exec(n.title);
+      const rec = m ? saved.find((r) => r.range && r.range.from === m[1] && r.range.to === m[2] && r.result && r.result.totals) : null;
+      const line = rec ? resultSummaryLine(rec.result) : '';
+      if (line) body = line;
+    }
     let actionHtml = '';
     if (n.action && n.action.href) {
       actionHtml = `<a class="linkbtn" href="${esc(n.action.href)}" data-action="inbox-open-link" data-id="${esc(n.id)}">${esc(n.action.label)}</a>`;
@@ -37,7 +46,7 @@ export function viewInbox(state) {
           <h3 class="inbox-title">${esc(n.title)}</h3>
           ${unreadItem ? '<span class="inbox-unread"><span class="inbox-dot" aria-hidden="true"></span>Unread</span>' : ''}
         </div>
-        <p class="inbox-text">${esc(n.text)}</p>
+        <p class="inbox-text">${esc(body)}</p>
         <div class="inbox-meta">
           <time datetime="${esc(n.at)}">${esc(inboxTime(n.at))}</time>
           <span class="inbox-actions">${actionHtml}${readHtml}</span>

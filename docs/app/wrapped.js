@@ -380,7 +380,6 @@ export function viewWrapped(_state, account, year) {
         </div>
         <div class="wr-trip-foot">
           <span>0</span>
-          <span class="wr-trip-range">Range ${fmtEq(eq.miles.low)} to ${fmtEq(eq.miles.high)} miles</span>
           <span>${fmtEq(eq.miles.high)} mi</span>
         </div>
       </div>

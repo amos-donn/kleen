@@ -337,7 +337,7 @@ export function routingView(modelId) {
     const regionName = code || 'Default';
     return {
       line: ROUTING_UNKNOWN_LINE,
-      pair: `Model: ${name} · Region: ${regionName}`, status: 'unpublished', hosted: null, nearest: null,
+      pair: `Model: ${name}`, status: 'unpublished', hosted: null, nearest: null,
       vendorAverage: true, rangeLabel: 'Vendor-average range', regionCode: code || null, regionName,
     };
   }

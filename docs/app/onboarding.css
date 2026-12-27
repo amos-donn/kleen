@@ -349,12 +349,13 @@ html[data-theme="light"] .ob-region:active, html[data-theme="light"] .ob-region.
   transition: background-color 90ms linear, color 90ms linear, transform 60ms linear;
 }
 .ob-btn-primary { background: #3AE374; color: #04140A; }
-@media (hover: hover) { .ob-btn-primary:hover { background: #5AF08F; color: #04140A; } }
-.ob-btn-primary:active, .ob-btn-primary.is-pressed { background: #2CC963; color: #04140A; transform: translateY(1px); }
-.ob-btn-primary[disabled], .ob-btn-primary[aria-busy="true"] { background: #3AE374; color: #04140A; opacity: 0.55; transform: none; }
+@media (hover: hover) { .ob-btn-primary:not([disabled]):not([aria-disabled="true"]):hover { background: #5AF08F; color: #04140A; } }
+.ob-btn-primary:not([disabled]):not([aria-disabled="true"]):active, .ob-btn-primary.is-pressed { background: #2CC963; color: #04140A; transform: translateY(1px); }
+.ob-btn-primary[disabled], .ob-btn-primary[aria-disabled="true"], .ob-btn-primary[aria-busy="true"] { background: var(--surface-2); color: var(--text-3); opacity: 1; transform: none; }
 html[data-theme="light"] .ob-btn-primary { background: #3AE374; color: #04140A; }
-@media (hover: hover) { html[data-theme="light"] .ob-btn-primary:hover { background: #5AF08F; color: #04140A; } }
-html[data-theme="light"] .ob-btn-primary:active, html[data-theme="light"] .ob-btn-primary.is-pressed { background: #2CC963; color: #04140A; }
+@media (hover: hover) { html[data-theme="light"] .ob-btn-primary:not([disabled]):not([aria-disabled="true"]):hover { background: #5AF08F; color: #04140A; } }
+html[data-theme="light"] .ob-btn-primary:not([disabled]):not([aria-disabled="true"]):active, html[data-theme="light"] .ob-btn-primary.is-pressed { background: #2CC963; color: #04140A; }
+html[data-theme="light"] .ob-btn-primary[disabled], html[data-theme="light"] .ob-btn-primary[aria-disabled="true"] { background: var(--surface-2); color: var(--text-3); opacity: 1; }
 .ob-btn-quiet { background: transparent; color: var(--text-2); font-weight: 500; padding: 0 14px; }
 @media (hover: hover) { .ob-btn-quiet:hover { background: var(--surface-2); color: var(--text); } }
 .ob-btn-quiet:active, .ob-btn-quiet.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }

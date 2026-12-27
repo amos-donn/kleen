@@ -5,7 +5,7 @@ import { addManualRow, closeModelList, deleteKey, doConnect, download, filterMod
 import { buildExportCsv, buildExportJson, exportFileName, loadLastExport, saveLastExport } from './export.js';
 import { addDays, fmtUSD, isValidISO, sig, todayISO } from './format.js';
 import { clearLocation, useMyLocation } from './helpers.js';
-import { INBOX_SENTENCE, inboxAdd, inboxRead, inboxReadAll, loadInbox, saveInbox } from './inbox.js';
+import { INBOX_SENTENCE, inboxAdd, inboxRead, inboxReadAll, loadInbox, resultSummaryLine, saveInbox } from './inbox.js';
 import { ensureMap, ensureOnboarding, resetMapViewState } from './loaders.js';
 import { findModel, modelFieldLabel } from './models.js';
 import { PLAN_ORDER, PLAN_RULES, can, canChangePlan, canEdit, canInvite, canManageRoles, clearPendingCheckout, effectivePlanId, exportGraceActive, isOwner, lockNote, planRules, roleLabel, roleNote, saveAccount, savePendingCheckout, seatsUsed, signOut, visibleResults } from './plans.js';
@@ -15,11 +15,26 @@ import { lastRoutePath, render } from './render.js';
 import { activeRoute } from './router.js';
 import { app, mapMod, mapUi, resultsApi } from './runtime.js';
 import { announce, applySidebarState, clearKleenStorage, closeSearch, closeSearchPanel, renderSearchPanel, setAccountMenu, setDrawer, setSideCollapsed } from './shell.js';
-import { CARBON_NAMES, CARBON_PRICES, INT_NAMES, account, clearOnboardingPendingLS, currentExport, currentResult, regionCopyLine, routingView, saveCheckoutDraft, saveDash, saveIntegrations, saveLocation, savePeriod, saveTeam, setAccount, setEstimateRegion, state, updateModelRoutingSummary } from './store.js';
+import { CARBON_NAMES, CARBON_PRICES, INT_NAMES, account, clearOnboardingPendingLS, currentExport, currentResult, routingView, saveCheckoutDraft, saveDash, saveIntegrations, saveLocation, savePeriod, saveTeam, setAccount, setEstimateRegion, state, updateModelRoutingSummary } from './store.js';
 
 export function initInteractions() {
 let wrappedOpenerFocus = null;
 const actionGuard = new Map();
+function syncIntegrationRow(el) {
+  const row = el && el.closest ? el.closest('.int-row') : null;
+  if (!row) return;
+  const target = row.querySelector('input[id^="int-"]');
+  const btn = row.querySelector('[data-action="int-connect"]');
+  if (!target || !btn) return;
+  const dirty = String(target.value || '').trim() !== '';
+  row.dataset.status = dirty ? 'dirty' : 'not saved';
+  const st = row.querySelector('.int-state');
+  if (st) st.textContent = dirty ? 'Unsaved changes' : 'Not saved';
+  btn.disabled = !dirty;
+  btn.setAttribute('aria-disabled', dirty ? 'false' : 'true');
+  btn.classList.toggle('btn-primary', dirty);
+  btn.classList.toggle('btn-quiet', !dirty);
+}
 const REPEAT_GUARD = new Set(['checkout-plan', 'start-trial', 'checkout-confirm', 'delete-account-ask', 'delete-account-confirm', 'clear-ask', 'clear-confirm', 'delete-saved-ask', 'delete-saved-confirm', 'download-receipt', 'save-result', 'add-manual', 'export-all', 'cancel-renewal', 'resume-renewal', 'downgrade-confirm', 'team-invite', 'save-workspace', 'set-role', 'int-connect', 'int-disconnect', 'int-test', 'credits-buy', 'inbox-read-all', 'inbox-read']);
 document.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-action]');
@@ -103,7 +118,7 @@ document.addEventListener('click', async (e) => {
         if (inboxAdd(store, {
           kind: 'saved',
           title: `Result saved for ${rng.from} to ${rng.to}`,
-          text: `${info.updated ? 'Updated' : 'Saved'} one result for ${rng.from} to ${rng.to}. ${regionCopyLine(currentResult)}`.trim(),
+          text: resultSummaryLine(currentResult),
           action: { label: 'Open Dashboard', href: '#/dashboard' },
         })) dirty = true;
         if (info.maxed && info.limit) {
@@ -674,7 +689,7 @@ document.addEventListener('click', async (e) => {
         saveLastExport({ name, text, mime, at: new Date().toISOString() });
         state.savedNote = `Saved ${name}. Pick Delete to remove the result, or Cancel to keep it.`;
         const store = loadInbox();
-        inboxAdd(store, { kind: 'export', title: `Export ready · ${name}`, text: `Saved ${name} to your downloads. ${regionCopyLine(rec.result)}` });
+        inboxAdd(store, { kind: 'export', title: `Export ready · ${name}`, text: `Saved ${name} to your downloads. ${resultSummaryLine(rec.result)}`.trim() });
         saveInbox(store);
       }
       render({ keepFocus: true });
@@ -837,6 +852,7 @@ app.addEventListener('input', (e) => {
   if (el.dataset.field) {
     state.fields[el.dataset.field] = el.value;
   }
+  if (el.closest && el.closest('.int-row')) syncIntegrationRow(el);
 });
 
 app.addEventListener('change', (e) => {
@@ -850,6 +866,7 @@ app.addEventListener('change', (e) => {
   if (el.dataset.field) {
     state.fields[el.dataset.field] = el.value;
   }
+  if (el.closest && el.closest('.int-row')) syncIntegrationRow(el);
   if (el.dataset.periodDate) {
     state.openResultId = null;
     state.period[el.dataset.periodDate] = el.value;

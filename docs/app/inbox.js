@@ -1,6 +1,8 @@
 // Inbox notifications for the app. Browser storage only.
 import { withBase } from '../src/base.js';
 import { safeSet } from '../src/storage-safe.js';
+import { fmtRange } from './format.js';
+import { modelDisplayName } from './models.js';
 
 export const INBOX_KEY = 'kleen.inbox.v1';
 export const INBOX_LIMIT = 30;
@@ -10,6 +12,24 @@ const KINDS = ['welcome', 'trial', 'trial-ended', 'plan', 'saved', 'limit', 'inv
 // One honest line for saved contact messages and integration notes.
 export const INBOX_SENTENCE = 'Saved to your Inbox.';
 export const INBOX_TEXT_LIMIT = 4000;
+
+// One short line for a saved result: model, region, energy, water, CO2.
+export function resultSummaryLine(result) {
+  if (!result) return '';
+  const r = result.routing || {};
+  const modelId = r.modelName || r.model || (result.byModel && result.byModel[0] && result.byModel[0].model) || '';
+  const model = modelId ? (modelDisplayName(modelId) || modelId) : '';
+  const rm = result.region || {};
+  const region = rm.mode === 'selected' ? (rm.name || rm.code || '') : 'Default region';
+  const t = result.totals || {};
+  const parts = [];
+  if (model) parts.push(model);
+  if (region) parts.push(region);
+  if (t.energy) parts.push(fmtRange(t.energy, 'energy').mid);
+  if (t.water) parts.push(`${fmtRange(t.water.total || t.water, 'water').mid} water`);
+  if (t.co2) parts.push(`${fmtRange(t.co2, 'co2').mid} CO2`);
+  return parts.join(' · ');
+}
 
 const ICONS = {
   welcome: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>',

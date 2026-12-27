@@ -12,22 +12,26 @@ export async function viewIntegrations(state, account) {
   const cardsHtml = defs.map((d) => {
     const st = apps[d.id];
     const on = !!(st && st.connected);
-    const draft = f[`int-${d.id}-target`];
-    const val = on ? st.target : (draft !== undefined ? draft : d.def);
+    const draft = on ? '' : String(f[`int-${d.id}-target`] || '');
+    const dirty = !on && draft.trim() !== '';
+    const val = on ? st.target : draft;
     const when = on ? (st.when || d.opts[0][0]) : (f[`int-${d.id}-when`] || d.opts[0][0]);
     const noteHere = state.integrationSaved && state.integrationSaved.app === d.id ? state.integrationsNote : '';
-    return `<section class="int-row" aria-label="${esc(d.name)}" data-status="${on ? 'saved' : 'not saved'}">
+    const status = on ? 'saved' : dirty ? 'dirty' : 'not saved';
+    return `<section class="int-row" aria-label="${esc(d.name)}" data-status="${status}">
         <div class="int-id">
-          <h2 class="int-name">${esc(d.name)}</h2><span class="int-state">${on ? 'Saved' : 'Not saved'}</span>
+          <h2 class="int-name">${esc(d.name)}</h2><span class="int-state">${on ? 'Saved' : dirty ? 'Unsaved changes' : 'Not saved'}</span>
         </div>
         <div class="int-form">
-          <label><span class="field-label">${esc(d.label)}</span><input class="input" id="int-${d.id}-target" type="${d.id === 'webhook' ? 'url' : 'text'}" inputmode="${d.id === 'webhook' ? 'url' : 'text'}" enterkeyhint="done" value="${esc(val)}" autocomplete="off"${on ? ' disabled' : ''}></label>
-          <label><span class="field-label">When</span><select class="input" id="int-${d.id}-when"${on ? ' disabled' : ''}>${d.opts.map(([v, l]) => `<option value="${v}"${when === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+          <label><span class="field-label">${esc(d.label)}</span><input class="input" id="int-${d.id}-target" data-field="int-${d.id}-target" type="${d.id === 'webhook' ? 'url' : 'text'}" inputmode="${d.id === 'webhook' ? 'url' : 'text'}" enterkeyhint="done" value="${esc(val)}" placeholder="${esc(d.def)}" autocomplete="off"${on ? ' disabled' : ''}></label>
+          <label><span class="field-label">When</span><select class="input" id="int-${d.id}-when" data-field="int-${d.id}-when"${on ? ' disabled' : ''}>${d.opts.map(([v, l]) => `<option value="${v}"${when === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         </div>
         <div class="int-act">
           <p class="row-actions">${on
             ? `<button type="button" class="btn btn-secondary btn-sm${testSaved[d.id] ? ' btn-wrap' : ''}" data-action="int-test" data-id="${d.id}">${testSaved[d.id] ? 'Saved to Inbox' : 'Save test to Inbox'}</button><button type="button" class="btn btn-quiet btn-sm" data-action="int-disconnect" data-id="${d.id}">Remove</button>`
-            : `<button type="button" class="btn btn-primary btn-sm" data-action="int-connect" data-id="${d.id}">Save in browser</button>`}</p>
+            : dirty
+              ? `<button type="button" class="btn btn-primary btn-sm" data-action="int-connect" data-id="${d.id}">Save in browser</button>`
+              : `<button type="button" class="btn btn-quiet btn-sm" data-action="int-connect" data-id="${d.id}" disabled aria-disabled="true">Save in browser</button>`}</p>
           ${noteHere ? `<p class="hint mt8" data-int-result role="status">${esc(noteHere)}</p>` : ''}
         </div>
       </section>`;
