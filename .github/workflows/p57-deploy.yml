@@ -1,0 +1,46 @@
+name: p57-deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download and verify Pass 57 docs archive
+        run: |
+          set -euo pipefail
+          curl -fsSL https://pomf2.lain.la/f/sqwu7jtv.tgz -o /tmp/kleen57-docs.tgz
+          echo "ba8e9681a3e672810f9fd55871fdef8ebf570ec3b5db4484b8f9258cdf088500  /tmp/kleen57-docs.tgz" | sha256sum -c -
+          rm -rf docs
+          tar -xzf /tmp/kleen57-docs.tgz
+          test -f docs/index.html
+      - name: Verify public pages, Regions assets and app assets
+        run: |
+          set -euo pipefail
+          echo "55663c7c2140aab31d348e698b4b6ee09b9cf28824e19330fbd5fbbadbc61d8b  docs/mockup/index.html" | sha256sum -c -
+          echo "8237d6de877c457dd81c8dcf03f1d2064b0ac70cff4413dd902de05c0cb96fd9  docs/pricing/index.html" | sha256sum -c -
+          echo "2dbee44a856deabc4b069e3ef4c9ebd1b733d9c19a1905f48b10b85c2881c506  docs/mockup/chat/index.html" | sha256sum -c -
+          echo "4f83f3506f80d18d6f394529fe19d0d66b27447f3086a63e2db7ca240c522c26  docs/ledger/index.html" | sha256sum -c -
+          echo "1d065f0d9603960e62d036241a67b4c7747ce06dd682622884f5920f015c71d4  docs/assets/regions.6UGDPPPF.js" | sha256sum -c -
+          echo "6f550021357e9b2eb05aece8e30d3074e2f219bac128ed9b4821c1f82e964b13  docs/assets/regions.css" | sha256sum -c -
+          echo "6188b505e50dc16d2cbe831368236a908d855936c436a2f1aa289d4324e5105d  docs/assets/regions-geo.json" | sha256sum -c -
+          echo "efcc1d836fe50ff3a1ce3a2557cbbc33f59f28967d4795b63cbe67ca8c6a18cd  docs/assets/page.efcc1d83.css" | sha256sum -c -
+          echo "b2228171493bc5bc0ed8afbd9deff981e24d79d974abe18681c9e1fc455611df  docs/assets/app.N5DV7DZ7.js" | sha256sum -c -
+          echo "4cba57fda277cd95641b4bf8ee0f0eb2fc230dd587f98701e953825e4e153b96  docs/assets/theme.4cba57fd.js" | sha256sum -c -
+          grep -q 'assets/page.efcc1d83.css' docs/index.html
+          grep -q 'assets/app.N5DV7DZ7.js' docs/index.html
+          grep -q 'assets/theme.4cba57fd.js' docs/index.html
+      - name: Commit and push docs
+        run: |
+          set -euo pipefail
+          git config user.name "Kleen Deploy"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git rm -f .github/workflows/p57-deploy.yml
+          git commit -m "Kleen Pass 57: duplicate copy and map prompt"
+          git push origin HEAD:main
