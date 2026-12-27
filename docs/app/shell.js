@@ -85,22 +85,42 @@ export function initSideTips() {
   if (sb) sb.addEventListener('scroll', hideSideTip, true);
   window.addEventListener('resize', hideSideTip);
 }
+let tableFadeResizeBound = false;
 export function syncTableScrollHints() {
   const app = document.getElementById('app');
   if (!app) return;
+  for (const old of app.querySelectorAll('.table-scroll-hint')) old.remove();
+  if (!tableFadeResizeBound) {
+    tableFadeResizeBound = true;
+    window.addEventListener('resize', () => syncTableScrollHints(), { passive: true });
+  }
   for (const wrap of app.querySelectorAll('.table-wrap')) {
-    let hint = wrap.previousElementSibling;
-    if (!wrap.classList.contains('scroll') || wrap.classList.contains('matrix-wrap')) {
-      if (hint && hint.classList && hint.classList.contains('table-scroll-hint')) hint.hidden = true;
-      continue;
+    if (!wrap.classList.contains('scroll') || wrap.classList.contains('matrix-wrap')) continue;
+    let frame = wrap.parentElement && wrap.parentElement.classList.contains('table-scroll-frame') ? wrap.parentElement : null;
+    if (!frame) {
+      frame = document.createElement('div');
+      frame.className = 'table-scroll-frame';
+      wrap.parentNode.insertBefore(frame, wrap);
+      frame.appendChild(wrap);
     }
-    if (!hint || !hint.classList || !hint.classList.contains('table-scroll-hint')) {
-      hint = document.createElement('p');
-      hint.className = 'hint table-scroll-hint';
-      hint.textContent = 'Scroll sideways to see all columns.';
-      wrap.parentNode.insertBefore(hint, wrap);
+    const update = () => {
+      const max = wrap.scrollWidth - wrap.clientWidth;
+      const more = max > 1;
+      frame.classList.toggle('has-left', more && wrap.scrollLeft > 1);
+      frame.classList.toggle('has-right', more && wrap.scrollLeft < max - 1);
+    };
+    if (wrap.dataset.scrollFade !== '1') {
+      wrap.dataset.scrollFade = '1';
+      wrap.addEventListener('scroll', update, { passive: true });
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(update);
+        ro.observe(wrap);
+        const table = wrap.querySelector('table');
+        if (table) ro.observe(table);
+      }
     }
-    hint.hidden = wrap.scrollWidth <= wrap.clientWidth + 1;
+    update();
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(update);
   }
 }
 

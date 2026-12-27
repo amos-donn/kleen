@@ -1380,3 +1380,13 @@ html[data-chat-mode="app"] .greeting h2 { font-family: var(--sans); }
   .chat-center { padding: 14px 12px 12px; }
   .composer-dock { padding-left: 10px; padding-right: 10px; }
 }
+
+/* Pass 42: pressed states for the remaining chat controls; no borders added. */
+.crumb-proj:active { color: var(--text); transform: translateY(1px); }
+.side-search input:active,
+.model-search input:active { background: var(--surface-3); }
+.composer-input:active { background: var(--surface-3); }
+.settings-backdrop:active { background: rgba(0, 0, 0, .72); }
+html[data-theme="light"] .settings-backdrop:active { background: rgba(11, 12, 13, .52); }
+.nav-backdrop:active { background: rgba(0, 0, 0, .72); }
+html[data-theme="light"] .nav-backdrop:active { background: rgba(11, 12, 13, .5); }

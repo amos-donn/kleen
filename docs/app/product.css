@@ -261,8 +261,11 @@ body.kleen-app textarea.input { min-height: 32px; font-size: 13px; padding-top: 
   body.kleen-app textarea.input:hover { border-color: var(--text-3); }
 }
 body.kleen-app .input:active,
+body.kleen-app .combo-input:active,
 body.kleen-app select.input:active,
-body.kleen-app textarea.input:active { background: var(--surface-2); border-color: var(--text-2); }
+body.kleen-app .rg-input:active,
+body.kleen-app textarea.input:active,
+body.kleen-app .ob-input:active { background: var(--surface-2); border-color: var(--text-2); }
 body.kleen-app .btn { min-height: 34px; font-size: 13px; }
 body.kleen-app .btn-sm { min-height: 28px; font-size: 12px; padding: 0 9px; }
 body.kleen-app .btn-icon { padding: 0; width: 34px; min-height: 34px; }
@@ -407,3 +410,55 @@ body.kleen-app .wr-ripple { opacity: 0; }
 body.kleen-app .wr-guess-reveal { animation: none !important; }
 body.kleen-app .wr-hold { transition: none; }
 body.kleen-app .wr-progress .wr-seg-fill { transition: none; }
+
+/* ---------- Pass 42: touch targets, table edge fade ---------- */
+@media (pointer: coarse), (max-width: 767.98px) {
+  body.kleen-app button,
+  body.kleen-app [role="button"],
+  body.kleen-app .btn,
+  body.kleen-app .btn-sm,
+  body.kleen-app .top-new.btn,
+  body.kleen-app .int-row .btn,
+  body.kleen-app .prov-row .btn,
+  body.kleen-app .key-band .btn,
+  body.kleen-app .plan-card .plan-act .btn,
+  body.kleen-app .ob-btn,
+  body.kleen-app .plan-card,
+  body.kleen-app .int-row,
+  body.kleen-app .rg-opt,
+  body.kleen-app .seg button,
+  body.kleen-app .period-row .seg button,
+  body.kleen-app .wr-btn { min-height: 44px; }
+  body.kleen-app .btn-icon,
+  body.kleen-app .btn-sm.btn-icon { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; }
+  body.kleen-app select,
+  body.kleen-app .input,
+  body.kleen-app select.input,
+  body.kleen-app .combo-input,
+  body.kleen-app textarea.input,
+  body.kleen-app .search-input,
+  body.kleen-app .ob-input,
+  body.kleen-app .rg-input { min-height: 44px; }
+  body.kleen-app .side-link,
+  body.kleen-app .side-toggle,
+  body.kleen-app .ob-choice,
+  body.kleen-app .ob-region { min-height: 44px; }
+}
+
+/* Quiet 12px fade on the scrollable edge of wide tables, only while more columns remain. */
+body.kleen-app .menu-links a { transition: color 90ms linear, transform 60ms linear; }
+body.kleen-app .menu-links a:active { color: var(--text); transform: translateY(1px); }
+body.kleen-app .menu-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.kleen-app details > summary { transition: color 90ms linear, transform 60ms linear; }
+body.kleen-app details > summary:active { color: var(--text); transform: translateY(1px); }
+body.kleen-app .table-scroll-frame { position: relative; min-width: 0; max-width: 100%; }
+body.kleen-app .table-scroll-frame::before,
+body.kleen-app .table-scroll-frame::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 12px; z-index: 2;
+  pointer-events: none; opacity: 0; transition: opacity 120ms linear;
+}
+body.kleen-app .table-scroll-frame::before { left: 0; background: linear-gradient(to right, var(--bg), transparent); }
+body.kleen-app .table-scroll-frame::after { right: 0; background: linear-gradient(to left, var(--bg), transparent); }
+body.kleen-app .table-scroll-frame.has-left::before { opacity: 1; }
+body.kleen-app .table-scroll-frame.has-right::after { opacity: 1; }
+body.kleen-app .table-scroll-frame .table-wrap.scroll:focus-visible { outline-offset: 2px; }
