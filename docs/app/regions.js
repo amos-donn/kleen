@@ -213,15 +213,25 @@ export function createRegions(ctx) {
   function rowHtml(rec, d, ranked, i) {
     const attr = ranked ? `data-rgx-rank="${esc(rec.code)}"` : `data-rgx-bar="${esc(rec.code)}"`;
     const rank = ranked ? `<span class="rgx-rank-no num" aria-hidden="true">${i + 1}</span>` : '';
+    const unitRef = d.single ? undefined : d.maxScale;
     // Ranked rows show the region's own value at the right, aligned with Bar
-    // rows. Multi-row Bar shows each range; its bar carries a hover readout.
+    // rows. Multi-row Bar shows each range; its row readout lives in the line.
     const val = ranked
-      ? `<span class="rgx-row-val num">${esc(M.rowMidValue(rec, d.metric))}</span>`
-      : `<span class="rgx-row-val num">${esc(M.rowValue(rec, d.metric))}</span>`;
+      ? `<span class="rgx-row-val num">${esc(M.rowMidValue(rec, d.metric, unitRef))}</span>`
+      : `<span class="rgx-row-val num">${esc(M.rowValue(rec, d.metric, unitRef))}</span>`;
     const plot = ranked
       ? rankedTrack(rec, d)
       : `<span class="rgx-row-plot">${rowTrack(rec, d)}<span class="rgx-bar-tip" aria-hidden="true">${esc(barTip(rec, d))}</span></span>`;
-    return `<button type="button" class="rgx-row ${ranked ? 'rgx-rank-row' : 'rgx-bar-row'}" ${attr} aria-label="${esc(M.mapLabel(rec, d.metric))}"><span class="rgx-row-name">${rank}${esc(rec.name)}</span>${plot}${val}</button>`;
+    return `<button type="button" class="rgx-row ${ranked ? 'rgx-rank-row' : 'rgx-bar-row'}" ${attr} aria-label="${esc(M.mapLabel(rec, d.metric, unitRef))}"><span class="rgx-row-name">${rank}${esc(rec.name)}</span>${plot}${val}</button>`;
+  }
+  function barRowHtml(rec, d) {
+    const p = M.rowGeometry(rec, d);
+    const val = M.rowValue(rec, d.metric, d.maxScale);
+    return `<button type="button" class="rgx-hrow" data-rgx-bar="${esc(rec.code)}" aria-label="${esc(M.mapLabel(rec, d.metric, d.maxScale))}">
+      <span class="rgx-hname">${esc(rec.name)}</span>
+      <span class="rgx-hplot" aria-hidden="true"><span class="rgx-hrange" style="left:${p.lo.toFixed(2)}%;width:${p.w.toFixed(2)}%"><span class="rgx-hmid" style="left:${p.midPct.toFixed(2)}%"></span></span></span>
+      <span class="rgx-hval num">${esc(val)}</span>
+    </button>`;
   }
   function tickHtml(t) {
     return [
@@ -259,14 +269,20 @@ export function createRegions(ctx) {
     if (!d.data.length) return emptyStateHtml(d);
     if (d.single) return barSingleHtml(d);
     const t = M.axisTicks(d);
-    const axis = `<div class="rgx-axis" aria-hidden="true"><span class="rgx-axis-pad"></span><span class="rgx-axis-ticks"><span>${esc(t.zero)}</span><span>${esc(t.mid)}</span><span>${esc(t.max)}</span></span><span class="rgx-axis-pad"></span></div>`;
+    const axis = `<div class="rgx-haxis" aria-hidden="true"><span class="rgx-haxis-pad"></span><span class="rgx-haxis-ticks"><span>${esc(t.zero)}</span><span>${esc(t.mid)}</span><span>${esc(t.max)}</span></span><span class="rgx-haxis-pad"></span></div>`;
     const label = `${M.LABEL.metric[d.metric]} by region, high to low`;
-    return `<div class="rgx-bars" role="group" aria-label="${esc(label)}">${axis}${d.data.map((r) => rowHtml(r, d, false, 0)).join('')}</div>${gapsHtml(d)}`;
+    return `<div class="rgx-bars is-multi" role="group" aria-label="${esc(label)}">${axis}${d.data.map((r) => barRowHtml(r, d)).join('')}</div>${gapsHtml(d)}`;
+  }
+  function topShareHtml(d) {
+    const s = d && d.summary;
+    if (d.data.length < 2 || !s) return '';
+    const parts = s.totals.map((t) => `${esc(t.label)} ${esc(t.shareText)}`).join(' · ');
+    return `<p class="rgx-top-share" id="rgx-top-share"><span class="rgx-top-share-k">Top region share of period totals</span><span class="rgx-top-share-v">${esc(s.topName)} · ${parts}</span></p>`;
   }
   function rankedHtml(d) {
     if (!d.data.length) return emptyStateHtml(d);
     const label = `${M.LABEL.metric[d.metric]} ranked by region, high to low`;
-    return `<div class="rgx-rows" role="group" aria-label="${esc(label)}">${d.data.map((r, i) => rowHtml(r, d, true, i)).join('')}</div>${gapsHtml(d)}`;
+    return `<div class="rgx-rows" role="group" aria-label="${esc(label)}">${d.data.map((r, i) => rowHtml(r, d, true, i)).join('')}</div>${topShareHtml(d)}${gapsHtml(d)}`;
   }
   function chartInner() {
     if (!ui.curData) return '';

@@ -267,6 +267,115 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
   border-radius: 2px;
 }
 
+/* Multi-region Bar: one shared horizontal plot, range bars scaled to one max. */
+.rgx-bars.is-multi { --rgx-hcols: minmax(150px, 220px) minmax(0, 1fr) minmax(110px, auto); container-type: inline-size; display: flex; flex-direction: column; gap: 0; }
+.rgx-haxis,
+.rgx-hrow {
+  display: grid;
+  grid-template-columns: var(--rgx-hcols);
+  align-items: center;
+  column-gap: 12px;
+  padding: 0 8px;
+}
+.rgx-haxis {
+  padding-bottom: 4px;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.rgx-haxis-ticks { display: flex; justify-content: space-between; gap: 8px; min-width: 0; white-space: nowrap; }
+.rgx-hrow {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  outline: 0;
+  margin: 0;
+  width: 100%;
+  min-height: 34px;
+  padding: 10px 8px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 90ms linear, transform 60ms linear;
+}
+.rgx-hrow::before,
+.rgx-hrow:last-child::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+.rgx-hrow::before { top: 0; }
+.rgx-hrow:last-child::after { bottom: 0; }
+.rgx-hname { min-width: 0; white-space: nowrap; font-weight: 500; }
+.rgx-hplot { position: relative; display: block; height: 72px; height: clamp(36px, 7cqw, 72px); min-width: 0; }
+.rgx-hplot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -8px;
+  bottom: -8px;
+  width: 1px;
+  background: var(--line-strong);
+  pointer-events: none;
+}
+.rgx-hrange {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 72px;
+  height: clamp(36px, 7cqw, 72px);
+  min-width: 10px;
+  background: #3AE374;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.rgx-hmid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #04140A;
+}
+.rgx-hval {
+  color: var(--text-2);
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rgx-hrow:active { background: var(--surface-3); transform: translateY(1px); }
+.rgx-hrow:active .rgx-hrange { background: #A6FAC2; }
+.rgx-hrow:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+
+/* Multi-region Ranked: one real share line under the list, no filler. */
+.rgx-top-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--text-2);
+}
+.rgx-top-share-k { color: var(--text-3); }
+.rgx-top-share-v { color: var(--text); font-weight: 500; }
+
 /* Bar view: a real chart area with value axis, baseline and per-bar readout. */
 .rgx-bars.is-single { display: block; }
 .rgx-vchart { width: 100%; height: 128px; }
@@ -550,6 +659,9 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
 .rgx-foot a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 2px; }
 
 @media (hover: hover) {
+  .rgx-hrow:hover { background: var(--surface-2); }
+  .rgx-hrow:hover .rgx-hrange { background: #A6FAC2; }
+  .rgx-hrow:active { background: var(--surface-3); }
   .rgx-opt:hover { background: var(--surface-2); color: var(--text); }
   .rgx-opt[aria-pressed="true"]:hover { background: #3AE374; color: #04140A; }
   .rgx-row:hover { background: var(--surface-2); }
@@ -590,6 +702,7 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
 @media (pointer: coarse), (max-width: 767.98px) {
   .rgx-opt { min-height: 44px; padding: 0 12px; }
   body.kleen-app .rgx-explorer .rgx-row { min-height: 44px; }
+  .rgx-hrow { min-height: 44px; }
   .rgx-gaps-summary { min-height: 44px; }
 }
 
@@ -614,6 +727,19 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
   .rgx-bar-tip { display: none; }
   .rgx-vplot { grid-template-columns: 46px minmax(0, 1fr); }
   .rgx-vtick { right: 7px; font-size: 10px; }
+  .rgx-haxis { grid-template-columns: minmax(0, 1fr); padding: 0 6px 4px; }
+  .rgx-haxis-pad { display: none; }
+  .rgx-hrow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name val" "plot plot";
+    row-gap: 6px;
+    column-gap: 8px;
+    padding: 10px 6px;
+  }
+  .rgx-hname { grid-area: name; white-space: normal; overflow-wrap: anywhere; }
+  .rgx-hval { grid-area: val; }
+  .rgx-hplot { grid-area: plot; }
+  .rgx-hplot::before { top: -4px; bottom: -4px; }
 }
 
 @media (max-width: 359.98px) {

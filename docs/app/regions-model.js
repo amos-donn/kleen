@@ -142,26 +142,27 @@ export function regionNum(v) {
   if (Math.abs(rounded) >= 100) return Math.round(v).toLocaleString('en-US');
   return rounded.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
-export function regionParts(rec, kind) {
-  const u = unitFor(kind, rec.mid);
+export function regionParts(rec, kind, unitRef) {
+  const u = unitFor(kind, unitRef == null ? rec.mid : unitRef);
   const f = u.factor;
   return {
     unit: u.unit,
     lowText: regionNum(rec.low * f), midText: regionNum(rec.mid * f), highText: regionNum(rec.high * f),
   };
 }
-// Bar rows show the range; Ranked rows show the region's own value.
-export function rowValue(rec, kind) {
-  const p = regionParts(rec, kind);
+// Bar rows show the range; Ranked rows show the region's own value. Multi-region
+// views pass the shared scale maximum so axis, rows and readout use one unit.
+export function rowValue(rec, kind, unitRef) {
+  const p = regionParts(rec, kind, unitRef);
   return `${p.lowText} – ${p.highText} ${p.unit}`;
 }
-export function rowMidValue(rec, kind) {
-  const p = regionParts(rec, kind);
+export function rowMidValue(rec, kind, unitRef) {
+  const p = regionParts(rec, kind, unitRef);
   return `${p.midText} ${p.unit}`;
 }
-export function mapLabel(rec, kind) {
+export function mapLabel(rec, kind, unitRef) {
   if (!rec || !rec.hasData) return `${rec ? rec.name : ''}. Region not covered.`;
-  const p = regionParts(rec, kind);
+  const p = regionParts(rec, kind, unitRef);
   return `${rec.name}. ${p.midText} ${p.unit}. Range ${p.lowText} to ${p.highText} ${p.unit}.`;
 }
 export function readoutFor(code, data) {
@@ -174,7 +175,7 @@ export function readoutFor(code, data) {
   if (!rec || !rec.hasData) {
     return { kind: 'gap', name, value: 'Region not covered', plain: `${name}. Region not covered.` };
   }
-  const p = regionParts(rec, data.metric);
+  const p = regionParts(rec, data.metric, data.single ? undefined : data.maxHigh);
   return {
     kind: 'data', name,
     value: `${p.midText} ${p.unit} · Range ${p.lowText} – ${p.highText} ${p.unit}`,
