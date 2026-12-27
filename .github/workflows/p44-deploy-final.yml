@@ -1,0 +1,54 @@
+name: Pass 44 deploy final
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify docs archive
+        run: |
+          set -euo pipefail
+          curl -fsSL https://pomf2.lain.la/f/ut4mh1c9.tgz -o /tmp/p44-docs.tgz
+          test "$(stat -c %s /tmp/p44-docs.tgz)" = "1670489"
+          echo "284decd002a7e5c8d0e8401fd5b985839f3aca917521fe16cbebcc2ad1f138f5  /tmp/p44-docs.tgz" | sha256sum -c -
+          mkdir -p /tmp/p44-out
+          tar -xzf /tmp/p44-docs.tgz -C /tmp/p44-out
+          test -f /tmp/p44-out/docs/index.html
+      - name: Verify public pages byte-identical
+        run: |
+          set -euo pipefail
+          files="docs/mockup/index.html docs/mockup/pricing/index.html docs/mockup/chat/index.html docs/ledger/index.html"
+          BEFORE=$(sha256sum $files | awk '{print $1}' | paste -sd ' ')
+          AFTER=$(cd /tmp/p44-out && sha256sum $files | awk '{print $1}' | paste -sd ' ')
+          echo "BEFORE=$BEFORE"
+          echo "AFTER=$AFTER"
+          test "$BEFORE" = "$AFTER"
+          test "$AFTER" = "55663c7c2140aab31d348e698b4b6ee09b9cf28824e19330fbd5fbbadbc61d8b 8237d6de877c457dd81c8dcf03f1d2064b0ac70cff4413dd902de05c0cb96fd9 2dbee44a856deabc4b069e3ef4c9ebd1b733d9c19a1905f48b10b85c2881c506 4f83f3506f80d18d6f394529fe19d0d66b27447f3086a63e2db7ca240c522c26"
+      - name: Verify Pass 44 app assets
+        run: |
+          set -euo pipefail
+          cd /tmp/p44-out
+          grep -q 'assets/app.S6JCPUAN.js' docs/index.html
+          grep -q 'assets/page.7f307d91.css' docs/index.html
+          grep -q 'assets/theme.4cba57fd.js' docs/index.html
+          grep -q 'assets/chat-app.569dbdcd.css' docs/mockup/chat/index.html
+          grep -q 'assets/chat-app.58c57267.js' docs/mockup/chat/index.html
+          test -f docs/assets/regions.KHHEWIGS.js
+          test -f docs/assets/regions.css
+          test -f docs/assets/regions-geo.json
+          grep -q 'regions.KHHEWIGS.js' docs/assets/app.S6JCPUAN.js
+          grep -q 'regions.css?v=78735dff' docs/assets/regions.KHHEWIGS.js
+      - name: Publish docs and remove temp workflow
+        run: |
+          set -euo pipefail
+          rm -rf docs
+          cp -a /tmp/p44-out/docs ./docs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          git rm -q .github/workflows/p44-deploy-final.yml
+          git commit -m "Pass 44: fix Regions map proportion, legibility, phone framing, hit targets, legend and no-data states"
+          git push origin HEAD:main
