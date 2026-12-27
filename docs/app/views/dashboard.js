@@ -3,6 +3,7 @@ import { withBase } from '../../src/base.js';
 import { aggregate, filterByPeriod, loadSaved, nonOverlappingSaved, trendBuckets, weekStart } from '../analytics.js';
 import { exampleEstimateHtml } from '../example.js';
 import { addDays, esc, fmtInt, fmtPct, fmtRange, fmtTokens, isValidISO, todayISO } from '../format.js';
+import { datePairErrors, safeCustomRange } from '../date-rules.js';
 import { modelDisplayName, providerName } from '../models.js';
 import { can, historyStartISO, planRules, visibleResults } from '../plans.js';
 
@@ -18,11 +19,17 @@ export async function viewDashboard(state, account, engine) {
   if (dash.preset === '7d') from = addDays(today, -6);
   else if (dash.preset === 'all') from = '0000-01-01';
   else if (dash.preset === 'custom') {
-    from = isValidISO(dash.from) ? dash.from : addDays(today, -29);
-    to = isValidISO(dash.to) ? dash.to : today;
-    if (from > to) { const x = from; from = to; to = x; }
-    if (to > today) to = today;
+    const safe = safeCustomRange(dash.from, dash.to, today);
+    from = safe.from;
+    to = safe.to;
   }
+  const storedDashFrom = dash.from != null && String(dash.from).trim() !== '' ? String(dash.from).trim() : addDays(today, -29);
+  const storedDashTo = dash.to != null && String(dash.to).trim() !== '' ? String(dash.to).trim() : today;
+  const rawDashFrom = state.fields['dash-from'] !== undefined ? state.fields['dash-from'] : storedDashFrom;
+  const rawDashTo = state.fields['dash-to'] !== undefined ? state.fields['dash-to'] : storedDashTo;
+  const dashPair = datePairErrors(rawDashFrom, rawDashTo, today);
+  const dashFromErr = state.dateErrors['dash-from'] !== undefined ? state.dateErrors['dash-from'] : dashPair.fromErr;
+  const dashToErr = state.dateErrors['dash-to'] !== undefined ? state.dateErrors['dash-to'] : dashPair.toErr;
   let clamped = false;
   if (rules.historyDays) {
     const min = historyStartISO(account);
@@ -56,8 +63,8 @@ export async function viewDashboard(state, account, engine) {
       <button type="button" data-action="dash-trend" data-value="week" aria-pressed="${trendMode === 'week'}">By week</button>
     </div>
     ${dash.preset === 'custom' ? `<div class="custom-dates">
-      <label><span class="field-label">From</span>${isoDateInput({ id: 'dash-from', attrs: 'data-dash-date="from"', value: dash.from || addDays(today, -29), enter: 'next' })}</label>
-      <label><span class="field-label">To</span>${isoDateInput({ id: 'dash-to', attrs: 'data-dash-date="to"', value: dash.to || today, enter: 'done' })}</label>
+      <label><span class="field-label">From</span>${isoDateInput({ id: 'dash-from', label: 'From', error: dashFromErr, attrs: 'data-dash-date="from" data-field="dash-from"', value: rawDashFrom, enter: 'next' })}</label>
+      <label><span class="field-label">To</span>${isoDateInput({ id: 'dash-to', label: 'To', error: dashToErr, attrs: 'data-dash-date="to" data-field="dash-to"', value: rawDashTo, enter: 'done' })}</label>
     </div>` : ''}
   </div>`;
 

@@ -1,5 +1,6 @@
 import { signinHref } from '../src/base.js';
-import { addDays, daysBetween, esc, fmtInt, isValidISO, maxISO, minISO, todayISO } from './format.js';
+import { addDays, daysBetween, esc, fmtInt, maxISO, minISO, todayISO } from './format.js';
+import { datePairErrors } from './date-rules.js';
 import { locationControls, pill, wideFetchFrom } from './helpers.js';
 import { isoDateInput, lockChips } from './views/shared.js';
 import { ICON } from './icons.js';
@@ -169,19 +170,25 @@ export function addManualRow() {
   const modelId = (f['m-model'] || '').trim();
   const inputRaw = String(f['m-in'] ?? '').trim();
   const outputRaw = String(f['m-out'] ?? '').trim();
-  const from = f['m-from'] || addDays(todayISO(), -29);
-  const to = f['m-to'] || todayISO();
+  const today = todayISO();
+  const from = f['m-from'] !== undefined ? String(f['m-from']).trim() : addDays(today, -29);
+  const to = f['m-to'] !== undefined ? String(f['m-to']).trim() : today;
   state.manualError = '';
   state.manualNote = '';
   const failAt = (msg, sel) => { state.manualError = msg; render({ focusSel: sel }); };
+  const failDates = (dp) => {
+    if (dp.fromErr) state.dateErrors['m-from'] = dp.fromErr; else delete state.dateErrors['m-from'];
+    if (dp.toErr) state.dateErrors['m-to'] = dp.toErr; else delete state.dateErrors['m-to'];
+    render({ focusSel: dp.fromErr ? '#m-from' : '#m-to' });
+  };
   if (!modelId) { failAt('Choose a model from the list.', '#m-model'); return; }
   // One set of token rules for the app, the landing demo and the API preview.
   const pair = tokenRules.checkPair(inputRaw, outputRaw);
   if (pair.error) { const afterIn = tokenRules.parseTokens(inputRaw); failAt(pair.error, afterIn.error ? '#m-in' : '#m-out'); return; }
   const inputTokens = pair.input;
   const outputTokens = pair.output;
-  if (!isValidISO(from) || !isValidISO(to)) { failAt('Pick a From and To date.', '#m-from'); return; }
-  if (from > to) { failAt('From must be on or before To.', '#m-to'); return; }
+  const dateCheck = datePairErrors(from, to, today);
+  if (!dateCheck.valid) { failDates(dateCheck); return; }
   const isCustom = modelId === CUSTOM_MODEL.id;
   let customRate = null;
   if (isCustom) {
@@ -218,6 +225,8 @@ export function addManualRow() {
     return;
   }
   state.manualNote = pair.notes.join(' ');
+  delete state.dateErrors['m-from'];
+  delete state.dateErrors['m-to'];
   for (const k of ['m-model', 'm-in', 'm-out', 'm-rate', 'm-rate-in', 'm-rate-out']) delete state.fields[k];
   state.rateSplit = false;
   state.modelQuery = '';
@@ -429,11 +438,18 @@ export function periodBar(prefix = '') {
   let custom = '';
   if (p.preset === 'custom') {
     const today = todayISO();
-    const fromV = state.fields[prefix + 'period-from'] || (isValidISO(p.from) ? p.from : addDays(today, -29));
-    const toV = state.fields[prefix + 'period-to'] || (isValidISO(p.to) ? p.to : today);
+    const fromId = `${prefix}period-from`;
+    const toId = `${prefix}period-to`;
+    const storedFrom = p.from != null && String(p.from).trim() !== '' ? String(p.from).trim() : addDays(today, -29);
+    const storedTo = p.to != null && String(p.to).trim() !== '' ? String(p.to).trim() : today;
+    const fromV = state.fields[fromId] !== undefined ? state.fields[fromId] : storedFrom;
+    const toV = state.fields[toId] !== undefined ? state.fields[toId] : storedTo;
+    const pair = datePairErrors(fromV, toV, today);
+    const fromErr = state.dateErrors[fromId] !== undefined ? state.dateErrors[fromId] : pair.fromErr;
+    const toErr = state.dateErrors[toId] !== undefined ? state.dateErrors[toId] : pair.toErr;
     custom = `<div class="custom-dates">
-      <label><span class="field-label">From</span>${isoDateInput({ id: `${prefix}period-from`, attrs: `data-field="${prefix}period-from" data-period-date="from"`, value: fromV, enter: 'next' })}</label>
-      <label><span class="field-label">To</span>${isoDateInput({ id: `${prefix}period-to`, attrs: `data-field="${prefix}period-to" data-period-date="to"`, value: toV, enter: 'done' })}</label>
+      <label><span class="field-label">From</span>${isoDateInput({ id: fromId, label: 'From', error: fromErr, attrs: `data-field="${fromId}" data-period-date="from"`, value: fromV, enter: 'next' })}</label>
+      <label><span class="field-label">To</span>${isoDateInput({ id: toId, label: 'To', error: toErr, attrs: `data-field="${toId}" data-period-date="to"`, value: toV, enter: 'done' })}</label>
     </div>`;
   }
   return `<div class="period-row"><div class="seg" role="group" aria-label="Period">${seg}</div>${custom}</div>`;
@@ -592,8 +608,8 @@ export function viewConnect() {
     <label><span class="field-label">Input tokens</span><input class="input mono" id="m-in" data-field="m-in" type="number" min="0" max="1000000000000" step="any" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="5000" value="${esc(f['m-in'] || '')}"></label>
     <label><span class="field-label">Output tokens</span><input class="input mono" id="m-out" data-field="m-out" type="number" min="0" max="1000000000000" step="any" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="40000" value="${esc(f['m-out'] || '')}"></label>
     <span class="hide-sm"></span>
-    <label><span class="field-label">From</span>${isoDateInput({ id: 'm-from', attrs: 'data-field="m-from"', value: f['m-from'] || addDays(today, -29), enter: 'next' })}</label>
-    <label><span class="field-label">To</span>${isoDateInput({ id: 'm-to', attrs: 'data-field="m-to"', value: f['m-to'] || today, enter: 'done' })}</label>
+    <label><span class="field-label">From</span>${isoDateInput({ id: 'm-from', label: 'From', error: state.dateErrors['m-from'] || '', attrs: 'data-field="m-from"', value: f['m-from'] !== undefined ? f['m-from'] : addDays(today, -29), enter: 'next' })}</label>
+    <label><span class="field-label">To</span>${isoDateInput({ id: 'm-to', label: 'To', error: state.dateErrors['m-to'] || '', attrs: 'data-field="m-to"', value: f['m-to'] !== undefined ? f['m-to'] : today, enter: 'done' })}</label>
     <div class="span-3 row-actions"><button type="button" class="btn btn-secondary" data-action="add-manual"${!editor ? ' disabled aria-disabled="true"' : ''}>Add row</button>
     ${state.manualError ? `<span class="key-status error" role="alert">${esc(state.manualError)}</span>` : ''}${state.manualNote ? `<span class="key-status" role="status">${esc(state.manualNote)}</span>` : ''}</div>
   </div>`;

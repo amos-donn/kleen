@@ -1,4 +1,5 @@
-import { esc, fmtRange } from '../format.js';
+import { esc, fmtRange, todayISO } from '../format.js';
+import { isRealISO } from '../date-rules.js';
 import { roleNote } from '../plans.js';
 
 export const DAY_MS = 86400000;
@@ -16,9 +17,19 @@ export function lockChips(lock) {
   if (!lock) return '';
   return `<span class="lock-chips"><span class="pill pill-optional">Locked</span><span class="lock-sep" aria-hidden="true">·</span><span class="lock-short">${esc(lock.short)}</span></span>`;
 }
-export function isoDateInput({ id, value, attrs = '', enter = '' }) {
+const DATE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3.5v3M16 3.5v3M4 10h16"/></svg>';
+export function isoDateInput({ id, value, attrs = '', enter = '', label = 'date', error = '' }) {
   const more = attrs ? ` ${attrs}` : '';
-  return `<input class="input date-iso" id="${id}"${more} type="text" inputmode="numeric" pattern="\\d{4}-\\d{2}-\\d{2}" placeholder="YYYY-MM-DD" maxlength="10" autocomplete="off" spellcheck="false"${enter ? ` enterkeyhint="${enter}"` : ''} value="${esc(value)}">`;
+  const today = todayISO();
+  const nativeValue = isRealISO(value) && value <= today ? value : '';
+  return `<span class="date-field" data-date-field="${id}" data-date-label="${esc(label)}">
+    <span class="date-field-row">
+      <input class="input date-iso" id="${id}"${more} type="text" inputmode="numeric" pattern="\\d{4}-\\d{2}-\\d{2}" placeholder="YYYY-MM-DD" maxlength="10" autocomplete="off" spellcheck="false" aria-describedby="${id}-msg" aria-invalid="${error ? 'true' : 'false'}"${enter ? ` enterkeyhint="${enter}"` : ''} value="${esc(value)}">
+      <button type="button" class="btn btn-quiet btn-icon date-pick" data-date-pick="${id}" aria-label="Open calendar for ${esc(label)}" title="Open calendar">${DATE_ICON}</button>
+      <input class="date-native" id="${id}-native" data-date-native="${id}" type="date" tabindex="-1" aria-hidden="true" max="${today}" value="${nativeValue}">
+    </span>
+    <span class="date-msg" id="${id}-msg" role="alert"${error ? '' : ' hidden'}>${esc(error)}</span>
+  </span>`;
 }
 export function fmtDay(ms) {
   if (!ms) return '';

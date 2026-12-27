@@ -106,6 +106,18 @@ export function createRegions(ctx) {
     const n = d.gaps.length;
     return `<details class="rgx-gaps"><summary class="rgx-gaps-summary">Show regions with no data (${n})</summary><ul class="rgx-gap-list" aria-label="Regions with no data">${d.gaps.map((r) => `<li>${esc(r.name)}</li>`).join('')}</ul></details>`;
   }
+  function needsHtml(d) {
+    if (!d || ui.st.view === 'map' || !d.gaps.length) return '';
+    const api = withBase('/mockup/developers/api/');
+    return `<section class="rgx-needs" aria-labelledby="rgx-needs-title">
+      <h3 class="rgx-summary-title" id="rgx-needs-title">What a region needs to show data</h3>
+      <ul class="rgx-needs-list">
+        <li><a class="inline-link" href="#/">Add a usage row</a><span>Use a provider or model that runs in the region.</span></li>
+        <li><a class="inline-link" href="#/settings">Set the region</a><span>Choose the country and area in Settings.</span></li>
+        <li><a class="inline-link" href="${api}">Call the API</a><span>Send usage rows with a region in the request.</span></li>
+      </ul>
+    </section>`;
+  }
   function summaryHtml(d) {
     const s = d && d.summary;
     if (!s) return '';
@@ -191,6 +203,10 @@ export function createRegions(ctx) {
     const p = M.rowGeometry(rec, d);
     return `<span class="rgx-row-track" aria-hidden="true"><span class="rgx-row-range" style="left:${p.lo.toFixed(2)}%;width:${p.w.toFixed(2)}%"><span class="rgx-row-mid" style="left:clamp(1px, ${p.midPct.toFixed(2)}%, calc(100% - 1px))"></span></span></span>`;
   }
+  function rankedTrack(rec, d) {
+    const pct = d.maxScale > 0 ? Math.max(0, Math.min(100, (rec.mid / d.maxScale) * 100)) : 0;
+    return `<span class="rgx-row-track rgx-rank-track" aria-hidden="true"><span class="rgx-rank-fill" style="width:${pct.toFixed(2)}%"></span></span>`;
+  }
   function rowHtml(rec, d, ranked, i, single) {
     const attr = ranked ? `data-rgx-rank="${esc(rec.code)}"` : `data-rgx-bar="${esc(rec.code)}"`;
     const rank = ranked ? `<span class="rgx-rank-no num" aria-hidden="true">${i + 1}</span>` : '';
@@ -200,7 +216,7 @@ export function createRegions(ctx) {
     const val = ranked
       ? `<span class="rgx-row-val num">${esc(M.rowMidValue(rec, d.metric))}</span>`
       : (single ? '' : `<span class="rgx-row-val num">${esc(M.rowValue(rec, d.metric))}</span>`);
-    return `<button type="button" class="rgx-row ${ranked ? 'rgx-rank-row' : 'rgx-bar-row'}" ${attr} aria-label="${esc(M.mapLabel(rec, d.metric))}"><span class="rgx-row-name">${rank}${esc(rec.name)}</span>${rowTrack(rec, d)}${val}</button>`;
+    return `<button type="button" class="rgx-row ${ranked ? 'rgx-rank-row' : 'rgx-bar-row'}" ${attr} aria-label="${esc(M.mapLabel(rec, d.metric))}"><span class="rgx-row-name">${rank}${esc(rec.name)}</span>${ranked ? rankedTrack(rec, d) : rowTrack(rec, d)}${val}</button>`;
   }
   function barHtml(d) {
     if (!d.data.length) return emptyStateHtml(d);
@@ -243,6 +259,7 @@ export function createRegions(ctx) {
       <div id="rgx-legend">${ui.st.view === 'map' ? legendHtml(ui.curData) : ''}</div>
       <div id="rgx-summary">${summaryHtml(ui.curData)}</div>
       <div class="rgx-foot"><a class="inline-link" href="${withBase('/mockup/method/')}">Method</a></div>
+      <div id="rgx-needs">${needsHtml(ui.curData)}</div>
     </section>
   </div>`;
   }
@@ -368,6 +385,8 @@ export function createRegions(ctx) {
     if (legend) legend.innerHTML = ui.st.view === 'map' ? legendHtml(ui.curData) : '';
     const summary = host().querySelector('#rgx-summary');
     if (summary) summary.innerHTML = summaryHtml(ui.curData);
+    const needs = host().querySelector('#rgx-needs');
+    if (needs) needs.innerHTML = needsHtml(ui.curData);
     updateReadout(null, true);
     if (ui.st.view === 'map' && ui.curData && !ui.curData.empty) layoutMap();
   }

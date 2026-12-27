@@ -136,6 +136,7 @@ export const state = {
   sort: { key: 'energy', dir: 'desc' },
   isWide: window.matchMedia('(min-width: 640px)').matches,
   fields: {},
+  dateErrors: {},
   reveal: {},
   busy: null,
   keyErrors: {},

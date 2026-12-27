@@ -3,7 +3,8 @@ import { safeGet } from '../src/storage-safe.js';
 import { addSaved, loadSaved, removeSaved } from './analytics.js';
 import { addManualRow, closeModelList, deleteKey, doConnect, download, filterModelOptions, modelPicker, openModelList, pickModel, removeManualRow, replaceKey, setActiveModelOption, startTrialFlow, visibleModelOptions } from './connect.js';
 import { buildExportCsv, buildExportJson, exportFileName, loadLastExport, saveLastExport } from './export.js';
-import { addDays, fmtUSD, isValidISO, sig, todayISO } from './format.js';
+import { addDays, fmtUSD, sig, todayISO } from './format.js';
+import { datePairErrors, isRealISO, safeCustomRange } from './date-rules.js';
 import { clearLocation, useMyLocation } from './helpers.js';
 import { INBOX_SENTENCE, inboxAdd, inboxRead, inboxReadAll, loadInbox, resultSummaryLine, saveInbox } from './inbox.js';
 import { ensureMap, ensureOnboarding, resetMapViewState } from './loaders.js';
@@ -47,6 +48,75 @@ function syncIntegrationRow(el) {
   btn.classList.toggle('btn-secondary', !dirty);
   btn.classList.remove('btn-quiet');
 }
+function dateGroupFor(el) {
+  const id = el.id;
+  const today = todayISO();
+  if (id === 'm-from' || id === 'm-to') return { kind: 'manual', from: 'm-from', to: 'm-to', defaults: { from: addDays(today, -29), to: today } };
+  if (id === 'dash-from' || id === 'dash-to') {
+    return { kind: 'dash', from: 'dash-from', to: 'dash-to', defaults: safeCustomRange(state.dash.from, state.dash.to, today) };
+  }
+  const m = /^(r-)?period-(from|to)$/.exec(id);
+  if (!m) return null;
+  const prefix = m[1] || '';
+  return { kind: 'period', prefix, from: prefix + 'period-from', to: prefix + 'period-to', defaults: safeCustomRange(state.period.from, state.period.to, today) };
+}
+function dateFieldValue(id, fallback) {
+  const el = document.getElementById(id);
+  if (el && typeof el.value === 'string') return el.value.trim();
+  const raw = state.fields[id];
+  return raw !== undefined ? String(raw).trim() : fallback;
+}
+function syncDateNative(id, value) {
+  const native = document.getElementById(`${id}-native`);
+  if (!native) return;
+  const today = todayISO();
+  native.max = today;
+  native.value = isRealISO(value) && value <= today ? value : '';
+}
+function setDateMessage(id, msg) {
+  if (msg) state.dateErrors[id] = msg; else delete state.dateErrors[id];
+  const input = document.getElementById(id);
+  if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  const el = document.getElementById(`${id}-msg`);
+  if (el) { el.textContent = msg; el.hidden = !msg; }
+}
+function validateDateGroup(g) {
+  const today = todayISO();
+  const fromVal = dateFieldValue(g.from, g.defaults.from);
+  const toVal = dateFieldValue(g.to, g.defaults.to);
+  const { fromErr, toErr, valid } = datePairErrors(fromVal, toVal, today);
+  setDateMessage(g.from, fromErr);
+  setDateMessage(g.to, toErr);
+  syncDateNative(g.from, fromVal);
+  syncDateNative(g.to, toVal);
+  return { fromVal, toVal, fromErr, toErr, valid };
+}
+function handleDateTextChange(el) {
+  const g = dateGroupFor(el);
+  if (!g) return;
+  state.fields[el.id] = el.value;
+  const r = validateDateGroup(g);
+  if (!r.valid) {
+    if (g.kind === 'manual') state.manualError = '';
+    render({ keepFocus: true, focusSel: '#' + el.id });
+    return;
+  }
+  if (g.kind === 'period') {
+    state.openResultId = null;
+    state.saveNote = '';
+    state.period.from = r.fromVal;
+    state.period.to = r.toVal;
+    savePeriod();
+  } else if (g.kind === 'dash') {
+    state.dash.from = r.fromVal;
+    state.dash.to = r.toVal;
+    saveDash();
+  } else if (g.kind === 'manual' && state.manualError) {
+    state.manualError = '';
+  }
+  render({ keepFocus: true, focusSel: '#' + el.id });
+}
+
 const REPEAT_GUARD = new Set(['checkout-plan', 'start-trial', 'checkout-confirm', 'delete-account-ask', 'delete-account-confirm', 'clear-ask', 'clear-confirm', 'delete-saved-ask', 'delete-saved-confirm', 'download-receipt', 'save-result', 'add-manual', 'export-all', 'cancel-renewal', 'resume-renewal', 'downgrade-confirm', 'team-invite', 'save-workspace', 'set-role', 'int-connect', 'int-disconnect', 'int-test', 'credits-buy', 'inbox-read-all', 'inbox-read']);
 document.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-action]');
@@ -97,11 +167,6 @@ document.addEventListener('click', async (e) => {
     state.openResultId = null;
     state.saveNote = '';
     state.period.preset = v;
-    if (v === 'custom') {
-      const today = todayISO();
-      if (!isValidISO(state.period.from)) state.period.from = addDays(today, -29);
-      if (!isValidISO(state.period.to)) state.period.to = today;
-    }
     savePeriod();
     render({ keepFocus: true });
   } else if (action === 'save-result') {
@@ -279,11 +344,6 @@ document.addEventListener('click', async (e) => {
   } else if (action === 'dash-period') {
     const v = btn.dataset.value;
     state.dash.preset = ['7d', '30d', 'all', 'custom'].includes(v) ? v : '30d';
-    if (state.dash.preset === 'custom') {
-      const today = todayISO();
-      if (!isValidISO(state.dash.from)) state.dash.from = addDays(today, -29);
-      if (!isValidISO(state.dash.to)) state.dash.to = today;
-    }
     saveDash();
     render({ keepFocus: true });
   } else if (action === 'dash-trend') {
@@ -838,6 +898,26 @@ document.addEventListener('click', async (e) => {
   }
 });
 
+app.addEventListener('click', (e) => {
+  const btn = e.target && e.target.closest ? e.target.closest('[data-date-pick]') : null;
+  if (!btn) return;
+  e.preventDefault();
+  const id = btn.dataset.datePick;
+  const text = document.getElementById(id);
+  const native = document.getElementById(`${id}-native`);
+  if (!text || !native) return;
+  const val = String(text.value || '').trim();
+  const today = todayISO();
+  native.max = today;
+  native.value = isRealISO(val) && val <= today ? val : '';
+  try {
+    if (typeof native.showPicker === 'function') native.showPicker();
+    else { native.focus(); native.click(); }
+  } catch (err) {
+    try { native.focus(); native.click(); } catch (err2) { /* picker unavailable */ }
+  }
+});
+
 app.addEventListener('input', (e) => {
   const el = e.target;
   if (el.id === 'm-model' && el.getAttribute('role') === 'combobox') {
@@ -864,6 +944,11 @@ app.addEventListener('input', (e) => {
   if (el.dataset.field) {
     state.fields[el.dataset.field] = el.value;
   }
+  if (el.matches && el.matches('input.date-iso')) {
+    state.fields[el.id] = el.value;
+    if (state.dateErrors[el.id]) setDateMessage(el.id, '');
+    syncDateNative(el.id, el.value);
+  }
   if (el.id === 'ws-input') syncWorkspaceSave(el);
   if (el.closest && el.closest('.int-row')) syncIntegrationRow(el);
 });
@@ -875,30 +960,27 @@ app.addEventListener('change', (e) => {
     render({ keepFocus: true });
     return;
   }
+  if (el.dataset.dateNative) {
+    const text = document.getElementById(el.dataset.dateNative);
+    if (text && el.value) {
+      text.value = el.value;
+      state.fields[text.id] = el.value;
+      text.dispatchEvent(new Event('input', { bubbles: true }));
+      text.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    return;
+  }
+  if (el.id === 'm-from' || el.id === 'm-to' || el.dataset.dashDate || el.dataset.periodDate) {
+    if (el.dataset.field) state.fields[el.dataset.field] = el.value;
+    handleDateTextChange(el);
+    return;
+  }
   if (el.dataset.draft) state.drafts[el.dataset.draft] = el.value;
   if (el.dataset.field) {
     state.fields[el.dataset.field] = el.value;
   }
   if (el.id === 'ws-input') syncWorkspaceSave(el);
   if (el.closest && el.closest('.int-row')) syncIntegrationRow(el);
-  if (el.dataset.periodDate) {
-    state.openResultId = null;
-    state.period[el.dataset.periodDate] = el.value;
-    if (isValidISO(state.period.from) && isValidISO(state.period.to) && state.period.from > state.period.to) {
-      const x = state.period.from; state.period.from = state.period.to; state.period.to = x;
-    }
-    savePeriod();
-    render({ keepFocus: true });
-  }
-  if (el.dataset.dashDate) {
-    state.dash[el.dataset.dashDate] = el.value;
-    if (isValidISO(state.dash.from) && isValidISO(state.dash.to) && state.dash.from > state.dash.to) {
-      const x = state.dash.from; state.dash.from = state.dash.to; state.dash.to = x;
-    }
-    saveDash();
-    render({ keepFocus: true });
-    return;
-  }
   if (el.dataset.roleFor) {
     if (!canEdit(account) || !canManageRoles(account)) { state.flash = roleNote(account) || 'Only an owner can change roles.'; render({ keepFocus: true }); return; }
     if (!can(account, 'teamDashboard')) { state.flash = lockNote(account, 'teamDashboard').text; render({ keepFocus: true }); return; }
