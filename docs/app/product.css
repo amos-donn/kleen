@@ -626,3 +626,87 @@ body.kleen-app .table-wrap.rg-wrap {
   body.kleen-app .table-wrap.stack-wrap,
   body.kleen-app .table-wrap.rg-wrap { overflow-x: visible; }
 }
+
+/* Pass 50: dashboard data pass — trend chart, neutral totals, stacked top panels. */
+body.kleen-app .stats:not(.stats-2) .stat:last-child .stat-big,
+body.kleen-app .stats .stat .stat-big { color: var(--text); font-weight: 600; }
+body.kleen-app .totals .total:last-child .t-big,
+body.kleen-app .totals .total .t-big { color: var(--text); font-weight: 600; }
+body.kleen-app .stat-big .stat-num,
+body.kleen-app .total .t-num { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+body.kleen-app .stat-big .stat-unit,
+body.kleen-app .total .t-unit {
+  display: inline; margin-left: 3px; font-size: 16px; line-height: 20px; font-weight: 500; letter-spacing: 0;
+  color: var(--text-2); font-variant-numeric: tabular-nums;
+}
+body.kleen-app .dash-cols { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1200px) {
+  body.kleen-app .dash-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+body.kleen-app .dash-cols .table th.r,
+body.kleen-app .dash-cols .table td.r { text-align: right; }
+body.kleen-app .dash-cols .table td.r .stack-val { display: block; font-variant-numeric: tabular-nums; }
+body.kleen-app .dash-cols .table td.r .range {
+  display: block; font-size: 11.5px; line-height: 15px; font-weight: 400; color: var(--text-2);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+body.kleen-app .trend-chart { position: relative; margin-top: 10px; padding-top: 26px; width: 100%; min-width: 0; }
+body.kleen-app .trend-hint,
+body.kleen-app .trend-tip {
+  position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 7px;
+  height: 20px; font-family: var(--sans); font-size: 11px; line-height: 16px; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+body.kleen-app .trend-hint { color: var(--text-2); pointer-events: none; }
+body.kleen-app .trend-tip { opacity: 0; visibility: hidden; background: var(--bg); z-index: 3; pointer-events: none; }
+body.kleen-app .trend-bar:hover .trend-tip,
+body.kleen-app .trend-bar:focus .trend-tip { opacity: 1; visibility: visible; }
+body.kleen-app .trend-chart:has(.trend-bar:hover) .trend-hint,
+body.kleen-app .trend-chart:has(.trend-bar:focus) .trend-hint { opacity: 0; }
+body.kleen-app .trend-tip-date { color: var(--text-2); }
+body.kleen-app .trend-tip-value { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+body.kleen-app .trend-plot { position: relative; height: 132px; border-bottom: 1px solid var(--line-strong); }
+body.kleen-app .trend-grid { display: grid; grid-template-columns: repeat(var(--trend-cols), minmax(0, 1fr)); gap: 0; align-items: end; height: 100%; }
+body.kleen-app .trend-slot { display: flex; align-items: flex-end; justify-content: center; height: 100%; min-width: 0; }
+body.kleen-app .trend-bar {
+  appearance: none; -webkit-appearance: none; display: flex; align-items: flex-end; justify-content: center;
+  width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none;
+  color: var(--text); cursor: default; outline: 0; -webkit-tap-highlight-color: transparent;
+}
+body.kleen-app .trend-stack { position: relative; display: block; width: calc(100% - 2px); max-width: 22px; min-width: 3px; }
+body.kleen-app .trend-fill { display: block; width: 100%; height: 100%; min-height: 2px; background: var(--accent); border-radius: 0; transition: background-color 90ms linear; }
+body.kleen-app .trend-bar:hover .trend-fill { background: var(--accent-hover); }
+body.kleen-app .trend-bar:active .trend-fill { background: var(--accent-pressed); transform: none; }
+body.kleen-app .trend-bar:focus-visible .trend-stack { outline: 2px solid var(--accent); outline-offset: 3px; }
+body.kleen-app .trend-single-val {
+  position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%);
+  font-family: var(--sans); font-size: 11px; line-height: 15px; font-weight: 600; color: var(--text);
+  white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none;
+}
+body.kleen-app .trend-slot:first-child .trend-single-val { left: 0; transform: none; }
+body.kleen-app .trend-slot:last-child .trend-single-val { left: auto; right: 0; transform: none; }
+body.kleen-app .trend-slot:first-child:last-child .trend-single-val { left: 50%; right: auto; transform: translateX(-50%); }
+body.kleen-app .trend-bar:hover .trend-single-val,
+body.kleen-app .trend-bar:focus .trend-single-val { opacity: 0; }
+body.kleen-app .trend-axis {
+  display: grid; grid-template-columns: repeat(var(--trend-cols), minmax(0, 1fr)); gap: 0; padding-top: 5px;
+  min-width: 0; font-family: var(--sans); font-size: 10.5px; line-height: 14px; color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+body.kleen-app .trend-tick { display: block; min-width: 0; white-space: nowrap; text-align: center; overflow: visible; }
+body.kleen-app .trend-tick-main { display: block; }
+body.kleen-app .trend-tick-yr { display: block; margin-top: 1px; font-size: 9px; line-height: 10px; color: var(--text-3); }
+body.kleen-app .trend-tick.is-first { justify-self: start; width: max-content; text-align: left; }
+body.kleen-app .trend-tick.is-last { justify-self: end; width: max-content; text-align: right; }
+body.kleen-app .trend-tick.is-first.is-last { justify-self: center; text-align: center; }
+@media (max-width: 699.98px) {
+  body.kleen-app .trend-chart { padding-top: 24px; }
+  body.kleen-app .trend-plot { height: 116px; }
+  body.kleen-app .trend-tick.is-thin { visibility: hidden; }
+}
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  body.kleen-app .dash-cols .table th,
+  body.kleen-app .dash-cols .table td { padding-left: 5px; padding-right: 5px; }
+  body.kleen-app .dash-cols .table td.r .range { font-size: 11px; }
+}

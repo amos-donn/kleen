@@ -1,6 +1,6 @@
 import { statCard } from './shared.js';
 import { withBase } from '../../src/base.js';
-import { aggregate, filterByPeriod, loadSaved, nonOverlappingSaved, trendBuckets } from '../analytics.js';
+import { aggregate, filterByPeriod, loadSaved, nonOverlappingSaved, trendBuckets, weekStart } from '../analytics.js';
 import { exampleEstimateHtml } from '../example.js';
 import { addDays, esc, fmtInt, fmtPct, fmtRange, fmtTokens, isValidISO, todayISO } from '../format.js';
 import { modelDisplayName, providerName } from '../models.js';
@@ -36,6 +36,11 @@ export async function viewDashboard(state, account, engine) {
   const agg = aggregate(countedSaved);
   const trendMode = dash.trend === 'week' ? 'week' : 'day';
   const buckets = trendBuckets(countedSaved, trendMode);
+  const countedDays = countedSaved
+    .map((r) => r.day || String(r.savedAt || '').slice(0, 10))
+    .filter(isValidISO)
+    .sort();
+  const leadFrom = dash.preset === 'all' && !clamped && countedDays.length ? countedDays[0] : from;
   const hiddenByPlan = allSaved.length - saved.length;
   const showClipped = clamped || hiddenByPlan > 0;
 
@@ -68,7 +73,7 @@ export async function viewDashboard(state, account, engine) {
   const head = `<div class="page-head">
     <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Workspace</p>
     <h1>Dashboard</h1>
-    <p class="lead">Usage from saved results${inRange.length ? ` (${esc(from)} to ${esc(to)})` : ''}.</p>
+    <p class="lead">Usage from saved results${inRange.length ? ` (${esc(leadFrom)} to ${esc(to)})` : ''}.</p>
   </div>`;
 
   const wrappedCard = new Date().getMonth() === 11
@@ -138,11 +143,114 @@ export async function viewDashboard(state, account, engine) {
   </section>`;
 
   const maxMid = Math.max(...buckets.map((b) => b.energy.mid), 0);
-  const bars = buckets.map((b) => {
+  const bucketByKey = new Map(buckets.map((b) => [b.key, b]));
+  let axisFrom = from;
+  let axisTo = to;
+  if (dash.preset === 'all' && !clamped) {
+    axisFrom = countedDays[0] || today;
+    axisTo = today;
+  }
+  const slotKeys = [];
+  if (trendMode === 'week') {
+    let cur = weekStart(axisFrom);
+    const end = weekStart(axisTo);
+    let guard = 0;
+    while (cur <= end && guard < 3000) { slotKeys.push(cur); cur = addDays(cur, 7); guard++; }
+  } else {
+    let cur = axisFrom;
+    let guard = 0;
+    while (cur <= axisTo && guard < 4000) { slotKeys.push(cur); cur = addDays(cur, 1); guard++; }
+  }
+  const chartSlots = slotKeys.map((key) => ({
+    key,
+    bucket: bucketByKey.get(key) || { key, count: 0, energy: { low: 0, mid: 0, high: 0 } },
+  }));
+  const isoDay = (key) => new Date(key + 'T00:00:00Z');
+  const longDay = (key) => {
+    const d = isoDay(key);
+    return Number.isNaN(d.getTime()) ? key : d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  };
+  const longWeek = (key) => {
+    const d = isoDay(key);
+    return Number.isNaN(d.getTime()) ? key : `Week of ${d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`;
+  };
+  const shortDay = (key) => {
+    const d = isoDay(key);
+    return Number.isNaN(d.getTime()) ? key : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  };
+  const shortMonth = (key) => {
+    const d = isoDay(key);
+    return Number.isNaN(d.getTime()) ? key : d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+  };
+  const nSlots = chartSlots.length;
+  const dataIndexes = [];
+  chartSlots.forEach((s, i) => { if (s.bucket.count > 0) dataIndexes.push(i); });
+  const singleData = dataIndexes.length === 1;
+  const tickIndexes = new Set();
+  const tickTexts = new Map();
+  const tickYears = new Map();
+  const thinIndexes = new Set();
+  const multiYear = new Set(chartSlots.map((s) => s.key.slice(0, 4))).size > 1;
+  if (trendMode === 'day' && dash.preset === 'all' && nSlots > 1) {
+    const months = [];
+    let lastMonth = '';
+    chartSlots.forEach((s, i) => {
+      const m = s.key.slice(0, 7);
+      if (m !== lastMonth) { months.push(i); lastMonth = m; }
+    });
+    months.forEach((i, idx) => {
+      tickIndexes.add(i);
+      tickTexts.set(i, shortMonth(chartSlots[i].key));
+      if (multiYear && (idx === 0 || chartSlots[i].key.slice(5, 7) === '01')) tickYears.set(i, chartSlots[i].key.slice(0, 4));
+      if (months.length > 12 && idx % 2 === 1) thinIndexes.add(i);
+    });
+  } else if (nSlots <= 8) {
+    chartSlots.forEach((s, i) => { tickIndexes.add(i); tickTexts.set(i, shortDay(s.key)); });
+  } else {
+    const count = Math.min(6, nSlots);
+    for (let k = 0; k < count; k++) {
+      const i = count > 1 ? Math.round((k * (nSlots - 1)) / (count - 1)) : 0;
+      tickIndexes.add(i);
+      tickTexts.set(i, shortDay(chartSlots[i].key));
+    }
+  }
+  if (nSlots === 1) { tickIndexes.add(0); tickTexts.set(0, shortDay(chartSlots[0].key)); }
+  if (singleData) {
+    const si = dataIndexes[0];
+    if (nSlots === 1) {
+      tickIndexes.add(0); tickTexts.set(0, shortDay(chartSlots[0].key));
+    } else if (!tickIndexes.has(si)) {
+      let nearest = -1;
+      let dist = Infinity;
+      tickIndexes.forEach((i) => {
+        const d = Math.abs(i - si);
+        if (d < dist) { dist = d; nearest = i; }
+      });
+      if (nearest >= 0 && dist <= Math.max(2, Math.round(nSlots / 12))) {
+        tickIndexes.delete(nearest); tickTexts.delete(nearest); tickYears.delete(nearest); thinIndexes.delete(nearest);
+      }
+      tickIndexes.add(si);
+      tickTexts.set(si, shortDay(chartSlots[si].key));
+    } else {
+      tickTexts.set(si, shortDay(chartSlots[si].key));
+    }
+    if (multiYear) tickYears.set(si, chartSlots[si].key.slice(0, 4));
+  }
+  const chartBars = chartSlots.map((s) => {
+    const b = s.bucket;
+    if (!b || !b.count) return '<div class="trend-slot" aria-hidden="true"></div>';
     const f = fmtRange(b.energy, 'energy');
-    const h = maxMid > 0 ? Math.max(3, Math.round((b.energy.mid / maxMid) * 100)) : 3;
-    const label = trendMode === 'week' ? `Week of ${b.key}` : b.key;
-    return `<span class="bar" style="height:${h}%" title="${esc(`${label}: ${f.mid}, range ${f.range}, ${b.count} saved`)}"></span>`;
+    const h = maxMid > 0 ? Math.max(2, Math.round((b.energy.mid / maxMid) * 100)) : 2;
+    const dateText = trendMode === 'week' ? longWeek(s.key) : longDay(s.key);
+    const aria = `${dateText}: ${f.mid} energy, range ${f.range}${b.count > 1 ? `, ${b.count} saved results` : ''}`;
+    return `<div class="trend-slot"><button type="button" class="trend-bar" aria-label="${esc(aria)}"><span class="trend-tip"><span class="trend-tip-date">${esc(dateText)}</span><span class="trend-tip-value">${esc(f.mid)}</span></span><span class="trend-stack" style="height:${h}%">${singleData ? `<span class="trend-single-val">${esc(f.mid)}</span>` : ''}<span class="trend-fill"></span></span></button></div>`;
+  }).join('');
+  const chartTicks = chartSlots.map((s, i) => {
+    const cls = ['trend-tick', i === 0 ? 'is-first' : '', i === nSlots - 1 ? 'is-last' : '', thinIndexes.has(i) ? 'is-thin' : ''].filter(Boolean).join(' ');
+    const hasTick = tickIndexes.has(i);
+    const main = hasTick ? `<span class="trend-tick-main">${esc(tickTexts.get(i) || '')}</span>` : '';
+    const year = hasTick && tickYears.has(i) ? `<span class="trend-tick-yr">${esc(tickYears.get(i))}</span>` : '';
+    return `<span class="${cls}">${main}${year}</span>`;
   }).join('');
   const trendRows = buckets.map((b) => {
     const e = fmtRange(b.energy, 'energy');
@@ -159,7 +267,13 @@ export async function viewDashboard(state, account, engine) {
   }).join('');
   const trendHtml = `<section class="panel" aria-label="Trend">
     <div class="panel-head"><h2 class="section-title">Trend by ${trendMode}</h2><span class="pill pill-estimated">Estimated</span></div>
-    <div class="bar-scroll" aria-hidden="true"><div class="bars">${bars}</div></div>
+    <div class="trend-chart" role="group" aria-label="Energy by ${trendMode} chart">
+      <span class="trend-hint" aria-hidden="true">Hover or focus a bar for the date and value.</span>
+      <div class="trend-plot">
+        <div class="trend-grid" style="--trend-cols:${nSlots}">${chartBars}</div>
+      </div>
+      <div class="trend-axis" style="--trend-cols:${nSlots}" aria-hidden="true">${chartTicks}</div>
+    </div>
     <div class="table-wrap stack-wrap mt12">
       <table class="table stack-table">
         <caption class="sr-only">Saved results trend by ${trendMode}</caption>

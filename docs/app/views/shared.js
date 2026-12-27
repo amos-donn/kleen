@@ -44,7 +44,7 @@ export function statCard(label, kind, range, sourceHtml) {
   const f = fmtRange(range, kind);
   return `<div class="stat">
     <div class="stat-head"><span class="stat-name">${esc(label)}</span><span class="pill pill-estimated">Estimated</span></div>
-    <div class="stat-big">${f.mid}</div>
+    <div class="stat-big"><span class="stat-num">${f.midNum}</span> <span class="stat-unit">${esc(f.unit)}</span></div>
     <div class="stat-range">Range ${f.range}</div>
     ${sourceHtml ? `<div class="stat-src">${sourceHtml}</div>` : ''}
   </div>`;

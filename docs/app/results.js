@@ -723,26 +723,26 @@ async function viewResults(seq) {
     <div class="totals">
       <div class="total">
         <div class="t-label"><span class="t-name">Tokens</span>${tokenPill(t)}</div>
-        <div class="t-value-row"><span class="t-big">${fmtTokens(tokTotal)}</span><span class="t-eq">≈ ${odysseyNum(odMid)} copies of The Odyssey</span>${eqToggleHtml('tokens', 'Token comparison details')}</div>
+        <div class="t-value-row"><span class="t-big"><span class="t-num">${fmtTokens(tokTotal)}</span></span><span class="t-eq">≈ ${odysseyNum(odMid)} copies of The Odyssey</span>${eqToggleHtml('tokens', 'Token comparison details')}</div>
         <span class="t-range">in ${fmtTokens(t.tokens.in)} · out ${fmtTokens(t.tokens.out)}</span>
         ${odysseyPanel}
       </div>
       <div class="total">
         <div class="t-label"><span class="t-name">Energy</span>${estimatedPill()}</div>
-        <div class="t-value-row"><span class="t-big">${e.mid}</span><span class="t-eq">≈ ${eqNum(hMid)} h of a Philips 8 W LED bulb</span>${eqToggleHtml('energy', 'Energy comparison details')}</div>
+        <div class="t-value-row"><span class="t-big"><span class="t-num">${e.midNum}</span> <span class="t-unit">${esc(e.unit)}</span></span><span class="t-eq">≈ ${eqNum(hMid)} h of a Philips 8 W LED bulb</span>${eqToggleHtml('energy', 'Energy comparison details')}</div>
         <span class="t-range" data-range-label="${esc(rangeLabel)}">${rangeLead(e.range)}</span>
         ${energyPanel}
       </div>
       <div class="total">
         <div class="t-label"><span class="t-name">Water</span>${estimatedPill()}</div>
-        <div class="t-value-row"><span class="t-big">${w.mid}</span><span class="t-eq">≈ ${eqNum(bMid)} bottles of water</span>${eqToggleHtml('water', 'Water comparison details')}</div>
+        <div class="t-value-row"><span class="t-big"><span class="t-num">${w.midNum}</span> <span class="t-unit">${esc(w.unit)}</span></span><span class="t-eq">≈ ${eqNum(bMid)} bottles of water</span>${eqToggleHtml('water', 'Water comparison details')}</div>
         <span class="t-range" data-range-label="${esc(rangeLabel)}">${rangeLead(w.range)}</span>
         ${waterPanel}
         <span class="t-detail">direct ${wd.mid} · indirect ${wi.mid}</span>
       </div>
       <div class="total">
         <div class="t-label"><span class="t-name">CO2</span>${estimatedPill()}</div>
-        <div class="t-value-row"><span class="t-big">${c.mid}</span><span class="t-eq">≈ ${eqNum(mMid)} mi in a 2026 Honda Pilot</span>${eqToggleHtml('co2', 'CO2 comparison details')}</div>
+        <div class="t-value-row"><span class="t-big"><span class="t-num">${c.midNum}</span> <span class="t-unit">${esc(c.unit)}</span></span><span class="t-eq">≈ ${eqNum(mMid)} mi in a 2026 Honda Pilot</span>${eqToggleHtml('co2', 'CO2 comparison details')}</div>
         <span class="t-range" data-range-label="${esc(rangeLabel)}">${rangeLead(c.range)}</span>
         ${co2Panel}
       </div>
