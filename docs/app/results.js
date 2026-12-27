@@ -750,10 +750,11 @@ async function viewResults(seq) {
   </section>`;
 
   const days = daysCovered == null ? (daysBetween(range.from, range.to) + 1) : daysCovered;
+  const regionsHref = savedRec ? `#/regions?result=${encodeURIComponent(savedRec.id)}` : '#/regions';
   const ev = [];
   if (t.trainingShare) ev.push(kvRow('Training share (optional, not added)', fmtMidOnly(t.trainingShare, 'energy'), pill('optional', 'Optional', 'hollow')));
   if (t.embodied) ev.push(kvRow('Embodied CO2 (optional, not added)', fmtMidOnly(t.embodied, 'co2'), pill('optional', 'Optional', 'hollow')));
-  ev.push(kvRow('Region split', 'Likely, see map', ''));
+  ev.push(kvRow('Region split', `Likely, <a class="inline-link" href="${regionsHref}">view by region</a>`, ''));
   ev.push(kvRow('CO2', `<span title="${esc(c.range)}">${c.mid}</span>`));
   ev.push(kvRow('Indirect water', wi.mid));
   ev.push(kvRow('Direct water', wd.mid));
@@ -781,7 +782,7 @@ async function viewResults(seq) {
   const orNote = '';
 
   const regionPanel = `<section class="panel" aria-label="Estimate region">
-    <div class="panel-head"><h2 class="section-title">Estimate region</h2><a class="btn btn-secondary btn-sm" href="#/regions">Open Regions</a></div>
+    <div class="panel-head"><h2 class="section-title">Estimate region</h2><a class="btn btn-secondary btn-sm" href="${regionsHref}">Open Regions</a></div>
     <p class="hint" data-estimate-region>${esc(regionLineFor(result))}</p>
   </section>`;
   const routePanel = `<section class="panel" aria-label="Model routing" data-model-routing>
@@ -793,7 +794,7 @@ async function viewResults(seq) {
   </section>`;
 
   const regionCallout = `<section class="panel" aria-label="By region">
-    <div class="panel-head"><h2 class="section-title">By region</h2><a class="btn btn-secondary btn-sm" href="#/regions">Open Regions</a></div>
+    <div class="panel-head"><h2 class="section-title">By region</h2><a class="btn btn-secondary btn-sm" href="${regionsHref}">Open Regions</a></div>
   </section>`;
 
   const mapHtml = `<div class="mt16">${ctx.mapMod.renderMapSection(result, mapUi)}</div>`;

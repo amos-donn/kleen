@@ -1,4 +1,4 @@
-import{a,c as d,g as r,j as m}from"./chunk.2DN2S365.js";var h=Object.freeze({modelId:"gpt-5",model:"GPT-5",provider:"openai",region:"NL",regionName:"Netherlands",inputTokens:1e3,outputTokens:2e3});function c(n,i,o){let e=d(o,i);return`<div class="stat">
+import{a,d,h as r,k as m}from"./chunk.7UU5SSWB.js";var h=Object.freeze({modelId:"gpt-5",model:"GPT-5",provider:"openai",region:"NL",regionName:"Netherlands",inputTokens:1e3,outputTokens:2e3});function c(n,i,o){let e=d(o,i);return`<div class="stat">
     <div class="stat-head"><span class="stat-name">${a(n)}</span><span class="pill pill-estimated">Estimated</span></div>
     <div class="stat-big">${a(e.mid)}</div>
     <div class="stat-range">Range ${a(e.range)}</div>
@@ -13,4 +13,4 @@ import{a,c as d,g as r,j as m}from"./chunk.2DN2S365.js";var h=Object.freeze({mod
       ${c("Water","water",s.water.total)}
       ${c("CO2","co2",s.co2)}
     </div>
-  </section>`}export{h as a,x as b};
+  </section>`}export{x as a};

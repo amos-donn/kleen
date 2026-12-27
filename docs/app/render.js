@@ -1,6 +1,6 @@
 import { startPulse, viewConnect } from './connect.js';
 import { esc } from './format.js';
-import { ensureOnboarding, loadExplorer, loadPages, loadResults, loadWrapped, wrappedMod } from './loaders.js';
+import { ensureOnboarding, loadRegions, loadPages, loadResults, loadWrapped, wrappedMod } from './loaders.js';
 import { activeRoute } from './router.js';
 import { app, engine, mapMod, mapUi } from './runtime.js';
 import { announce, captureFocus, renderShell, restoreFocus, routeErrorView, syncTableScrollHints } from './shell.js';
@@ -8,9 +8,12 @@ import { account, bumpRenderSeq, onboardingPending, renderSeq, state, syncInboxW
 
 export let lastRoutePath = '';
 let wrappedInstance = null;
+let regionsUi = null;
 let lastPaintPath = null;
 export async function render(opts = {}) {
   const seq = bumpRenderSeq();
+  if (regionsUi) { regionsUi.destroy(); regionsUi = null; }
+  let regionsNext = null;
   const route = activeRoute();
   lastRoutePath = route.path;
   const f = opts.keepFocus ? captureFocus() : null;
@@ -38,11 +41,12 @@ export async function render(opts = {}) {
   } else if (p === 'regions') {
     nav = 'regions';
     document.title = 'Regions · Kleen';
-    const ex = await loadExplorer().catch(() => null);
+    const ex = await loadRegions().catch(() => null);
     if (seq !== renderSeq) return;
-    html = ex ? await ex.viewRegions(seq).catch(() => null) : null;
+    html = ex ? await ex.viewRegions(route.params).catch(() => null) : null;
     if (seq !== renderSeq) return;
     if (html == null) html = routeErrorView('Regions', 'Regions could not load. Check your connection, then retry.');
+    else regionsNext = ex;
   } else if (['dashboard', 'integrations', 'carbon', 'team', 'billing', 'checkout', 'settings', 'inbox'].includes(p)) {
     const pages = await loadPages().catch(() => null);
     if (seq !== renderSeq) return;
@@ -100,6 +104,7 @@ export async function render(opts = {}) {
   app.innerHTML = storageBanner + html;
   lastPaintPath = route.path;
   renderShell(nav);
+  if (regionsNext) { regionsUi = regionsNext; regionsUi.mount(); }
   syncTableScrollHints();
   if (mapMod) mapMod.layoutMap(mapUi);
   let restored = false;

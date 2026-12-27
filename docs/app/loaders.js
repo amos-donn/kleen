@@ -4,7 +4,7 @@ import { confPill, estimatedPill, factorValueHtml, gradeOf, hasCoords, measuredP
 import { onboardingUi } from './onboarding-glue.js';
 import { clampHistoryRange, visibleResults } from './plans.js';
 import { engine, hooks, mapMod, mapUi, setMapMod, setResultsApi } from './runtime.js';
-import { account, currentExport, currentResult, renderSeq, setCurrentExport, setCurrentResult, setEstimateRegion, state } from './store.js';
+import { account, currentExport, currentResult, renderSeq, setCurrentExport, setCurrentResult, state } from './store.js';
 
 let mapLoadPromise = null;
 export async function ensureMap() {
@@ -66,11 +66,11 @@ export function loadResults() {
   return resultsModPromise;
 }
 
-export const loadExplorer = () => import('./explorer.js').then((m) => m.createExplorer({
+export const loadRegions = () => import('./regions.js').then((m) => m.createRegions({
   state, getAccount: () => account, engine, rangeMathText, periodRange, buildRows,
   visibleResults, loadSaved, clampHistoryRange,
-  setRegion: (code, areaId) => setEstimateRegion(code, areaId),
 }));
+
 
 let onboardingModPromise = null;
 export function ensureOnboarding() {
