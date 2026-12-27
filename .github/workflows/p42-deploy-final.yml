@@ -1,0 +1,39 @@
+name: Pass 42 deploy final
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download docs archive
+        run: curl -fsSL -o /tmp/p42-docs.tgz https://pomf2.lain.la/f/zosk4xc3.tgz
+      - name: Verify archive and public bytes
+        run: |
+          set -euo pipefail
+          echo "ba0674d3f75e7dc493ccb4b11b8354c487986387f2b3ab303a3bf90a43aa9f8b  /tmp/p42-docs.tgz" | sha256sum -c -
+          BEFORE=$(sha256sum docs/mockup/index.html docs/mockup/pricing/index.html docs/mockup/chat/index.html docs/ledger/index.html | awk '{print $1}' | paste -sd ' ')
+          rm -rf /tmp/p42-out && mkdir -p /tmp/p42-out
+          tar -xzf /tmp/p42-docs.tgz -C /tmp/p42-out
+          AFTER=$(sha256sum /tmp/p42-out/docs/mockup/index.html /tmp/p42-out/docs/mockup/pricing/index.html /tmp/p42-out/docs/mockup/chat/index.html /tmp/p42-out/docs/ledger/index.html | awk '{print $1}' | paste -sd ' ')
+          echo "before=$BEFORE"
+          echo "after=$AFTER"
+          test "$BEFORE" = "$AFTER"
+          test "$(printf '%s' "$AFTER" | cut -d' ' -f1)" = "55663c7c2140aab31d348e698b4b6ee09b9cf28824e19330fbd5fbbadbc61d8b"
+          test "$(printf '%s' "$AFTER" | cut -d' ' -f3)" = "2dbee44a856deabc4b069e3ef4c9ebd1b733d9c19a1905f48b10b85c2881c506"
+          grep -q 'assets/page.393fe8a9.css' /tmp/p42-out/docs/index.html
+          grep -q 'assets/app.IJKLXKAZ.js' /tmp/p42-out/docs/index.html
+          grep -q 'chat-app.569dbdcd.css' /tmp/p42-out/docs/mockup/chat/index.html
+      - name: Publish docs
+        run: |
+          set -euo pipefail
+          rm -rf docs
+          cp -a /tmp/p42-out/docs ./docs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          git rm -q .github/workflows/p42-deploy-final.yml
+          git commit -m "Pass 42: narrow screens, pressed/focus states, table edge fade"
+          git push origin HEAD:main
