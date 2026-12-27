@@ -2,7 +2,7 @@
 // source resolution, center aggregation, the Results unit rule, map bins,
 // legend labels and axis ticks all live here so they can be checked directly.
 
-import { sig, unitFor } from './format.js';
+import { unitFor } from './format.js';
 import { buildRegionGeometry, MARKER_RADIUS_SVG, MARKER_TARGET_HALF_SVG } from './region-hits.js';
 
 export const LS_KEY = 'kleen.regions.v1';
@@ -130,17 +130,34 @@ export async function resolveSource(d) {
 }
 
 /* ---------- display formatting: same unitFor rule as Results ---------- */
+// One precision rule for every Regions number in its displayed unit:
+// 100 or more is a whole number, under 100 keeps one decimal. A positive
+// number under 0.05 stays "<0.1" so small results do not round to zero.
+export function regionNum(v) {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return '—';
+  if (v === 0) return '0';
+  const a = Math.abs(v);
+  if (a < 0.05) return '<0.1';
+  const rounded = Math.round((v + (v >= 0 ? Number.EPSILON : -Number.EPSILON)) * 10) / 10;
+  if (Math.abs(rounded) >= 100) return Math.round(v).toLocaleString('en-US');
+  return rounded.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
 export function regionParts(rec, kind) {
   const u = unitFor(kind, rec.mid);
   const f = u.factor;
   return {
     unit: u.unit,
-    lowText: sig(rec.low * f, 3), midText: sig(rec.mid * f, 3), highText: sig(rec.high * f, 3),
+    lowText: regionNum(rec.low * f), midText: regionNum(rec.mid * f), highText: regionNum(rec.high * f),
   };
 }
+// Bar rows show the range; Ranked rows show the region's own value.
 export function rowValue(rec, kind) {
   const p = regionParts(rec, kind);
   return `${p.lowText} – ${p.highText} ${p.unit}`;
+}
+export function rowMidValue(rec, kind) {
+  const p = regionParts(rec, kind);
+  return `${p.midText} ${p.unit}`;
 }
 export function mapLabel(rec, kind) {
   if (!rec || !rec.hasData) return `${rec ? rec.name : ''}. Region not covered.`;
@@ -212,13 +229,6 @@ export function buildViewData({ metric, result, regions, areas, geo }) {
   return out;
 }
 
-// One-decimal legend text: short to scan, never scientific or four-decimal.
-function shortNum(v) {
-  if (typeof v !== 'number' || !Number.isFinite(v)) return '—';
-  if (v === 0) return '0';
-  if (Math.abs(v) < 0.05) return '<0.1';
-  return v.toLocaleString('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 0 });
-}
 function legendUnit(kind, min, max) {
   if (kind === 'energy') return max < 1 ? { unit: 'Wh', factor: 1000 } : { unit: 'kWh', factor: 1 };
   if (kind === 'water') return max < 1 ? { unit: 'mL', factor: 1000 } : { unit: 'L', factor: 1 };
@@ -238,8 +248,8 @@ export function mapBins(data) {
   const kind = data.metric;
   if (data.single) {
     const rec = data.data[0];
-    const u = unitFor(kind, rec.mid);
-    const range = `${shortNum(rec.low * u.factor)} – ${shortNum(rec.high * u.factor)} ${u.unit}`;
+    const p = regionParts(rec, kind);
+    const range = `${p.lowText} – ${p.highText} ${p.unit}`;
     return [{ cls: 'rgx-fill-k2', max: Infinity, label: `${rec.name ? `${rec.name}, ` : ''}${range}` }];
   }
   const { min, max, mids } = midRange(data);
@@ -255,7 +265,7 @@ export function mapLegendHead(data) {
   if (!data || data.data.length < 2) return '';
   const { min, max } = midRange(data);
   const u = legendUnit(data.metric, min, max);
-  const lo = shortNum(min * u.factor), hi = shortNum(max * u.factor);
+  const lo = regionNum(min * u.factor), hi = regionNum(max * u.factor);
   return max > min ? `Midpoint · ${lo} – ${hi} ${u.unit}` : `Midpoint · ${lo} ${u.unit}`;
 }
 export function fillClass(rec, data) {
@@ -292,8 +302,8 @@ export function rowGeometry(rec, data) {
 export function axisTicks(data) {
   const u = unitFor(data.metric, data.maxHigh);
   return {
-    mid: sig((data.maxScale * u.factor) / 2, 3),
-    max: `${sig(data.maxScale * u.factor, 3)} ${u.unit}`,
+    mid: regionNum((data.maxScale * u.factor) / 2),
+    max: `${regionNum(data.maxScale * u.factor)} ${u.unit}`,
   };
 }
 

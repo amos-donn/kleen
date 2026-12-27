@@ -175,9 +175,12 @@ export function createRegions(ctx) {
   function rowHtml(rec, d, ranked, i, single) {
     const attr = ranked ? `data-rgx-rank="${esc(rec.code)}"` : `data-rgx-bar="${esc(rec.code)}"`;
     const rank = ranked ? `<span class="rgx-rank-no num" aria-hidden="true">${i + 1}</span>` : '';
-    // Ranked rows always show their own value at the right. A one-row Bar
-    // keeps its value once in the header readout, with a short row label.
-    const val = (ranked || !single) ? `<span class="rgx-row-val num">${esc(M.rowValue(rec, d.metric))}</span>` : '';
+    // Ranked rows show the region's own value at the right, aligned with Bar
+    // rows. Multi-row Bar shows each range; one-row Bar keeps its value once
+    // in the header readout with a short row label.
+    const val = ranked
+      ? `<span class="rgx-row-val num">${esc(M.rowMidValue(rec, d.metric))}</span>`
+      : (single ? '' : `<span class="rgx-row-val num">${esc(M.rowValue(rec, d.metric))}</span>`);
     return `<button type="button" class="rgx-row ${ranked ? 'rgx-rank-row' : 'rgx-bar-row'}" ${attr} aria-label="${esc(M.mapLabel(rec, d.metric))}"><span class="rgx-row-name">${rank}${esc(rec.name)}</span>${rowTrack(rec, d)}${val}</button>`;
   }
   function barHtml(d) {
