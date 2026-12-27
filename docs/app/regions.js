@@ -184,7 +184,7 @@ export function createRegions(ctx) {
     const groups = drawn.map((code) => {
       const rec = d.byCode.get(code) || { code, name: d.nameByCode.get(code) || code, hasData: false };
       const clip = visible.has(code) ? '' : ' data-rgx-clipped="1" aria-hidden="true"';
-      return `<g class="rgx-region ${M.fillClass(rec, d)}" data-rgx-region="${esc(code)}"${clip} role="button" tabindex="${code === roving ? '0' : '-1'}" aria-label="${esc(M.mapLabel(rec, d.metric))}">${M.shapeSvg(shapes[code])}</g>`;
+      return `<g class="rgx-region ${M.fillClass(rec, d)}" data-rgx-region="${esc(code)}"${clip} role="button" tabindex="${code === roving ? '0' : '-1'}" aria-label="${esc(M.mapLabel(rec, d.metric, M.unitRefFor(d, d.metric)))}">${M.shapeSvg(shapes[code])}</g>`;
     }).join('');
     const vb = `${box.x.toFixed(2)} ${box.y.toFixed(2)} ${box.w.toFixed(2)} ${box.h.toFixed(2)}`;
     const ar = box.w / box.h;
@@ -197,17 +197,19 @@ export function createRegions(ctx) {
     return `<span class="rgx-row-track rgx-rank-track" aria-hidden="true"><span class="rgx-rank-fill" style="width:${pct.toFixed(2)}%"></span></span>`;
   }
   function barTip(rec, d) {
-    return `${M.rowMidValue(rec, d.metric)} · Range ${M.rowValue(rec, d.metric)}`;
+    const unitRef = M.unitRefFor(d, d.metric);
+    return `${M.rowMidValue(rec, d.metric, unitRef)} · Range ${M.rowValue(rec, d.metric, unitRef)}`;
   }
   function rankedRowHtml(rec, d, i) {
-    const unitRef = d.single ? undefined : d.maxScale;
-    const val = `<span class="rgx-row-val num">${esc(M.rowMidValue(rec, d.metric, unitRef))}</span>`;
+    const unitRef = M.unitRefFor(d, d.metric);
+    const val = `<span class="rgx-row-val"><span class="rgx-val-main num">${esc(M.rowMidValue(rec, d.metric, unitRef))}</span><span class="rgx-val-sub num">${esc(M.rowValue(rec, d.metric, unitRef))}</span></span>`;
     return `<button type="button" class="rgx-row rgx-rank-row" data-rgx-rank="${esc(rec.code)}" aria-label="${esc(M.mapLabel(rec, d.metric, unitRef))}"><span class="rgx-row-name"><span class="rgx-rank-no num" aria-hidden="true">${i + 1}</span>${esc(rec.name)}</span>${rankedTrack(rec, d)}${val}</button>`;
   }
   function barRowHtml(rec, d) {
     const p = M.rowGeometry(rec, d);
-    const val = M.rowValue(rec, d.metric, d.maxScale);
-    return `<button type="button" class="rgx-hrow" data-rgx-bar="${esc(rec.code)}" aria-label="${esc(M.mapLabel(rec, d.metric, d.maxScale))}">
+    const unitRef = M.unitRefFor(d, d.metric);
+    const val = M.rowValue(rec, d.metric, unitRef);
+    return `<button type="button" class="rgx-hrow" data-rgx-bar="${esc(rec.code)}" aria-label="${esc(M.mapLabel(rec, d.metric, unitRef))}">
       <span class="rgx-hname">${esc(rec.name)}</span>
       <span class="rgx-hplot" aria-hidden="true"><span class="rgx-hbar" style="width:${p.mid.toFixed(2)}%"></span><span class="rgx-hwhisker" style="left:${p.lo.toFixed(2)}%;width:${p.w.toFixed(2)}%"></span></span>
       <span class="rgx-hval num">${esc(val)}</span>
@@ -235,7 +237,7 @@ export function createRegions(ctx) {
       <div class="rgx-vchart">
         <div class="rgx-vplot">
           <span class="rgx-vaxis" aria-hidden="true">${tickHtml(t)}</span>
-          <button type="button" class="rgx-vbar rgx-bar-row" data-rgx-bar="${esc(rec.code)}" aria-label="${esc(M.mapLabel(rec, d.metric))}">
+          <button type="button" class="rgx-vbar rgx-bar-row" data-rgx-bar="${esc(rec.code)}" aria-label="${esc(M.mapLabel(rec, d.metric, M.unitRefFor(d, d.metric)))}">
             <span class="rgx-vgrid" aria-hidden="true">${lineHtml(t)}</span>
             <span class="rgx-vfill" aria-hidden="true" style="height:${p.mid.toFixed(2)}%"></span>
             <span class="rgx-vwhisker" aria-hidden="true" style="bottom:${p.lo.toFixed(2)}%;height:${p.w.toFixed(2)}%"></span>
@@ -262,8 +264,8 @@ export function createRegions(ctx) {
   }
   function rankedHtml(d) {
     if (!d.data.length) return emptyStateHtml(d);
-    const label = `${M.LABEL.metric[d.metric]} ranked by region, high to low`;
-    return `<div class="rgx-rows" role="group" aria-label="${esc(label)}">${d.data.map((r, i) => rankedRowHtml(r, d, i)).join('')}</div>${topShareHtml(d)}${gapsHtml(d)}`;
+    const label = `${M.LABEL.metric[d.metric]} ranked by upper estimate, high to low`;
+    return `<p class="rgx-sortline" id="rgx-sortline">${esc(M.RANKED_SORT_LINE)}</p><div class="rgx-rows" role="group" aria-label="${esc(label)}">${d.data.map((r, i) => rankedRowHtml(r, d, i)).join('')}</div>${topShareHtml(d)}${gapsHtml(d)}`;
   }
   function chartInner() {
     if (!ui.curData) return '';

@@ -181,6 +181,10 @@ if (form) {
         fail('An account for this email is already in this browser. Sign in instead.', emailInput);
         return;
       }
+      if (mode === 'signin' && !sameEmail) {
+        fail('No account for that email. Create one?', emailInput);
+        return;
+      }
       let payload;
       if (sameEmail) {
         if (stored.passHash && stored.passHash !== hash) {

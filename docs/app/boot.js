@@ -34,7 +34,7 @@ export async function boot() {
       delete state.keys.openrouter;
       delete state.usage.openrouter;
       saveKeys();
-      saveUsage();
+      saveUsage('openrouter', { remove: true });
     }
     // drop a saved area that the engine does not know
     if (state.location.area && !areas.some((a) => a.id === state.location.area) && !hasCoords()) state.location.area = '';

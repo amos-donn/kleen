@@ -10,6 +10,24 @@ export const METRICS = [['co2', 'CO2'], ['water', 'Water'], ['energy', 'Energy']
 export const VIEWS = [['map', 'Map'], ['bar', 'Bar'], ['ranked', 'Ranked']];
 export const LABEL = { metric: Object.fromEntries(METRICS), view: Object.fromEntries(VIEWS) };
 export const EMPTY_MSG = 'No estimate data in this period.';
+export const RANKED_SORT_LINE = 'Ranked by upper estimate';
+
+const SUMMARY_TOTALS = {
+  co2: (result) => result.totals.co2,
+  water: (result) => result.totals.water && result.totals.water.total,
+  energy: (result) => result.totals.energy,
+};
+
+// One shared reference per metric keeps the chart, readout, rows and tables in
+// the same unit. The reference includes both the largest regional high and the
+// period total so selecting Water cannot show litres in one place and mL in another.
+export function unitRefFor(data, kind) {
+  if (!data) return undefined;
+  const key = kind || data.metric;
+  if (data.unitRefs && data.unitRefs[key] != null) return data.unitRefs[key];
+  if (data.single && data.data && data.data[0]) return data.data[0].mid;
+  return data.maxHigh;
+}
 
 export function normalizeState(raw) {
   const st = { metric: 'co2', view: 'map' };
@@ -175,7 +193,7 @@ export function readoutFor(code, data) {
   if (!rec || !rec.hasData) {
     return { kind: 'gap', name, value: 'Region not covered', plain: `${name}. Region not covered.` };
   }
-  const p = regionParts(rec, data.metric, data.single ? undefined : data.maxHigh);
+  const p = regionParts(rec, data.metric, unitRefFor(data, data.metric));
   return {
     kind: 'data', name,
     value: `${p.midText} ${p.unit} · Range ${p.lowText} – ${p.highText} ${p.unit}`,
@@ -202,8 +220,9 @@ function buildSummary(result, data, rawBy) {
   const totals = [];
   for (const [key, label, rec] of spec) {
     if (!rec || !Number.isFinite(rec.mid)) continue;
-    const p = regionParts(rec, key);
-    const u = unitFor(key, rec.mid);
+    const ref = unitRefFor(data, key);
+    const p = regionParts(rec, key, ref);
+    const u = unitFor(key, ref == null ? rec.mid : ref);
     const raw = rawTop && rawTop[key];
     const partMid = raw && Number.isFinite(raw.mid) ? raw.mid : null;
     const pct = rec.mid > 0 && partMid != null ? (partMid / rec.mid) * 100 : null;
@@ -248,12 +267,26 @@ export function buildViewData({ metric, result, regions, areas, geo }) {
   }
   let maxHigh = 0;
   for (const r of data) if (r.high > maxHigh) maxHigh = r.high;
+  const unitRefs = {};
+  for (const kind of ['co2', 'water', 'energy']) {
+    let ref = 0;
+    for (const item of rawBy.values()) {
+      const v = item[kind] && item[kind].high;
+      if (Number.isFinite(v) && v > ref) ref = v;
+    }
+    const totals = hasEstimate && SUMMARY_TOTALS[kind] ? SUMMARY_TOTALS[kind](result) : null;
+    if (totals) {
+      for (const v of [totals.low, totals.mid, totals.high]) if (Number.isFinite(v) && v > ref) ref = v;
+    }
+    unitRefs[kind] = ref > 0 ? ref : 0;
+  }
   let emptyMsg = '';
   if (unavailable) emptyMsg = result.line || 'No estimate for this region.';
   else if (!hasEstimate || !data.length) emptyMsg = EMPTY_MSG;
   const total = Math.max(list.length, geo && geo.regions ? Object.keys(geo.regions).length : 0) || list.length || 40;
   const out = {
     metric, data, gaps, byCode, nameByCode, maxHigh, maxScale: maxHigh > 0 ? maxHigh : 1,
+    unitRefs,
     total, hasEstimate, unavailable, emptyMsg, empty: false, single: data.length === 1,
     bins: [], legendHead: '', summary: null,
   };
@@ -285,7 +318,7 @@ export function mapBins(data) {
   const kind = data.metric;
   if (data.single) {
     const rec = data.data[0];
-    const p = regionParts(rec, kind);
+    const p = regionParts(rec, kind, unitRefFor(data, kind));
     const range = `${p.lowText} – ${p.highText} ${p.unit}`;
     return [{ cls: 'rgx-fill-k2', max: Infinity, label: `${rec.name ? `${rec.name}, ` : ''}${range}` }];
   }
@@ -301,7 +334,8 @@ export function mapBins(data) {
 export function mapLegendHead(data) {
   if (!data || data.data.length < 2) return '';
   const { min, max } = midRange(data);
-  const u = legendUnit(data.metric, min, max);
+  const ref = unitRefFor(data, data.metric);
+  const u = ref != null ? unitFor(data.metric, ref) : legendUnit(data.metric, min, max);
   const lo = regionNum(min * u.factor), hi = regionNum(max * u.factor);
   return max > min ? `Midpoint · ${lo} – ${hi} ${u.unit}` : `Midpoint · ${lo} ${u.unit}`;
 }
@@ -331,17 +365,16 @@ export function rowGeometry(rec, data) {
 }
 
 export function axisTicks(data) {
-  // A single-region chart must use the same unit as its readout and value.
-  const unitRef = data.single && data.data[0] ? data.data[0].mid : data.maxHigh;
-  const u = unitFor(data.metric, unitRef);
+  // Chart and tables share one unit reference for the selected metric.
+  const u = unitFor(data.metric, unitRefFor(data, data.metric));
   const fmt = (v) => `${regionNum(v * u.factor)} ${u.unit}`.trim();
   const max = data.maxScale;
   if (data.single && data.data[0]) {
     const rec = data.data[0];
     const midPct = max > 0 ? Math.max(0, Math.min(100, (rec.mid / max) * 100)) : 0;
-    // A middle tick close to zero overlaps the zero label on the 128px plot.
-    const showMid = midPct >= 16 && fmt(rec.mid) !== fmt(0) && fmt(rec.mid) !== fmt(rec.high || max);
-    return { zero: fmt(0), mid: fmt(rec.mid), max: fmt(rec.high || max), midPct, highPct: 100, showMid };
+    // A single-region middle tick would mark the estimate, not an arithmetic
+    // midpoint, so it can be misread as a second scale point. Drop it.
+    return { zero: fmt(0), mid: fmt(rec.mid), max: fmt(rec.high || max), midPct, highPct: 100, showMid: false };
   }
   const mid = fmt(max / 2);
   return { zero: fmt(0), mid, max: fmt(max), midPct: 50, highPct: 100, showMid: mid !== fmt(0) && mid !== fmt(max) };

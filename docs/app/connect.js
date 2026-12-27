@@ -11,7 +11,7 @@ import { PLAN_RULES, can, canChangePlan, canEdit, effectivePlanId, lockNote, pla
 import { ProviderError, fetchProvider } from './providers.js';
 import { render } from './render.js';
 import { announce } from './shell.js';
-import { account, planNotice, routingSummaryHtml, routingView, saveKeys, saveManual, saveUsage, setAccount, state, updateModelRoutingSummary } from './store.js';
+import { account, addManualRowToStore, latestManualRows, planNotice, removeManualRowFromStore, routingSummaryHtml, routingView, saveKeys, saveUsage, setAccount, state, updateModelRoutingSummary } from './store.js';
 
 let pulseTimer = null;
 let tokenRules = null;
@@ -118,7 +118,7 @@ export async function doConnect(id) {
       to,
       at: new Date().toISOString(),
     };
-    saveUsage();
+    saveUsage(id);
     state.drafts[id] = '';
     delete state.fields[`key-${id}`];
     state.keyStatus[id] = 'ok';
@@ -147,7 +147,7 @@ export function deleteKey(id) {
   delete state.drafts[id];
   delete state.fields[`key-${id}`];
   saveKeys();
-  saveUsage();
+  saveUsage(id, { remove: true });
   state.keyStatus[id] = 'deleted';
   render();
 }
@@ -208,7 +208,9 @@ export function addManualRow() {
       customRate = { inputWhPer1k: r, outputWhPer1k: r };
     }
   }
-  const dupe = state.manual.some((m) => m.provider === provider && m.model === (isCustom ? 'Custom rate' : modelId) && m.inputTokens === inputTokens && m.outputTokens === outputTokens && m.from === from && m.to === to && JSON.stringify(m.customRate || null) === JSON.stringify(customRate || null));
+  const latest = latestManualRows();
+  const seenRows = [...latest, ...state.manual];
+  const dupe = seenRows.some((m) => m.provider === provider && m.model === (isCustom ? 'Custom rate' : modelId) && m.inputTokens === inputTokens && m.outputTokens === outputTokens && m.from === from && m.to === to && JSON.stringify(m.customRate || null) === JSON.stringify(customRate || null));
   if (dupe) { failAt('This manual row is already in the list.', '[data-action="add-manual"]'); return; }
   const row = {
     id: `m-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
@@ -218,9 +220,7 @@ export function addManualRow() {
     outputTokens,
     from, to,
   };
-  state.manual.push(row);
-  if (!saveManual()) {
-    state.manual.pop();
+  if (!addManualRowToStore(row)) {
     state.manualError = 'Kleen could not save this row because browser storage is full or blocked. Nothing was added.';
     render({ focusSel: '[data-action="add-manual"]' });
     return;
@@ -235,9 +235,8 @@ export function addManualRow() {
 
 export function removeManualRow(id) {
   if (!canEdit(account)) { state.flash = roleNote(account) || 'You can view only.'; render(); return; }
-  state.manual = state.manual.filter((m) => m.id !== id);
   state.manualNote = '';
-  saveManual();
+  removeManualRowFromStore(id);
   render();
 }
 

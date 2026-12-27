@@ -306,9 +306,125 @@ export function loadCheckoutDraft() {
   } catch (e) { return null; }
 }
 export function saveKeys() { return saveLS(LS.keys, state.keys); }
-export function saveUsage() { return saveLS(LS.usage, state.usage); }
-export function saveManual() { return saveLS(LS.manual, state.manual); }
+
+// ------------------------------------------------------------------ shared rows across tabs
+export function normalizeManualRows(value) {
+  return Array.isArray(value) ? value.filter((r) => r && typeof r === 'object' && typeof r.id === 'string' && r.id) : [];
+}
+export function appendManualRowToRows(rows, row) {
+  const base = normalizeManualRows(rows);
+  if (!row || typeof row.id !== 'string' || !row.id) return base;
+  return base.some((r) => r.id === row.id) ? base.map((r) => (r.id === row.id ? row : r)) : [...base, row];
+}
+export function removeManualRowFromRows(rows, id) {
+  return normalizeManualRows(rows).filter((r) => r.id !== id);
+}
+export function normalizeUsageMap(value) {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+}
+export function mergeUsageMaps(fresh, current) {
+  const out = { ...normalizeUsageMap(fresh) };
+  for (const [id, cur] of Object.entries(normalizeUsageMap(current))) {
+    const prev = out[id];
+    if (!prev) { out[id] = cur; continue; }
+    const prevAt = prev && typeof prev.at === 'string' ? Date.parse(prev.at) : 0;
+    const curAt = cur && typeof cur.at === 'string' ? Date.parse(cur.at) : 0;
+    if (!(prevAt > curAt)) out[id] = cur;
+  }
+  return out;
+}
+function readStoredManualRows() {
+  const raw = loadLS(LS.manual, null);
+  return Array.isArray(raw) ? normalizeManualRows(raw) : null;
+}
+function readStoredUsageMap() {
+  const raw = loadLS(LS.usage, null);
+  return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : null;
+}
+export function latestManualRows() {
+  return readStoredManualRows() || [];
+}
+export function addManualRowToStore(row) {
+  // Re-read before writing: another tab may have added rows since this page loaded.
+  const stored = readStoredManualRows() || [];
+  const merged = appendManualRowToRows(stored, row);
+  if (!saveLS(LS.manual, merged)) return false;
+  state.manual = merged;
+  return true;
+}
+export function removeManualRowFromStore(id) {
+  const stored = readStoredManualRows();
+  const merged = removeManualRowFromRows(stored || state.manual, id);
+  const ok = saveLS(LS.manual, merged);
+  state.manual = merged;
+  return ok;
+}
+export function saveManual() {
+  // Generic save keeps rows from another tab by combining fresh stored rows with current rows.
+  const stored = readStoredManualRows() || [];
+  let merged = normalizeManualRows(stored);
+  for (const row of normalizeManualRows(state.manual)) merged = appendManualRowToRows(merged, row);
+  const ok = saveLS(LS.manual, merged);
+  if (ok) state.manual = merged;
+  return ok;
+}
+// Provider usage is written per provider so a stale tab cannot erase another provider's rows.
+// Call saveUsage(id) after setting state.usage[id]; call saveUsage(id, { remove: true }) to delete.
+export function saveUsage(id, opts = {}) {
+  const stored = readStoredUsageMap() || {};
+  if (id) {
+    const merged = { ...stored };
+    if (opts.remove) delete merged[id];
+    else if (state.usage[id]) merged[id] = state.usage[id];
+    else delete merged[id];
+    const ok = saveLS(LS.usage, merged);
+    if (ok) state.usage = merged;
+    return ok;
+  }
+  const merged = mergeUsageMaps(stored, state.usage);
+  const ok = saveLS(LS.usage, merged);
+  if (ok) state.usage = merged;
+  return ok;
+}
 export function saveLocation() { return saveLS(LS.location, state.location); }
+
+// ------------------------------------------------------------------ storage event sync
+let storageSyncInstalled = false;
+let storageSyncRenderPending = false;
+function rowsFromEventValue(raw, fallback) {
+  try {
+    const parsed = raw == null ? fallback : JSON.parse(raw);
+    return parsed == null ? fallback : parsed;
+  } catch (e) { return fallback; }
+}
+export function installStorageSync() {
+  if (storageSyncInstalled || typeof window === 'undefined' || !window.addEventListener) return;
+  storageSyncInstalled = true;
+  window.addEventListener('storage', (event) => {
+    if (event.storageArea && event.storageArea !== window.localStorage) return;
+    const reset = event.key === null;
+    let changed = false;
+    if (reset || event.key === LS.manual) {
+      state.manual = reset ? [] : normalizeManualRows(rowsFromEventValue(event.newValue, []));
+      changed = true;
+    }
+    if (reset || event.key === LS.usage) {
+      state.usage = reset ? {} : normalizeUsageMap(rowsFromEventValue(event.newValue, {}));
+      changed = true;
+    }
+    if (reset || event.key === LS.keys) {
+      state.keys = reset ? {} : normalizeUsageMap(rowsFromEventValue(event.newValue, {}));
+      changed = true;
+    }
+    if (!changed || !booted) return;
+    if (storageSyncRenderPending) return;
+    storageSyncRenderPending = true;
+    setTimeout(() => {
+      storageSyncRenderPending = false;
+      if (booted && storageRenderHook) storageRenderHook({ keepFocus: true });
+    }, 0);
+  });
+}
 
 export function setEstimateRegion(code, areaId) {
   const c = String(code || '').trim().toUpperCase();

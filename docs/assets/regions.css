@@ -221,7 +221,9 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
 .rgx-row:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
 .rgx-row-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; font-weight: 500; }
 .rgx-rank-no { flex: none; min-width: 15px; color: var(--text-3); font-size: 11px; font-weight: 500; }
-.rgx-row-val { color: var(--text-2); font-size: 13px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rgx-row-val { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; color: var(--text-2); font-size: 13px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rgx-val-sub { color: var(--text-3); font-size: 11px; line-height: 14px; font-variant-numeric: tabular-nums; }
+.rgx-sortline { margin: 0 0 6px; padding: 0 8px; font-size: 11.5px; line-height: 16px; color: var(--text-3); }
 .rgx-row-track {
   position: relative;
   display: block;
@@ -754,6 +756,7 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
   }
   .rgx-row-name { grid-area: name; white-space: normal; overflow-wrap: anywhere; }
   .rgx-row-val { grid-area: val; }
+  .rgx-sortline { padding: 0 6px; }
   .rgx-row-track,
   .rgx-row-plot { grid-area: track; }
   .rgx-bar-tip { display: none; }

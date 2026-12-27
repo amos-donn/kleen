@@ -667,6 +667,7 @@ body {
 .hero-method-link { color: var(--text-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 @media (hover: hover) { .hero-method-link:hover { color: var(--text); } }
 .hero-proof-go:active, .hero-method-link:active { color: var(--accent-pressed); }
+.hero-honesty { max-width: 40em; margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-3); }
 .hero-craft .hero-art { align-self: center; }
 
 /* big statement section */

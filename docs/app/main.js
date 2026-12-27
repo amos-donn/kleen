@@ -7,13 +7,14 @@ import { initInteractions } from './interactions.js';
 import { render } from './render.js';
 import { app, hooks, resultsApi, setMapUi } from './runtime.js';
 import { applySidebarState, initSideTips } from './shell.js';
-import { currentResult, setStorageRenderHook, state, updateCarbonTotal } from './store.js';
+import { currentResult, installStorageSync, setStorageRenderHook, state, updateCarbonTotal } from './store.js';
 import { checkPair, parseTokens } from './tokens.js';
 
 // Kleen app entry. Wires runtime, renderer, interactions and boot.
 window.__kleenBootStarted = true;
 initTouchPress();
 setStorageRenderHook(render);
+installStorageSync();
 setTokenRules({ checkPair, parseTokens });
 hooks.render = render;
 setMapUi({
