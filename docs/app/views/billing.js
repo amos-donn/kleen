@@ -110,9 +110,9 @@ export function viewBilling(state, account) {
     ['History kept', (p) => esc(p.historyDays ? `${p.historyDays} days` : 'Full')],
     ['Saved results', (p) => esc(p.maxSavedResults ? String(p.maxSavedResults) : 'Unlimited')],
     ['Exports (JSON and CSV)', (p) => yes(p.exports)],
-    ['API and SDK', () => markNo],
-    ['Integrations', () => markNo],
-    ['Carbon credit purchase', () => markNo],
+    ['API and SDK', () => 'Preview'],
+    ['Integrations', () => 'Preview'],
+    ['Carbon credit purchase', () => 'Test'],
     ['Seats in team list', (p) => esc(!p.teamDashboard ? 'No team list' : (typeof p.seats === 'number' ? (p.id === 'business' ? `${p.seats} seats included` : String(p.seats)) : 'Custom seats'))],
     ['Team workspace and dashboard', (p) => yes(p.teamDashboard)],
   ];

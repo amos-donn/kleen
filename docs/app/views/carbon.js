@@ -15,7 +15,7 @@ export async function viewCarbon(state, account) {
   const head = `<div class="page-head">
     <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Carbon</p>
     <h1>Carbon</h1>
-    <p class="lead">Estimate credits from saved results.</p>
+    <p class="lead"><span class="pill pill-optional">Test</span> Test orders from saved results.</p>
   </div>`;
   const allSaved = visibleResults(account, loadSaved());
   const countedSaved = nonOverlappingSaved(allSaved);

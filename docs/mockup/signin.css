@@ -76,6 +76,8 @@ body.signin-body { min-height: 100dvh; overflow-x: clip; background: var(--bg); 
 
 .signin-form { display: flex; flex-direction: column; gap: 14px; }
 .signin-form .field { gap: 6px; }
+.signin-form .field-hint { margin: 0; font-size: 12px; line-height: 1.4; color: var(--text-2); }
+.signin-form .field-hint[hidden] { display: none; }
 .signin-form .field-err { margin: 0; font-size: 12.5px; line-height: 1.45; font-weight: 560; color: var(--danger); }
 
 /* Button rules live in site/buttons.css. The sign-in mode control is a segmented switch. */

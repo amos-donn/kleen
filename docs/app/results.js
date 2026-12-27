@@ -11,7 +11,7 @@ import { loadInbox, saveInbox, inboxAdd, resultSummaryLine } from './inbox.js';
 import { CONFIDENCE_LABEL } from '../src/constants.js';
 import { exampleEstimateHtml } from './example.js';
 import { cleanRouteMeta, lockChips } from './views/shared.js';
-import { manualRowStatus } from './date-fields.js';
+import { manualRowStatus, periodDateFields } from './date-fields.js';
 
 const RICON_SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const RICON = {
@@ -850,12 +850,14 @@ async function viewResults(seq) {
       <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${keysLock ? esc(keysLock.ctaLabel) : 'See plans'}</a></p>
     </section>`
     : '';
+  const periodFields = periodDateFields(state, 'r-', todayISO());
+  const applyDisabled = state.period.preset === 'custom' && !periodFields.pair.valid;
   const saveHtml = `<section class="panel" aria-label="Save this estimate">
     <div class="panel-head"><h2 class="section-title">Save this estimate</h2></div>
     <div class="row-actions mt12">
-      <button type="button" class="btn btn-primary" data-action="save-result">Save result</button>
+      <button type="button" class="btn btn-primary" data-action="save-result"${applyDisabled ? ' disabled aria-disabled="true"' : ''}>Save result</button>
     </div>
-    <p class="hint mt8" role="status" data-save-note>${esc(state.saveNote || '')}</p>
+    <p class="hint mt8" role="status" data-save-note>${esc(applyDisabled ? 'Fix the date range before saving.' : (state.saveNote || ''))}</p>
   </section>`;
   return `<div class="stack">
     <div class="page-head">

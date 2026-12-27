@@ -32,6 +32,51 @@ function setNav(active) {
 let sideTipEl = null;
 let sideTipCurrent = null;
 let sideTipsBound = false;
+let topSearchBound = false;
+function syncSearchToggle(open) {
+  const b = document.getElementById('search-toggle');
+  if (!b) return;
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  b.setAttribute('aria-label', open ? 'Close search' : 'Search');
+}
+function setTopSearchOpen(open) {
+  const on = !!open;
+  document.body.classList.toggle('search-open', on);
+  syncSearchToggle(on);
+  if (on) {
+    const input = document.getElementById('global-search');
+    if (input) {
+      const focusInput = () => { try { input.focus({ preventScroll: true }); } catch (e) { /* ignore */ } };
+      requestAnimationFrame(focusInput);
+      setTimeout(() => { if (document.body.classList.contains('search-open') && document.activeElement !== input) focusInput(); }, 0);
+    }
+  } else {
+    const input = document.getElementById('global-search');
+    if (input) input.value = '';
+    closeSearchPanel();
+  }
+}
+function initTopbarSearch() {
+  if (topSearchBound) return;
+  topSearchBound = true;
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const toggle = t.closest('[data-action="toggle-search"]');
+    if (toggle) {
+      e.preventDefault();
+      setTopSearchOpen(!document.body.classList.contains('search-open'));
+      return;
+    }
+    if (document.body.classList.contains('search-open') && !t.closest('.top-search') && !t.closest('#search-toggle')) setTopSearchOpen(false);
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !document.body.classList.contains('search-open')) return;
+    setTopSearchOpen(false);
+    const b = document.getElementById('search-toggle');
+    if (b) b.focus();
+  });
+}
 function hideSideTip() {
   if (sideTipEl) sideTipEl.hidden = true;
   if (sideTipCurrent) { sideTipCurrent.removeAttribute('aria-describedby'); sideTipCurrent = null; }
@@ -58,6 +103,7 @@ function showSideTip(el) {
 export function initSideTips() {
   if (sideTipsBound) return;
   sideTipsBound = true;
+  initTopbarSearch();
   sideTipEl = document.createElement('div');
   sideTipEl.id = 'side-tip';
   sideTipEl.className = 'side-tip';
@@ -128,17 +174,20 @@ export function applySidebarState() {
   const collapsed = !!state.sideCollapsed;
   document.body.classList.toggle('side-collapsed', collapsed);
   const mobile = window.innerWidth < 900;
+  if (!mobile && document.body.classList.contains('search-open')) setTopSearchOpen(false);
   const btn = document.getElementById('side-toggle');
   if (btn) {
-    const name = mobile ? 'Collapse sidebar' : (collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    const name = mobile ? 'Close sidebar' : (collapsed ? 'Expand sidebar' : 'Collapse sidebar');
     btn.setAttribute('aria-label', name);
     btn.setAttribute('aria-expanded', String(mobile ? true : !collapsed));
+    const txt = btn.querySelector('.side-toggle-text');
+    if (txt) txt.textContent = mobile ? 'Close' : (collapsed ? 'Expand' : 'Collapse');
     if (!mobile && collapsed) btn.setAttribute('data-side-tip', name);
     else btn.removeAttribute('data-side-tip');
   }
   const menu = document.getElementById('menu-btn');
   if (menu) {
-    menu.setAttribute('aria-label', state.drawerOpen ? 'Collapse sidebar' : 'Expand sidebar');
+    menu.setAttribute('aria-label', state.drawerOpen ? 'Close sidebar' : 'Expand sidebar');
     menu.setAttribute('aria-expanded', String(state.drawerOpen));
   }
   hideSideTip();
@@ -155,7 +204,11 @@ export function setDrawer(open) {
   state.drawerOpen = !!open;
   document.body.classList.toggle('drawer-open', state.drawerOpen);
   const bd = document.getElementById('drawer-backdrop');
-  if (bd) bd.hidden = !state.drawerOpen;
+  if (bd) {
+    bd.hidden = !state.drawerOpen;
+    if (state.drawerOpen) bd.removeAttribute('aria-hidden');
+    else bd.setAttribute('aria-hidden', 'true');
+  }
   const topbar = document.getElementById('topbar');
   const shellMain = document.querySelector('.shell-main');
   [topbar, shellMain].forEach((el) => {
@@ -165,7 +218,7 @@ export function setDrawer(open) {
   const btn = document.getElementById('menu-btn');
   if (btn) {
     btn.setAttribute('aria-expanded', state.drawerOpen ? 'true' : 'false');
-    btn.setAttribute('aria-label', state.drawerOpen ? 'Collapse sidebar' : 'Expand sidebar');
+    btn.setAttribute('aria-label', state.drawerOpen ? 'Close sidebar' : 'Expand sidebar');
   }
   applySidebarState();
   if (state.drawerOpen) {
@@ -259,11 +312,13 @@ ${g.items.map(linkHtml).join('\n')}
   const planLine = account.plan === 'trial'
     ? (trialExpired(account) ? 'Trial ended · Free' : `Trial · ${trialDaysLeft(account)} days left`)
     : planRules(account).name;
-  const toggleName = state.sideCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  const mobileNav = window.innerWidth < 900;
+  const toggleName = mobileNav ? 'Close sidebar' : (state.sideCollapsed ? 'Expand sidebar' : 'Collapse sidebar');
+  const toggleText = mobileNav ? 'Close' : (state.sideCollapsed ? 'Expand' : 'Collapse');
   sb.innerHTML = `<div class="side-head">
-      <button type="button" class="side-toggle" id="side-toggle" data-action="toggle-sidebar" aria-controls="side-nav" aria-expanded="${state.sideCollapsed ? 'false' : 'true'}" aria-label="${toggleName}"${state.sideCollapsed ? ` data-side-tip="${toggleName}"` : ''}>
+      <button type="button" class="side-toggle" id="side-toggle" data-action="toggle-sidebar" aria-controls="side-nav" aria-expanded="${state.sideCollapsed ? 'false' : 'true'}" aria-label="${toggleName}"${!mobileNav && state.sideCollapsed ? ` data-side-tip="${toggleName}"` : ''}>
         <span class="side-ico" aria-hidden="true">${ICON.sidebar}</span>
-        <span class="side-toggle-text">Collapse</span>
+        <span class="side-toggle-text">${toggleText}</span>
       </button>
     </div>
     <nav class="side-nav" id="side-nav" aria-label="App pages">${links}</nav>
@@ -348,6 +403,8 @@ export function closeSearch() {
   const input = document.getElementById('global-search');
   if (input) input.value = '';
   closeSearchPanel();
+  document.body.classList.remove('search-open');
+  syncSearchToggle(false);
 }
 export function renderShell(active) {
   renderSidebar(active);

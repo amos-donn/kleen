@@ -134,6 +134,129 @@
 .ld-table tbody tr { transition: background-color 120ms linear; }
 @media (hover: hover) { .ld-table tbody tr:hover { background: var(--surface-2); } }
 
+/* ============================================================ Pass 63: entries become stacked cards on small screens
+   Same reading pattern as the Billing stacked rows: date and status first,
+   then compact label/value pairs, hairlines only, no sideways table scroll. */
+@media (max-width: 699.98px) {
+  .ledger-panel #ledger-log { overflow-x: clip; max-width: 100%; }
+  .ld-table.ld-entries, .ld-entries.ld-stack { display: block; width: 100%; min-width: 0; table-layout: auto; }
+  .ld-entries.ld-stack thead { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .ld-entries.ld-stack tbody { display: block; width: 100%; }
+  .ld-entries.ld-stack tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 2px;
+    padding: 12px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+  }
+  .ld-entries.ld-stack tbody tr:last-child { border-bottom: 0; }
+  .ld-entries.ld-stack tbody tr:hover { background: transparent; }
+  .ld-entries.ld-stack tbody td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 17px;
+  }
+  .ld-entries.ld-stack tbody td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 58%;
+    text-align: left;
+    font-family: var(--sans);
+    font-size: 9.5px;
+    line-height: 15px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    white-space: normal;
+  }
+  .ld-entries.ld-stack tbody td.entry-date {
+    grid-column: 1;
+    grid-row: 1;
+    display: block;
+    padding: 0 0 4px;
+    text-align: left;
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .ld-entries.ld-stack tbody td.entry-date::before { display: none; }
+  .ld-entries.ld-stack tbody td.entry-status {
+    grid-column: 2;
+    grid-row: 1;
+    display: block;
+    padding: 0 0 4px;
+    text-align: right;
+  }
+  .ld-entries.ld-stack tbody td.entry-status::before { display: none; }
+  .ld-entries.ld-stack tbody td.entry-id,
+  .ld-entries.ld-stack tbody td.entry-account,
+  .ld-entries.ld-stack tbody td.entry-model,
+  .ld-entries.ld-stack tbody td.co2-kg,
+  .ld-entries.ld-stack tbody td.refs-cell { grid-column: 1 / -1; }
+  .ld-entries.ld-stack tbody td.refs-cell { display: block; min-width: 0; max-width: none; text-align: left; }
+  .ld-entries.ld-stack tbody td.refs-cell::before { display: block; max-width: none; margin-bottom: 1px; }
+  .ld-entries.ld-stack tbody td .ld-pill, .ld-entries.ld-stack tbody td .ld-count { display: inline; }
+  .ld-entries.ld-stack tbody td a.ref-link { min-height: 22px; margin-right: 6px; }
+  .ld-entries.ld-stack tfoot { display: block; width: 100%; }
+  .ld-entries.ld-stack tfoot tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 12px;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .ld-entries.ld-stack tfoot td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    text-align: right;
+    white-space: normal;
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .ld-entries.ld-stack tfoot td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 58%;
+    text-align: left;
+    font-family: var(--sans);
+    font-size: 9.5px;
+    line-height: 15px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .ld-entries.ld-stack tfoot td:first-child,
+  .ld-entries.ld-stack tfoot td:last-child { grid-column: 1 / -1; display: block; text-align: left; }
+  .ld-entries.ld-stack tfoot td:first-child::before,
+  .ld-entries.ld-stack tfoot td:last-child::before { display: none; }
+}
+@media (max-width: 359.98px) {
+  .ld-entries.ld-stack tbody td::before { max-width: 52%; }
+  .ld-entries.ld-stack tbody td.counted-cell,
+  .ld-entries.ld-stack tbody td.confidence-cell { grid-column: 1 / -1; }
+}
+
 /* ============================================================ Pass 17: flat index, no cards */
 .panel.ledger-panel {
   background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);

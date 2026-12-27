@@ -1,6 +1,6 @@
 import { CONFIDENCE_LABEL, RANGE_MULTIPLIERS } from '../src/constants.js';
 import { addDays, esc, fmtPct, isValidISO, minISO, todayISO } from './format.js';
-import { safeCustomRange } from './date-rules.js';
+import { effectiveCustomRange } from './date-fields.js';
 import { manualRowStatus } from './date-fields.js';
 import { render } from './render.js';
 import { engine } from './runtime.js';
@@ -56,7 +56,7 @@ export function periodRange() {
     return { from, to: today, all: true, preset: 'all' };
   }
   if (p.preset === 'custom') {
-    const r = safeCustomRange(p.from, p.to, today);
+    const r = effectiveCustomRange(state, 'period', 'r-', today);
     return { from: r.from, to: r.to, preset: 'custom' };
   }
   const days = { '7d': 7, '30d': 30, '90d': 90, '365d': 365 }[p.preset] || 30;

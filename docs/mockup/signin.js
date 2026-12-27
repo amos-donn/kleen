@@ -82,6 +82,7 @@ const heading = $('signin-heading');
 const planValue = $('signin-plan-value');
 const emailInput = $('si-email');
 const passInput = $('si-pass');
+const passHint = $('si-pass-hint');
 const errEl = $('signin-err');
 const submitBtn = $('signin-submit');
 const cancelBtn = $('signin-cancel');
@@ -94,7 +95,11 @@ function clearError() {
   errEl.textContent = '';
   errEl.hidden = true;
   if (emailInput) { emailInput.removeAttribute('aria-invalid'); if (emailInput.getAttribute('aria-describedby') === 'signin-err') emailInput.removeAttribute('aria-describedby'); }
-  if (passInput) { passInput.removeAttribute('aria-invalid'); if (passInput.getAttribute('aria-describedby') === 'signin-err') passInput.removeAttribute('aria-describedby'); }
+  if (passInput) {
+    passInput.removeAttribute('aria-invalid');
+    if (mode === 'signup' && passHint) passInput.setAttribute('aria-describedby', 'si-pass-hint');
+    else if (passInput.getAttribute('aria-describedby') === 'signin-err') passInput.removeAttribute('aria-describedby');
+  }
 }
 function showError(text, focusEl) {
   if (errEl) {
@@ -103,7 +108,7 @@ function showError(text, focusEl) {
   }
   if (focusEl) {
     focusEl.setAttribute('aria-invalid', 'true');
-    if (errEl) focusEl.setAttribute('aria-describedby', 'signin-err');
+    if (errEl) focusEl.setAttribute('aria-describedby', focusEl === passInput && mode === 'signup' && passHint ? 'si-pass-hint signin-err' : 'signin-err');
     focusEl.focus();
   }
 }
@@ -119,7 +124,13 @@ function syncMode() {
   if (passInput) {
     passInput.setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
     passInput.setAttribute('enterkeyhint', signup ? 'done' : 'go');
+    passInput.placeholder = signup ? 'At least 8 characters' : 'Your password';
+    if (signup) passInput.setAttribute('minlength', '8');
+    else passInput.removeAttribute('minlength');
+    if (signup && passHint) passInput.setAttribute('aria-describedby', 'si-pass-hint');
+    else if (!signup) passInput.removeAttribute('aria-describedby');
   }
+  if (passHint) passHint.hidden = !signup;
   clearError();
 }
 
@@ -148,6 +159,10 @@ if (form) {
     }
     if (pass.length < 1) {
       showError('Enter your password.', passInput);
+      return;
+    }
+    if (mode === 'signup' && pass.length < 8) {
+      showError('Use at least 8 characters for your password.', passInput);
       return;
     }
     busy = true;

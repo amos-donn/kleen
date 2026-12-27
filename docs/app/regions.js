@@ -92,6 +92,22 @@ export function createRegions(ctx) {
     }).join('')}</div>`;
     return `<div class="rgx-bar" role="group" aria-label="Region explorer controls">${group('metric', M.METRICS)}<span class="rgx-sep" aria-hidden="true"></span>${group('view', M.VIEWS)}</div>`;
   }
+  function regionPickerHtml() {
+    const rows = Array.isArray(ctx.state.areas) ? ctx.state.areas : [];
+    const countries = new Map();
+    for (const a of rows) {
+      if (!a || a.kind === 'anchor') continue;
+      if (a.countryCode && a.country) countries.set(a.countryCode, a.country);
+    }
+    const list = [...countries.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+    const loc = ctx.state.location || {};
+    const country = loc.country || '';
+    const countryOpts = `<option value="">No country selected</option>` + list.map(([code, name]) => `<option value="${esc(code)}" ${country === code ? 'selected' : ''}>${esc(name)}</option>`).join('');
+    const areas = country ? rows.filter((a) => a && a.countryCode === country && a.kind !== 'anchor') : [];
+    const areaOpts = `<option value="">Default area for this country</option>` + areas.map((a) => `<option value="${esc(a.id)}" ${loc.area === a.id ? 'selected' : ''}>${esc(a.site)}</option>`).join('');
+    const areaHtml = country && areas.length ? `<label><span class="field-label">Area</span><select class="input" id="loc-area" data-location="area">${areaOpts}</select></label>` : '';
+    return `<div class="rgx-locrow" role="group" aria-label="Region selector"><div class="rgx-loc-grid"><label><span class="field-label">Country</span><select class="input" id="loc-country" data-location="country">${countryOpts}</select></label>${areaHtml}</div></div>`;
+  }
   function legendHtml(d) {
     if (!d || d.empty) return '';
     const bins = d.bins || [];
@@ -143,20 +159,6 @@ export function createRegions(ctx) {
     const action = d.empty ? '<button type="button" class="btn btn-primary btn-sm" data-action="goto-manual">Enter tokens by hand</button>' : '';
     return `<div class="rgx-empty-state"><p class="rgx-empty">${esc(msg)}</p>${action}</div>`;
   }
-  function panFocusX() {
-    const g = geomOut();
-    const W = (g && g.W) || 1000;
-    const xs = [];
-    if (g && ui.curData) {
-      for (const r of ui.curData.data) {
-        const sh = g.shapes && g.shapes[r.code];
-        if (sh) xs.push(sh.center.x);
-      }
-    }
-    if (!xs.length) return W / 2;
-    xs.sort((a, b) => a - b);
-    return xs[Math.floor(xs.length / 2)];
-  }
   function mapHtml(d) {
     const geom = geomOut();
     if (!ui.geo || !geom) {
@@ -174,15 +176,7 @@ export function createRegions(ctx) {
     const visible = new Set();
     const inFrame = plan.focused ? M.shapeInsideBox : M.shapeIntersectsBox;
     for (const code of draw) if (inFrame(shapes[code], selectBox)) visible.add(code);
-    let preferred = draw[0];
-    if (plan.pan) {
-      const focus = panFocusX();
-      const near = draw.find((c) => {
-        const rec = d.byCode.get(c), sh = shapes[c];
-        return rec && rec.hasData && sh && sh.center && Math.abs(sh.center.x - focus) <= 270;
-      });
-      if (near) preferred = near;
-    }
+    const preferred = draw[0];
     const roving = ui.pinned && visible.has(ui.pinned) ? ui.pinned : (visible.has(preferred) ? preferred : (draw.find((c) => visible.has(c)) || draw[0]));
     // A focused crop drops outlines that cross the crop frame; the remaining
     // context shapes sit wholly inside the frame with no sliced edge.
@@ -195,13 +189,8 @@ export function createRegions(ctx) {
     const vb = `${box.x.toFixed(2)} ${box.y.toFixed(2)} ${box.w.toFixed(2)} ${box.h.toFixed(2)}`;
     const ar = box.w / box.h;
     const svg = `<svg class="rgx-map" viewBox="${vb}" style="--rgx-map-ar:${ar.toFixed(4)}" role="group" aria-label="${esc(band.label)}">${groups}</svg>`;
-    const cls = `rgx-map-wrap${plan.focused ? ' is-focus' : ''}${plan.pan ? ' is-pan' : ''}`;
-    const hint = plan.pan ? '<p class="rgx-map-hint">Swipe to pan map.</p>' : '';
-    return `<div class="${cls}">${svg}</div>${hint}`;
-  }
-  function rowTrack(rec, d) {
-    const p = M.rowGeometry(rec, d);
-    return `<span class="rgx-row-track" aria-hidden="true"><span class="rgx-row-range" style="left:${p.lo.toFixed(2)}%;width:${p.w.toFixed(2)}%"><span class="rgx-row-mid" style="left:clamp(1px, ${p.midPct.toFixed(2)}%, calc(100% - 1px))"></span></span></span>`;
+    const cls = `rgx-map-wrap${plan.focused ? ' is-focus' : ''}`;
+    return `<div class="${cls}">${svg}</div>`;
   }
   function rankedTrack(rec, d) {
     const pct = d.maxScale > 0 ? Math.max(0, Math.min(100, (rec.mid / d.maxScale) * 100)) : 0;
@@ -210,40 +199,31 @@ export function createRegions(ctx) {
   function barTip(rec, d) {
     return `${M.rowMidValue(rec, d.metric)} · Range ${M.rowValue(rec, d.metric)}`;
   }
-  function rowHtml(rec, d, ranked, i) {
-    const attr = ranked ? `data-rgx-rank="${esc(rec.code)}"` : `data-rgx-bar="${esc(rec.code)}"`;
-    const rank = ranked ? `<span class="rgx-rank-no num" aria-hidden="true">${i + 1}</span>` : '';
+  function rankedRowHtml(rec, d, i) {
     const unitRef = d.single ? undefined : d.maxScale;
-    // Ranked rows show the region's own value at the right, aligned with Bar
-    // rows. Multi-row Bar shows each range; its row readout lives in the line.
-    const val = ranked
-      ? `<span class="rgx-row-val num">${esc(M.rowMidValue(rec, d.metric, unitRef))}</span>`
-      : `<span class="rgx-row-val num">${esc(M.rowValue(rec, d.metric, unitRef))}</span>`;
-    const plot = ranked
-      ? rankedTrack(rec, d)
-      : `<span class="rgx-row-plot">${rowTrack(rec, d)}<span class="rgx-bar-tip" aria-hidden="true">${esc(barTip(rec, d))}</span></span>`;
-    return `<button type="button" class="rgx-row ${ranked ? 'rgx-rank-row' : 'rgx-bar-row'}" ${attr} aria-label="${esc(M.mapLabel(rec, d.metric, unitRef))}"><span class="rgx-row-name">${rank}${esc(rec.name)}</span>${plot}${val}</button>`;
+    const val = `<span class="rgx-row-val num">${esc(M.rowMidValue(rec, d.metric, unitRef))}</span>`;
+    return `<button type="button" class="rgx-row rgx-rank-row" data-rgx-rank="${esc(rec.code)}" aria-label="${esc(M.mapLabel(rec, d.metric, unitRef))}"><span class="rgx-row-name"><span class="rgx-rank-no num" aria-hidden="true">${i + 1}</span>${esc(rec.name)}</span>${rankedTrack(rec, d)}${val}</button>`;
   }
   function barRowHtml(rec, d) {
     const p = M.rowGeometry(rec, d);
     const val = M.rowValue(rec, d.metric, d.maxScale);
     return `<button type="button" class="rgx-hrow" data-rgx-bar="${esc(rec.code)}" aria-label="${esc(M.mapLabel(rec, d.metric, d.maxScale))}">
       <span class="rgx-hname">${esc(rec.name)}</span>
-      <span class="rgx-hplot" aria-hidden="true"><span class="rgx-hrange" style="left:${p.lo.toFixed(2)}%;width:${p.w.toFixed(2)}%"><span class="rgx-hmid" style="left:${p.midPct.toFixed(2)}%"></span></span></span>
+      <span class="rgx-hplot" aria-hidden="true"><span class="rgx-hbar" style="width:${p.mid.toFixed(2)}%"></span><span class="rgx-hwhisker" style="left:${p.lo.toFixed(2)}%;width:${p.w.toFixed(2)}%"></span></span>
       <span class="rgx-hval num">${esc(val)}</span>
     </button>`;
   }
   function tickHtml(t) {
     return [
       `<span class="rgx-vtick is-max" style="bottom:${t.highPct.toFixed(2)}%">${esc(t.max)}</span>`,
-      `<span class="rgx-vtick is-mid" style="bottom:${t.midPct.toFixed(2)}%">${esc(t.mid)}</span>`,
+      t.showMid ? `<span class="rgx-vtick is-mid" style="bottom:${t.midPct.toFixed(2)}%">${esc(t.mid)}</span>` : '',
       `<span class="rgx-vtick is-zero" style="bottom:0%">${esc(t.zero)}</span>`,
     ].join('');
   }
   function lineHtml(t) {
     return [
       `<span class="rgx-grid-line" style="bottom:${t.highPct.toFixed(2)}%"></span>`,
-      `<span class="rgx-grid-line" style="bottom:${t.midPct.toFixed(2)}%"></span>`,
+      t.showMid ? `<span class="rgx-grid-line" style="bottom:${t.midPct.toFixed(2)}%"></span>` : '',
     ].join('');
   }
   function barSingleHtml(d) {
@@ -257,7 +237,8 @@ export function createRegions(ctx) {
           <span class="rgx-vaxis" aria-hidden="true">${tickHtml(t)}</span>
           <button type="button" class="rgx-vbar rgx-bar-row" data-rgx-bar="${esc(rec.code)}" aria-label="${esc(M.mapLabel(rec, d.metric))}">
             <span class="rgx-vgrid" aria-hidden="true">${lineHtml(t)}</span>
-            <span class="rgx-vrange" aria-hidden="true" style="bottom:${p.lo.toFixed(2)}%;height:${p.w.toFixed(2)}%"><span class="rgx-vmid" style="bottom:${p.midPct.toFixed(2)}%"></span></span>
+            <span class="rgx-vfill" aria-hidden="true" style="height:${p.mid.toFixed(2)}%"></span>
+            <span class="rgx-vwhisker" aria-hidden="true" style="bottom:${p.lo.toFixed(2)}%;height:${p.w.toFixed(2)}%"></span>
             <span class="rgx-vbase" aria-hidden="true"></span>
             <span class="rgx-bar-tip" aria-hidden="true">${esc(barTip(rec, d))}</span>
           </button>
@@ -269,7 +250,7 @@ export function createRegions(ctx) {
     if (!d.data.length) return emptyStateHtml(d);
     if (d.single) return barSingleHtml(d);
     const t = M.axisTicks(d);
-    const axis = `<div class="rgx-haxis" aria-hidden="true"><span class="rgx-haxis-pad"></span><span class="rgx-haxis-ticks"><span>${esc(t.zero)}</span><span>${esc(t.mid)}</span><span>${esc(t.max)}</span></span><span class="rgx-haxis-pad"></span></div>`;
+    const axis = `<div class="rgx-haxis" aria-hidden="true"><span class="rgx-haxis-pad"></span><span class="rgx-haxis-ticks"><span>${esc(t.zero)}</span>${t.showMid ? `<span>${esc(t.mid)}</span>` : ''}<span>${esc(t.max)}</span></span><span class="rgx-haxis-pad"></span></div>`;
     const label = `${M.LABEL.metric[d.metric]} by region, high to low`;
     return `<div class="rgx-bars is-multi" role="group" aria-label="${esc(label)}">${axis}${d.data.map((r) => barRowHtml(r, d)).join('')}</div>${gapsHtml(d)}`;
   }
@@ -282,7 +263,7 @@ export function createRegions(ctx) {
   function rankedHtml(d) {
     if (!d.data.length) return emptyStateHtml(d);
     const label = `${M.LABEL.metric[d.metric]} ranked by region, high to low`;
-    return `<div class="rgx-rows" role="group" aria-label="${esc(label)}">${d.data.map((r, i) => rowHtml(r, d, true, i)).join('')}</div>${topShareHtml(d)}${gapsHtml(d)}`;
+    return `<div class="rgx-rows" role="group" aria-label="${esc(label)}">${d.data.map((r, i) => rankedRowHtml(r, d, i)).join('')}</div>${topShareHtml(d)}${gapsHtml(d)}`;
   }
   function chartInner() {
     if (!ui.curData) return '';
@@ -302,6 +283,7 @@ export function createRegions(ctx) {
         <h2 class="section-title" id="rgx-heading">Estimate by region</h2>
         <p class="hint rgx-context" id="rgx-context">${esc(M.contextText(ui.curSource, ui.curData))}</p>
       </div>
+      ${regionPickerHtml()}
       <div class="rgx-topline">
         ${controlsHtml()}
         <div class="rgx-readout" id="rgx-readout">${readoutMarkup(targetCode())}</div>
@@ -377,15 +359,6 @@ export function createRegions(ctx) {
     if (!target) return;
     setRoving(code);
     try { target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (e2) { /* ignore */ } }
-    const wrap = root.querySelector('.rgx-map-wrap.is-pan');
-    const g = geomOut();
-    const svg = wrap && wrap.querySelector('.rgx-map');
-    const sh = g && g.shapes && g.shapes[code];
-    const vb = svg && svg.viewBox && svg.viewBox.baseVal;
-    if (wrap && svg && sh && vb && vb.width) {
-      const px = ((sh.center.x - vb.x) / vb.width) * svg.getBoundingClientRect().width;
-      wrap.scrollLeft = Math.max(0, px - wrap.clientWidth / 2);
-    }
   }
   // The visible marker stays a small dot; the transparent hit circle is a full
   // 44.1 CSS px across on every map width, including focused single-region crops.
@@ -403,21 +376,8 @@ export function createRegions(ctx) {
       svg.querySelectorAll('.rgx-marker').forEach((c) => c.setAttribute('r', markR.toFixed(2)));
     });
   }
-  function centerPanMap() {
-    const root = chartRoot();
-    const wrap = root && root.querySelector('.rgx-map-wrap.is-pan');
-    const svg = wrap && wrap.querySelector('.rgx-map');
-    const vb = svg && svg.viewBox && svg.viewBox.baseVal;
-    if (!wrap || !svg || !vb || !(vb.width > 0) || !(wrap.clientWidth > 0)) return;
-    const sw = svg.getBoundingClientRect().width;
-    if (!(sw > 0)) return;
-    const focus = panFocusX();
-    const frac = (focus - vb.x) / vb.width;
-    wrap.scrollLeft = Math.max(0, frac * sw - wrap.clientWidth / 2);
-  }
   function layoutMap() {
     sizeMapTargets();
-    centerPanMap();
   }
   function scheduleLayout() {
     if (ui.layoutRaf) cancelAnimationFrame(ui.layoutRaf);

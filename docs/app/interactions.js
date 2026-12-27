@@ -5,7 +5,7 @@ import { addManualRow, closeModelList, deleteKey, doConnect, download, filterMod
 import { buildExportCsv, buildExportJson, exportFileName, loadLastExport, saveLastExport } from './export.js';
 import { fmtUSD, sig, todayISO } from './format.js';
 import { datePairErrors, isRealISO } from './date-rules.js';
-import { dateFieldInputValue, dateGroupFor as dateGroupModel, setDateFieldError } from './date-fields.js';
+import { captureDateBaseline, clearDateBaseline, dateFieldInputValue, dateGroupFor as dateGroupModel, invalidCustomRange, setDateBaseline, setDateFieldError } from './date-fields.js';
 import { clearLocation, useMyLocation } from './helpers.js';
 import { INBOX_SENTENCE, inboxAdd, inboxRead, inboxReadAll, loadInbox, resultSummaryLine, saveInbox } from './inbox.js';
 import { ensureMap, ensureOnboarding, resetMapViewState } from './loaders.js';
@@ -77,6 +77,10 @@ function validateDateGroup(g) {
 function handleDateTextChange(el) {
   const g = dateGroupModel(state, el.id, todayISO());
   if (!g) return;
+  const today = todayISO();
+  const prefix = g.kind === 'period' ? g.prefix : '';
+  const hadError = !!(state.dateErrors[g.from] || state.dateErrors[g.to]);
+  if (g.kind === 'period' || g.kind === 'dash') captureDateBaseline(state, g.kind, prefix, today);
   state.fields[el.id] = el.value;
   const r = validateDateGroup(g);
   if (!r.valid) {
@@ -90,10 +94,12 @@ function handleDateTextChange(el) {
     state.period.from = r.fromVal;
     state.period.to = r.toVal;
     savePeriod();
+    if (hadError) setDateBaseline(state, 'period', prefix, { from: r.fromVal, to: r.toVal });
   } else if (g.kind === 'dash') {
     state.dash.from = r.fromVal;
     state.dash.to = r.toVal;
     saveDash();
+    if (hadError) setDateBaseline(state, 'dash', '', { from: r.fromVal, to: r.toVal });
   } else if (g.kind === 'manual' && state.manualError) {
     state.manualError = '';
   }
@@ -153,7 +159,9 @@ document.addEventListener('click', async (e) => {
     savePeriod();
     render({ keepFocus: true });
   } else if (action === 'save-result') {
-    if (!currentResult || !currentExport) {
+    if (state.period.preset === 'custom' && invalidCustomRange(state, 'period', 'r-', todayISO())) {
+      state.saveNote = 'Fix the date range before saving.';
+    } else if (!currentResult || !currentExport) {
       state.saveNote = 'There is no result on screen to save.';
     } else {
       const rng = { from: currentExport.range.from, to: currentExport.range.to };
@@ -934,6 +942,18 @@ app.addEventListener('input', (e) => {
   }
   if (el.id === 'ws-input') syncWorkspaceSave(el);
   if (el.closest && el.closest('.int-row')) syncIntegrationRow(el);
+});
+
+app.addEventListener('focusout', (e) => {
+  const el = e.target;
+  if (!el || !el.matches || !el.matches('input.date-iso')) return;
+  const g = dateGroupModel(state, el.id, todayISO());
+  if (!g || !['period', 'dash'].includes(g.kind)) return;
+  const group = el.closest('.custom-dates');
+  const next = e.relatedTarget;
+  if (group && next && group.contains(next)) return;
+  const prefix = g.kind === 'period' ? g.prefix : '';
+  if (!invalidCustomRange(state, g.kind, prefix, todayISO())) clearDateBaseline(state, g.kind, prefix);
 });
 
 app.addEventListener('change', (e) => {

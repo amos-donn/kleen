@@ -137,6 +137,7 @@ export const state = {
   isWide: window.matchMedia('(min-width: 640px)').matches,
   fields: {},
   dateErrors: {},
+  dateBaseline: {},
   reveal: {},
   busy: null,
   keyErrors: {},

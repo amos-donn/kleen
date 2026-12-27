@@ -1,7 +1,7 @@
 // App-only date field state: raw values, stored fallbacks, initial errors and
 // legacy manual-row status. Rules stay in date-rules.js.
 import { addDays, todayISO } from './format.js';
-import { datePairErrors, safeCustomRange } from './date-rules.js';
+import { datePairErrors, isRealISO, safeCustomRange } from './date-rules.js';
 
 function fieldValue(state, id, fallback) {
   const raw = state.fields[id];
@@ -47,6 +47,47 @@ export function periodDateFields(state, prefix = '', today = todayISO()) {
 }
 export function dashboardDateFields(state, today = todayISO()) {
   return customDateFields(state, 'dash', '', today);
+}
+
+// Last valid custom range stays on screen while either raw date field is invalid.
+// The baseline is captured before the first edit in a custom-date group and is
+// cleared when focus leaves a valid group, so a later edit starts from the range
+// that was actually applied.
+function customKey(kind, prefix = '') {
+  return kind === 'period' ? `period:${prefix}` : 'dash';
+}
+export function invalidCustomRange(state, kind, prefix = '', today = todayISO()) {
+  const f = kind === 'period' ? periodDateFields(state, prefix, today) : dashboardDateFields(state, today);
+  return !!(f.pair && !f.pair.valid);
+}
+export function captureDateBaseline(state, kind, prefix = '', today = todayISO()) {
+  if (!state.dateBaseline || typeof state.dateBaseline !== 'object') state.dateBaseline = {};
+  const key = customKey(kind, prefix);
+  if (state.dateBaseline[key]) return state.dateBaseline[key];
+  const stored = (kind === 'period' ? state.period : state.dash) || {};
+  const r = safeCustomRange(stored.from, stored.to, today);
+  state.dateBaseline[key] = { from: r.from, to: r.to };
+  return state.dateBaseline[key];
+}
+export function setDateBaseline(state, kind, prefix = '', range) {
+  if (!state.dateBaseline || typeof state.dateBaseline !== 'object') state.dateBaseline = {};
+  if (!range || !isRealISO(range.from) || !isRealISO(range.to) || range.from > range.to) return;
+  state.dateBaseline[customKey(kind, prefix)] = { from: range.from, to: range.to };
+}
+export function clearDateBaseline(state, kind, prefix = '') {
+  if (state.dateBaseline && typeof state.dateBaseline === 'object') delete state.dateBaseline[customKey(kind, prefix)];
+}
+export function lastValidCustomRange(state, kind, prefix = '', today = todayISO()) {
+  const key = customKey(kind, prefix);
+  const b = state.dateBaseline && state.dateBaseline[key];
+  if (b && isRealISO(b.from) && isRealISO(b.to) && b.from <= b.to) return { from: b.from, to: b.to };
+  const stored = (kind === 'period' ? state.period : state.dash) || {};
+  return safeCustomRange(stored.from, stored.to, today);
+}
+export function effectiveCustomRange(state, kind, prefix = '', today = todayISO()) {
+  if (invalidCustomRange(state, kind, prefix, today)) return lastValidCustomRange(state, kind, prefix, today);
+  const stored = (kind === 'period' ? state.period : state.dash) || {};
+  return safeCustomRange(stored.from, stored.to, today);
 }
 
 export function dateGroupFor(state, id, today = todayISO()) {

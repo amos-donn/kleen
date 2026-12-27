@@ -132,6 +132,28 @@
 .ftable.dc-table td:last-child { min-width: 132px; }
 .ftable.dc-table .mono { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 12px; }
 .table-wrap .ftable.dc-table { min-width: 560px; }
+/* Collapsible long tables and plan compare table: closed by default, one line control. */
+.show-all { margin-top: 4px; }
+.show-all > summary {
+  display: inline-flex; align-items: center; gap: 8px; list-style: none;
+  min-height: 36px; padding: 8px 0; cursor: pointer;
+  font-family: var(--sans); font-size: 13px; line-height: 18px; font-weight: 500; color: var(--text);
+  text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px;
+  -webkit-tap-highlight-color: transparent;
+}
+.show-all > summary::-webkit-details-marker { display: none; }
+.show-all > summary::before {
+  content: ""; flex: none; width: 6px; height: 6px;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg); transition: transform 90ms linear;
+}
+.show-all[open] > summary::before { transform: rotate(45deg); }
+.show-all[open] .show-all-open { display: none; }
+.show-all:not([open]) .show-all-close { display: none; }
+@media (hover: hover) { .show-all > summary:hover { color: var(--accent); } }
+.show-all > summary:active { color: var(--text); transform: translateY(1px); }
+.show-all > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 2px; }
+.show-all > .table-wrap, .show-all > .compare-wrap { margin-top: 8px; }
 @media (max-width: 600px) {
   .table-wrap .ftable.dc-table { min-width: 0; width: 100%; display: block; }
   .ftable.dc-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -16,7 +16,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 const GROUP_LABEL = { ai: 'AI provider', tool: 'Tool' };
 const KIND_LABEL = { key: 'API key', oauth: 'OAuth' };
-const PLAN_TEXT = 'Integrations are on Business ($100 per month), Enterprise and Government. This mockup shows a Business workspace.';
+const PLAN_TEXT = 'Integrations are a preview on every plan, including Free. This mockup shows a Business workspace.';
 
 const CATALOG = [
   {
@@ -327,7 +327,7 @@ function listHtml() {
   const resume = state.notice && state.notice.focusId;
   return `
   <header class="page-head">
-    <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Business workspace · Integrations</p>
+    <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Preview workspace · Integrations</p>
     <h1 id="screen-title" tabindex="-1">Integrations</h1>
     <p class="lead">Connect AI providers to read usage, and tools to send sourced summaries. Demo only: no connection is made and nothing leaves this browser.</p>
   </header>

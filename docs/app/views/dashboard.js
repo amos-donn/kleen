@@ -3,7 +3,7 @@ import { withBase } from '../../src/base.js';
 import { aggregate, filterByPeriod, loadSaved, nonOverlappingSaved, trendBuckets, weekStart } from '../analytics.js';
 import { exampleEstimateHtml } from '../example.js';
 import { addDays, esc, fmtInt, fmtPct, fmtRange, fmtTokens, isValidISO, todayISO } from '../format.js';
-import { dashboardDateFields } from '../date-fields.js';
+import { dashboardDateFields, effectiveCustomRange } from '../date-fields.js';
 import { modelDisplayName, providerName } from '../models.js';
 import { can, historyStartISO, planRules, visibleResults } from '../plans.js';
 
@@ -20,8 +20,9 @@ export async function viewDashboard(state, account, engine) {
   if (dash.preset === '7d') from = addDays(today, -6);
   else if (dash.preset === 'all') from = '0000-01-01';
   else if (dash.preset === 'custom') {
-    from = dashFields.defaults.from;
-    to = dashFields.defaults.to;
+    const applied = effectiveCustomRange(state, 'dash', '', today);
+    from = applied.from;
+    to = applied.to;
   }
   let clamped = false;
   if (rules.historyDays) {

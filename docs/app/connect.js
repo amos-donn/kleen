@@ -705,6 +705,11 @@ export function startTrialFlow() {
     state.flash = roleNote(account) || 'Only an owner can change the plan.';
     return false;
   }
+  if (effectivePlanId(account) === 'trial') {
+    // Sign-in already applied the Trial; do not flash the Free-only gate.
+    state.flash = '';
+    return true;
+  }
   if (effectivePlanId(account) !== 'free') {
     state.flash = 'Trial is available on Free only. Your current plan stays as it is.';
     return false;

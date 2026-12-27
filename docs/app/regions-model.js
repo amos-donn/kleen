@@ -327,13 +327,7 @@ export function mapOrder(data, geo) {
 export function rowGeometry(rec, data) {
   const pct = (v) => Math.max(0, Math.min(100, (v / data.maxScale) * 100));
   const lo = pct(rec.low), hi = pct(rec.high), mid = pct(rec.mid);
-  // Where the value sits inside its own low-high bar (0-100). Used as a
-  // percentage of the bar so the value mark stays inside the bar even when
-  // CSS gives a near-zero range a larger minimum visible width.
-  const midPct = rec.high > rec.low
-    ? Math.max(0, Math.min(100, ((rec.mid - rec.low) / (rec.high - rec.low)) * 100))
-    : 50;
-  return { lo, hi, mid, w: Math.max(0, hi - lo), midPct };
+  return { lo, hi, mid, w: Math.max(0, hi - lo) };
 }
 
 export function axisTicks(data) {
@@ -345,9 +339,12 @@ export function axisTicks(data) {
   if (data.single && data.data[0]) {
     const rec = data.data[0];
     const midPct = max > 0 ? Math.max(0, Math.min(100, (rec.mid / max) * 100)) : 0;
-    return { zero: fmt(0), mid: fmt(rec.mid), max: fmt(rec.high || max), midPct, highPct: 100 };
+    // A middle tick close to zero overlaps the zero label on the 128px plot.
+    const showMid = midPct >= 16 && fmt(rec.mid) !== fmt(0) && fmt(rec.mid) !== fmt(rec.high || max);
+    return { zero: fmt(0), mid: fmt(rec.mid), max: fmt(rec.high || max), midPct, highPct: 100, showMid };
   }
-  return { zero: fmt(0), mid: fmt(max / 2), max: fmt(max), midPct: 50, highPct: 100 };
+  const mid = fmt(max / 2);
+  return { zero: fmt(0), mid, max: fmt(max), midPct: 50, highPct: 100, showMid: mid !== fmt(0) && mid !== fmt(max) };
 }
 
 export function contextText(source, data) {
@@ -502,8 +499,6 @@ export function mapPlan(geom, data, order, narrow) {
     const fit = { x: minX - pad, y: minY - pad, w: contentW + 2 * pad, h: contentH + 2 * pad };
     return { focused: true, focusCode: dataCodes[0], pan: false, bands: [{ key: 'all', box: fit, crop, codes, label: `Map of ${total} regions` }] };
   }
-  if (narrow) {
-    return { focused: false, focusCode: '', pan: true, bands: [{ key: 'all', box: world, codes, label: `Map of ${total} regions` }] };
-  }
+  // Narrow screens fit the whole world; no clipped map and no sideways pan.
   return { focused: false, focusCode: '', pan: false, bands: [{ key: 'all', box: world, codes, label: `Map of ${total} regions` }] };
 }

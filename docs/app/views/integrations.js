@@ -40,7 +40,7 @@ export async function viewIntegrations(state, account) {
     <div class="page-head">
       <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Workspace</p>
       <h1>Integrations</h1>
-      <p class="lead">Slack, Google Sheets and webhook settings.</p>
+      <p class="lead"><span class="pill pill-optional">Preview</span> Slack, Google Sheets and webhook settings.</p>
     </div>
     <div class="int-list">${cardsHtml}</div>
   </div>`;
