@@ -336,11 +336,17 @@ export function rowGeometry(rec, data) {
 }
 
 export function axisTicks(data) {
-  const u = unitFor(data.metric, data.maxHigh);
-  return {
-    mid: regionNum((data.maxScale * u.factor) / 2),
-    max: `${regionNum(data.maxScale * u.factor)} ${u.unit}`,
-  };
+  // A single-region chart must use the same unit as its readout and value.
+  const unitRef = data.single && data.data[0] ? data.data[0].mid : data.maxHigh;
+  const u = unitFor(data.metric, unitRef);
+  const fmt = (v) => `${regionNum(v * u.factor)} ${u.unit}`.trim();
+  const max = data.maxScale;
+  if (data.single && data.data[0]) {
+    const rec = data.data[0];
+    const midPct = max > 0 ? Math.max(0, Math.min(100, (rec.mid / max) * 100)) : 0;
+    return { zero: fmt(0), mid: fmt(rec.mid), max: fmt(rec.high || max), midPct, highPct: 100 };
+  }
+  return { zero: fmt(0), mid: fmt(max / 2), max: fmt(max), midPct: 50, highPct: 100 };
 }
 
 export function contextText(source, data) {

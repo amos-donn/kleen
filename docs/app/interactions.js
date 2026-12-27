@@ -3,8 +3,9 @@ import { safeGet } from '../src/storage-safe.js';
 import { addSaved, loadSaved, removeSaved } from './analytics.js';
 import { addManualRow, closeModelList, deleteKey, doConnect, download, filterModelOptions, modelPicker, openModelList, pickModel, removeManualRow, replaceKey, setActiveModelOption, startTrialFlow, visibleModelOptions } from './connect.js';
 import { buildExportCsv, buildExportJson, exportFileName, loadLastExport, saveLastExport } from './export.js';
-import { addDays, fmtUSD, sig, todayISO } from './format.js';
-import { datePairErrors, isRealISO, safeCustomRange } from './date-rules.js';
+import { fmtUSD, sig, todayISO } from './format.js';
+import { datePairErrors, isRealISO } from './date-rules.js';
+import { dateFieldInputValue, dateGroupFor as dateGroupModel, setDateFieldError } from './date-fields.js';
 import { clearLocation, useMyLocation } from './helpers.js';
 import { INBOX_SENTENCE, inboxAdd, inboxRead, inboxReadAll, loadInbox, resultSummaryLine, saveInbox } from './inbox.js';
 import { ensureMap, ensureOnboarding, resetMapViewState } from './loaders.js';
@@ -48,24 +49,6 @@ function syncIntegrationRow(el) {
   btn.classList.toggle('btn-secondary', !dirty);
   btn.classList.remove('btn-quiet');
 }
-function dateGroupFor(el) {
-  const id = el.id;
-  const today = todayISO();
-  if (id === 'm-from' || id === 'm-to') return { kind: 'manual', from: 'm-from', to: 'm-to', defaults: { from: addDays(today, -29), to: today } };
-  if (id === 'dash-from' || id === 'dash-to') {
-    return { kind: 'dash', from: 'dash-from', to: 'dash-to', defaults: safeCustomRange(state.dash.from, state.dash.to, today) };
-  }
-  const m = /^(r-)?period-(from|to)$/.exec(id);
-  if (!m) return null;
-  const prefix = m[1] || '';
-  return { kind: 'period', prefix, from: prefix + 'period-from', to: prefix + 'period-to', defaults: safeCustomRange(state.period.from, state.period.to, today) };
-}
-function dateFieldValue(id, fallback) {
-  const el = document.getElementById(id);
-  if (el && typeof el.value === 'string') return el.value.trim();
-  const raw = state.fields[id];
-  return raw !== undefined ? String(raw).trim() : fallback;
-}
 function syncDateNative(id, value) {
   const native = document.getElementById(`${id}-native`);
   if (!native) return;
@@ -74,7 +57,7 @@ function syncDateNative(id, value) {
   native.value = isRealISO(value) && value <= today ? value : '';
 }
 function setDateMessage(id, msg) {
-  if (msg) state.dateErrors[id] = msg; else delete state.dateErrors[id];
+  setDateFieldError(state, id, msg);
   const input = document.getElementById(id);
   if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
   const el = document.getElementById(`${id}-msg`);
@@ -82,8 +65,8 @@ function setDateMessage(id, msg) {
 }
 function validateDateGroup(g) {
   const today = todayISO();
-  const fromVal = dateFieldValue(g.from, g.defaults.from);
-  const toVal = dateFieldValue(g.to, g.defaults.to);
+  const fromVal = dateFieldInputValue(state, g.from, g.defaults.from);
+  const toVal = dateFieldInputValue(state, g.to, g.defaults.to);
   const { fromErr, toErr, valid } = datePairErrors(fromVal, toVal, today);
   setDateMessage(g.from, fromErr);
   setDateMessage(g.to, toErr);
@@ -92,7 +75,7 @@ function validateDateGroup(g) {
   return { fromVal, toVal, fromErr, toErr, valid };
 }
 function handleDateTextChange(el) {
-  const g = dateGroupFor(el);
+  const g = dateGroupModel(state, el.id, todayISO());
   if (!g) return;
   state.fields[el.id] = el.value;
   const r = validateDateGroup(g);

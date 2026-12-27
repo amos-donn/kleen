@@ -1,6 +1,7 @@
 import { CONFIDENCE_LABEL, RANGE_MULTIPLIERS } from '../src/constants.js';
 import { addDays, esc, fmtPct, isValidISO, minISO, todayISO } from './format.js';
 import { safeCustomRange } from './date-rules.js';
+import { manualRowStatus } from './date-fields.js';
 import { render } from './render.js';
 import { engine } from './runtime.js';
 import { saveLocation, state } from './store.js';
@@ -43,7 +44,7 @@ function earliestDay() {
     const u = state.usage[id];
     for (const r of (u && u.rows) || []) if (r.day) min = minISO(min, r.day);
   }
-  for (const m of state.manual) if (m.from) min = minISO(min, m.from);
+  for (const m of state.manual) if (m.from && manualRowStatus(m).valid) min = minISO(min, m.from);
   return min;
 }
 

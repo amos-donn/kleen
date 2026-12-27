@@ -11,6 +11,7 @@ import { loadInbox, saveInbox, inboxAdd, resultSummaryLine } from './inbox.js';
 import { CONFIDENCE_LABEL } from '../src/constants.js';
 import { exampleEstimateHtml } from './example.js';
 import { cleanRouteMeta, lockChips } from './views/shared.js';
+import { manualRowStatus } from './date-fields.js';
 
 const RICON_SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const RICON = {
@@ -516,6 +517,7 @@ function usageDateBounds() {
     }
   }
   for (const m of state.manual) {
+    if (!manualRowStatus(m).valid) continue;
     if (m.from && (!oldest || m.from < oldest)) oldest = m.from;
     if (m.to && (!newest || m.to > newest)) newest = m.to;
   }
@@ -610,7 +612,7 @@ async function viewResults(seq) {
     rowCount = countSourceRows(range);
     // Days with use, not the width of the period.
     const keyDays = can(getAccount(), 'apiKeys') ? Object.values(state.usage).flatMap((u) => (u && u.rows) || []) : [];
-    daysCovered = daysWithUse(range, state.manual, keyDays);
+    daysCovered = daysWithUse(range, state.manual.filter((m) => manualRowStatus(m).valid), keyDays);
 
     const areaRow = state.location.area ? state.areas.find((a) => a.id === state.location.area) : null;
     try {
