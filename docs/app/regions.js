@@ -252,7 +252,6 @@ export function createRegions(ctx) {
             <span class="rgx-bar-tip" aria-hidden="true">${esc(barTip(rec, d))}</span>
           </button>
         </div>
-        <div class="rgx-vxlabel" aria-hidden="true"><span class="rgx-vname">${esc(rec.name)}</span><span class="rgx-vval num">${esc(M.rowMidValue(rec, d.metric))}</span></div>
       </div>
     </div>${gapsHtml(d)}`;
   }
@@ -264,27 +263,8 @@ export function createRegions(ctx) {
     const label = `${M.LABEL.metric[d.metric]} by region, high to low`;
     return `<div class="rgx-bars" role="group" aria-label="${esc(label)}">${axis}${d.data.map((r) => rowHtml(r, d, false, 0)).join('')}</div>${gapsHtml(d)}`;
   }
-  function rankedSingleHtml(d) {
-    const rec = d.data[0];
-    const t = M.axisTicks(d);
-    const pct = d.maxScale > 0 ? Math.max(0, Math.min(100, (rec.mid / d.maxScale) * 100)) : 0;
-    const label = `${M.LABEL.metric[d.metric]} ranked by region, high to low`;
-    return `<div class="rgx-rows is-single" role="group" aria-label="${esc(label)}">
-      <button type="button" class="rgx-rank-single" data-rgx-rank="${esc(rec.code)}" aria-label="${esc(M.mapLabel(rec, d.metric))}">
-        <span class="rgx-rank-name"><span class="rgx-rank-no num" aria-hidden="true">1</span>${esc(rec.name)}</span>
-        <span class="rgx-rank-plot">
-          <span class="rgx-rank-ticks" aria-hidden="true">${tickHtml(t).replace(/rgx-vtick/g, 'rgx-rank-tick')}</span>
-          <span class="rgx-rank-grid" aria-hidden="true">${lineHtml(t).replace(/rgx-grid-line/g, 'rgx-rank-line')}</span>
-          <span class="rgx-rank-fill" aria-hidden="true" style="height:${pct.toFixed(2)}%"></span>
-          <span class="rgx-rank-base" aria-hidden="true"></span>
-        </span>
-        <span class="rgx-row-val num">${esc(M.rowMidValue(rec, d.metric))}</span>
-      </button>
-    </div>${gapsHtml(d)}`;
-  }
   function rankedHtml(d) {
     if (!d.data.length) return emptyStateHtml(d);
-    if (d.single) return rankedSingleHtml(d);
     const label = `${M.LABEL.metric[d.metric]} ranked by region, high to low`;
     return `<div class="rgx-rows" role="group" aria-label="${esc(label)}">${d.data.map((r, i) => rowHtml(r, d, true, i)).join('')}</div>${gapsHtml(d)}`;
   }
