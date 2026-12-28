@@ -576,8 +576,9 @@ html[data-theme="light"] .wr-btn-primary:active, html[data-theme="light"] .wr-bt
   body.kleen-app .wr-footer { min-height: 44px; padding-top: 2px; padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)); }
   .wr-hold { bottom: 52px; }
 }
-@media (pointer: coarse), (max-width: 767.98px) {
+@media (pointer: coarse), (max-width: 900px) {
   body.kleen-app .wr-back, body.kleen-app .wr-toggle { min-height: 44px; min-width: 44px; }
+  body.kleen-app .wr-seg { height: 44px; min-height: 44px; }
   .wr-nav { gap: 8px; }
   .wr-flip { min-height: 44px; }
 }

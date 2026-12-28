@@ -754,7 +754,7 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
   }
 }
 
-@media (pointer: coarse), (max-width: 767.98px) {
+@media (pointer: coarse), (max-width: 900px) {
   .rgx-opt { min-height: 44px; padding: 0 12px; }
   body.kleen-app .rgx-explorer .rgx-row { min-height: 44px; }
   .rgx-hrow { min-height: 44px; }

@@ -249,7 +249,7 @@ html[data-theme="light"] body.kleen-app .btn-primary[aria-disabled="true"] { opa
 @media (max-width: 719.98px) {
   :where(body.kleen-app) .btn-sm { padding: 0 12px; }
 }
-@media (pointer: coarse), (max-width: 767.98px) {
+@media (pointer: coarse), (max-width: 900px) {
   .btn { min-height: 44px; }
   .btn-sm { height: auto; min-height: 44px; }
   .btn-icon { width: 44px; height: 44px; min-width: 44px; }

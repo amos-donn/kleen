@@ -43,7 +43,7 @@ html { -webkit-text-size-adjust: 100%; }
 html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not([hidden])) { overflow: hidden; height: 100%; }
 
 /* ============================================================ shared touch controls */
-@media (pointer: coarse), (max-width: 767.98px) {
+@media (pointer: coarse), (max-width: 900px) {
   /* fallback pressed state set by touch-press.js; it covers every control on touch */
   .is-pressed { filter: brightness(0.86); }
   /* inputs: 16px stops iOS zoom; 44px minimum tap height */
@@ -293,7 +293,7 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
 .chat-live .chat-composer .chat-send svg { width: 15px; height: 15px; }
 
 /* Touch tablet: keep 44 px targets on the same single row. */
-@media (pointer: coarse) and (min-width: 561px) {
+@media (pointer: coarse) and (min-width: 561px), (min-width: 561px) and (max-width: 900px) {
   .chat-live .chat-composer .chat-ic,
   .chat-live .chat-composer .chat-send { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
   .chat-live .chat-composer .chat-model { height: 44px; }

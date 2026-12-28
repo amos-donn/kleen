@@ -3,7 +3,7 @@ import { addDays, daysBetween, esc, fmtInt, maxISO, minISO, todayISO } from './f
 import { datePairErrors } from './date-rules.js';
 import { clearDateFieldErrors, manualDateFields, manualRowStatus, periodDateFields, setDateFieldError } from './date-fields.js';
 import { locationControls, pill, wideFetchFrom } from './helpers.js';
-import { isoDateInput, lockChips } from './views/shared.js';
+import { isoDateInput } from './views/shared.js';
 import { ICON } from './icons.js';
 import { inboxAdd, loadInbox, saveInbox } from './inbox.js';
 import { CUSTOM_MODEL, MODEL_GROUPS, MODEL_LIST_NOTE, findModel, modelDisplayName, modelFieldLabel, providerName } from './models.js';
@@ -484,16 +484,20 @@ export function viewConnect() {
   const providerCards = PROV_CARDS.map(([pid, pname, keySupport]) => {
     const connected = apiAllowed && !!(state.keys[pid] && state.keys[pid].status !== 'rejected');
     const manual = state.manual.some((m) => m.provider === pid);
-    const status = connected ? 'connected' : manual ? 'manual' : 'not connected';
-    const pillCls = connected ? 'pill-connected' : manual ? 'pill-medium' : 'pill-off';
-    const pillLbl = connected ? 'Connected' : manual ? 'Manual' : 'Not connected';
+    const locked = !apiAllowed;
+    const status = locked ? 'locked' : connected ? 'connected' : manual ? 'manual' : 'not connected';
+    const pillCls = locked ? 'pill-optional' : connected ? 'pill-connected' : manual ? 'pill-medium' : 'pill-off';
+    const pillLbl = locked ? 'Locked' : connected ? 'Connected' : manual ? 'Manual' : 'Not connected';
+    const lockLine = locked
+      ? `<span class="prov-lock-line">Opens on Trial or Personal. <a class="inline-link" href="#/billing">${esc(apiLock.ctaLabel)}</a></span>`
+      : '';
     const keyPath = keySupport && apiAllowed
       ? `<button type="button" class="btn btn-secondary btn-sm" data-action="goto-key" data-id="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Paste a key</button>`
       : '';
     return `<article class="prov-row" aria-label="${esc(pname)}" data-status="${status}">
       <div class="prov-id"><h2 class="prov-name">${esc(pname)}</h2></div>
       <div class="prov-meta">
-        <span class="pill ${pillCls}">${pillLbl}</span>
+        <span class="pill ${pillCls}">${pillLbl}</span>${lockLine}
       </div>
       <div class="prov-actions">
         <button type="button" class="btn btn-secondary btn-sm" data-action="manual-for-provider" data-provider="${pid}"${editor ? '' : ' disabled aria-disabled="true"'}>Enter tokens by hand</button>
@@ -501,15 +505,8 @@ export function viewConnect() {
       </div>
     </article>`;
   }).join('');
-  const panels = cfgOrder.map((id) => {
+  const panels = apiAllowed ? cfgOrder.map((id) => {
     const cfg = PROVIDER_CFG[id];
-    if (!apiAllowed) {
-      return `<section class="panel key-band key-panel lock-box" aria-label="${esc(cfg.name)} key locked">
-      <div class="title-row"><h2 class="panel-title">${esc(cfg.name)}</h2>${lockChips(apiLock)}</div>
-      <p class="hint">${esc(cfg.hint)}</p>
-      <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${esc(apiLock.ctaLabel)}</a></p>
-    </section>`;
-    }
     const k = state.keys[id];
     const err = state.keyErrors[id];
     const busy = state.busy === id;
@@ -551,7 +548,7 @@ export function viewConnect() {
       ${statusLine}
       ${actions ? `<div class="key-actions">${actions}</div>` : ''}
     </section>`;
-  }).join('');
+  }).join('') : '';
 
   // manual rows
   const f = state.fields;
@@ -648,24 +645,20 @@ export function viewConnect() {
   const stickySee = hasSource
     ? `<div class="connect-sticky-actions" role="region" aria-label="Next step"><a class="btn btn-primary" href="#/results">See results</a></div>`
     : '';
-  const lockedKeys = !apiAllowed
-    ? `<section class="panel key-band lock-box" aria-label="Provider keys locked">
-        <div class="title-row"><h2 class="panel-title">Provider keys</h2>${lockChips(apiLock)}</div>
-        <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">${esc(apiLock.ctaLabel)}</a></p>
-      </section>`
-    : panels;
+  const planName = planRules(account).name;
+  const provHeading = apiAllowed ? `Providers` : `Provider connections are locked on ${planName}`;
 
   return `<div class="stack connect-view${hasSource ? ' has-sticky-actions' : ''}">
     <div class="page-head">
       <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p>
-      <h1>Connect your AI use</h1>
+      <h1>Estimate your AI use</h1>
       <p class="lead">Energy, water and CO2 for your AI use.</p>
       <p class="page-what"><a class="inline-link" href="${withBase('/mockup/')}">What is Kleen?</a></p>
     </div>
     ${roleNote(account) ? `<section class="panel role-banner" aria-label="Role limits"><p class="hint">${esc(roleNote(account))}</p></section>` : ''}
 
     <section class="panel" id="manual" aria-label="Manual entry">
-      <div class="panel-head"><h2 class="section-title">Manual entry</h2></div>
+      <div class="panel-head"><h2 class="section-title">Manual entry</h2><span class="pill pill-optional">Works on Free</span></div>
       <div class="mt12">${manualForm}</div>
       ${manualTable}
     </section>
@@ -673,13 +666,11 @@ export function viewConnect() {
     ${stickySee}
 
     <section aria-label="Providers">
-      <div class="panel-head prov-head"><h2 class="section-title">Providers</h2><span class="pill pill-optional">${esc(planRules(account).name)}</span></div>
+      <div class="panel-head prov-head"><h2 class="section-title">${esc(provHeading)}</h2>${apiAllowed ? `<span class="pill pill-optional">${esc(planName)}</span>` : ''}</div>
       <div class="prov-list mt12">${providerCards}</div>
     </section>
 
-    <section class="stack" aria-label="Provider keys">
-      ${lockedKeys}
-    </section>
+    ${apiAllowed ? `<section class="stack" aria-label="Provider keys">${panels}</section>` : ''}
 
     <section class="panel" aria-label="Location">
       <div class="panel-head"><h2 class="section-title">Where are you?</h2><span class="pill pill-optional">Optional</span></div>

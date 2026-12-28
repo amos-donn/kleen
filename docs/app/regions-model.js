@@ -408,10 +408,10 @@ function shapePath(shape) {
 // whose polygons are sub-pixel at phone size. Draw a small visible dot plus a
 // hit circle; the controller sizes the visible dot in CSS px and the hit
 // circle to a 44 px touch target after layout.
-export function shapeOutlineSvg(shape) {
+export function shapeOutlineSvg(shape, markerRadius = MARKER_RADIUS_SVG) {
   const m = shape && shape.marker;
   const marker = m
-    ? `<circle class="rgx-marker" cx="${m.x}" cy="${m.y}" r="${MARKER_RADIUS_SVG}" vector-effect="non-scaling-stroke"/>`
+    ? `<circle class="rgx-marker" cx="${m.x}" cy="${m.y}" r="${markerRadius}" vector-effect="non-scaling-stroke"/>`
     : '';
   return `<path d="${shapePath(shape)}" vector-effect="non-scaling-stroke"/>${marker}`;
 }
@@ -423,12 +423,14 @@ export function shapeSvg(shape) {
   return `${shapeOutlineSvg(shape)}${hit}`;
 }
 
-/* ---------- Pass 73: example map crop follows the selected region ---------- */
-// The first-run example map is decorative: outlines only, no numbers. For the
-// Americas it keeps the tall Americas crop from Pass 71. For any other
-// selected region it shows the whole world so that region and its neighbours
-// fit the frame instead of showing only the Americas.
+/* ---------- Pass 73/74: example map crop follows the selected region ---------- */
+// The first-run example map is decorative: outlines only, no numbers. The
+// Americas keep the tall Americas crop from Pass 71. Other regions get a tall
+// crop around the selected region when whole outlines fit; very large or
+// wrapping shapes (for example NZ) fall back to the whole world. Both use the
+// frame's own ratio so the outlines fill the frame with no empty bands.
 export const EXAMPLE_AMERICAS_CODES = ['US', 'CA', 'MX', 'BR', 'CL'];
+export const EXAMPLE_CROP_ASPECT = 1.18;
 export function exampleMapPlan(geom, countryCode) {
   const shapes = (geom && geom.shapes) || {};
   const codes = Object.keys(shapes).filter((code) => shapes[code]);
@@ -437,21 +439,69 @@ export function exampleMapPlan(geom, countryCode) {
   const H = geom.H || 378;
   const code = String(countryCode || '').toUpperCase();
   const americas = !code || EXAMPLE_AMERICAS_CODES.includes(code);
-  if (!americas) {
-    const draw = [...codes.filter((c) => !shapes[c].marker), ...codes.filter((c) => shapes[c].marker)];
-    return { world: true, crop: { x: 0, y: 0, w: W, h: H }, draw };
+  if (americas) {
+    // Tall example crop (complete Americas shapes only) so the outline fills the frame height with no clipped fragments.
+    const padX = W * 0.002, padY = H * 0.003;
+    const crop = { x: 12, y: -16, w: 424, h: 398 };
+    const visible = codes.filter((c) => {
+      const s = shapes[c];
+      if (s.marker) return s.marker.x >= crop.x && s.marker.x <= crop.x + crop.w && s.marker.y >= crop.y && s.marker.y <= crop.y + crop.h;
+      return s.minX >= crop.x + padX && s.maxX <= crop.x + crop.w - padX && s.minY >= crop.y + padY && s.maxY <= crop.y + crop.h - padY;
+    });
+    const draw = [...visible.filter((c) => !shapes[c].marker), ...visible.filter((c) => shapes[c].marker)];
+    if (!draw.length) return null;
+    return { world: false, fit: false, crop, draw };
   }
-  // Tall example crop (complete Americas shapes only) so the outline fills the frame height with no clipped fragments.
-  const padX = W * 0.002, padY = H * 0.003;
-  const crop = { x: 12, y: -16, w: 424, h: 398 };
-  const visible = codes.filter((c) => {
-    const s = shapes[c];
-    if (s.marker) return s.marker.x >= crop.x && s.marker.x <= crop.x + crop.w && s.marker.y >= crop.y && s.marker.y <= crop.y + crop.h;
-    return s.minX >= crop.x + padX && s.maxX <= crop.x + crop.w - padX && s.minY >= crop.y + padY && s.maxY <= crop.y + crop.h - padY;
-  });
-  const draw = [...visible.filter((c) => !shapes[c].marker), ...visible.filter((c) => shapes[c].marker)];
-  if (!draw.length) return null;
-  return { world: false, crop, draw };
+  const bounds = { x: 0, y: -16, w: W, h: H + 32 };
+  const target = shapes[code];
+  let crop = null;
+  if (target) {
+    const bw = Math.max(1, target.maxX - target.minX);
+    const bh = Math.max(1, target.maxY - target.minY);
+    const cx = (target.minX + target.maxX) / 2;
+    const cy = (target.minY + target.maxY) / 2;
+    let cw = Math.max(bw * 3.2, 220);
+    let ch = cw / EXAMPLE_CROP_ASPECT;
+    if (ch < bh * 2.4) { ch = bh * 2.4; cw = ch * EXAMPLE_CROP_ASPECT; }
+    if (cw > bounds.w) { cw = bounds.w; ch = cw / EXAMPLE_CROP_ASPECT; }
+    if (ch > bounds.h) { ch = bounds.h; cw = ch * EXAMPLE_CROP_ASPECT; }
+    const pad = 0.5;
+    const fit = (x, y) => {
+      const box = { x, y, w: cw, h: ch };
+      const visible = codes.filter((c) => {
+        const sh = shapes[c];
+        if (sh.marker) return sh.marker.x >= box.x && sh.marker.x <= box.x + box.w && sh.marker.y >= box.y && sh.marker.y <= box.y + box.h;
+        return sh.minX >= box.x + pad && sh.maxX <= box.x + box.w - pad && sh.minY >= box.y + pad && sh.maxY <= box.y + box.h - pad;
+      });
+      const area = visible.reduce((a, c) => { const sh = shapes[c]; return a + (sh.maxX - sh.minX) * (sh.maxY - sh.minY); }, 0);
+      return { box, visible, score: visible.length * 100 + area / 1000 };
+    };
+    const margin = Math.min(cw, ch) * 0.04;
+    const xs = [cx - cw / 2, target.maxX + margin - cw, target.minX - margin, bounds.x, bounds.x + bounds.w - cw];
+    const ys = [cy - ch / 2, target.maxY + margin - ch, target.minY - margin, bounds.y, bounds.y + bounds.h - ch];
+    let best = null;
+    for (const rawX of xs) for (const rawY of ys) {
+      const x = Math.max(bounds.x, Math.min(bounds.x + bounds.w - cw, rawX));
+      const y = Math.max(bounds.y, Math.min(bounds.y + bounds.h - ch, rawY));
+      const cand = fit(x, y);
+      if (!cand.visible.includes(code)) continue;
+      if (!best || cand.score > best.score + 0.01) best = cand;
+    }
+    if (best) crop = best.box;
+  }
+  if (crop) {
+    const pad = 0.5;
+    const visible = codes.filter((c) => {
+      const sh = shapes[c];
+      if (sh.marker) return sh.marker.x >= crop.x && sh.marker.x <= crop.x + crop.w && sh.marker.y >= crop.y && sh.marker.y <= crop.y + crop.h;
+      return sh.minX >= crop.x + pad && sh.maxX <= crop.x + crop.w - pad && sh.minY >= crop.y + pad && sh.maxY <= crop.y + crop.h - pad;
+    });
+    const draw = [...visible.filter((c) => !shapes[c].marker), ...visible.filter((c) => shapes[c].marker)];
+    return { world: false, fit: true, crop, draw };
+  }
+  // Whole world, using the full outline bounds so no outline is cropped.
+  const draw = [...codes.filter((c) => !shapes[c].marker), ...codes.filter((c) => shapes[c].marker)];
+  return { world: true, fit: true, crop: bounds, draw };
 }
 
 /* ---------- Pass 44/46 map framing ---------- */

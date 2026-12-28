@@ -164,8 +164,9 @@ export function createRegions(ctx) {
     const plan = M.exampleMapPlan(geom, loc.country);
     if (!plan) return '';
     const crop = plan.crop;
-    const groups = plan.draw.map((code) => `<g class="rgx-example-region">${M.shapeOutlineSvg(shapes[code])}</g>`).join('');
-    return `<figure class="rgx-example">
+    const markerR = Math.max(0.5, crop.w * 0.008);
+    const groups = plan.draw.map((code) => `<g class="rgx-example-region">${M.shapeOutlineSvg(shapes[code], markerR)}</g>`).join('');
+    return `<figure class="rgx-example${plan.fit ? ' is-fit' : ''}">
       <figcaption class="rgx-example-head"><span class="rgx-example-tag">Example map</span><span class="rgx-example-note">Region outlines only · no estimate data yet</span></figcaption>
       <div class="rgx-example-frame"><svg class="rgx-example-svg" viewBox="${crop.x.toFixed(1)} ${crop.y.toFixed(1)} ${crop.w.toFixed(1)} ${crop.h.toFixed(1)}" role="img" aria-label="Example map of region outlines, with no estimate data.">${groups}</svg></div>
     </figure>`;

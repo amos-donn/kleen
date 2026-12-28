@@ -152,6 +152,10 @@ body.kleen-app .int-row[data-status="dirty"] .int-state::before { background: va
 body.kleen-app .prov-row[data-status="connected"] .prov-meta .pill { color: var(--text); --pill-dot: var(--status-on); }
 body.kleen-app .prov-row[data-status="manual"] .prov-meta .pill::before { background: var(--status-off); opacity: 1; }
 body.kleen-app .prov-row[data-status="not connected"] .prov-meta .pill::before { background: var(--status-off); box-shadow: none; opacity: 1; }
+body.kleen-app .prov-row[data-status="locked"] .prov-meta .pill { color: var(--text-2); }
+body.kleen-app .prov-row[data-status="locked"] .prov-meta .pill::before { background: transparent; box-shadow: inset 0 0 0 1px currentColor; opacity: .8; }
+body.kleen-app .prov-lock-line { font-size: 11.5px; line-height: 16px; color: var(--text-2); }
+body.kleen-app .prov-lock-line .inline-link { color: var(--text); text-decoration-color: var(--line-strong); }
 
 /* ---------- spacing and panels ---------- */
 body.kleen-app .stack > * + * { margin-top: 14px; }
@@ -486,7 +490,7 @@ body.kleen-app .ob-region { transition: background-color 90ms linear, color 90ms
 body.kleen-app .ob-bar { transition: background-color 90ms linear, color 90ms linear, border-color 90ms linear, transform 60ms linear; }
 
 /* ---------- touch targets, table edge fade ---------- */
-@media (pointer: coarse), (max-width: 767.98px) {
+@media (pointer: coarse), (max-width: 900px) {
   body.kleen-app button, body.kleen-app [role="button"], body.kleen-app .btn, body.kleen-app .btn-sm, body.kleen-app .top-new.btn, body.kleen-app .int-row .btn, body.kleen-app .prov-row .btn, body.kleen-app .key-band .btn, body.kleen-app .plan-card .plan-act .btn, body.kleen-app .ob-btn, body.kleen-app .plan-card, body.kleen-app .int-row, body.kleen-app .rg-opt, body.kleen-app .seg button, body.kleen-app .period-row .seg button { min-height: 44px; }
   body.kleen-app .btn-icon, body.kleen-app .btn-sm.btn-icon { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; }
   body.kleen-app select, body.kleen-app .input, body.kleen-app select.input, body.kleen-app .combo-input, body.kleen-app textarea.input, body.kleen-app .search-input, body.kleen-app .ob-input, body.kleen-app .rg-input { min-height: 44px; }
@@ -730,14 +734,15 @@ body.kleen-app .walk-host .walk { padding: 0; }
 .matrix-compact { display: none; }
 body.kleen-app .trend-scroll { min-width: 0; }
 body.kleen-app .trend-inner { width: 100%; min-width: 0; }
-@media (pointer: coarse), (max-width: 767.98px) {
+@media (pointer: coarse), (max-width: 900px) {
   body.kleen-app .map-tools > .seg button { min-height: 44px; }
   body.kleen-app .menu-links a { display: flex; align-items: center; min-height: 44px; }
   body.kleen-app .side-plan-link { display: inline-flex; align-items: center; min-height: 44px; }
   body.kleen-app .footer-contact a, body.kleen-app .site-footer .footer-contact a { display: inline-flex; align-items: center; min-height: 44px; }
 }
-@media (max-width: 699.98px) {
+@media (max-width: 900px) {
   body.kleen-app .matrix-compact { display: block; }
+  body.kleen-app .matrix-wrap > table.matrix-table { display: block; width: 100%; height: 0; min-width: 0; margin: 0; padding: 0; overflow: hidden; opacity: 0; pointer-events: none; border: 0; }
   body.kleen-app .matrix-compact .compare-m-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
   body.kleen-app .matrix-compact .compare-m-pick { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   body.kleen-app .matrix-compact .compare-m-label { font-family: var(--sans); font-size: 10px; line-height: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
@@ -751,6 +756,8 @@ body.kleen-app .trend-inner { width: 100%; min-width: 0; }
   .matrix-compact .compare-m-table td.yes, .matrix-compact .compare-m-table td.no { color: inherit; }
   .matrix-compact .compare-m-table .cmp-mark { display: block; width: 16px; height: 16px; margin-top: 1px; }
   .matrix-compact .compare-m-table tbody tr:last-child th, .matrix-compact .compare-m-table tbody tr:last-child td { border-bottom: 0; }
+}
+@media (max-width: 699.98px) {
   body.kleen-app .trend-scroll { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
   body.kleen-app .trend-inner { width: 100%; min-width: max(100%, calc(var(--trend-cols) * 44px)); }
   body.kleen-app .trend-slot, body.kleen-app .trend-bar { min-width: 44px; }
@@ -795,7 +802,7 @@ html[data-theme="light"] .rgx-example-region .rgx-marker { fill: var(--surface-2
   .rgx-empty-walk:has(.rgx-empty-split) { flex: 1 1 auto; display: flex; align-items: stretch; min-height: 0; }
   .rgx-empty-split { flex: 1 1 auto; align-self: stretch; min-height: 0; }
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .rgx-empty-split {
     display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
     grid-template-rows: minmax(0, 1fr); gap: 28px; align-items: stretch;
@@ -810,4 +817,27 @@ html[data-theme="light"] .rgx-example-region .rgx-marker { fill: var(--surface-2
 }
 @media (max-width: 899.98px) {
   .rgx-example { display: none; }
+}
+/* Pass 74: at tablet/narrow desktop width the example sits below the walkthrough at full width. */
+@media (min-width: 900px) and (max-width: 1099.98px) {
+  .rgx-empty-split { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  body.kleen-app .rgx-empty-split .walk { max-width: none; align-self: stretch; padding-top: 2px; }
+  body.kleen-app .rgx-empty-split .walk-steps { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  body.kleen-app .rgx-empty-split .walk-steps::before {
+    left: 14px; right: auto; top: 14px; bottom: 14px;
+    border-top: 0; border-left: 1px dotted var(--line-strong);
+  }
+  .rgx-empty-split .rgx-example { align-self: stretch; }
+  .rgx-empty-split .rgx-example .rgx-example-frame { flex: 0 0 auto; box-sizing: border-box; padding: 14px; }
+  .rgx-empty-split .rgx-example .rgx-example-svg { position: static; inset: auto; width: 100%; height: auto; }
+}
+
+/* Pass 74: non-Americas example map crops fill the frame; no empty bands. */
+.rgx-example.is-fit { align-self: start; }
+.rgx-example.is-fit .rgx-example-frame { flex: 0 0 auto; box-sizing: border-box; padding: 14px; }
+.rgx-example.is-fit .rgx-example-svg { position: static; inset: auto; width: 100%; height: auto; }
+
+@media (min-width: 900px) and (max-width: 1099.98px) {
+  .rgx-example,
+  .rgx-example.is-fit { align-self: stretch; }
 }

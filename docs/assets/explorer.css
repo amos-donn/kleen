@@ -936,3 +936,13 @@ html[data-theme="light"] .rg-embed { --rg-land: var(--map-fill-land); }
   .rg-embed .rg-head a,
   .rg-embed .rg-foot a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 2px; }
 }
+
+/* Pass 74: tablet touch targets for the embedded Analyze explorer (640-900 px). */
+@media (min-width: 640px) and (max-width: 900px) {
+  .rg-embed .rg-opt,
+  .rg-embed .rg-embed-bar .rg-opt-line { min-height: 44px; min-width: 44px; }
+  .rg-embed .rg-pick-f { min-height: 44px; min-width: 44px; padding-left: 8px; padding-right: 8px; }
+  .rg-embed .rg-pick-opt { min-height: 44px; }
+  .rg-embed .rg-head a,
+  .rg-embed .rg-foot a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 2px; }
+}

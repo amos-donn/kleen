@@ -108,7 +108,7 @@
 .compare thead .col-pop { color: var(--accent); }
 .compare tbody tr:last-child th, .compare tbody tr:last-child td { border-bottom: 0; }
 
-/* Pass 72: phone plan compare. Two selectors and a three-column grid replace the wide table at 640 px and below. */
+/* Pass 72/74: phone and tablet plan compare. Two selectors and a three-column grid replace the wide table at 900 px and below. */
 .compare-m { display: none; }
 .compare-m-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
 .compare-m-pick { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -129,7 +129,7 @@
 .compare-m-table .cmp-mark { display: block; width: 16px; height: 16px; margin-top: 1px; color: #3AE374; }
 .compare-m-table .cmp-mark.is-no { color: #FF6B6B; }
 .compare-m-table tbody tr:last-child th, .compare-m-table tbody tr:last-child td { border-bottom: 0; }
-@media (max-width: 640px) {
+@media (max-width: 900px) {
   .compare-desktop { display: none; }
   .compare-m { display: block; }
 }

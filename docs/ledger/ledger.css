@@ -178,7 +178,7 @@
 /* ============================================================ Pass 63: entries become stacked cards on small screens
    Same reading pattern as the Billing stacked rows: date and status first,
    then compact label/value pairs, hairlines only, no sideways table scroll. */
-@media (max-width: 699.98px) {
+@media (max-width: 900px) {
   .ledger-panel #ledger-log, .ledger-panel #ledger-pay { overflow-x: clip; max-width: 100%; }
   .ld-table.ld-stack { display: block; width: 100%; min-width: 0; table-layout: auto; }
   .ld-table.ld-stack thead { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -398,7 +398,7 @@
 .recon-kg, .recon-t { white-space: nowrap; overflow-wrap: normal; }
 .recon-eq strong, .recon-eq-buckets strong { white-space: nowrap; }
 .lh-big { overflow-wrap: normal; }
-@media (max-width: 699.98px) {
+@media (max-width: 900px) {
   .ld-table.ld-stack tbody td.num { grid-column: 1 / -1; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
   .ld-table.ld-stack tfoot td { grid-column: 1 / -1; }
   .ld-table.ld-stack tfoot td.num { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
