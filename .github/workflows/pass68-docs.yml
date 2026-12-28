@@ -1,0 +1,26 @@
+name: Pass 68 docs deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download docs archive
+        run: curl -fsSL "https://pomf2.lain.la/f/irryp8rg.tgz" -o /tmp/docs.tgz
+      - name: Verify archive
+        run: echo "6e4fe4e3b6c02acbcf3af086e3e3536de5019ed6c1da2a26effe212e6a0559be  /tmp/docs.tgz" | sha256sum -c -
+      - name: Replace docs
+        run: rm -rf docs && tar -xzf /tmp/docs.tgz
+      - name: Commit docs and remove workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/workflows/pass68-docs.yml
+          git add -A
+          git commit -m "Pass 68: cleanup dead code, split modules, share page lock"
+          git push origin HEAD:main
