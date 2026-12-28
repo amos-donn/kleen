@@ -613,8 +613,9 @@ function contextHtml() {
   if (!base || !model) return '';
   const total = Math.max(totalRegions(), geo ? Object.keys(geo.regions || {}).length : 0);
   const withData = regionsWithData();
-  const dataCount = withData.size;
-  const blocked = pinNoData || (model.result && model.result.unavailable ? model.result : null);
+      const dataCount = withData.size;
+    const countryPhrase = dataCount === total ? `${dataCount} countries with data` : `${dataCount} of ${total} countries with data`;
+    const blocked = pinNoData || (model.result && model.result.unavailable ? model.result : null);
   if (embedded) {
     const parts = [];
     const sep = '<span class="rg-ctx-sep"> · </span>';
@@ -632,12 +633,12 @@ function contextHtml() {
     } else if (selected) {
       const name = (rm && rm.name) || regName(selected, selected);
       if (withData.has(String(selected).toUpperCase())) {
-        parts.push(countPart(`${esc(name)} is 1 of the ${dataCount} regions with data (${total} regions total)`));
+        parts.push(countPart(dataCount === total ? `${esc(name)} is 1 of the ${dataCount} countries with data` : `${esc(name)} is 1 of the ${dataCount} countries with data (${total} countries total)`));
       } else {
-        parts.push(countPart(`${esc(name)} is not among the ${dataCount} regions with data (${total} regions total)`));
+        parts.push(countPart(dataCount === total ? `${esc(name)} is not among the ${dataCount} countries with data` : `${esc(name)} is not among the ${dataCount} countries with data (${total} countries total)`));
       }
     } else {
-      parts.push(countPart(`${dataCount} of ${total} regions with data`));
+      parts.push(countPart(countryPhrase));
     }
     return parts.join(sep);
   }
@@ -648,7 +649,7 @@ function contextHtml() {
   parts.push(base.saved ? `Saved result${base.saved.day ? ` from ${esc(base.saved.day)}` : ''}` : 'Current estimate');
   if (base.range) parts.push(`${esc(base.range.from)} to ${esc(base.range.to)}`);
   if (blocked) parts.push(blocked.line || 'No estimate');
-  else parts.push(`${dataCount} of ${total} regions with data`);
+  else parts.push(countryPhrase);
   if (changed) parts.push('volume adjusted');
   parts.push(base.saved ? '<a href="#/results">Back to result</a>' : '<a href="#/results">Open Results</a>');
   return parts.join(' · ');

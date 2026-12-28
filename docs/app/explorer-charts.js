@@ -2,7 +2,7 @@
 import { esc, fmtPair, LABEL } from './explorer-format.js';
 
 export function mapLegendHtml(data, embedded) {
-  const hint = embedded ? '' : `<span class="hint rg-legend-hint">${data.list.length} of ${data.totalRegions} regions in this estimate.</span>`;
+  const hint = embedded ? '' : `<span class="hint rg-legend-hint">${data.list.length === data.totalRegions ? `${data.list.length} countries in this estimate.` : `${data.list.length} of ${data.totalRegions} countries in this estimate.`}</span>`;
   return `<div class="rg-legend-row rg-legend-keys">
     <span class="rg-leg-item"><span class="rg-sw rg-sw-land" aria-hidden="true"></span>Land</span>
     <span class="rg-leg-item"><span class="rg-sw rg-sw-selected" aria-hidden="true"></span>Selected region</span>

@@ -458,41 +458,41 @@ function render() {
         const entryLinks = p.covers.length
           ? p.covers.map((c) => '<a class="ref-link" href="#entry-' + esc(c.id) + '" data-goto-entry="' + esc(c.id) + '" aria-label="Show entry ' + esc(c.id) + ', ' + esc(fmtKgExact(c.kg)) + ' kg, for payment ' + esc(p.id) + '">' + esc(c.id) + '</a>').join(' ')
           : '<span class="muted">' + (p.status === 'failed' ? 'No entries: payment failed' : 'No entries linked') + '</span>';
-        const refCell = (value, cls) => {
+        const refDd = (value, cls) => {
           const missing = isMissing(value);
           const shown = missing ? 'Not published' : (value || 'Not published');
-          return '<td class="ref-cell ' + (missing ? 'is-missing ' : '') + (cls || '') + '" data-raw="' + esc(missing ? value : '') + '">' + esc(shown) + '</td>';
+          return '<dd class="ref-cell ' + (missing ? 'is-missing ' : '') + (cls || '') + '" data-raw="' + esc(missing ? value : '') + '">' + esc(shown) + '</dd>';
         };
         return '<tr id="pay-' + esc(p.id) + '" tabindex="-1" data-payment-id="' + esc(p.id) + '" data-status="' + esc(p.status) + '">' +
-          '<td>' + esc(fmtDate(p.ts)) + '</td>' +
-          '<td class="mono id-cell">' + esc(p.id) + '</td>' +
-          '<td>' + esc(p.portfolioName || p.portfolio || 'Not supplied') + '</td>' +
-          '<td class="num r order-kg">' + esc(fmtKgExact(p.orderKg)) + '</td>' +
-          '<td class="num r covered-kg">' + esc(fmtKgExact(p.coveredKg)) + '</td>' +
-          '<td class="num r paid-off-kg">' + esc(fmtKgExact(p.paidOffKg)) + '</td>' +
-          '<td class="num r pending-kg">' + esc(fmtKgExact(p.pendingKg)) + '</td>' +
-          '<td class="num r">' + esc(fmtUsd(p.amountUsd)) + '</td>' +
-          '<td><span class="ld-pill ' + statusClass(p.status) + '">' + esc(PAY_STATUS[p.status] || p.status) + '</span></td>' +
-          '<td class="counts-cell">' + esc(PAY_COUNTS[p.status] || p.status) + '</td>' +
-          refCell(p.referenceId, 'receipt-cell') +
-          '<td class="ref-cell refs-cell">' + entryLinks + '</td>' +
-          refCell(p.projectName, 'project-cell') +
-          refCell(p.registryName, 'registry-cell') +
-          refCell(p.retirementDate, 'retirement-cell') +
+          '<td class="pay-date" data-label="Date">' + esc(fmtDate(p.ts)) + '</td>' +
+          '<td class="pay-id-cell" data-label="Payment"><span class="pay-id-wrap"><span class="mono pay-id">' + esc(p.id) + '</span><span class="pay-portfolio">' + esc(p.portfolioName || p.portfolio || 'Not supplied') + '</span></span></td>' +
+          '<td class="num r order-kg" data-label="Order kg">' + esc(fmtKgExact(p.orderKg)) + '</td>' +
+          '<td class="num r covered-kg" data-label="Covered CO2 kg">' + esc(fmtKgExact(p.coveredKg)) + '</td>' +
+          '<td class="num r paid-off-kg" data-label="Paid off kg">' + esc(fmtKgExact(p.paidOffKg)) + '</td>' +
+          '<td class="num r pending-kg" data-label="Pending kg">' + esc(fmtKgExact(p.pendingKg)) + '</td>' +
+          '<td class="num r amount-cell" data-label="Amount">' + esc(fmtUsd(p.amountUsd)) + '</td>' +
+          '<td class="pay-status" data-label="Status"><span class="ld-pill ' + statusClass(p.status) + '">' + esc(PAY_STATUS[p.status] || p.status) + '</span><span class="pay-counts counts-cell" data-label="Counts toward">' + esc(PAY_COUNTS[p.status] || p.status) + '</span></td>' +
+          '<td class="ref-cell receipt-cell" data-label="Receipt or reference" data-raw="' + esc(isMissing(p.referenceId) ? p.referenceId : '') + '">' + esc(isMissing(p.referenceId) ? 'Not published' : (p.referenceId || 'Not published')) + '</td>' +
+          '<td class="ref-cell refs-cell" data-label="Entries covered">' + entryLinks + '</td>' +
+          '<td class="pay-details-cell" data-label="Project · registry · retirement"><dl class="pay-detail-list">' +
+            '<div><dt>Project</dt>' + refDd(p.projectName, 'project-cell') + '</div>' +
+            '<div><dt>Registry</dt>' + refDd(p.registryName, 'registry-cell') + '</div>' +
+            '<div><dt>Retirement date</dt>' + refDd(p.retirementDate, 'retirement-cell') + '</div>' +
+          '</dl></td>' +
         '</tr>';
       }).join('');
-      payEl.innerHTML = '<table class="ld-table ld-payments' + (openLists.payments ? ' is-expanded' : '') + '">' +
+      payEl.innerHTML = '<table class="ld-table ld-payments ld-stack' + (openLists.payments ? ' is-expanded' : '') + '">' +
         '<caption class="sr-only">Public ledger payments and retired batches with the entries they cover</caption>' +
-        '<thead><tr><th scope="col">Date</th><th scope="col">Payment</th><th scope="col">Portfolio</th><th scope="col" class="r">Order kg</th><th scope="col" class="r">Covered CO2 kg</th><th scope="col" class="r">Paid off kg</th><th scope="col" class="r">Pending kg</th><th scope="col" class="r">Amount</th><th scope="col">Status</th><th scope="col">Counts toward</th><th scope="col">Receipt or reference</th><th scope="col">Entries covered</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th></tr></thead>' +
+        '<thead><tr><th scope="col">Date</th><th scope="col">Payment</th><th scope="col" class="r">Order kg</th><th scope="col" class="r">Covered CO2 kg</th><th scope="col" class="r">Paid off kg</th><th scope="col" class="r">Pending kg</th><th scope="col" class="r">Amount</th><th scope="col">Status</th><th scope="col">Receipt or reference</th><th scope="col">Entries covered</th><th scope="col">Project · registry · retirement</th></tr></thead>' +
         '<tbody>' + body + '</tbody>' +
-        '<tfoot><tr class="ld-total"><td colspan="3">Total · ' + esc(plural(payRows.length, 'payment', 'payments')) + ' (' + esc(fmtInt(t.paidPayments)) + ' retired · ' + esc(fmtInt(t.processingPayments)) + ' processing · ' + esc(fmtInt(t.failedPayments)) + ' failed)</td>' +
-          '<td class="num r foot-orders-kg">' + esc(fmtKgExact(t.ordersKg)) + '</td>' +
-          '<td class="num r foot-covered-kg">' + esc(fmtKgExact(t.paidOffKg + t.pendingKg)) + '</td>' +
-          '<td class="num r foot-paid-kg">' + esc(fmtKgExact(t.paidOffKg)) + '</td>' +
-          '<td class="num r foot-pending-kg">' + esc(fmtKgExact(t.pendingKg)) + '</td>' +
-          '<td class="num r">' + esc(fmtUsd(t.amountUsd)) + '</td>' +
-          '<td colspan="2">Paid off counted; processing pending</td>' +
-          '<td colspan="5">Failed ' + esc(fmtKgExact(t.failedKg)) + ' order size not counted</td></tr></tfoot>' +
+        '<tfoot><tr class="ld-total"><td colspan="2">Total · ' + esc(plural(payRows.length, 'payment', 'payments')) + ' (' + esc(fmtInt(t.paidPayments)) + ' retired · ' + esc(fmtInt(t.processingPayments)) + ' processing · ' + esc(fmtInt(t.failedPayments)) + ' failed)</td>' +
+          '<td class="num r foot-orders-kg" data-label="Order kg">' + esc(fmtKgExact(t.ordersKg)) + '</td>' +
+          '<td class="num r foot-covered-kg" data-label="Covered CO2 kg">' + esc(fmtKgExact(t.paidOffKg + t.pendingKg)) + '</td>' +
+          '<td class="num r foot-paid-kg" data-label="Paid off kg">' + esc(fmtKgExact(t.paidOffKg)) + '</td>' +
+          '<td class="num r foot-pending-kg" data-label="Pending kg">' + esc(fmtKgExact(t.pendingKg)) + '</td>' +
+          '<td class="num r" data-label="Amount">' + esc(fmtUsd(t.amountUsd)) + '</td>' +
+          '<td class="foot-status">Paid off counted; processing pending</td>' +
+          '<td class="foot-failed" colspan="3">Failed ' + esc(fmtKgExact(t.failedKg)) + ' order size not counted</td></tr></tfoot>' +
         '</table>';
     }
   }

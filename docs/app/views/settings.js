@@ -65,7 +65,7 @@ export function viewSettings(state, account) {
     <section class="panel" aria-label="Workspace">
       <div class="panel-head"><h2 class="section-title">Workspace</h2>${wsLock ? lockChips(wsLock) : `<span class="pill pill-optional">${esc(rules.name)}</span>`}</div>
       <div class="setting-row">
-        <label class="grow"><span class="field-label">Workspace name</span><input class="input" id="ws-input" data-field="ws-name" data-ws-value="${esc(wsValue)}" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(wsDraft)}"${wsEditable ? '' : ' disabled'}></label>
+        <label class="grow"><span class="field-label">Workspace name</span><input class="input${wsEditable ? '' : ' is-locked'}" id="ws-input" data-field="ws-name" data-ws-value="${esc(wsValue)}" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(wsDraft)}"${wsEditable ? '' : ' disabled'}></label>
         <button type="button" class="btn btn-primary" data-action="save-workspace"${wsDirty ? '' : ' hidden disabled aria-disabled="true"'}>Save name</button>
       </div>
       ${wsLock ? `<div class="row-actions mt8"><a class="btn btn-secondary btn-sm" href="#/billing">${esc(wsLock.ctaLabel)}</a></div>` : ''}
@@ -92,7 +92,7 @@ export function viewSettings(state, account) {
       <div class="panel-head"><h2 class="section-title">Export all data</h2>${canExportAll ? '<span class="pill pill-measured">Included</span>' : lockChips(exportLock)}</div>
       ${exportNote ? `<p class="hint">${esc(exportNote)}</p>` : ''}
       <div class="row-actions mt12">
-        <button type="button" class="btn btn-secondary" data-action="export-all"${canExportAll ? '' : ' disabled aria-disabled="true"'}>Export all data (JSON)</button>
+        <button type="button" class="btn btn-secondary${canExportAll ? '' : ' is-locked'}" data-action="export-all"${canExportAll ? '' : ' disabled aria-disabled="true"'}>Export all data (JSON)</button>
         ${exportLock ? `<a class="btn btn-secondary" href="#/billing">${exportsGrace ? 'Open Billing' : esc(exportLock.ctaLabel)}</a>` : ''}
       </div>
       ${note('export')}

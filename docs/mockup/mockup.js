@@ -317,7 +317,7 @@ async function updateCalc(opts = {}) {
     setTotal('co2', s.co2.range, s.co2.mid);
     setTotalsEmpty(false);
     const rounded = pair.notes.length ? pair.notes.join(' ') + ' ' : '';
-    const tail = regionCode ? rounded : `${rounded}${s.regions} possible regions.`;
+    const tail = regionCode ? rounded : `${rounded}${s.regions} provider routing regions.`;
     setMeta(regionNote + tail);
     if (!opts.skipPanel) refreshRegionPanel();
     alignRegionsLanding(true);

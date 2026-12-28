@@ -385,7 +385,7 @@ export function contextText(source, data) {
   const rng = source.range ? `${source.range.from} to ${source.range.to}` : '';
   if (source.kind === 'empty') return `No usage · ${rng}`;
   if (data.unavailable) return `No estimate · ${rng}`;
-  const n = `${data.data.length} of ${data.total} regions with data`;
+  const n = data.data.length === data.total ? `${data.data.length} countries with data` : `${data.data.length} of ${data.total} countries with data`;
   if (source.kind === 'saved' || source.kind === 'latest') return `Saved result from ${source.day || source.range.from} · ${rng} · ${n}`;
   return `Current estimate · ${rng} · ${n}`;
 }

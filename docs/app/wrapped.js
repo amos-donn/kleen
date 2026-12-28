@@ -5,7 +5,6 @@ import { providerName, modelDisplayName } from './models.js';
 import { planRules, visibleResults } from './plans.js';
 import { loadSaved, aggregate, yearResults, equivalents, EQ, nonOverlappingSaved } from './analytics.js';
 import { withBase } from '../src/base.js';
-import { unlockPage } from '../src/page-lock.js';
 
 const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MAP_ROWS = [
@@ -109,7 +108,7 @@ export function viewWrapped(_state, account, year) {
   const REPLAY_ICON = `<svg ${SVG}><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>`;
 
   if (inYear.length === 0) {
-    return `<div class="wr-deck wr-deck-empty" role="dialog" aria-modal="true" aria-label="Kleen Wrapped ${esc(y)}" tabindex="-1">
+    return `<div class="wr-deck wr-deck-empty" role="region" aria-label="Kleen Wrapped ${esc(y)}" tabindex="-1">
       <header class="wr-top">
         <nav class="wr-back-nav" aria-label="Wrapped">
           <a class="wr-back" href="#/dashboard" aria-label="Back to Dashboard">${BACK_ICON}<span>Back</span></a>
@@ -652,7 +651,7 @@ export function viewWrapped(_state, account, year) {
     </section>`).join('');
   const segments = slides.map((s, i) => `<button type="button" class="wr-seg" data-wr-goto="${i}" aria-label="Go to slide ${i + 1} of ${slides.length}: ${esc(s.title)}"><span class="wr-seg-track"><span class="wr-seg-fill"></span></span></button>`).join('');
 
-  return `<div class="wr-deck" role="dialog" aria-modal="true" aria-label="${esc(deckLabel)}" tabindex="-1" data-wr-deck>
+  return `<div class="wr-deck" role="region" aria-label="${esc(deckLabel)}" tabindex="-1" data-wr-deck>
     <header class="wr-top">
       <nav class="wr-back-nav" aria-label="Wrapped">
         <a class="wr-back" href="#/dashboard" aria-label="Back to Dashboard">${BACK_ICON}<span>Back</span></a>
@@ -1337,8 +1336,6 @@ export function initWrapped(root) {
         else if (reduceQuery.removeListener) reduceQuery.removeListener(onMotionChange);
       }
       slides.forEach((s) => { if (s._wrLeaveTimer) clearTimeout(s._wrLeaveTimer); });
-      unlockPage('wrapped');
-      document.body.classList.remove('wr-open');
     },
   };
 }

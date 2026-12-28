@@ -235,6 +235,7 @@ export function viewBilling(state, account) {
     <section class="panel" aria-label="Change plan">
       <div class="panel-head"><h2 class="section-title">Change plan</h2></div>
       ${planNote ? `<p class="hint">${esc(planNote)}</p>` : ''}
+      <p class="hint plans-demo-line">Demo price · test checkout.</p>
       <div class="plan-grid mt12">${planCards}</div>
     </section>
     ${usageHtml}

@@ -1,26 +1,10 @@
 /* Kleen Wrapped story. Flat only: no gradients, no blur.
    Single owner of all Wrapped rules. Loaded after styles.css. */
 
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("../assets/fonts/InstrumentSerif.Regular.UsedChars.85cfed1c.woff2") format("woff2");
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-
-/* ---------- App shell behind the deck ---------- */
-body.wr-open { overflow: hidden; background: #08090A; }
-body.wr-open .topbar,
-body.wr-open .sidebar,
-body.wr-open .plan-strip,
-body.wr-open .footer,
-body.wr-open .drawer-backdrop { display: none !important; }
-body.wr-open .shell { display: block; min-height: 0; }
-body.wr-open .shell-main { min-height: 0; }
-body.wr-open .app { max-width: none; margin: 0; padding: 0; }
-
 /* ---------- Deck and theme tokens ---------- */
 .wr-deck {
-  position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column;
+  position: relative; display: flex; flex-direction: column;
+  height: calc(100dvh - 130px); min-height: 560px;
   background: #08090A; color: #E8EAED; overflow: hidden; outline: none;
   font-family: var(--sans); -webkit-tap-highlight-color: transparent;
   --wr-bg: #08090A; --wr-surface: #0F1113; --wr-surface-2: #17191C; --wr-surface-3: #202428;
@@ -35,7 +19,9 @@ body.kleen-app .wr-deck { --wr-pad: 12px; --wr-pad-y: 16px; }
 @media (min-width: 1200px) {
   body.kleen-app .wr-deck { --wr-pad: 30px; --wr-pad-y: 22px; }
 }
-html[data-theme="light"] body.wr-open { background: var(--bg); }
+@media (max-width: 899.98px) {
+  .wr-deck { height: calc(100dvh - 160px); }
+}
 html[data-theme="light"] .wr-deck {
   background: var(--bg); color: #0B0C0D;
   --wr-bg: #F5F5F1; --wr-surface: #FFFFFF; --wr-surface-2: #EDEDE7; --wr-surface-3: #E2E2DB;
@@ -164,8 +150,8 @@ body.kleen-app .wr-body {
 body.kleen-app .wr-anchor { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; width: 100%; }
 body.kleen-app .wr-big-wrap { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 4px 14px; min-width: 0; max-width: 100%; }
 body.kleen-app .wr-big {
-  font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-variant-numeric: tabular-nums;
-  font-weight: 400; font-size: clamp(76px, 10vw + 12px, 136px); line-height: .84; letter-spacing: -.025em;
+  font-family: var(--sans); font-variant-numeric: tabular-nums;
+  font-weight: 600; font-size: clamp(76px, 10vw + 12px, 136px); line-height: .84; letter-spacing: -.035em;
   color: var(--wr-text); white-space: nowrap; overflow-wrap: normal;
 }
 body.kleen-app .wr-big-green { color: var(--wr-green); }
@@ -199,8 +185,8 @@ body.kleen-app .wr-open-aside .wr-hair { width: 100%; max-width: 100%; }
 body.kleen-app .wr-title { margin: 0; font-family: var(--sans); font-weight: 600; line-height: 1; letter-spacing: 0; }
 body.kleen-app .wr-year,
 body.kleen-app .wr-empty-year {
-  display: block; font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-variant-numeric: tabular-nums;
-  font-weight: 400; font-size: clamp(72px, 21vw, 156px); line-height: .82; letter-spacing: -.025em;
+  display: block; font-family: var(--sans); font-variant-numeric: tabular-nums;
+  font-weight: 600; font-size: clamp(72px, 21vw, 156px); line-height: .82; letter-spacing: -.04em;
   color: var(--wr-green);
 }
 .wr-start { margin-top: 4px; }
@@ -303,8 +289,8 @@ body.kleen-app .wr-flip-kicker {
   font-family: var(--sans); font-size: 11px; line-height: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--wr-2);
 }
 body.kleen-app .wr-flip-big {
-  max-width: 100%; font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-variant-numeric: tabular-nums;
-  font-weight: 400; font-size: clamp(76px, 10vw + 12px, 136px); line-height: .84; letter-spacing: -.025em;
+  max-width: 100%; font-family: var(--sans); font-variant-numeric: tabular-nums;
+  font-weight: 600; font-size: clamp(76px, 10vw + 12px, 136px); line-height: .84; letter-spacing: -.035em;
   color: var(--wr-green); overflow-wrap: anywhere;
 }
 body.kleen-app .wr-bottles { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-start; gap: 6px; min-height: 0; max-width: 100%; }
@@ -341,8 +327,8 @@ body.kleen-app .wr-trip-car {
 }
 body.kleen-app .wr-trip-read { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 body.kleen-app .wr-trip-num {
-  font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-variant-numeric: tabular-nums;
-  font-weight: 400; font-size: clamp(64px, 6.2vw + 12px, 112px); line-height: .84; letter-spacing: -.025em;
+  font-family: var(--sans); font-variant-numeric: tabular-nums;
+  font-weight: 600; font-size: clamp(64px, 6.2vw + 12px, 112px); line-height: .84; letter-spacing: -.035em;
   color: var(--wr-green); white-space: nowrap;
 }
 body.kleen-app .wr-trip-unit {
@@ -520,8 +506,8 @@ body.kleen-app .wr-share-tag {
   font-family: var(--sans); font-size: 11px; line-height: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--wr-2);
 }
 body.kleen-app .wr-share-year {
-  font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-variant-numeric: tabular-nums;
-  font-weight: 400; font-size: clamp(56px, 6.2vw, 84px); line-height: .84; letter-spacing: -.025em; color: var(--wr-green);
+  font-family: var(--sans); font-variant-numeric: tabular-nums;
+  font-weight: 600; font-size: clamp(56px, 6.2vw, 84px); line-height: .84; letter-spacing: -.04em; color: var(--wr-green);
 }
 body.kleen-app .wr-share-title { margin: 2px 0 0; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.3; font-weight: 600; color: var(--wr-text); }
 body.kleen-app .wr-share-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 22px; margin-top: 8px; }

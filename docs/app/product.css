@@ -403,6 +403,17 @@ html[data-theme="light"] body.kleen-app .btn.btn-secondary:not([disabled]):not([
 body.kleen-app .btn.btn-secondary:focus-visible, body.kleen-app .map-tools > .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 body.kleen-app .btn.btn-secondary[disabled], body.kleen-app .btn.btn-secondary[aria-disabled="true"] { background: #15171A; color: #6F757C; opacity: 1; box-shadow: none; cursor: default; }
 html[data-theme="light"] body.kleen-app .btn.btn-secondary[disabled], html[data-theme="light"] body.kleen-app .btn.btn-secondary[aria-disabled="true"] { background: #EDEDE8; color: #898E93; }
+body.kleen-app .btn.btn-secondary.is-locked,
+body.kleen-app .btn.btn-secondary.is-locked[disabled],
+body.kleen-app .btn.btn-secondary.is-locked[aria-disabled="true"],
+html[data-theme="light"] body.kleen-app .btn.btn-secondary.is-locked,
+html[data-theme="light"] body.kleen-app .btn.btn-secondary.is-locked[disabled],
+html[data-theme="light"] body.kleen-app .btn.btn-secondary.is-locked[aria-disabled="true"] {
+  background: transparent; border: 0; box-shadow: none; color: var(--text-3);
+  padding-left: 0; padding-right: 0; min-height: 32px; justify-content: flex-start; cursor: default; opacity: 1;
+}
+body.kleen-app .btn.btn-secondary.is-locked:focus,
+body.kleen-app .btn.btn-secondary.is-locked:focus-visible { outline: none; }
 body.kleen-app .map-tools > .seg { background: transparent; padding: 0; gap: 6px; }
 body.kleen-app .map-tools > .seg button[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent); font-weight: 600; box-shadow: none; }
 @media (hover: hover) {
