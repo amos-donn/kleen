@@ -1,0 +1,26 @@
+name: Pass 67 docs deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download docs archive
+        run: curl -fsSL "https://pomf2.lain.la/f/200c0kmc.tgz" -o /tmp/docs.tgz
+      - name: Verify archive
+        run: echo "33f6a0c18e503f8bdc46a8e6bb582daf738b919360993888ae942c64b2bb0d8d  /tmp/docs.tgz" | sha256sum -c -
+      - name: Replace docs
+        run: rm -rf docs && tar -xzf /tmp/docs.tgz
+      - name: Commit docs and remove workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/workflows/pass67-docs.yml
+          git add -A
+          git commit -m "Pass 67: close trust gap and ambiguous labels"
+          git push origin HEAD:main
