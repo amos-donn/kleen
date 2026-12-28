@@ -13,10 +13,10 @@ jobs:
       - name: Fetch docs
         run: |
           set -euo pipefail
-          curl -fsSL "https://tmpfiles.org/dl/weAWEKL1w6qd/p77-docs.tgz" -o /tmp/p77-docs.tgz
+          curl -fsSL -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798496218.933c6b674760388e/w8AuEyLDAtGq/p77-docs.tgz" -o /tmp/p77-docs.tgz
           echo "3c87a1adc466402af8df2f0b1b6208ba7c45d7cecde7c125e7d4819d790ef249  /tmp/p77-docs.tgz" | sha256sum -c -
           rm -rf docs
-          tar -xzf /tmp/p77-docs.tgz
+          tar -xzf /tmp/p77-docs.tgz docs
       - name: Commit docs
         run: |
           set -euo pipefail
