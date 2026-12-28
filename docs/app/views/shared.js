@@ -24,7 +24,7 @@ export function isoDateInput({ id, value, attrs = '', enter = '', label = 'date'
   const nativeValue = isRealISO(value) && value <= today ? value : '';
   return `<span class="date-field" data-date-field="${id}" data-date-label="${esc(label)}">
     <span class="date-field-row">
-      <input class="input date-iso" id="${id}"${more} type="text" inputmode="numeric" pattern="\\d{4}-\\d{2}-\\d{2}" placeholder="YYYY-MM-DD" maxlength="10" autocomplete="off" spellcheck="false" aria-describedby="${id}-msg" aria-invalid="${error ? 'true' : 'false'}"${enter ? ` enterkeyhint="${enter}"` : ''} value="${esc(value)}">
+      <input class="input date-iso" id="${id}"${more} type="text" inputmode="numeric" pattern="\\d{4}-\\d{2}-\\d{2}" placeholder="YYYY-MM-DD" maxlength="10" autocomplete="off" spellcheck="false" aria-label="${esc(label)}" aria-describedby="${id}-msg" aria-invalid="${error ? 'true' : 'false'}"${enter ? ` enterkeyhint="${enter}"` : ''} value="${esc(value)}">
       <button type="button" class="btn btn-quiet btn-icon date-pick" data-date-pick="${id}" aria-label="Open calendar for ${esc(label)}" title="Open calendar">${ICON.calendar}</button>
       <input class="date-native" id="${id}-native" data-date-native="${id}" type="date" tabindex="-1" aria-hidden="true" max="${today}" value="${nativeValue}">
     </span>

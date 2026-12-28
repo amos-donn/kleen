@@ -512,7 +512,9 @@ button.chat-menu-item:focus-visible { outline: 2px solid var(--accent); outline-
 }
 @media (max-width: 400px) {
   .chat-ic { width: 26px; height: 26px; }
-  .chat-model { max-width: 118px; padding: 0 6px; }
+  .chat-pop { flex: 0 0 auto; }
+  .chat-model { max-width: none; flex: none; padding: 0 6px; font-size: 11px; }
+  .chat-model > span { min-width: auto; overflow: visible; text-overflow: clip; }
   .chat-effort-opt { padding: 0 5px; }
   .chat-composer > .chat-menu { left: 0; }
 }

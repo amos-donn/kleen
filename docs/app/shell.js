@@ -177,7 +177,7 @@ export function applySidebarState() {
   if (!mobile && document.body.classList.contains('search-open')) setTopSearchOpen(false);
   const btn = document.getElementById('side-toggle');
   if (btn) {
-    const name = mobile ? 'Close sidebar' : (collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    const name = mobile ? 'Close' : (collapsed ? 'Expand sidebar' : 'Collapse sidebar');
     btn.setAttribute('aria-label', name);
     btn.setAttribute('aria-expanded', String(mobile ? true : !collapsed));
     const txt = btn.querySelector('.side-toggle-text');
@@ -314,7 +314,7 @@ ${g.items.map(linkHtml).join('\n')}
     ? (trialExpired(account) ? 'Trial ended · Free' : `Trial · ${trialDaysLeft(account)} days left`)
     : planRules(account).name;
   const mobileNav = window.innerWidth < 900;
-  const toggleName = mobileNav ? 'Close sidebar' : (state.sideCollapsed ? 'Expand sidebar' : 'Collapse sidebar');
+  const toggleName = mobileNav ? 'Close' : (state.sideCollapsed ? 'Expand sidebar' : 'Collapse sidebar');
   const toggleText = mobileNav ? 'Close' : (state.sideCollapsed ? 'Expand' : 'Collapse');
   sb.innerHTML = `<div class="side-head">
       <button type="button" class="side-toggle" id="side-toggle" data-action="toggle-sidebar" aria-controls="side-nav" aria-expanded="${state.sideCollapsed ? 'false' : 'true'}" aria-label="${toggleName}"${!mobileNav && state.sideCollapsed ? ` data-side-tip="${toggleName}"` : ''}>
@@ -395,11 +395,23 @@ export function renderSearchPanel() {
   if (!html) html = '<div class="search-empty">No pages or saved results match.</div>';
   panel.innerHTML = html;
   panel.hidden = false;
+  const total = pages.length + saved.length;
+  const live = document.getElementById('search-live') || document.getElementById('live-status');
+  if (live) {
+    live.textContent = '';
+    const msg = total === 0 ? 'Search results: 0. No pages or saved results match.' : `Search results: ${total}.`;
+    window.setTimeout(() => {
+      const el = document.getElementById('search-live') || document.getElementById('live-status');
+      if (el) el.textContent = msg;
+    }, 20);
+  }
 }
 
 export function closeSearchPanel() {
   const panel = document.getElementById('search-panel');
   if (panel) { panel.hidden = true; panel.innerHTML = ''; }
+  const live = document.getElementById('search-live');
+  if (live) live.textContent = '';
 }
 export function closeSearch() {
   const input = document.getElementById('global-search');

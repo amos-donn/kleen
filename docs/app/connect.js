@@ -440,8 +440,8 @@ export function periodBar(prefix = '') {
   if (p.preset === 'custom') {
     const pf = periodDateFields(state, prefix, todayISO());
     custom = `<div class="custom-dates">
-      <label><span class="field-label">From</span>${isoDateInput({ id: pf.fromId, label: 'From', error: pf.fromErr, attrs: `data-field="${pf.fromId}" data-period-date="from"`, value: pf.from, enter: 'next' })}</label>
-      <label><span class="field-label">To</span>${isoDateInput({ id: pf.toId, label: 'To', error: pf.toErr, attrs: `data-field="${pf.toId}" data-period-date="to"`, value: pf.to, enter: 'done' })}</label>
+      <div class="date-field-box"><label class="field-label" for="${pf.fromId}">From</label>${isoDateInput({ id: pf.fromId, label: 'From', error: pf.fromErr, attrs: `data-field="${pf.fromId}" data-period-date="from"`, value: pf.from, enter: 'next' })}</div>
+      <div class="date-field-box"><label class="field-label" for="${pf.toId}">To</label>${isoDateInput({ id: pf.toId, label: 'To', error: pf.toErr, attrs: `data-field="${pf.toId}" data-period-date="to"`, value: pf.to, enter: 'done' })}</div>
     </div>`;
   }
   return `<div class="period-row"><div class="seg" role="group" aria-label="Period">${seg}</div>${custom}</div>`;
@@ -601,8 +601,8 @@ export function viewConnect() {
     <label><span class="field-label">Input tokens</span><input class="input mono" id="m-in" data-field="m-in" type="number" min="0" max="1000000000000" step="any" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="5000" value="${esc(f['m-in'] || '')}"></label>
     <label><span class="field-label">Output tokens</span><input class="input mono" id="m-out" data-field="m-out" type="number" min="0" max="1000000000000" step="any" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="40000" value="${esc(f['m-out'] || '')}"></label>
     <span class="hide-sm"></span>
-    <label><span class="field-label">From</span>${isoDateInput({ id: mf.fromId, label: 'From', error: mf.fromErr, attrs: 'data-field="m-from"', value: mf.from, enter: 'next' })}</label>
-    <label><span class="field-label">To</span>${isoDateInput({ id: mf.toId, label: 'To', error: mf.toErr, attrs: 'data-field="m-to"', value: mf.to, enter: 'done' })}</label>
+    <div class="date-field-box"><label class="field-label" for="${mf.fromId}">From</label>${isoDateInput({ id: mf.fromId, label: 'From', error: mf.fromErr, attrs: 'data-field="m-from"', value: mf.from, enter: 'next' })}</div>
+    <div class="date-field-box"><label class="field-label" for="${mf.toId}">To</label>${isoDateInput({ id: mf.toId, label: 'To', error: mf.toErr, attrs: 'data-field="m-to"', value: mf.to, enter: 'done' })}</div>
     <div class="span-3 row-actions"><button type="button" class="btn btn-secondary" data-action="add-manual"${!editor ? ' disabled aria-disabled="true"' : ''}>Add row</button>
     ${state.manualError ? `<span class="key-status error" role="alert">${esc(state.manualError)}</span>` : ''}${state.manualNote ? `<span class="key-status" role="status">${esc(state.manualNote)}</span>` : ''}</div>
   </div>`;

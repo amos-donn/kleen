@@ -648,6 +648,29 @@ function pickerHtml() {
 function pickOptions() {
   return [...document.querySelectorAll('#rg-pick [data-rg-pick]')].filter((el) => !el.hidden);
 }
+
+// One Tab from a listbox option leaves the listbox in one move. SVG options
+// otherwise blur to <body> first because the browser treats the focused <g>
+// as having no next tab stop. Find the next/previous tabbable control in DOM
+// order outside the listbox so focus lands on the real next control.
+function tabbableOutsideListbox(listbox, backwards) {
+  const sel = 'a[href], button, input, select, textarea, [tabindex]';
+  const all = [...document.querySelectorAll(sel)];
+  const usable = all.filter((el) => {
+    if (listbox.contains(el)) return false;
+    if (el.disabled || el.getAttribute('tabindex') === '-1') return false;
+    if (el.hidden || el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+    if (el.tagName === 'INPUT' && el.type === 'hidden') return false;
+    const cs = window.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    return el.getClientRects().length > 0;
+  });
+  if (!usable.length) return null;
+  if (backwards) {
+    return usable.filter((el) => listbox.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING).pop() || null;
+  }
+  return usable.find((el) => listbox.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) || null;
+}
 function scrollPick(el, center) {
   const list = el.closest('.rg-pick-list');
   if (!list || !list.clientHeight) return;
@@ -875,7 +898,7 @@ function panelHtml() {
   const data = unavailable ? null : viewData(st.metric);
   const legend = unavailable ? '' : (st.view === 'map' ? mapLegendHtml(data) : st.view === 'bar' ? barNoteHtml() : '');
   const chart = unavailable ? unavailableHtml(blocked) : (st.view === 'map' ? mapHtml(data) : st.view === 'bar' ? barHtml(data) : rankedHtml(data));
-  return `<section class="rg-explorer rg-embed" id="region-explorer" data-rg-metric="${st.metric}" data-rg-view="${st.view}" aria-labelledby="rg-heading">
+  return `<div class="rg-explorer rg-embed" id="region-explorer" data-rg-metric="${st.metric}" data-rg-view="${st.view}" aria-labelledby="rg-heading">
     <p class="hint rg-embed-context" id="rg-context">${contextHtml()}</p>
     ${controlsHtml()}
     ${regionBarHtml()}
@@ -884,11 +907,11 @@ function panelHtml() {
     <div class="rg-pick" id="rg-pick">${pickerHtml()}</div>
     <div id="rg-legend">${legend}</div>
     ${sourceFootHtml()}
-  </section>`;
+  </div>`;
 }
 
 function embedMessageHtml(msg) {
-  return `<section class="rg-explorer rg-embed" id="region-explorer" data-rg-metric="${st.metric}" data-rg-view="${st.view}" aria-labelledby="rg-heading"><p class="hint rg-empty">${esc(msg)}</p></section>`;
+  return `<div class="rg-explorer rg-embed" id="region-explorer" data-rg-metric="${st.metric}" data-rg-view="${st.view}" aria-labelledby="rg-heading"><p class="hint rg-empty">${esc(msg)}</p></div>`;
 }
 
 async function emptyHtml(range) {
@@ -1587,6 +1610,11 @@ function onKeydown(e) {
   const pick = e.target && e.target.closest && e.target.closest('#rg-pick [data-rg-pick]');
   if (pick) {
     const code = pick.dataset.rgPick;
+    if (e.key === 'Tab') {
+      const box = pick.closest('.rg-pick-list');
+      const target = box ? tabbableOutsideListbox(box, e.shiftKey) : null;
+      if (target) { e.preventDefault(); target.focus(); return; }
+    }
     if (e.key === 'Escape') {
       if (estRegion) { e.preventDefault(); useDefaultRegion(); }
       return;
@@ -1639,6 +1667,11 @@ function onKeydown(e) {
   const g = e.target && e.target.closest && e.target.closest('#rg-chart [data-rg-region]');
   if (!g) return;
   const code = g.dataset.rgRegion;
+  if (e.key === 'Tab') {
+    const box = g.closest('.rg-map-svg') || g.closest('.rg-map');
+    const target = box ? tabbableOutsideListbox(box, e.shiftKey) : null;
+    if (target) { e.preventDefault(); target.focus(); return; }
+  }
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
     chooseRegion(code, { focusAfter: true });
@@ -1696,6 +1729,11 @@ function onFocusOut(e) {
   if (!g || !g.closest('#rg-chart')) return;
   const to = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('[data-rg-region]') : null;
   if (to === g) return;
+  // The focused region shows a detail panel with a source link after the map.
+  // Keep that panel in place while focus is inside it so Tab does not remove
+  // the link and drop focus to the page body.
+  const inDetail = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#rg-detail');
+  if (inDetail) return;
   lastHover = null;
   if (!to) showHomeDetail();
 }

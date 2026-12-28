@@ -282,6 +282,8 @@ document.addEventListener('click', async (e) => {
     setDrawer(!state.drawerOpen);
   } else if (action === 'close-drawer') {
     setDrawer(false);
+    const mb = document.getElementById('menu-btn');
+    if (mb) mb.focus();
   } else if (action === 'toggle-account') {
     const menu = document.getElementById('account-menu');
     setAccountMenu(!!(menu && menu.hidden));

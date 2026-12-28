@@ -50,6 +50,47 @@ const menuToggle = $('menu-toggle');
 const mobilePanel = $('mobile-panel');
 const signoutBtn = $('signout-btn');
 
+// Scrim behind the mobile sheet. Created here so every shared-header page gets it.
+const menuScrim = document.createElement('button');
+menuScrim.type = 'button';
+menuScrim.id = 'menu-scrim';
+menuScrim.className = 'menu-scrim';
+menuScrim.hidden = true;
+menuScrim.tabIndex = -1;
+menuScrim.setAttribute('aria-label', 'Close menu');
+document.body.appendChild(menuScrim);
+
+let mobileInert = [];
+function lockMobilePage() {
+  mobileInert = [];
+  const addInert = (el) => {
+    if (!el || el.inert) return;
+    el.inert = true;
+    mobileInert.push(el);
+  };
+  const skipTag = /^(SCRIPT|STYLE|LINK|TEMPLATE)$/;
+  for (const child of document.body.children) {
+    if (child === topbar || child === menuScrim || skipTag.test(child.tagName)) continue;
+    // Some shared pages wrap the topbar in a shell (for example chat's marketing root).
+    // Inert the shell's other children, never the shell that contains the topbar.
+    if (topbar && child.contains(topbar)) {
+      for (const sib of child.children) {
+        if (sib === topbar || skipTag.test(sib.tagName)) continue;
+        addInert(sib);
+      }
+      continue;
+    }
+    addInert(child);
+  }
+  if (topbar) {
+    topbar.querySelectorAll('.topbar-in > .brand, .topbar-in > .topnav, .topbar-right > :not(#menu-toggle), .nav-panel, #account-menu').forEach(addInert);
+  }
+}
+function unlockMobilePage() {
+  for (const el of mobileInert) el.inert = false;
+  mobileInert = [];
+}
+
 /* ============================================================ overlays: open state */
 const overlays = {
   mega: false, dev: false, carbon: false, account: false, mobile: false,
@@ -226,6 +267,9 @@ function closeMobile(focusBtn = false) {
   menuToggle.setAttribute('aria-expanded', 'false');
   menuToggle.setAttribute('aria-label', 'Open menu');
   mobilePanel.hidden = true;
+  menuScrim.hidden = true;
+  document.body.classList.remove('menu-open');
+  unlockMobilePage();
   if (focusBtn) menuToggle.focus();
 }
 if (menuToggle && mobilePanel) {
@@ -236,6 +280,13 @@ if (menuToggle && mobilePanel) {
     menuToggle.setAttribute('aria-expanded', 'true');
     menuToggle.setAttribute('aria-label', 'Close menu');
     mobilePanel.hidden = false;
+    menuScrim.hidden = false;
+    document.body.classList.add('menu-open');
+    lockMobilePage();
+  });
+  menuScrim.addEventListener('click', (e) => {
+    e.preventDefault();
+    closeMobile(true);
   });
   mobilePanel.addEventListener('click', (e) => {
     if (e.target.closest('a[href]')) closeMobile();
@@ -244,6 +295,27 @@ if (menuToggle && mobilePanel) {
   const onMq = () => { if (mqDesktop.matches) closeMobile(); };
   if (mqDesktop.addEventListener) mqDesktop.addEventListener('change', onMq); else mqDesktop.addListener(onMq);
 }
+// Keep keyboard focus inside the open mobile sheet: menu button, then panel items, then back to menu button.
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab' || !overlays.mobile || !menuToggle || !mobilePanel) return;
+  const panelItems = [...mobilePanel.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+    .filter((el) => !el.hidden && el.offsetParent !== null);
+  if (!panelItems.length) { e.preventDefault(); menuToggle.focus(); return; }
+  const active = document.activeElement;
+  if (active === menuToggle) {
+    e.preventDefault();
+    (e.shiftKey ? panelItems[panelItems.length - 1] : panelItems[0]).focus();
+    return;
+  }
+  const i = panelItems.indexOf(active);
+  if (!e.shiftKey && (i === panelItems.length - 1 || i < 0)) {
+    e.preventDefault();
+    menuToggle.focus();
+  } else if (e.shiftKey && i <= 0) {
+    e.preventDefault();
+    menuToggle.focus();
+  }
+});
 
 /* ============================================================ account menu */
 function openAccount(focusFirst = false) {
@@ -292,7 +364,10 @@ document.addEventListener('pointerdown', (e) => {
     if (wrap && !wrap.contains(t) && !parts[name].panel.contains(t)) closeOverlay(name);
   }
   if (overlays.account && !accountBtn.contains(t) && !accountMenu.contains(t)) closeAccount();
-  if (overlays.mobile && !mobilePanel.contains(t) && !menuToggle.contains(t)) closeMobile();
+  if (overlays.mobile) {
+    if (t === menuScrim || (t.closest && t.closest('.menu-scrim'))) { e.preventDefault(); closeMobile(true); }
+    else if (!mobilePanel.contains(t) && !menuToggle.contains(t)) closeMobile();
+  }
 });
 
 /* ---- Mobile sheet content: copy the desktop panel cards into the sheet, so the two never drift ---- */
@@ -416,6 +491,8 @@ function applyAccount() {
     accountBtn.hidden = false;
     $('account-label').textContent = account.name;
     $('account-chip').textContent = planDisplay(account.plan);
+    // The name label is hidden on narrow phones; keep a spoken name on the avatar button.
+    accountBtn.setAttribute('aria-label', `Account menu: ${account.name}, ${planDisplay(account.plan)}`);
     $('account-avatar').textContent = initialFor(account);
     renderAccountMenu();
   } else {

@@ -307,6 +307,61 @@ function renderHead(t, label) {
 }
 
 /* ---------- render ---------- */
+const openLists = { entries: false, payments: false };
+const ENTRY_PREVIEW = 5;
+const PAY_PREVIEW = 3;
+
+function syncListControls(entryCount, payCount) {
+  const make = (kind, total, preview, labelOne, labelMany) => {
+    const id = kind === 'entries' ? 'ledger-log' : 'ledger-pay';
+    const wrapId = kind === 'entries' ? 'ledger-log-more' : 'ledger-pay-more';
+    let wrap = $(wrapId);
+    const host = $(id);
+    if (!wrap && host) {
+      wrap = document.createElement('div');
+      wrap.className = 'ld-more-wrap';
+      wrap.id = wrapId;
+      host.insertAdjacentElement('afterend', wrap);
+    }
+    const table = host && host.querySelector('table');
+    if (!wrap || !table) return;
+    const needs = total > preview;
+    table.classList.toggle('is-expanded', !!openLists[kind]);
+    let btn = wrap.querySelector('[data-ld-more]');
+    if (!needs) { wrap.innerHTML = ''; return; }
+    if (!btn) {
+      wrap.innerHTML = '<button type="button" class="btn btn-quiet btn-sm ld-more" data-ld-more="' + kind + '" aria-controls="' + id + '" aria-expanded="false"></button>';
+      btn = wrap.querySelector('[data-ld-more]');
+      btn.addEventListener('click', () => {
+        openLists[kind] = !openLists[kind];
+        renderListState();
+      });
+    }
+    const open = !!openLists[kind];
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? (kind === 'entries' ? 'Show fewer entries' : 'Show fewer payments') : 'Show all ' + fmtInt(total) + ' ' + (total === 1 ? labelOne : labelMany);
+  };
+  make('entries', entryCount, ENTRY_PREVIEW, 'entry', 'entries');
+  make('payments', payCount, PAY_PREVIEW, 'payment', 'payments');
+}
+
+function renderListState() {
+  for (const kind of ['entries', 'payments']) {
+    const id = kind === 'entries' ? 'ledger-log' : 'ledger-pay';
+    const table = $(id) && $(id).querySelector('table');
+    if (table) table.classList.toggle('is-expanded', !!openLists[kind]);
+    const wrap = $(kind === 'entries' ? 'ledger-log-more' : 'ledger-pay-more');
+    const btn = wrap && wrap.querySelector('[data-ld-more]');
+    if (btn) {
+      const open = !!openLists[kind];
+      const total = table ? table.querySelectorAll('tbody tr').length : 0;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (kind === 'entries') btn.textContent = open ? 'Show fewer entries' : 'Show all ' + fmtInt(total) + ' entries';
+      else btn.textContent = open ? 'Show fewer payments' : 'Show all ' + fmtInt(total) + ' payments';
+    }
+  }
+}
+
 function render() {
   const periodEntries = entries.filter((e) => inPeriod(entryPeriodTs(e)));
   const periodPays = payments.filter((p) => inPeriod(p.ts));
@@ -345,7 +400,7 @@ function render() {
       const body = logRows.map((e) => {
         const statusText = ENTRY_STATUS[e.status] || e.status;
         const refs = e.paymentIds.length
-          ? e.paymentIds.map((id) => '<a class="ref-link" href="#pay-' + esc(id) + '" data-goto-pay="' + esc(id) + '" aria-label="Show payment ' + esc(id) + '">' + esc(id) + '</a>').join(' ')
+          ? e.paymentIds.map((id) => '<a class="ref-link" href="#pay-' + esc(id) + '" data-goto-pay="' + esc(id) + '" aria-label="Show payment ' + esc(id) + ' for entry ' + esc(e.id) + ', ' + esc(fmtKgExact(e.co2Kg)) + ' kg">' + esc(id) + '</a>').join(' ')
           : '<span class="muted">No payment linked</span>';
         const details =
           '<details class="ld-entry-details"><summary>Details</summary>' +
@@ -370,7 +425,7 @@ function render() {
           '<td class="entry-details-cell">' + details + '</td>' +
         '</tr>';
       }).join('');
-      logEl.innerHTML = '<table class="ld-table ld-entries ld-stack">' +
+      logEl.innerHTML = '<table class="ld-table ld-entries ld-stack' + (openLists.entries ? ' is-expanded' : '') + '">' +
         '<caption class="sr-only">Public ledger entries by account and model</caption>' +
         '<thead><tr><th scope="col">Date</th><th scope="col">Entry</th><th scope="col">Account</th><th scope="col" class="r">CO2 entered kg</th><th scope="col" class="r">Paid off kg</th><th scope="col" class="r">Pending kg</th><th scope="col" class="r">Unretired kg</th><th scope="col">Status</th><th scope="col">Details</th></tr></thead>' +
         '<tbody>' + body + '</tbody>' +
@@ -400,7 +455,7 @@ function render() {
     } else {
       const body = payRows.map((p) => {
         const entryLinks = p.covers.length
-          ? p.covers.map((c) => '<a class="ref-link" href="#entry-' + esc(c.id) + '" data-goto-entry="' + esc(c.id) + '" aria-label="Show entry ' + esc(c.id) + ', ' + esc(fmtKgExact(c.kg)) + '">' + esc(c.id) + '</a>').join(' ')
+          ? p.covers.map((c) => '<a class="ref-link" href="#entry-' + esc(c.id) + '" data-goto-entry="' + esc(c.id) + '" aria-label="Show entry ' + esc(c.id) + ', ' + esc(fmtKgExact(c.kg)) + ' kg, for payment ' + esc(p.id) + '">' + esc(c.id) + '</a>').join(' ')
           : '<span class="muted">' + (p.status === 'failed' ? 'No entries: payment failed' : 'No entries linked') + '</span>';
         const refCell = (value, cls) => {
           const missing = isMissing(value);
@@ -425,7 +480,7 @@ function render() {
           refCell(p.retirementDate, 'retirement-cell') +
         '</tr>';
       }).join('');
-      payEl.innerHTML = '<table class="ld-table ld-payments">' +
+      payEl.innerHTML = '<table class="ld-table ld-payments' + (openLists.payments ? ' is-expanded' : '') + '">' +
         '<caption class="sr-only">Public ledger payments and retired batches with the entries they cover</caption>' +
         '<thead><tr><th scope="col">Date</th><th scope="col">Payment</th><th scope="col">Portfolio</th><th scope="col" class="r">Order kg</th><th scope="col" class="r">Covered CO2 kg</th><th scope="col" class="r">Paid off kg</th><th scope="col" class="r">Pending kg</th><th scope="col" class="r">Amount</th><th scope="col">Status</th><th scope="col">Counts toward</th><th scope="col">Receipt or reference</th><th scope="col">Entries covered</th><th scope="col">Project</th><th scope="col">Registry</th><th scope="col">Retirement date</th></tr></thead>' +
         '<tbody>' + body + '</tbody>' +
@@ -441,6 +496,7 @@ function render() {
     }
   }
 
+  syncListControls(logRows.length, payRows.length);
   renderReadLine();
 }
 
@@ -666,7 +722,10 @@ fillPeriods();
 const periodSel = $('ledger-period');
 if (periodSel) periodSel.addEventListener('change', () => { state.period = periodSel.value || 'all'; render(); });
 const checkBtn = $('ledger-check');
-if (checkBtn) checkBtn.addEventListener('click', runCheck);
+if (checkBtn) {
+  checkBtn.textContent = 'Check ledger totals';
+  checkBtn.addEventListener('click', runCheck);
+}
 document.addEventListener('click', (event) => {
   const link = event.target.closest && event.target.closest('[data-goto-entry],[data-goto-pay]');
   if (!link) return;

@@ -477,52 +477,105 @@ export function applyView(ui) {
   const mapPins = [...vp.querySelectorAll('#map-overlay .map-pin')];
   const placedBoxes = [];
   const vw = vp.clientWidth, vh = vp.clientHeight;
-  // Keep pin hit targets (44px square incl. the expanded pseudo-element) clear of
-  // each other and inside the viewport. Near-neighbour pins get a small offset so
-  // pointer and touch targets meet the 24px minimum without changing pin size.
-  const pinOffsets = [];
-  for (let ring = 0; ring <= 10; ring++) {
-    const ringItems = [];
-    for (let ix = -ring; ix <= ring; ix++) for (let iy = -ring; iy <= ring; iy++) {
-      if (Math.max(Math.abs(ix), Math.abs(iy)) !== ring) continue;
-      ringItems.push([ix * 14, iy * 19]);
-    }
-    ringItems.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
-    pinOffsets.push(...ringItems);
-  }
-  mapPins.forEach((el) => {
-    const base = toScr(Number(el.dataset.mapLat), Number(el.dataset.mapLon));
-    const w = 26, h = 35;
-    let chosen = null;
-    for (const [dx, dy] of pinOffsets) {
-      const x = base.x + dx, y = base.y + dy;
-      const box = { l: x - w / 2, r: x + w / 2, t: y - h, b: y };
-      if (box.l < 1 || box.r > vw - 1 || box.t < 1 || box.b > vh - 1) continue;
-      if (placedBoxes.some((b) => !(box.r + 2 <= b.l || box.l - 2 >= b.r || box.b + 2 <= b.t || box.t - 2 >= b.b))) continue;
-      chosen = { x, y, box };
-      break;
-    }
-    if (!chosen) {
-      // Fine grid fallback: nearest free slot that keeps the full pin in view.
-      let best = null;
-      for (let y = h + 1; y <= vh - 1; y += 4) {
-        for (let x = w / 2 + 1; x <= vw - w / 2 - 1; x += 4) {
-          const box = { l: x - w / 2, r: x + w / 2, t: y - h, b: y };
-          if (placedBoxes.some((b) => !(box.r + 2 <= b.l || box.l - 2 >= b.r || box.b + 2 <= b.t || box.t - 2 >= b.b))) continue;
-          const d = Math.hypot(x - base.x, y - base.y);
-          if (!best || d < best.d) best = { x, y, box, d };
-        }
+  const overlaps = (box, gap = 2) => placedBoxes.some((b) => !(box.r + gap <= b.l || box.l - gap >= b.r || box.b + gap <= b.t || box.t - gap >= b.b));
+  // Use the real target box: 44x44 at phone widths (site/mobile.css), 26x35 on
+  // desktop. On small maps place pins on an evenly spaced grid of full targets
+  // so every target stays inside the frame and no target covers another.
+  const firstPin = mapPins[0];
+  const pinCs = firstPin ? getComputedStyle(firstPin) : null;
+  const narrowTarget = !!(firstPin && parseFloat(pinCs.width) >= 44 && parseFloat(pinCs.height) >= 44);
+  const w = firstPin ? (parseFloat(pinCs.width) || 26) : 26;
+  const h = firstPin ? (parseFloat(pinCs.height) || 35) : 35;
+  const gap = 2;
+  let gridPlaced = false;
+  if (mapPins.length && narrowTarget) {
+    const cols = Math.max(1, Math.floor((vw - 2 + gap) / (w + gap)));
+    const rows = Math.max(1, Math.ceil(mapPins.length / cols));
+    const gridW = cols * w + (cols - 1) * gap;
+    const gridH = rows * h + (rows - 1) * gap;
+    if (gridW <= vw - 2 && gridH <= vh - 2) {
+      const startX = Math.max(1, (vw - gridW) / 2);
+      const startY = Math.max(1, (vh - gridH) / 2);
+      const slots = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const box = { l: startX + c * (w + gap), r: startX + c * (w + gap) + w, t: startY + r * (h + gap), b: startY + r * (h + gap) + h };
+        slots.push({ box, used: false });
       }
-      if (best) chosen = best;
+      mapPins.forEach((el) => {
+        const base = toScr(Number(el.dataset.mapLat), Number(el.dataset.mapLon));
+        let best = null;
+        for (const slot of slots) {
+          if (slot.used) continue;
+          const box = slot.box;
+          const d = Math.hypot(box.l + w / 2 - base.x, box.t + h / 2 - base.y);
+          if (!best || d < best.d) best = { slot, box, d };
+        }
+        if (!best) return;
+        best.slot.used = true;
+        placedBoxes.push(best.box);
+        const x = best.box.l + w / 2;
+        const y = best.box.b;
+        el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+      });
+      gridPlaced = placedBoxes.length === mapPins.length;
     }
-    if (!chosen) {
-      const x = clamp(base.x, w / 2 + 1, Math.max(w / 2 + 1, vw - w / 2 - 1));
-      const y = clamp(base.y, h + 1, Math.max(h + 1, vh - 1));
-      chosen = { x, y, box: { l: x - w / 2, r: x + w / 2, t: y - h, b: y } };
+  }
+  if (!gridPlaced) {
+    // Desktop and larger maps: offset pins around their geographic point until a
+    // full target box fits inside the map without touching an earlier target.
+    const pinOffsets = [];
+    for (let ring = 0; ring <= 18; ring++) {
+      const ringItems = [];
+      for (let ix = -ring; ix <= ring; ix++) for (let iy = -ring; iy <= ring; iy++) {
+        if (Math.max(Math.abs(ix), Math.abs(iy)) !== ring) continue;
+        ringItems.push([ix * (w + gap), iy * (h + gap)]);
+      }
+      ringItems.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+      pinOffsets.push(...ringItems);
     }
-    placedBoxes.push(chosen.box);
-    el.style.transform = `translate(${chosen.x.toFixed(1)}px, ${chosen.y.toFixed(1)}px) translate(-50%, -100%)`;
-  });
+    mapPins.forEach((el) => {
+      const base = toScr(Number(el.dataset.mapLat), Number(el.dataset.mapLon));
+      let chosen = null;
+      for (const [dx, dy] of pinOffsets) {
+        const x = base.x + dx, y = base.y + dy;
+        const box = { l: x - w / 2, r: x + w / 2, t: y - h, b: y };
+        if (box.l < 1 || box.r > vw - 1 || box.t < 1 || box.b > vh - 1) continue;
+        if (overlaps(box)) continue;
+        chosen = { x, y, box };
+        break;
+      }
+      if (!chosen) {
+        let best = null;
+        const sx = Math.max(2, w + gap), sy = Math.max(2, h + gap);
+        for (let y = h + 1; y <= vh - 1; y += 2) {
+          for (let x = w / 2 + 1; x <= vw - w / 2 - 1; x += 2) {
+            const box = { l: x - w / 2, r: x + w / 2, t: y - h, b: y };
+            if (overlaps(box)) continue;
+            const d = Math.hypot(x - base.x, y - base.y);
+            if (!best || d < best.d) best = { x, y, box, d };
+          }
+        }
+        if (!best) {
+          for (let y = h + 1; y <= vh - 1; y += sy) {
+            for (let x = w / 2 + 1; x <= vw - w / 2 - 1; x += sx) {
+              const box = { l: x - w / 2, r: x + w / 2, t: y - h, b: y };
+              if (overlaps(box)) continue;
+              const d = Math.hypot(x - base.x, y - base.y);
+              if (!best || d < best.d) best = { x, y, box, d };
+            }
+          }
+        }
+        if (best) chosen = best;
+      }
+      if (!chosen) {
+        const x = clamp(base.x, w / 2 + 1, Math.max(w / 2 + 1, vw - w / 2 - 1));
+        const y = clamp(base.y, h + 1, Math.max(h + 1, vh - 1));
+        chosen = { x, y, box: { l: x - w / 2, r: x + w / 2, t: y - h, b: y } };
+      }
+      placedBoxes.push(chosen.box);
+      el.style.transform = `translate(${chosen.x.toFixed(1)}px, ${chosen.y.toFixed(1)}px) translate(-50%, -100%)`;
+    });
+  }
   vp.querySelectorAll('#map-overlay .map-you, #map-overlay .map-me').forEach((el) => {
     const p = toScr(Number(el.dataset.mapLat), Number(el.dataset.mapLon));
     el.style.transform = el.classList.contains('map-you')
@@ -696,7 +749,7 @@ export function renderMapSection(result, ui) {
     marker = `<div class="map-you" id="map-you" data-map-lat="${userLat}" data-map-lon="${userLon}" aria-hidden="true"><span class="you-dot"></span><span class="you-label">You</span></div>`;
   }
 
-  const viewport = `<div class="map-viewport${placeMode ? ' is-placing' : ''}" id="map-viewport" tabindex="0" data-focus="map-viewport" role="application" aria-label="World map, ${dims.cols} by ${dims.rows} characters.${placeMode ? ' Place mode: choose a point on the map.' : ' Select a pin.'}">
+  const viewport = `<div class="map-viewport${placeMode ? ' is-placing' : ''}" id="map-viewport" tabindex="0" data-focus="map-viewport" role="group" aria-label="World map with data center pins" aria-describedby="map-help">
       <div class="map-layer" id="map-layer"><pre class="map-grid" id="map-grid" aria-hidden="true"></pre></div>
       <svg class="map-screen" id="map-screen" aria-hidden="true"><path id="map-route-path" d=""/><circle id="map-route-dot" r="4" cx="0" cy="0" visibility="hidden"/></svg>
       <div class="map-seams" id="map-seams" aria-hidden="true" hidden><div class="map-seam-v" hidden></div><div class="map-seam-h" hidden></div></div>
@@ -711,7 +764,7 @@ export function renderMapSection(result, ui) {
   const toolbar = `<div class="map-tools">
       <div class="seg" role="group" aria-label="Map mode">
         <button type="button" data-action="map-mode" data-value="view" data-focus="map-mode-view" aria-pressed="${!placeMode}">View pins</button>
-        <button type="button" data-action="map-mode" data-value="place" data-focus="map-mode-place" aria-pressed="${placeMode}">Place me</button>
+        <button type="button" data-action="map-mode" data-value="place" data-focus="map-mode-place" aria-pressed="${placeMode}">Place marker</button>
       </div>
       <div class="map-zoom" role="group" aria-label="Map zoom">
         <button type="button" class="btn btn-secondary btn-icon" data-action="map-zoom" data-value="out" aria-label="Zoom out">−</button>
@@ -720,6 +773,7 @@ export function renderMapSection(result, ui) {
       </div>
       <button type="button" class="btn btn-secondary btn-sm" data-action="use-my-location" data-focus="map-use-my-location" ${st.geoBusy ? 'aria-busy="true"' : ''}>${st.geoBusy ? 'Finding location…' : 'Use my location'}</button>
     </div>
+    <p class="hint map-help" id="map-help">Select a pin on the map, or use the place list below. Arrow keys pan the map.</p>
     ${placeMode ? `<p class="hint place-hint" role="status">Click the map or drag the marker. Escape views pins.</p>` : ''}
     ${st.geoMsg ? `<p class="key-status error" role="alert">${esc(st.geoMsg)}</p>` : ''}`;
 

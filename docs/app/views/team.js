@@ -16,10 +16,10 @@ export function viewTeam(state, account) {
   </div>`;
   if (!can(account, 'teamDashboard')) {
     return `<div class="stack">${head}
-      <section class="panel lock-box" aria-label="Team is on Business">
-        <div class="lock-head"><h2 class="section-title">Team is on Business</h2><span class="pill pill-optional">Locked</span></div>
-        <p class="lock-line mt8">Team list, roles and ${PLAN_RULES.business.seats} seats.</p>
-        <p class="hint mt8">You are on ${esc(planRules(account).name)}.</p>
+      <section class="panel lock-box" aria-label="Team is locked on Business">
+        <div class="lock-head"><h2 class="section-title">Team is locked on Business</h2><span class="pill pill-optional">Locked</span></div>
+        <p class="lock-line mt8">Team holds a shared member list, roles and ${PLAN_RULES.business.seats} seats.</p>
+        <p class="hint mt8">Business unlocks the team list, roles and ${PLAN_RULES.business.seats} seats. You are on ${esc(planRules(account).name)}.</p>
         <p class="mt12"><a class="btn btn-secondary btn-sm" href="#/billing">See Business plans</a></p>
       </section>
     </div>`;

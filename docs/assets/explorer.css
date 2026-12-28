@@ -10,7 +10,7 @@
   min-width: 0;
 }
 html[data-theme="light"] .rg-explorer {
-  --rg-land: #C5CBC3;
+  --rg-land: #7C857B;
   --rg-selected: #0E7337;
   --rg-bar: #D9F2E3;
   --rg-band: #0E7337;
@@ -706,7 +706,7 @@ html[data-theme="light"] .rg-explorer {
    Raise dark land one more step, keep light explicit, and lay the mobile readout
    out in two readable lines so the selected state fits without covering the map. */
 .rg-embed { --rg-land: #4A5259; }
-html[data-theme="light"] .rg-embed { --rg-land: #C5CBC3; }
+html[data-theme="light"] .rg-embed { --rg-land: #7C857B; }
 @media (max-width: 520px) {
   .rg-embed .rg-embed-context { margin-bottom: 2px; line-height: 15px; }
   .rg-embed .rg-detail {

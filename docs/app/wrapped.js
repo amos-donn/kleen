@@ -118,7 +118,7 @@ export function viewWrapped(_state, account, year) {
         <div class="wr-open-grid">
           <div class="wr-open-lead">
             <p class="wr-kicker">Kleen Wrapped</p>
-            <div class="wr-title" aria-hidden="true"><span class="wr-empty-year">${esc(y)}</span></div>
+            <h1 class="wr-title"><span class="wr-empty-year">${esc(y)}</span></h1>
           </div>
           <div class="wr-open-aside">
             <p class="wr-lead">No saved results in ${esc(y)} yet.</p>
@@ -202,6 +202,7 @@ export function viewWrapped(_state, account, year) {
   const shareData = { year: y, plan: rules.name, stats: shareStats };
   const wrJson = JSON.stringify(shareData).replace(/</g, '\\u003c');
 
+  const singleResult = countedYear.length === 1;
   const slides = [];
   const add = (kind, title, inner, opts = {}) => {
     slides.push({
@@ -221,12 +222,36 @@ export function viewWrapped(_state, account, year) {
         <h1 class="wr-title wr-anim" style="--d:.12s"><span class="wr-year">${esc(y)}</span></h1>
       </div>
       <div class="wr-open-aside">
-        <p class="wr-lead wr-anim" style="--d:.2s">Your year in AI use, from ${fmtInt(t.count)} saved ${resultWord}.</p>
+        <p class="wr-lead wr-anim" style="--d:.2s">${singleResult ? `One saved result in ${esc(y)}.` : `Your year in AI use, from ${fmtInt(t.count)} saved ${resultWord}.`}</p>
         <div class="wr-hair" aria-hidden="true" style="--d:.28s"></div>
         <button type="button" class="wr-btn wr-btn-primary wr-start wr-anim" style="--d:.42s" data-wr-next>Start</button>
       </div>
     </div>
   `);
+
+  if (singleResult) {
+    // One saved result: one honest summary, no padding slides.
+    add('summary', 'One saved result', `
+      <div class="wr-head">
+        <p class="wr-kicker">Saved result</p>
+        <h2 class="wr-h2">One saved result.</h2>
+      </div>
+      <div class="wr-body wr-model-body">
+        <div class="wr-anchor">
+          <div class="wr-big-wrap wr-anim" style="--d:.06s"><span class="wr-big wr-big-green">${fmtTokens(tokTotal)}</span><span class="wr-unit">tokens</span></div>
+          <p class="wr-range">${firstDay ? `Saved ${esc(fmtDayYear(firstDay))}` : 'Saved in ' + esc(y)}${topModel ? ` · ${esc(modelDisplayName(topModel.model))}` : ''}${topRegion ? ` · ${esc(topRegion.name)}` : ''}</p>
+          <p class="wr-lead">${fmtWh(wh.mid)} Wh · ${fmtEq(eq.bottles.mid)} bottles · ${fmtEq(eq.miles.mid)} miles.</p>
+        </div>
+        <div class="wr-model-side wr-anim" style="--d:.16s">
+          <div class="wr-mini"><span class="wr-mini-label">Energy</span><span class="wr-mini-val">${fmtWh(wh.mid)} Wh</span><span class="wr-mini-note">Range ${fmtWh(wh.low)} to ${fmtWh(wh.high)} Wh</span></div>
+          <div class="wr-hair" aria-hidden="true"></div>
+          <div class="wr-mini"><span class="wr-mini-label">Water</span><span class="wr-mini-val">${fmtEq(eq.bottles.mid)} bottles</span></div>
+          <div class="wr-hair" aria-hidden="true"></div>
+          <div class="wr-mini"><span class="wr-mini-label">CO2</span><span class="wr-mini-val">${fmtEq(eq.miles.mid)} miles</span></div>
+        </div>
+      </div>
+    `);
+  } else {
 
   // 2. Total calculations and requests
   add('count', 'Saved calculations and requests', `
@@ -586,7 +611,9 @@ export function viewWrapped(_state, account, year) {
     `);
   }
 
-  // 13. Closing share card
+  } // end multi-result deck
+
+  // Closing share card
   const limitedNote = allSaved.length > visible.length
     ? `<p class="wr-limit-note">Your plan shows ${fmtInt(visible.length)} of ${fmtInt(allSaved.length)} saved results${rules.historyDays ? ` (newest ${rules.maxSavedResults}, last ${rules.historyDays} days)` : ''}. <a href="#/billing">See plans</a></p>`
     : '';
@@ -817,6 +844,15 @@ export function initWrapped(root) {
     if (prev && prev !== next) resetLeaving(prev);
     slides.forEach((s) => {
       if (s !== next) resetLeaving(s);
+      // Only the active slide is focusable and exposed to screen readers.
+      const on = s === next;
+      if (on) {
+        s.removeAttribute('aria-hidden');
+        s.inert = false;
+      } else {
+        s.setAttribute('aria-hidden', 'true');
+        s.inert = true;
+      }
     });
     resetLeaving(next);
     next.classList.add('is-active');

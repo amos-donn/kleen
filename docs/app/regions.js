@@ -29,6 +29,7 @@ export function createRegions(ctx) {
     pinned: null, hover: null, ro: null,
     root: null, abort: null, raf: 0, lastMove: null,
     phone: isPhoneViewport(), layoutRaf: 0,
+    kbFocus: false,
   };
 
   function ensureCss() {
@@ -184,13 +185,14 @@ export function createRegions(ctx) {
     const groups = drawn.map((code) => {
       const rec = d.byCode.get(code) || { code, name: d.nameByCode.get(code) || code, hasData: false };
       const clip = visible.has(code) ? '' : ' data-rgx-clipped="1" aria-hidden="true"';
-      return `<g class="rgx-region ${M.fillClass(rec, d)}" data-rgx-region="${esc(code)}"${clip} role="button" tabindex="${code === roving ? '0' : '-1'}" aria-label="${esc(M.mapLabel(rec, d.metric, M.unitRefFor(d, d.metric)))}">${M.shapeSvg(shapes[code])}</g>`;
+      return `<g class="rgx-region ${M.fillClass(rec, d)}" data-rgx-region="${esc(code)}"${clip} role="button" tabindex="${code === roving ? '0' : '-1'}" aria-label="${esc(M.mapLabel(rec, d.metric, M.unitRefFor(d, d.metric)))}" aria-describedby="rgx-map-help">${M.shapeSvg(shapes[code])}</g>`;
     }).join('');
     const vb = `${box.x.toFixed(2)} ${box.y.toFixed(2)} ${box.w.toFixed(2)} ${box.h.toFixed(2)}`;
     const ar = box.w / box.h;
-    const svg = `<svg class="rgx-map" viewBox="${vb}" style="--rgx-map-ar:${ar.toFixed(4)}" role="group" aria-label="${esc(band.label)}">${groups}</svg>`;
+    const svg = `<svg class="rgx-map" viewBox="${vb}" style="--rgx-map-ar:${ar.toFixed(4)}" role="group" aria-label="${esc(band.label)}" aria-describedby="rgx-map-help">${groups}</svg>`;
     const cls = `rgx-map-wrap${plan.focused ? ' is-focus' : ''}`;
-    return `<div class="${cls}">${svg}</div>`;
+    return `<div class="${cls}">${svg}</div>
+    <p class="hint rgx-map-help" id="rgx-map-help">Use the arrow keys to move between regions. Press Enter or Space to select a region.</p>`;
   }
   function rankedTrack(rec, d) {
     const pct = d.maxScale > 0 ? Math.max(0, Math.min(100, (rec.mid / d.maxScale) * 100)) : 0;
@@ -353,14 +355,65 @@ export function createRegions(ctx) {
       g.setAttribute('tabindex', on ? '0' : '-1');
     });
   }
+  function hideFocusRing() {
+    const root = chartRoot();
+    if (!root) return;
+    root.querySelectorAll('.rgx-focus-ring').forEach((r) => r.remove());
+  }
+  function drawFocusRing(g) {
+    const root = chartRoot();
+    if (!root || !g || !g.isConnected) return;
+    const svg = g.closest('.rgx-map');
+    if (!svg) return;
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    const sr = svg.getBoundingClientRect();
+    if (!vb || !(vb.width > 0) || !(vb.height > 0) || !(sr.width > 0) || !(sr.height > 0)) return;
+    // Use the visible shape (not the transparent 44 px hit circle) so the ring
+    // is a clear, larger target around tiny regions at 320.
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    g.querySelectorAll('path, .rgx-marker').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width && !r.height) return;
+      left = Math.min(left, r.left); right = Math.max(right, r.right);
+      top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom);
+    });
+    if (!Number.isFinite(left) || !Number.isFinite(top)) return;
+    const scaleX = vb.width / sr.width;
+    const scaleY = vb.height / sr.height;
+    const cx = vb.x + ((left + right) / 2 - sr.left) * scaleX;
+    const cy = vb.y + ((top + bottom) / 2 - sr.top) * scaleY;
+    const rPx = Math.max(Math.max(right - left, bottom - top) / 2 + 4, 11);
+    const rUser = rPx * ((scaleX + scaleY) / 2);
+    let ring = svg.querySelector('.rgx-focus-ring');
+    if (!ring) {
+      ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ring.setAttribute('class', 'rgx-focus-ring');
+      ring.setAttribute('aria-hidden', 'true');
+      ring.setAttribute('vector-effect', 'non-scaling-stroke');
+      svg.appendChild(ring);
+    }
+    ring.setAttribute('cx', cx.toFixed(2));
+    ring.setAttribute('cy', cy.toFixed(2));
+    ring.setAttribute('r', rUser.toFixed(2));
+  }
+  function syncFocusRing() {
+    const root = chartRoot();
+    if (!root) return;
+    const a = document.activeElement;
+    const g = a && a.closest ? a.closest('#rgx-chart .rgx-region') : null;
+    if (g && ui.kbFocus) drawFocusRing(g);
+    else hideFocusRing();
+  }
   function focusMapRegion(code) {
     const root = chartRoot();
     if (!root) return;
     let target = null;
     root.querySelectorAll('.rgx-region:not([data-rgx-clipped])').forEach((g) => { if (g.dataset.rgxRegion === code) target = g; });
     if (!target) return;
+    ui.kbFocus = true;
     setRoving(code);
     try { target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (e2) { /* ignore */ } }
+    drawFocusRing(target);
   }
   // The visible marker stays a small dot; the transparent hit circle is a full
   // 44.1 CSS px across on every map width, including focused single-region crops.
@@ -380,10 +433,11 @@ export function createRegions(ctx) {
   }
   function layoutMap() {
     sizeMapTargets();
+    syncFocusRing();
   }
   function scheduleLayout() {
     if (ui.layoutRaf) cancelAnimationFrame(ui.layoutRaf);
-    ui.layoutRaf = requestAnimationFrame(() => { ui.layoutRaf = 0; sizeMapTargets(); });
+    ui.layoutRaf = requestAnimationFrame(() => { ui.layoutRaf = 0; sizeMapTargets(); syncFocusRing(); });
   }
   function renderChart() {
     ui.curData = M.buildViewData({ metric: ui.st.metric, result: ui.curSource && ui.curSource.result, regions: ui.regions, areas: ctx.state.areas, geo: ui.geo });
@@ -525,6 +579,8 @@ export function createRegions(ctx) {
     if (g) {
       const code = g.dataset.rgxRegion;
       setRoving(code); markHot(code); updateReadout(code, true);
+      if (ui.kbFocus) drawFocusRing(g);
+      else hideFocusRing();
       return;
     }
     const row = closestRow(t);
@@ -538,6 +594,7 @@ export function createRegions(ctx) {
     if (!t || !t.closest) return;
     const chart = chartRoot();
     if (!chart || !chart.contains(t)) return;
+    if (t.closest('.rgx-region')) hideFocusRing();
     const to = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('#rgx-chart') : null;
     if (to && chart.contains(to)) return;
     if (ui.hover) { ui.hover = null; markHot(null); updateReadout(null); }
@@ -556,6 +613,7 @@ export function createRegions(ctx) {
     if (i < 0) return;
     if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
+      ui.kbFocus = true;
       let next = code;
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = order[(i + 1) % order.length];
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = order[(i - 1 + order.length) % order.length];
@@ -595,6 +653,7 @@ export function createRegions(ctx) {
     if (ui.layoutRaf) { cancelAnimationFrame(ui.layoutRaf); ui.layoutRaf = 0; }
     ui.root = null;
     ui.lastMove = null;
+    ui.kbFocus = false;
   }
   function mount() {
     destroy();
@@ -611,6 +670,10 @@ export function createRegions(ctx) {
     root.addEventListener('focusin', onFocusIn, o);
     root.addEventListener('focusout', onFocusOut, o);
     root.addEventListener('keydown', onKeyDown, o);
+    document.addEventListener('keydown', (e) => {
+      if (['Tab', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(e.key)) ui.kbFocus = true;
+    }, o);
+    document.addEventListener('pointerdown', () => { ui.kbFocus = false; hideFocusRing(); }, o);
     window.addEventListener('resize', onViewportResize, { signal: o.signal, passive: true });
     ui.ro = targetCode();
     if (ui.st.view === 'map' && ui.curData && !ui.curData.empty) layoutMap();

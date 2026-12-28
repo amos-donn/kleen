@@ -98,30 +98,30 @@ export function viewBilling(state, account) {
     </div>
   </section>`;
 
-  const markYes = '<svg class="cmp-mark" role="img" aria-label="Yes" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-  const markNo = '<svg class="cmp-mark is-no" role="img" aria-label="No" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6l12 12M18 6l-12 12"/></svg>';
-  const yes = (b) => (b ? markYes : markNo);
+  const markYes = (planName, feature) => `<svg class="cmp-mark" role="img" aria-label="${esc(planName)}: Yes for ${esc(feature)}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
+  const markNo = (planName, feature) => `<svg class="cmp-mark is-no" role="img" aria-label="${esc(planName)}: No for ${esc(feature)}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6l12 12M18 6l-12 12"/></svg>`;
+  const yes = (p, feature, b) => (b ? markYes(p.name, feature) : markNo(p.name, feature));
   const matrixRows = [
     ['Who it is for', (p) => esc(p.who)],
     ['Price', (p) => esc(p.price)],
     ['Account', (p) => esc(p.account)],
-    ['Enter tokens by hand', () => yes(true)],
-    ['Provider keys', (p) => yes(p.apiKeys)],
+    ['Enter tokens by hand', (p, feature) => yes(p, feature, true)],
+    ['Provider keys', (p, feature) => yes(p, feature, p.apiKeys)],
     ['History kept', (p) => esc(p.historyDays ? `${p.historyDays} days` : 'Full')],
     ['Saved results', (p) => esc(p.maxSavedResults ? String(p.maxSavedResults) : 'Unlimited')],
-    ['Exports (JSON and CSV)', (p) => yes(p.exports)],
+    ['Exports (JSON and CSV)', (p, feature) => yes(p, feature, p.exports)],
     ['API and SDK', () => 'Preview'],
     ['Integrations', () => 'Preview'],
     ['Carbon credit purchase', () => 'Test'],
     ['Seats in team list', (p) => esc(!p.teamDashboard ? 'No team list' : (typeof p.seats === 'number' ? (p.id === 'business' ? `${p.seats} seats included` : String(p.seats)) : 'Custom seats'))],
-    ['Team workspace and dashboard', (p) => yes(p.teamDashboard)],
+    ['Team workspace and dashboard', (p, feature) => yes(p, feature, p.teamDashboard)],
   ];
   const matrixPhones = PLAN_ORDER.map((id) => {
     const p = PLAN_RULES[id];
     const cur = id === planId;
     return `<div class="mp-row${cur ? ' is-current' : ''}">
       <div class="mp-head"><span class="mp-name">${esc(p.name)}${cur ? '<span class="mp-cur">Current</span>' : ''}</span><span class="mp-price">${esc(p.price)}</span></div>
-      ${matrixRows.filter(([label]) => label !== 'Price').map(([label, fn]) => `<div class="mp-field"><span class="mp-label">${esc(label)}</span><span class="mp-val">${fn(p)}</span></div>`).join('')}
+      ${matrixRows.filter(([label]) => label !== 'Price').map(([label, fn]) => `<div class="mp-field"><span class="mp-label">${esc(label)}</span><span class="mp-val">${fn(p, label)}</span></div>`).join('')}
     </div>`;
   }).join('');
   const matrixHtml = `<section class="panel" aria-label="Plan matrix">
@@ -131,7 +131,7 @@ export function viewBilling(state, account) {
         <caption class="sr-only">Compare plans</caption>
         <thead><tr><th scope="col">Feature</th>${PLAN_ORDER.map((id) => `<th scope="col" class="${id === planId ? 'is-current' : ''}">${esc(PLAN_RULES[id].name)}${id === planId ? '<span class="sub">Current</span>' : ''}</th>`).join('')}</tr></thead>
         <tbody>
-          ${matrixRows.map(([label, fn]) => `<tr><th scope="row">${esc(label)}</th>${PLAN_ORDER.map((id) => `<td class="${id === planId ? 'is-current' : ''}" data-plan="${esc(PLAN_RULES[id].name)}">${fn(PLAN_RULES[id])}</td>`).join('')}</tr>`).join('')}
+          ${matrixRows.map(([label, fn]) => `<tr><th scope="row">${esc(label)}</th>${PLAN_ORDER.map((id) => `<td class="${id === planId ? 'is-current' : ''}" data-plan="${esc(PLAN_RULES[id].name)}">${fn(PLAN_RULES[id], label)}</td>`).join('')}</tr>`).join('')}
         </tbody>
       </table>
       <div class="matrix-phones" aria-hidden="true">${matrixPhones}</div>

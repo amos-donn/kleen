@@ -114,6 +114,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ld-table tbody tr.is-flash { animation: none; background: var(--accent-tint); }
 }
+.ld-more-wrap { display: none; }
 .ledger-read { font-family: var(--sans); font-size: 12px; }
 .ledger-read.is-stale { color: var(--text); }
 
@@ -236,7 +237,17 @@
   .ld-entries.ld-stack .ld-entry-detail-list > div { gap: 12px; }
   .ld-entries.ld-stack .ld-entry-detail-list dd { font-size: 12px; }
   .ld-entries.ld-stack tbody td .ld-pill, .ld-entries.ld-stack tbody td .ld-count { display: inline; }
-  .ld-entries.ld-stack tbody td a.ref-link { min-height: 22px; margin-right: 6px; }
+  .ld-table a.ref-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 6px; margin: 0 4px 0 0; }
+  .ld-entries.ld-stack tbody tr { padding: 8px 0; row-gap: 1px; }
+  .ld-entries.ld-stack tbody tr:nth-child(n+6),
+  .ld-payments tbody tr:nth-child(n+4) { display: none; }
+  .ld-entries.ld-stack.is-expanded tbody tr:nth-child(n+6) { display: grid; }
+  .ld-payments.is-expanded tbody tr:nth-child(n+4) { display: table-row; }
+  .ld-more-wrap { display: block; padding-top: 8px; }
+  .ld-more-wrap .ld-more { min-height: 44px; }
+  .ld-payments th, .ld-payments td { padding-top: 6px; padding-bottom: 6px; }
+  .ledger-panel #ledger-pay { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+  .ledger-panel #ledger-log { padding-bottom: 0; }
   .ld-entries.ld-stack tfoot { display: block; width: 100%; }
   .ld-entries.ld-stack tfoot tr {
     display: grid;
