@@ -107,8 +107,7 @@ html[data-theme="light"] .map-grid .m-c { color: #D9DCD6; }
 html[data-theme="light"] .map-pin .pin-glyph { background: var(--surface); border: 1px solid var(--line); }
 
 /* ============================================================ layout: plan compare tables */
-/* Both tables fit the frame at every width. On phones each feature row becomes a card. */
-.compare-wrap,
+/* Billing matrix fits the frame. Compare overflow is owned by the Compare rules in mockup/pages.css. */
 .matrix-wrap { position: relative; overflow: visible; max-height: none; }
 .compare-wrap .compare { border-collapse: collapse; }
 .compare-wrap .compare thead th { background: transparent; box-shadow: inset 0 -1px 0 var(--line-strong); }

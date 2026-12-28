@@ -24,6 +24,7 @@ const SEARCH_PAGES = [
 export let activeNav = '';
 function setNav(active) {
   activeNav = active || '';
+  document.body.classList.toggle('top-new-quiet', ['inbox', 'billing', 'settings'].includes(activeNav));
   document.querySelectorAll('.side-link').forEach((a) => {
     if (a.dataset.nav === activeNav) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');

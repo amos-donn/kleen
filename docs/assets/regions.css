@@ -816,3 +816,10 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
 @media (prefers-reduced-motion: reduce) {
   .rgx-opt, .rgx-row, .rgx-region path, .rgx-region .rgx-marker, .rgx-gaps-summary, .rgx-gaps-summary::before { transition: none; }
 }
+
+/* Pass 70: Regions first-run walkthrough fills the empty chart area. */
+.rgx-empty-state.rgx-empty-walk { display: block; padding: 0; }
+.rgx-empty-walk .walk { max-width: 900px; padding-top: 6px; }
+@media (min-width: 600px) {
+  .rgx-empty-walk { padding: 12px 0; }
+}

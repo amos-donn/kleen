@@ -1,6 +1,7 @@
 import { inboxIcon, inboxTime, inboxUnread, loadInbox, resultSummaryLine } from '../inbox.js';
 import { loadSaved } from '../analytics.js';
 import { esc } from '../format.js';
+import { emptyWalkthroughHtml } from '../empty-walkthrough.js';
 
 // Keep each separator with the text that follows it, so a line never ends on a dot.
 function inboxBody(text) {
@@ -22,9 +23,18 @@ export function viewInbox(state) {
   if (!items.length) {
     return `<div class="stack">
       ${head}
-      <section class="panel empty-state" aria-label="No notifications">
-        <h2 class="panel-title">No notifications yet.</h2>
-        <p class="mt16"><a class="btn btn-primary" href="#/">Run your first calculation</a></p>
+      <section class="panel empty-state walk-host" aria-label="No notifications">
+        ${emptyWalkthroughHtml({
+          titleId: 'inbox-empty-title',
+          title: 'No notifications yet.',
+          lede: 'Inbox shows saved results, plan notes and trial reminders. Start with one request.',
+          steps: [
+            ['Enter use', 'Type input and output tokens, or add a provider key.'],
+            ['Choose region', 'Keep default routing, or pick a country.'],
+            ['Compare', 'Read the range, then save the result for Inbox.'],
+          ],
+          ctaHtml: '<a class="btn btn-primary" href="#/">Run your first calculation</a>',
+        })}
       </section>
     </div>`;
   }

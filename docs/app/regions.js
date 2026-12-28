@@ -6,6 +6,7 @@ import { esc } from './format.js';
 import { fetchJsonTimeout, withBase } from '../src/base.js';
 import { hitRegionAt, HIT_TARGET_PX } from './region-hits.js';
 import * as M from './regions-model.js';
+import { emptyWalkthroughHtml } from './empty-walkthrough.js';
 
 const PHONE_MQ = `(max-width: ${M.PHONE_MAP_BREAKPOINT}px)`;
 const VISUAL_MARKER_PX = 6;
@@ -157,8 +158,20 @@ export function createRegions(ctx) {
   }
   function emptyStateHtml(d) {
     const msg = d.emptyMsg || M.EMPTY_MSG;
-    const action = d.empty ? '<button type="button" class="btn btn-primary btn-sm" data-action="goto-manual">Enter tokens by hand</button>' : '';
-    return `<div class="rgx-empty-state"><p class="rgx-empty">${esc(msg)}</p>${action}</div>`;
+    if (d.empty) {
+      return `<div class="rgx-empty-state rgx-empty-walk">${emptyWalkthroughHtml({
+        titleId: 'rgx-empty-title',
+        title: msg,
+        lede: 'Regions shows where a request runs, with ranges from the estimate.',
+        steps: [
+          ['Enter use', 'Add input and output tokens, or connect a provider key.'],
+          ['Choose region', 'Pick a country, or keep default routing.'],
+          ['Compare', 'Read the range by region, then switch metric or view.'],
+        ],
+        ctaHtml: '<button type="button" class="btn btn-primary" data-action="goto-manual">Enter tokens by hand</button>',
+      })}</div>`;
+    }
+    return `<div class="rgx-empty-state"><p class="rgx-empty">${esc(msg)}</p></div>`;
   }
   function mapHtml(d) {
     const geom = geomOut();
