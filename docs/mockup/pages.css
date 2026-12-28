@@ -218,6 +218,7 @@
 
 .proof-band { padding: clamp(44px, 6vw, 84px) 0; border-top: 1px solid var(--line); }
 .proof-head { max-width: 780px; }
+.proof-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; font-family: var(--sans); font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
 .proof-head .eyebrow { margin-bottom: 12px; }
 .proof-head h2 { font-size: clamp(1.65rem, 1.15rem + 1.9vw, 2.5rem); line-height: 1.12; letter-spacing: -0.028em; }
 .proof-eq { margin: 24px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 18px; padding: 22px 24px; border-radius: 18px; background: var(--surface); }
@@ -466,6 +467,9 @@ button.chat-send:disabled { opacity: .55; cursor: default; transform: none; }
 .chat-menu { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 8; width: min(280px, calc(100vw - 56px)); max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; padding: 5px; border: 1px solid var(--edge); border-radius: 12px; background: var(--surface); box-shadow: 0 14px 30px rgba(0, 0, 0, .45); }
 .chat-composer > .chat-menu { left: 6px; }
 .chat-menu-label { padding: 6px 8px 3px; font-family: var(--sans); font-size: 9px; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+.chat-model-menu { overflow: hidden; }
+.chat-model-scroll { display: flex; flex-direction: column; gap: 1px; flex: 1; min-height: 0; overflow-y: auto; }
+.chat-menu-source { flex: none; padding: 7px 8px 4px; margin-top: 4px; border-top: 1px solid var(--line); font-family: var(--sans); font-size: 10px; line-height: 1.45; color: var(--text-3); }
 .chat-menu-item { display: flex; align-items: center; gap: 7px; width: 100%; padding: 7px 8px; border: 0; border-radius: 7px; background: transparent; color: var(--text); font-family: var(--sans); font-size: 12.5px; line-height: 1.35; text-align: left; flex: none; }
 button.chat-menu-item { cursor: pointer; transition: background-color 120ms linear, color 120ms linear, transform 70ms var(--ease); }
 .chat-menu-item svg { width: 15px; height: 15px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); }

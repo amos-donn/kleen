@@ -13,6 +13,7 @@ const fmtInt = (n) => Math.round(num(n)).toLocaleString('en-US');
 const fmtDec = (n, d) => num(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtUsd = (n) => '$' + num(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtKgExact = (kg) => fmtDec(kg, 4) + ' kg';
+const fmtKg1 = (kg) => fmtDec(kg, 1) + ' kg';
 const fmtTExact = (kg) => fmtDec(kg / 1000, 7) + ' t';
 const TOL = 0.0001;
 const fmtDate = (iso) => {
@@ -279,7 +280,7 @@ function renderHead(t, label) {
       '<div>' +
         '<div class="lh-kicker mono">' + esc(label) + ' · ' + esc(plural(t.entries, 'entry', 'entries')) + ' · ' + esc(fmtInt(t.countedEntries)) + ' counted · ' + esc(plural(t.payments, 'payment', 'payments')) + '</div>' +
         '<h2 id="ledger-recon-title" class="recon-title">Reconciliation</h2>' +
-        '<div class="lh-big">' + esc(fmtKgExact(t.paidOffKg)) + ' paid off</div>' +
+        '<div class="lh-big">' + esc(fmtKg1(t.paidOffKg)) + ' paid off</div>' +
         '<div class="lh-sub">Exact figures from the rows below. Sums use the kg figures to 4 decimals; t lines are exact kg divided by 1,000.</div>' +
       '</div>' +
     '<dl class="recon-grid">' +
@@ -369,7 +370,7 @@ function render() {
 
   const title = $('hero-title');
   if (title) {
-    title.textContent = fmtKgExact(t.paidOffKg) + ' CO2 paid off.';
+    title.textContent = fmtKg1(t.paidOffKg) + ' CO2 paid off.';
     title.dataset.paidKg = t.paidOffKg.toFixed(4);
   }
 

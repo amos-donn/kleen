@@ -210,10 +210,9 @@ export function viewBilling(state, account) {
     </div>
   </div>` : (planId === 'trial' && downgradeTarget ? `<div class="row-actions mt12"><button type="button" class="btn btn-secondary btn-sm" data-action="downgrade-ask" data-plan="free">Downgrade to Free</button></div>` : '');
 
-  const chatSignin = (plan) => withBase(`/signin?plan=${encodeURIComponent(plan)}&return=${encodeURIComponent(withBase('/mockup/chat/'))}`);
   const chatHtml = `<section class="panel" aria-label="Kleen Chat preview">
     <div class="panel-head"><h2 class="section-title">Kleen Chat</h2><span class="pill pill-optional">Preview</span></div>
-    <p class="mt12"><a class="btn btn-secondary btn-sm" href="${chatSignin('Chat Plus')}">Open Kleen Chat</a></p>
+    <p class="mt12"><a class="btn btn-secondary btn-sm" href="${withBase('/mockup/chat/')}">Open Kleen Chat preview</a></p>
   </section>`;
 
   const priceText = `${rules.price}.`;

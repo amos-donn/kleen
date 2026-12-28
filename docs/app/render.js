@@ -46,7 +46,7 @@ export async function render(opts = {}) {
   document.body.classList.toggle('wr-open', isWrapped);
   if (p === '') {
     nav = 'connect';
-    document.title = 'Connect · Kleen';
+    document.title = 'Analyze home · Kleen';
     html = viewConnect();
   } else if (p === 'results') {
     nav = 'results';

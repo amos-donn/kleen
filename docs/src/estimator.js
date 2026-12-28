@@ -333,7 +333,7 @@ export function createEngine(input) {
     if (modelEntry.trainingShareWhPerQuery != null) {
       if (options.includeTraining) {
         trainingWh = modelEntry.trainingShareWhPerQuery;
-        notes.push('includeTraining: ' + modelEntry.trainingNote);
+        notes.push('includeTraining: ' + modelEntry.trainingNote + (modelEntry.trainingSource ? ' Source: ' + modelEntry.trainingSource + '.' : ''));
       }
     }
     if (modelEntry.includesTraining) {

@@ -1,5 +1,6 @@
 // Model picker catalog. Each id is chosen to match the engine's existing
 // model-energy rules (data/model-energy.json); no rates live here.
+export const MODEL_LIST_NOTE = 'Model list from data/model-energy{j}json, updated 21 December 2026.';
 export const MODEL_GROUPS = [
   {
     id: 'openai', label: 'OpenAI', provider: 'openai',

@@ -68,14 +68,14 @@
 h1,h2{font-family:"Instrument Serif",Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.014em}h1{line-height:1;letter-spacing:-.02em}h2{line-height:1.05}.eyebrow,.page-kicker,.badge{font-family:var(--sans);letter-spacing:.085em}
 
 html[data-chat-mode="app"] h1,html[data-chat-mode="app"] h2,html[data-chat-mode="app"] .greeting h2{font-family:var(--sans);font-weight:600;letter-spacing:-.014em}</style>
-<link rel="preload" href="/kleen/assets/page.adc10d68.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="/kleen/assets/page.adc10d68.css"></noscript>
+<link rel="preload" href="/kleen/assets/page.99229dce.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="/kleen/assets/page.99229dce.css"></noscript>
 <script>if(document.documentElement.getAttribute('data-chat-mode')!=='app'){var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';l.href='/kleen/assets/fonts/InstrumentSerif.Regular.UsedChars.85cfed1c.woff2';document.head.appendChild(l)}</script>
 <script>if(document.documentElement.getAttribute('data-chat-mode')==='app'){var l=document.createElement('link');l.rel='stylesheet';l.href='/kleen/assets/chat-app.569dbdcd.css';document.head.appendChild(l)}</script>
 
 
 <script>document.documentElement.classList.add('js')</script>
-<script type="module" src="/kleen/assets/site.6f04e055.js"></script>
+<script type="module" src="/kleen/assets/site.92c2d47c.js"></script>
 
 
 
@@ -146,7 +146,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <p class="menu-sec-title">KLEEN CHAT</p>
 <a class="menu-card" href="/kleen/mockup/chat/">
 <span class="menu-text">
-<span class="menu-title">Kleen Chat</span>
+<span class="menu-title">Kleen Chat preview</span>
 <span class="menu-desc">24 models. Carbon on every reply.</span>
 </span>
 <span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v9.5h-7.8L7 19v-4H4.5V5.5Z"/><path d="M8.5 9h7"/><path d="M8.5 12h4.5"/></svg></span>
@@ -266,7 +266,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 </div>
 <hr class="hairline">
 <p class="menu-label" id="acc-plan-label">Plan</p>
-<a class="acc-chat-link" id="acc-chat-link" href="/kleen/mockup/chat/" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5Z"/></svg><span>Open Kleen Chat</span></a>
+<a class="acc-chat-link" id="acc-chat-link" href="/kleen/mockup/chat/" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5Z"/></svg><span>Open Kleen Chat preview</span></a>
 <hr class="hairline">
 <button class="btn btn-quiet btn-block acc-signout" id="signout-btn" type="button">Sign out</button>
 </div>
@@ -387,6 +387,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <span class="chat-pop">
 <button type="button" class="chat-model" id="chat-model-btn" data-chat-model-btn data-model="gpt-6.3-astra" aria-haspopup="listbox" aria-expanded="false" aria-controls="chat-model-menu"><span data-model-label>GPT-6.3 Astra</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 <div class="chat-menu chat-model-menu" id="chat-model-menu" data-chat-model-menu role="listbox" aria-label="Model" hidden>
+<div class="chat-model-scroll">
 <div class="chat-menu-label" role="presentation">OpenAI</div>
 <button type="button" class="chat-menu-item" role="option" data-model-option="gpt-6.3-astra" data-model-name="GPT-6.3 Astra" aria-selected="true">GPT-6.3 Astra</button>
 <button type="button" class="chat-menu-item" role="option" data-model-option="gpt-6.2-sol" data-model-name="GPT-6.2 Sol" aria-selected="false">GPT-6.2 Sol</button>
@@ -421,6 +422,8 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <button type="button" class="chat-menu-item" role="option" data-model-option="glm-5" data-model-name="GLM-5" aria-selected="false">GLM-5</button>
 <button type="button" class="chat-menu-item" role="option" data-model-option="minimax-m2" data-model-name="MiniMax M2" aria-selected="false">MiniMax M2</button>
 </div>
+<div class="chat-menu-source" role="presentation">Model list from data/model-energy&#46;json, updated 21 December 2026.</div>
+</div>
 </span>
 <span class="chat-effort" role="group" aria-label="Reasoning effort">
 <button type="button" class="chat-effort-opt" data-effort="low" aria-pressed="false">Low</button>
@@ -433,7 +436,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 </div>
 </div>
 </div>
-<p class="note-line mt-16">Replies are scripted.</p>
+<p class="note-line mt-16">Replies are scripted. No sign-in needed.</p>
 <p class="sr-only" id="chat-status" role="status" aria-live="polite"></p>
 </div>
 </section>
@@ -468,7 +471,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <h3>Real engine carbon</h3><p>CO2, energy and water, with a range.</p>
 </article>
 <article data-reveal class="index-item">
-<h3>No key needed</h3><p>Sign in to open the composer.</p>
+<h3>No account needed</h3><p>The scripted composer works in this browser.</p>
 </article>
 </div>
 </div>
@@ -479,7 +482,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <div class="wrap">
 <div class="sec-head" data-reveal>
 <p class="eyebrow">Access</p>
-<h2 id="chat-plans-title">Open Kleen Chat.</h2>
+<h2 id="chat-plans-title">Kleen Chat preview.</h2>
 </div>
 <div class="chat-preview-panel" data-reveal>
 <div class="chat-preview-copy">
@@ -492,8 +495,8 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 </ul>
 </div>
 <div class="chat-preview-cta">
-<a class="btn btn-primary" href="/kleen/signin?plan=Chat%20Plus&amp;return=%2Fkleen%2Fmockup%2Fchat%2F">Open Kleen Chat</a>
-<p class="hint">One account for Analyze and Chat.</p>
+<a class="btn btn-primary" href="#chat-live-sec">Open Kleen Chat preview</a>
+<p class="hint">No sign-in needed. Replies are scripted.</p>
 </div>
 </div>
 </div>
@@ -507,7 +510,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <h2 id="closing-title">See carbon on every reply.</h2>
 </div>
 <div class="actions" data-reveal>
-<a class="btn btn-primary btn-lg" href="/kleen/signin?plan=Chat%20Plus&amp;return=%2Fkleen%2Fmockup%2Fchat%2F">Open Kleen Chat</a>
+<a class="btn btn-primary btn-lg" href="#chat-live-sec">Open Kleen Chat preview</a>
 <a class="btn btn-secondary btn-lg" href="/kleen/#/">Open Kleen Analyze</a>
 </div>
 </div>
@@ -525,7 +528,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <div class="footer-col">
 <h3>Product</h3>
 <a href="/kleen/mockup/analyze/">Kleen Analyze</a>
-<a href="/kleen/mockup/chat/">Kleen Chat</a>
+<a href="/kleen/mockup/chat/">Kleen Chat preview</a>
 <a href="/kleen/mockup/pricing/">Analyze plans</a>
 <a href="/kleen/mockup/pricing/">Plans</a>
 <a href="/kleen/#/">Open the app</a>
@@ -560,7 +563,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 </div>
 <div class="wrap footer-base">
 <span>Kleen shows the energy, water and CO2 behind AI use.</span>
-<span class="footer-contact">Contact: <a href="/kleen/contact/">Contact Kleen</a></span>
+<span class="footer-contact"><a href="/kleen/contact/">Contact Kleen</a></span>
 <span class="footer-legal">Kleen is a project by amos-donn. &copy; 2026 Kleen.</span>
 </div>
 </footer>
@@ -568,6 +571,6 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 </div>
 <div id="chat-app-root" hidden></div>
 <script>(function(){function fail(){if(window.__kleenChatReady)return;if(document.documentElement.getAttribute('data-chat-mode')!=='app')return;var r=document.getElementById('chat-app-root');if(!r)return;r.hidden=false;if(!r.firstElementChild){r.innerHTML='<section role="alert" style="max-width:640px;margin:24px auto;padding:16px;font:14px/1.5 system-ui,sans-serif;color:var(--text,#f2f4f3)"><p style="margin:0 0 12px">Kleen Chat could not load. Check your connection, then try again.</p><button type="button" onclick="location.reload()" style="min-height:40px;padding:8px 14px;border:0;border-radius:8px;background:#3AE374;color:#08090A;font-weight:600;cursor:pointer">Retry</button></section>';}}window.__kleenChatBootTimer=setTimeout(fail,9000);window.addEventListener('error',function(e){if(e&&e.target&&e.target.tagName==='SCRIPT')fail();},true);window.addEventListener('unhandledrejection',fail);})();</script>
-<script>(function(){var app=document.documentElement.getAttribute('data-chat-mode')==='app';var s=document.createElement('script');s.type='module';s.src=app?'/kleen/assets/chat-app.1a50a49b.js':'/kleen/assets/chat.3a430ee7.js';document.body.appendChild(s);})();</script>
+<script>(function(){var app=document.documentElement.getAttribute('data-chat-mode')==='app';var s=document.createElement('script');s.type='module';s.src=app?'/kleen/assets/chat-app.85f15f49.js':'/kleen/assets/chat.6a5cfb6b.js';document.body.appendChild(s);})();</script>
 </body>
 </html>

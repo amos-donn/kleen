@@ -170,8 +170,6 @@ function ensureRegionPanel() {
           if (dRegion) {
             if (c && [...dRegion.options].some((o) => o.value === c)) dRegion.value = c;
             else if (!c) dRegion.value = '';
-            const field = dRegion.closest('.field');
-            if (field) field.hidden = !c;
           }
           regionPanelState.location.country = c;
           if (hostSelectingRegion) return;
@@ -221,8 +219,6 @@ if (dModel) {
       const match = [...dRegion.options].find((o) => o.value && (o.value.toLowerCase() === wantRegion || o.textContent.toLowerCase() === wantRegion));
       if (match) {
         dRegion.value = match.value;
-        const field = dRegion.closest('.field');
-        if (field) field.hidden = false;
         calcHasParams = true;
       }
     }

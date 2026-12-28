@@ -306,11 +306,14 @@ function initChat(rootEl) {
     return row;
   }
   function replyText(text) {
+    if (/\b(real ai|actual ai|real model|live model|are you (an? )?(ai|bot|human|model)|is this (a )?(real ai|ai|bot|model)|do you (use|run) (an? )?(ai|model)|chatgpt|llm)\b/i.test(text)) {
+      return 'No. This is a scripted preview: replies come from fixed text, not a live AI model. The carbon line uses the real Kleen engine.';
+    }
     if (/carbon|co2|footprint|energy|offset|water/i.test(text)) {
       return 'Every reply carries a carbon line from Kleen\'s engine, with a range and a source.';
     }
     if (/\?$/.test(text)) {
-      return `Short answer: yes. Here is the detail for ${project}, with the next step first.`;
+      return `This preview cannot answer that question. It uses scripted replies for ${project}; the carbon line uses the real Kleen engine.`;
     }
     return `Here is a draft for ${project}. It opens with the result and lists three next steps.`;
   }

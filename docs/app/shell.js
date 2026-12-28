@@ -11,7 +11,7 @@ const SEARCH_PAGES = [
   ['Results', '#/results', 'calculator map totals breakdown export routes'],
   ['Dashboard', '#/dashboard', 'totals trend top models top regions saved results'],
   ['Inbox', '#/inbox', 'notifications unread messages trial offer'],
-  ['Connect', '#/', 'providers provider keys manual entry tokens period location'],
+  ['Analyze home', '#/', 'providers provider keys manual entry tokens period location'],
   ['Integrations', '#/integrations', 'slack google sheets webhook'],
   ['Carbon', '#/carbon', 'credits offsets projects receipts'],
   ['Team', '#/team', 'members roles seats invite'],
@@ -245,7 +245,7 @@ function accountMenuHtml() {
     ? `<button type="button" class="linkbtn menu-signout" data-action="sign-out">Sign out</button>`
     : `<a href="${SIGNIN_HREF}" data-action="menu-close">Sign in</a>`;
   const chatActive = hasChatPlanAccount();
-  const chatLink = chatActive ? `<a href="${withBase('/mockup/chat/')}" data-action="menu-close">Open Kleen Chat</a>` : '';
+  const chatLink = chatActive ? `<a href="${withBase('/mockup/chat/')}" data-action="menu-close">Open Kleen Chat preview</a>` : '';
   const badge = (chatActive && account.chatPlan) || planLabel(account);
   return `<div class="menu-head"><span class="menu-email">${esc(who)}</span><span class="pill pill-optional">${esc(badge)}</span></div>
     ${rules.workspace && account.signedIn ? `<p class="menu-note">${esc('Workspace: ' + workspaceLabel(account))}</p>` : ''}
@@ -273,7 +273,7 @@ export function renderSidebar(active) {
   const inboxCount = inboxUnread(loadInbox());
   const groups = [
     { label: 'Analyze', items: [
-      { id: 'connect', href: '#/', label: 'Connect', icon: 'connect' },
+      { id: 'connect', href: '#/', label: 'Analyze home', icon: 'connect' },
       { id: 'results', href: '#/results', label: 'Results', icon: 'results' },
       { id: 'regions', href: '#/regions', label: 'Regions', icon: 'regions' },
       { id: 'dashboard', href: '#/dashboard', label: 'Dashboard', icon: 'dashboard' },
@@ -476,7 +476,7 @@ export function announce(text) {
 }
 
 export function routeErrorView(title, msg) {
-  return `<div class="stack"><div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Kleen</p><h1>${esc(title)}</h1></div><section class="panel"><p class="err" role="alert">${esc(msg)}</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="retry-route">Retry</button><a class="btn btn-secondary" href="#/">Open Connect</a></p></section></div>`;
+  return `<div class="stack"><div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Kleen</p><h1>${esc(title)}</h1></div><section class="panel"><p class="err" role="alert">${esc(msg)}</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="retry-route">Retry</button><a class="btn btn-secondary" href="#/">Open Analyze home</a></p></section></div>`;
 }
 export function clearKleenStorage(keepTheme) {
   try {

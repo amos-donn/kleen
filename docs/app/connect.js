@@ -6,7 +6,7 @@ import { locationControls, pill, wideFetchFrom } from './helpers.js';
 import { isoDateInput, lockChips } from './views/shared.js';
 import { ICON } from './icons.js';
 import { inboxAdd, loadInbox, saveInbox } from './inbox.js';
-import { CUSTOM_MODEL, MODEL_GROUPS, findModel, modelDisplayName, modelFieldLabel, providerName } from './models.js';
+import { CUSTOM_MODEL, MODEL_GROUPS, MODEL_LIST_NOTE, findModel, modelDisplayName, modelFieldLabel, providerName } from './models.js';
 import { PLAN_RULES, can, canChangePlan, canEdit, effectivePlanId, lockNote, planRules, roleNote, saveAccount, savePendingCheckout } from './plans.js';
 import { ProviderError, fetchProvider } from './providers.js';
 import { render } from './render.js';
@@ -584,6 +584,7 @@ export function viewConnect() {
         <span class="combo-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
       </div>
       <div class="combo-list" id="m-model-listbox" role="listbox" aria-label="Models" hidden>${modelOptions}</div>
+      <p class="hint">${esc(MODEL_LIST_NOTE.replace('{j}', '.'))}</p>
     </div>
     <span class="hide-sm"></span>
     <div class="combo-route-summary span-3" id="m-model-routing" data-model-routing>${routingSummaryHtml(selModel ? routingView(selModel.id) : null)}</div>

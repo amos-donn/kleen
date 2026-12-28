@@ -43,6 +43,8 @@ function readStoredAccount() {
 
 const plan = canonicalPlan(params.get('plan'));
 const isChatPlan = CHAT_PLAN_NAMES.includes(plan);
+// Kleen Chat is a preview, not a plan. Old Chat plan links go straight to the preview.
+if (isChatPlan) location.replace(withBase('/mockup/chat/'));
 let mode = params.get('mode') === 'signup' ? 'signup' : 'signin';
 
 function safeReturn(value) {

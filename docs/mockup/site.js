@@ -448,7 +448,7 @@ function renderMobileAccount() {
       const chat = document.createElement('a');
       chat.className = 'btn btn-primary btn-block';
       chat.href = isChatPage() ? '#chat-live-sec' : withBase('/mockup/chat/');
-      chat.textContent = 'Open Kleen Chat';
+      chat.textContent = 'Open Kleen Chat preview';
       box.append(row, chat);
     } else {
       box.append(row);

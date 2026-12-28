@@ -13,6 +13,15 @@ import { exampleEstimateHtml } from './example.js';
 import { cleanRouteMeta, lockChips } from './views/shared.js';
 import { manualRowStatus, periodDateFields } from './date-fields.js';
 
+const NOTE_SOURCE_LINKS = ['patterns-2026', 'openai-inference'];
+function engineNoteHtml(note) {
+  let html = esc(note);
+  for (const id of NOTE_SOURCE_LINKS) {
+    const href = esc(withBase('/mockup/carbon/sources/#src-' + id));
+    html = html.split(id).join(`<a class="inline-link" href="${href}">${id}</a>`);
+  }
+  return html;
+}
 const RICON_SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const RICON = {
   download: RICON_SVG('<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>'),
@@ -489,7 +498,7 @@ async function resultsEmpty() {
       ${head}
       <section class="panel empty-state" aria-label="No results">
         <h2 class="panel-title">No results yet.</h2>
-        <p class="mt16"><a class="btn btn-primary" href="#/">Go to Connect</a></p>
+        <p class="mt16"><a class="btn btn-primary" href="#/">Go to Analyze home</a></p>
       </section>
       ${await exampleEstimateHtml(ctx.engine, { title: 'Example saved result' })}
     </div>`;
@@ -631,7 +640,7 @@ async function viewResults(seq) {
       });
     } catch (e) {
       const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-      return `<div class="stack"><div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1></div><section class="panel"><p class="err" role="alert">${offline ? 'Kleen could not load the estimate data while this browser is offline. Check your connection, then try again.' : 'Kleen could not build the estimate from these rows. Check the data and try again.'}</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="retry-route">Retry</button><a class="btn btn-secondary" href="#/">Open Connect</a></p></section></div>`;
+      return `<div class="stack"><div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p><h1>Results</h1></div><section class="panel"><p class="err" role="alert">${offline ? 'Kleen could not load the estimate data while this browser is offline. Check your connection, then try again.' : 'Kleen could not build the estimate from these rows. Check the data and try again.'}</p><p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="retry-route">Retry</button><a class="btn btn-secondary" href="#/">Open Analyze home</a></p></section></div>`;
     }
     if (seq !== ctx.getRenderSeq()) return null;
     if (result && result.unavailable) return blockedResultHtml(result, range, savedRec);
@@ -795,7 +804,7 @@ async function viewResults(seq) {
         ${ev.join('')}
       </div>
     </div>
-    ${result.notes && result.notes.length ? `<details class="mt12" ${result.notes.length <= 3 ? 'open' : ''}><summary class="hint" style="cursor:pointer">Engine notes (${result.notes.length})</summary><ul class="notes mt8" aria-label="Engine notes">${result.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}
+    ${result.notes && result.notes.length ? `<details class="mt12" ${result.notes.length <= 3 ? 'open' : ''}><summary class="hint" style="cursor:pointer">Engine notes (${result.notes.length})</summary><ul class="notes mt8" aria-label="Engine notes">${result.notes.map((n) => `<li>${engineNoteHtml(n)}</li>`).join('')}</ul></details>` : ''}
   </section>`;
 
   const regionParts = regionPartsFor(result);

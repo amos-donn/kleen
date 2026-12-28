@@ -1563,7 +1563,7 @@ function modelListHtml() {
     </div>`).join('');
 }
 function modelFooterHtml() {
-  return `<div class="pop-foot note">24 models.</div>`;
+  return `<div class="pop-foot note">24 models.<br>Model list from data/model-energy{j}json, updated 21 December 2026.</div>`.replace('{j}', '.');
 }
 function renderModelPop() {
   state.modelQuery = '';
@@ -2060,7 +2060,11 @@ function draftReply(prompt, opts) {
   let text = '', tools = [], sources = [], thoughtText = '', thought = 5;
   const mk = (t) => ({ status: 'running', open: false, ...t });
 
-  if (/summar/.test(p) && /slack|#ops|#launch|#carbon/.test(p)) {
+  if (/\b(real ai|actual ai|real model|live model|are you (an? )?(ai|bot|human|model)|is this (a )?(real ai|ai|bot|model)|chatgpt|llm)\b/.test(p)) {
+    thought = 2;
+    thoughtText = 'State what this preview is: scripted replies, with carbon from the real engine.';
+    text = 'No. Kleen Chat is a preview with scripted replies; this is not a live AI model. The carbon line uses the real Kleen engine.';
+  } else if (/summar/.test(p) && /slack|#ops|#launch|#carbon/.test(p)) {
     thought = 5;
     thoughtText = 'The user wants a short brief from Slack. Check whether Slack is connected, read the recent messages in #ops, then group them by person and date.';
     if (!isConnected('slack')) {
