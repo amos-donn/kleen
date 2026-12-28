@@ -30,6 +30,60 @@ function keepUnits(root) {
   }
 }
 
+// Pass 73: keep the focused data bar readable and never leave a tick clipped
+// at the scroll edge. The chart scrolls sideways on phones; after choosing the
+// nearest valid scrollLeft, every tick is either fully inside or fully outside.
+function fitTrendTicks(scroll) {
+  const cw = scroll.clientWidth;
+  const max = Math.max(0, scroll.scrollWidth - cw);
+  if (max <= 0.5) return;
+  const sr = scroll.getBoundingClientRect();
+  const sl = scroll.scrollLeft;
+  const bar = scroll.querySelector('.trend-bar');
+  const slot = bar && bar.closest('.trend-slot');
+  if (!slot) { scroll.scrollLeft = 0; return; }
+  const br = slot.getBoundingClientRect();
+  const barLeft = br.left - sr.left + sl;
+  const barRight = br.right - sr.left + sl;
+  const centerL = Math.max(0, Math.min(max, (barLeft + barRight) / 2 - cw / 2));
+  const ticks = [];
+  scroll.querySelectorAll('.trend-tick').forEach((tick) => {
+    if (!tick.textContent.trim()) return;
+    const range = document.createRange();
+    range.selectNodeContents(tick);
+    const r = range.getBoundingClientRect();
+    if (!r.width) return;
+    ticks.push({ left: r.left - sr.left + sl, right: r.right - sr.left + sl });
+  });
+  const eps = 0.5;
+  const valid = (L) => {
+    if (L < -eps || L > max + eps) return false;
+    if (barLeft < L - eps || barRight > L + cw + eps) return false;
+    for (const t of ticks) {
+      const inside = t.left >= L - eps && t.right <= L + cw + eps;
+      const outside = t.right <= L + eps || t.left >= L + cw - eps;
+      if (!inside && !outside) return false;
+    }
+    return true;
+  };
+  if (valid(centerL)) { scroll.scrollLeft = centerL; return; }
+  const candidates = [];
+  for (const t of ticks) {
+    for (const edge of [t.left, t.right, t.left - cw, t.right - cw]) {
+      for (const d of [0, -1, 1]) candidates.push(edge + d);
+    }
+  }
+  let best = null;
+  let bestDist = Infinity;
+  for (const c of candidates) {
+    const L = Math.max(0, Math.min(max, c));
+    if (!valid(L)) continue;
+    const dist = Math.abs(L - centerL);
+    if (dist < bestDist - 1e-6) { best = L; bestDist = dist; }
+  }
+  scroll.scrollLeft = best == null ? centerL : best;
+}
+
 export async function render(opts = {}) {
   const seq = bumpRenderSeq();
   if (regionsUi) { regionsUi.destroy(); regionsUi = null; }
@@ -129,9 +183,7 @@ export async function render(opts = {}) {
       let target = -1;
       slots.forEach((slot, i) => { if (slot.querySelector('.trend-bar')) target = i; });
       if (target < 0) { trendScroll.scrollLeft = 0; return; }
-      const sr = trendScroll.getBoundingClientRect();
-      const tr = slots[target].getBoundingClientRect();
-      trendScroll.scrollLeft = Math.max(0, tr.left - sr.left + trendScroll.scrollLeft - Math.max(0, (trendScroll.clientWidth - tr.width) / 2));
+      fitTrendTicks(trendScroll);
     };
     focusTrend();
     requestAnimationFrame(focusTrend);

@@ -423,6 +423,37 @@ export function shapeSvg(shape) {
   return `${shapeOutlineSvg(shape)}${hit}`;
 }
 
+/* ---------- Pass 73: example map crop follows the selected region ---------- */
+// The first-run example map is decorative: outlines only, no numbers. For the
+// Americas it keeps the tall Americas crop from Pass 71. For any other
+// selected region it shows the whole world so that region and its neighbours
+// fit the frame instead of showing only the Americas.
+export const EXAMPLE_AMERICAS_CODES = ['US', 'CA', 'MX', 'BR', 'CL'];
+export function exampleMapPlan(geom, countryCode) {
+  const shapes = (geom && geom.shapes) || {};
+  const codes = Object.keys(shapes).filter((code) => shapes[code]);
+  if (!codes.length) return null;
+  const W = geom.W || 1000;
+  const H = geom.H || 378;
+  const code = String(countryCode || '').toUpperCase();
+  const americas = !code || EXAMPLE_AMERICAS_CODES.includes(code);
+  if (!americas) {
+    const draw = [...codes.filter((c) => !shapes[c].marker), ...codes.filter((c) => shapes[c].marker)];
+    return { world: true, crop: { x: 0, y: 0, w: W, h: H }, draw };
+  }
+  // Tall example crop (complete Americas shapes only) so the outline fills the frame height with no clipped fragments.
+  const padX = W * 0.002, padY = H * 0.003;
+  const crop = { x: 12, y: -16, w: 424, h: 398 };
+  const visible = codes.filter((c) => {
+    const s = shapes[c];
+    if (s.marker) return s.marker.x >= crop.x && s.marker.x <= crop.x + crop.w && s.marker.y >= crop.y && s.marker.y <= crop.y + crop.h;
+    return s.minX >= crop.x + padX && s.maxX <= crop.x + crop.w - padX && s.minY >= crop.y + padY && s.maxY <= crop.y + crop.h - padY;
+  });
+  const draw = [...visible.filter((c) => !shapes[c].marker), ...visible.filter((c) => shapes[c].marker)];
+  if (!draw.length) return null;
+  return { world: false, crop, draw };
+}
+
 /* ---------- Pass 44/46 map framing ---------- */
 // Single-region results focus around the covered region with nearby outlines
 // as context. Multi-region maps keep the whole world; on a phone the map is

@@ -160,21 +160,11 @@ export function createRegions(ctx) {
     const geom = geomOut();
     if (!geom || !ui.geo) return '';
     const shapes = geom.shapes || {};
-    const codes = Object.keys(shapes).filter((code) => shapes[code]);
-    if (!codes.length) return '';
-    const W = geom.W || 1000;
-    const H = geom.H || 378;
-    // Tall example crop (complete Americas shapes only) so the outline fills the frame height with no clipped fragments.
-    const padX = W * 0.002, padY = H * 0.003;
-    const crop = { x: 12, y: -16, w: 424, h: 398 };
-    const visible = codes.filter((code) => {
-      const s = shapes[code];
-      if (s.marker) return s.marker.x >= crop.x && s.marker.x <= crop.x + crop.w && s.marker.y >= crop.y && s.marker.y <= crop.y + crop.h;
-      return s.minX >= crop.x + padX && s.maxX <= crop.x + crop.w - padX && s.minY >= crop.y + padY && s.maxY <= crop.y + crop.h - padY;
-    });
-    const draw = [...visible.filter((code) => !shapes[code].marker), ...visible.filter((code) => shapes[code].marker)];
-    if (!draw.length) return '';
-    const groups = draw.map((code) => `<g class="rgx-example-region">${M.shapeOutlineSvg(shapes[code])}</g>`).join('');
+    const loc = (ctx.state && ctx.state.location) || {};
+    const plan = M.exampleMapPlan(geom, loc.country);
+    if (!plan) return '';
+    const crop = plan.crop;
+    const groups = plan.draw.map((code) => `<g class="rgx-example-region">${M.shapeOutlineSvg(shapes[code])}</g>`).join('');
     return `<figure class="rgx-example">
       <figcaption class="rgx-example-head"><span class="rgx-example-tag">Example map</span><span class="rgx-example-note">Region outlines only · no estimate data yet</span></figcaption>
       <div class="rgx-example-frame"><svg class="rgx-example-svg" viewBox="${crop.x.toFixed(1)} ${crop.y.toFixed(1)} ${crop.w.toFixed(1)} ${crop.h.toFixed(1)}" role="img" aria-label="Example map of region outlines, with no estimate data.">${groups}</svg></div>
