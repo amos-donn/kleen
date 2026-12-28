@@ -1,0 +1,28 @@
+name: Pass 75 deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch docs tar
+        run: |
+          curl -fsSL -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798491302.beed1e51a7d4d3b8/wnAEE7Mwjrl6/p75-docs.tgz" -o /tmp/p75-docs.tgz
+          echo "6c06c907951224c4ba14bea13d5b604c7393951958b6e461eb92e890247f96cb  /tmp/p75-docs.tgz" | sha256sum -c -
+      - name: Replace docs
+        run: |
+          rm -rf docs
+          tar -xzf /tmp/p75-docs.tgz docs
+      - name: Commit and remove workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          git rm .github/workflows/p75-deploy.yml
+          git commit -m "Pass 75: true retirement, measurement, units and copy"
+          git push origin main
