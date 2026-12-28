@@ -823,3 +823,50 @@ body.kleen-app .rgx-explorer .rgx-row { min-height: 26px; }
 @media (min-width: 600px) {
   .rgx-empty-walk { padding: 12px 0; }
 }
+
+/* ============================================================ Pass 71: Regions first run fills the desktop explorer
+   Left column: the walkthrough (vertical steps, same size). Right column: a
+   labelled example map outline fills the explorer height. No invented data. */
+.rgx-example {
+  display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; margin: 0;
+  border: 1px solid var(--line); background: var(--surface);
+}
+.rgx-example-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px;
+  padding: 10px 14px; border-bottom: 1px solid var(--line);
+}
+.rgx-example-tag {
+  font-family: var(--sans); font-size: 10px; line-height: 14px; font-weight: 600;
+  letter-spacing: .09em; text-transform: uppercase; color: var(--text-2);
+}
+.rgx-example-note { font-family: var(--sans); font-size: 11.5px; line-height: 16px; color: var(--text-3); }
+.rgx-example-frame { position: relative; flex: 1 1 0; min-height: 0; padding: 0; }
+.rgx-example-svg { display: block; position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); }
+.rgx-example-region path,
+.rgx-example-region .rgx-marker {
+  fill: var(--surface-3); stroke: var(--line-strong); stroke-width: .8px;
+  stroke-linejoin: round; vector-effect: non-scaling-stroke;
+}
+html[data-theme="light"] .rgx-example-region path,
+html[data-theme="light"] .rgx-example-region .rgx-marker { fill: var(--surface-2); stroke: var(--line-strong); }
+@media (min-width: 600px) {
+  .rgx-chart[data-rgx-view="map"]:has(.rgx-empty-split) { justify-content: stretch; }
+  .rgx-empty-walk:has(.rgx-empty-split) { flex: 1 1 auto; display: flex; align-items: stretch; min-height: 0; }
+  .rgx-empty-split { flex: 1 1 auto; align-self: stretch; min-height: 0; }
+}
+@media (min-width: 900px) {
+  .rgx-empty-split {
+    display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    grid-template-rows: minmax(0, 1fr); gap: 28px; align-items: stretch;
+  }
+  body.kleen-app .rgx-empty-split .walk { max-width: none; align-self: start; padding-top: 2px; }
+  body.kleen-app .rgx-empty-split .walk-steps { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  body.kleen-app .rgx-empty-split .walk-steps::before {
+    left: 14px; right: auto; top: 14px; bottom: 14px;
+    border-top: 0; border-left: 1px dotted var(--line-strong);
+  }
+  .rgx-empty-split .rgx-example { align-self: stretch; }
+}
+@media (max-width: 899.98px) {
+  .rgx-example { display: none; }
+}

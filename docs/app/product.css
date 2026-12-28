@@ -668,11 +668,15 @@ body.kleen-app .date-field-box { min-width: 0; }
     display: inline; font-size: 20px; line-height: 1; font-weight: 400; color: currentColor;
   }
   html[data-theme="light"] body.kleen-app.top-new-quiet #topbar .topbar-in .top-new { color: var(--text-2); }
-  body.kleen-app.top-new-quiet #topbar .topbar-in .top-new:active { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
   body.kleen-app.top-new-quiet #topbar .topbar-in .top-new:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 @media (hover: hover) and (max-width: 639.98px) {
   body.kleen-app.top-new-quiet #topbar .topbar-in .top-new:hover { background: var(--surface-2); color: var(--text); }
+}
+@media (max-width: 639.98px) {
+  /* Keep the pressed state above the hover rule. */
+  body.kleen-app.top-new-quiet #topbar .topbar-in .top-new:active,
+  body.kleen-app.top-new-quiet #topbar .topbar-in .top-new.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
 }
 
 body.kleen-app .walk { max-width: 920px; padding: 10px 0 2px; }

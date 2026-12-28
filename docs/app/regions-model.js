@@ -408,15 +408,19 @@ function shapePath(shape) {
 // whose polygons are sub-pixel at phone size. Draw a small visible dot plus a
 // hit circle; the controller sizes the visible dot in CSS px and the hit
 // circle to a 44 px touch target after layout.
-export function shapeSvg(shape) {
+export function shapeOutlineSvg(shape) {
   const m = shape && shape.marker;
   const marker = m
     ? `<circle class="rgx-marker" cx="${m.x}" cy="${m.y}" r="${MARKER_RADIUS_SVG}" vector-effect="non-scaling-stroke"/>`
     : '';
+  return `<path d="${shapePath(shape)}" vector-effect="non-scaling-stroke"/>${marker}`;
+}
+export function shapeSvg(shape) {
+  const m = shape && shape.marker;
   const hit = m
     ? `<circle class="rgx-hit" cx="${m.x}" cy="${m.y}" r="${MARKER_TARGET_HALF_SVG}" vector-effect="non-scaling-stroke"/>`
     : '';
-  return `<path d="${shapePath(shape)}" vector-effect="non-scaling-stroke"/>${marker}${hit}`;
+  return `${shapeOutlineSvg(shape)}${hit}`;
 }
 
 /* ---------- Pass 44/46 map framing ---------- */

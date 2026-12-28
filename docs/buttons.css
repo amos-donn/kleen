@@ -75,6 +75,8 @@ html[data-theme="light"] body.landing-home { --btn-key-green: #0E7337; --btn-key
 :where(body:not(.kleen-app)) .hero-craft .btn-quiet { padding: 0 14px; }
 :where(body:not(.kleen-app)) .btn-arrow .mark-arrow { width: 14px; height: 14px; }
 @media (hover: hover) { :where(body:not(.kleen-app)) .btn-arrow:hover .mark-arrow { transform: translate(2px, -2px); } }
+:where(body:not(.kleen-app)) .btn-arrow:active .mark-arrow,
+:where(body:not(.kleen-app)) .btn-arrow.is-pressed .mark-arrow { transform: translate(2px, -2px); }
 @media (max-width: 760px) {
   :where(body:not(.kleen-app)) .chat-preview-cta .btn { width: 100%; white-space: normal; }
 }

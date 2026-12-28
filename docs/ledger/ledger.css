@@ -382,3 +382,13 @@
 @media (max-width: 420px) {
   .recon-fig, .recon-fig:nth-child(odd), .recon-fig:nth-child(even) { padding: 14px 0; border-left: 0; }
 }
+
+/* Pass 71: below 390 px each payment card field gets the full row so values do not wrap or clip. */
+@media (max-width: 389.98px) {
+  .ld-payments.ld-stack tbody td { grid-column: 1 / -1; }
+  .ld-payments.ld-stack tbody td.pay-date { grid-column: 1; grid-row: 1; }
+  .ld-payments.ld-stack tbody td.pay-status { grid-column: 2; grid-row: 1; }
+  .ld-payments.ld-stack tbody td::before { max-width: 58%; white-space: normal; }
+  .ld-payments.ld-stack tbody td.num { white-space: nowrap; }
+  .ld-payments.ld-stack tfoot td { grid-column: 1 / -1; }
+}

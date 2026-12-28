@@ -24,7 +24,8 @@ const SEARCH_PAGES = [
 export let activeNav = '';
 function setNav(active) {
   activeNav = active || '';
-  document.body.classList.toggle('top-new-quiet', ['inbox', 'billing', 'settings'].includes(activeNav));
+  // Pass 71: below 640 px the green pill stays only on Analyze and Results.
+  document.body.classList.toggle('top-new-quiet', activeNav !== 'connect' && activeNav !== 'results');
   document.querySelectorAll('.side-link').forEach((a) => {
     if (a.dataset.nav === activeNav) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');

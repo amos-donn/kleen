@@ -926,3 +926,13 @@ html[data-theme="light"] .rg-embed { --rg-land: var(--map-fill-land); }
    legend words whole with zero tracking; no other visual token changes. */
 .rg-embed .rg-leg-item { letter-spacing: 0; }
 
+
+/* Pass 71: touch targets for the embedded Regions controls at 320 only (keep 390 unchanged). */
+@media (max-width: 389.98px) {
+  .rg-embed .rg-opt,
+  .rg-embed .rg-embed-bar .rg-opt-line { min-height: 44px; min-width: 44px; }
+  .rg-embed .rg-pick-f { min-height: 44px; min-width: 44px; padding-left: 8px; padding-right: 8px; }
+  .rg-embed .rg-pick-opt { min-height: 44px; }
+  .rg-embed .rg-head a,
+  .rg-embed .rg-foot a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 2px; }
+}
