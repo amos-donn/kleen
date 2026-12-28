@@ -116,16 +116,25 @@ export function viewBilling(state, account) {
     ['Seats in team list', (p) => esc(!p.teamDashboard ? 'No team list' : (typeof p.seats === 'number' ? (p.id === 'business' ? `${p.seats} seats included` : String(p.seats)) : 'Custom seats'))],
     ['Team workspace and dashboard', (p, feature) => yes(p, feature, p.teamDashboard)],
   ];
-  const matrixPhones = PLAN_ORDER.map((id) => {
-    const p = PLAN_RULES[id];
-    const cur = id === planId;
-    return `<div class="mp-row${cur ? ' is-current' : ''}">
-      <div class="mp-head"><span class="mp-name">${esc(p.name)}${cur ? '<span class="mp-cur">Current</span>' : ''}</span><span class="mp-price">${esc(p.price)}</span></div>
-      ${matrixRows.filter(([label]) => label !== 'Price').map(([label, fn]) => `<div class="mp-field"><span class="mp-label">${esc(label)}</span><span class="mp-val">${fn(p, label)}</span></div>`).join('')}
+  const compactIds = ['free', 'personal'];
+  const compactPick = (key, id) => `<label class="compare-m-pick"><span class="compare-m-label">Plan ${key.toUpperCase()}</span><select class="input compare-m-select" data-compare-select="${key}" aria-label="Plan ${key.toUpperCase()}">${PLAN_ORDER.map((pid) => `<option value="${esc(PLAN_RULES[pid].name)}"${pid === id ? ' selected' : ''}>${esc(PLAN_RULES[pid].name)}</option>`).join('')}</select></label>`;
+  const compactTable = `<div class="matrix-compact" data-compare-m>
+      <div class="compare-m-picks">${compactPick('a', compactIds[0])}${compactPick('b', compactIds[1])}</div>
+      <table class="compare-m-table">
+        <caption class="sr-only">Compare two Kleen plans</caption>
+        <thead><tr><th scope="col">Feature</th>${compactIds.map((id, i) => `<th scope="col" data-compare-head="${i === 0 ? 'a' : 'b'}">${esc(PLAN_RULES[id].name)}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${matrixRows.map(([label, fn]) => `<tr><th scope="row">${esc(label)}</th>${compactIds.map((id, i) => {
+            const v = fn(PLAN_RULES[id], label);
+            const cls = /class="cmp-mark is-no"/.test(v) ? ' class="no"' : (/class="cmp-mark"/.test(v) ? ' class="yes"' : '');
+            return `<td${cls} data-compare-cell="${i === 0 ? 'a' : 'b'}">${v}</td>`;
+          }).join('')}</tr>`).join('')}
+        </tbody>
+      </table>
     </div>`;
-  }).join('');
   const matrixHtml = `<section class="panel" aria-label="Plan matrix">
     <div class="panel-head"><h2 class="section-title">Compare plans</h2><span class="pill pill-optional">Prices</span></div>
+    <p class="hint mt8 matrix-note">Carbon credit purchases are demo test credits with no registry record yet.</p>
     <div class="table-wrap matrix-wrap">
       <table class="table matrix-table">
         <caption class="sr-only">Compare plans</caption>
@@ -134,7 +143,7 @@ export function viewBilling(state, account) {
           ${matrixRows.map(([label, fn]) => `<tr><th scope="row">${esc(label)}</th>${PLAN_ORDER.map((id) => `<td class="${id === planId ? 'is-current' : ''}" data-plan="${esc(PLAN_RULES[id].name)}">${fn(PLAN_RULES[id], label)}</td>`).join('')}</tr>`).join('')}
         </tbody>
       </table>
-      <div class="matrix-phones" aria-hidden="true">${matrixPhones}</div>
+      ${compactTable}
     </div>
   </section>`;
 
@@ -220,7 +229,7 @@ export function viewBilling(state, account) {
     <div class="page-head">
       <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Account</p>
       <h1>Billing</h1>
-      <p class="lead">Current plan, usage and limits.</p>
+      <p class="lead">Current plan, usage and limits. Carbon credits are demo test credits with no registry record yet.</p>
     </div>
     ${trialNote}
     <section class="panel" aria-label="Current plan">

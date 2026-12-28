@@ -596,3 +596,20 @@ html[data-theme="light"] .wr-btn-primary:active, html[data-theme="light"] .wr-bt
   .wr-back span, .wr-toggle-label { display: none; }
   body.kleen-app .wr-back, body.kleen-app .wr-toggle { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
 }
+
+/* ============================================================ Pass 72: fit the single-result summary on short phones */
+@media (max-width: 419.98px) {
+  body.kleen-app .wr-kind-summary .wr-slide-inner { gap: 8px; }
+  body.kleen-app .wr-kind-summary .wr-head { gap: 4px; }
+  body.kleen-app .wr-kind-summary .wr-h2 { font-size: 18px; line-height: 1.15; }
+  body.kleen-app .wr-kind-summary .wr-body { gap: 8px; align-items: start; }
+  body.kleen-app .wr-kind-summary .wr-anchor { gap: 6px; }
+  body.kleen-app .wr-kind-summary .wr-big { font-size: 58px; line-height: .84; }
+  body.kleen-app .wr-kind-summary .wr-range { font-size: 12px; line-height: 1.35; }
+  body.kleen-app .wr-kind-summary .wr-lead { font-size: 12.5px; line-height: 1.4; }
+  body.kleen-app .wr-kind-summary .wr-model-side { gap: 7px; padding: 8px 0; }
+  body.kleen-app .wr-kind-summary .wr-mini { gap: 2px; }
+  body.kleen-app .wr-kind-summary .wr-mini-label { font-size: 10px; line-height: 12px; }
+  body.kleen-app .wr-kind-summary .wr-mini-val { font-size: 22px; line-height: 1.05; }
+  body.kleen-app .wr-kind-summary .wr-mini-note { font-size: 11px; line-height: 1.3; }
+}

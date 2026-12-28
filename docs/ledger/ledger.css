@@ -392,3 +392,18 @@
   .ld-payments.ld-stack tbody td.num { white-space: nowrap; }
   .ld-payments.ld-stack tfoot td { grid-column: 1 / -1; }
 }
+
+/* Pass 72: values and their units never break across lines at any phone width. */
+.ld-nowrap { white-space: nowrap; }
+.recon-kg, .recon-t { white-space: nowrap; overflow-wrap: normal; }
+.recon-eq strong, .recon-eq-buckets strong { white-space: nowrap; }
+.lh-big { overflow-wrap: normal; }
+@media (max-width: 699.98px) {
+  .ld-table.ld-stack tbody td.num { grid-column: 1 / -1; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+  .ld-table.ld-stack tfoot td { grid-column: 1 / -1; }
+  .ld-table.ld-stack tfoot td.num { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+  .ld-table.ld-stack tfoot td.num::before { flex: 0 1 auto; max-width: 58%; }
+  .ld-payments.ld-stack tbody td.pay-date { grid-column: 1; grid-row: 1; }
+  .ld-payments.ld-stack tbody td.pay-status { grid-column: 2; grid-row: 1; }
+  .ld-entry-detail-list dd.num, .ld-entry-detail-list dd.num { white-space: nowrap; overflow-wrap: normal; }
+}

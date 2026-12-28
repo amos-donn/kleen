@@ -35,7 +35,7 @@ function regionPartsFor(result) {
   if (rm && rm.mode === 'selected') {
     const name = rm.name || rm.code || 'Region';
     const line = rm.line || '';
-    const m = /\(([^)]+)\)/.exec(line);
+    const m = /\((.+)\)\s*\.\s*$/.exec(line);
     let profile = m ? m[1].trim() : '';
     if (!profile && rm.site) profile = `${rm.site}, ${rm.code || ''} profile`.replace(',  profile', ' profile').trim();
     return { name, profile };

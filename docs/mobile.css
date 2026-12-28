@@ -307,12 +307,14 @@ html:has(body.drawer-open), html:has(body.nav-open), html:has(#mobile-panel:not(
   .chat-live .chat-composer .chat-bar {
     display: grid; grid-template-columns: 44px 44px minmax(0, 1fr) 44px;
     grid-template-areas: "plus at model send" "effort effort effort effort";
-    gap: 6px; align-items: center;
+    column-gap: 8px; row-gap: 6px; align-items: center;
   }
   .chat-live .chat-composer .chat-ic-plus { grid-area: plus; }
   .chat-live .chat-composer .chat-ic-at { grid-area: at; }
   .chat-live .chat-composer .chat-pop { grid-area: model; width: 100%; min-width: 0; }
   .chat-live .chat-composer .chat-model { width: 100%; max-width: none; height: 44px; justify-content: space-between; padding: 0 9px; font-size: 12px; }
+  .chat-live .chat-composer .chat-model > span { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-live .chat-composer .chat-model .chev { flex: none; }
   .chat-live .chat-composer .chat-effort { grid-area: effort; width: 100%; height: 44px; padding: 0; gap: 2px; }
   .chat-live .chat-composer .chat-effort-opt { flex: 1 1 0; height: 44px; min-width: 0; min-height: 0; padding: 0 6px; font-size: 11px; }
   .chat-live .chat-composer .chat-ic,

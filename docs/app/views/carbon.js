@@ -15,7 +15,7 @@ export async function viewCarbon(state, account) {
   const head = `<div class="page-head">
     <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Carbon</p>
     <h1>Carbon</h1>
-    <p class="lead">Test orders from saved results.</p>
+    <p class="lead">Test orders from saved results. Public ledger batches are demo test credits with no registry record yet.</p>
   </div>`;
   const allSaved = visibleResults(account, loadSaved());
   const countedSaved = nonOverlappingSaved(allSaved);
@@ -52,6 +52,7 @@ export async function viewCarbon(state, account) {
             <div class="stat-range">Range ${creditsRange(tonnesLow, tonnesHigh)} credits</div>
           </div>
         </div>
+        <p class="hint mt8">These credits are a demo estimate; public ledger batches are demo test credits with no registry record yet.</p>
       </section>`;
   const receipts = loadReceipts().filter((r) => r.kind === 'credit');
   const totalTonnes = receipts.reduce((a, r) => a + (Number(r.tonnes) || 0), 0);
@@ -109,7 +110,8 @@ export async function viewCarbon(state, account) {
       </section>
     </div>
     <section class="panel" aria-label="Carbon ledger">
-      <div class="panel-head"><h2 class="section-title">Public ledger retired batches</h2><span class="pill pill-measured">${paidBatches.length} paid</span></div>
+      <div class="panel-head"><h2 class="section-title">Public ledger retired batches</h2><span class="pill pill-measured">${paidBatches.length} demo paid</span></div>
+      <p class="hint mt8">Demo test credits with no registry record yet.</p>
       ${retiredRows ? `<div class="table-wrap stack-wrap mt12"><table class="table stack-table"><caption class="sr-only">Public ledger retired batches</caption><thead><tr><th scope="col">Date</th><th scope="col">Batch</th><th scope="col" class="r">CO2</th><th scope="col">Reference</th></tr></thead><tbody>${retiredRows}</tbody></table></div>` : ''}
       <p class="mt12"><a class="btn btn-secondary btn-sm" href="${withBase('/ledger/')}">View the public ledger</a></p>
     </section>

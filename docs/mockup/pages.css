@@ -108,6 +108,32 @@
 .compare thead .col-pop { color: var(--accent); }
 .compare tbody tr:last-child th, .compare tbody tr:last-child td { border-bottom: 0; }
 
+/* Pass 72: phone plan compare. Two selectors and a three-column grid replace the wide table at 640 px and below. */
+.compare-m { display: none; }
+.compare-m-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.compare-m-pick { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.compare-m-label { font-family: var(--sans); font-size: 10px; line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.compare-m-select {
+  width: 100%; min-width: 0; min-height: 44px; height: 44px; padding: 0 8px;
+  font-family: var(--sans); font-size: 13px; line-height: 1.3; color: var(--text);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px;
+}
+.compare-m-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.compare-m-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
+.compare-m-table th, .compare-m-table td { padding: 9px 6px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
+.compare-m-table thead th { font-family: var(--sans); font-size: 10px; line-height: 1.35; letter-spacing: .05em; text-transform: uppercase; font-weight: 500; color: var(--text-2); border-bottom: 1px solid var(--line-strong); }
+.compare-m-table thead th:first-child, .compare-m-table tbody th { width: 34%; }
+.compare-m-table tbody th { font-weight: 520; color: var(--text); font-size: 12px; line-height: 1.35; font-family: var(--sans); }
+.compare-m-table td { color: var(--text-2); line-height: 1.4; }
+.compare-m-table td.yes, .compare-m-table td.no { color: inherit; }
+.compare-m-table .cmp-mark { display: block; width: 16px; height: 16px; margin-top: 1px; color: #3AE374; }
+.compare-m-table .cmp-mark.is-no { color: #FF6B6B; }
+.compare-m-table tbody tr:last-child th, .compare-m-table tbody tr:last-child td { border-bottom: 0; }
+@media (max-width: 640px) {
+  .compare-desktop { display: none; }
+  .compare-m { display: block; }
+}
+
 /* ============================================================ FAQ */
 .faq { max-width: 820px; border-top: 1px solid var(--line); }
 @media (hover: hover) { }
@@ -514,9 +540,12 @@ button.chat-menu-item:focus-visible { outline: 2px solid var(--accent); outline-
 }
 @media (max-width: 400px) {
   .chat-ic { width: 26px; height: 26px; }
-  .chat-pop { flex: 0 0 auto; }
-  .chat-model { max-width: none; flex: none; padding: 0 6px; font-size: 11px; }
-  .chat-model > span { min-width: auto; overflow: visible; text-overflow: clip; }
+  .chat-bar { flex-wrap: nowrap; column-gap: 8px; }
+  .chat-pop { flex: 0 1 auto; min-width: 0; }
+  .chat-model { max-width: 100%; min-width: 0; flex: 0 1 auto; padding: 0 6px; font-size: 11px; }
+  .chat-model > span { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-model .chev { flex: none; }
+  .chat-send { margin-left: 0; }
   .chat-effort-opt { padding: 0 5px; }
   .chat-composer > .chat-menu { left: 0; }
 }
@@ -1515,7 +1544,16 @@ main > #features.analyze-features .index-item > p:not(.index-label) { font-size:
 /* ============================================================ Pass 71: 320 px controls and focus */
 .compare-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 389.98px) {
-  .show-all > summary { min-height: 44px; }
   .calc-offset a { display: inline-flex; align-items: center; min-height: 44px; }
   .analyze-plans-row .arrow-link { min-height: 44px; align-items: center; }
 }
+
+/* ============================================================ Pass 72: phone touch targets */
+.show-all > summary { min-height: 44px; }
+.hero-proof-go, .hero-method-link { display: inline-flex; align-items: center; min-height: 44px; }
+.hub-card-link, .hub-engine-go { min-height: 44px; }
+.landing-home .inline-link { display: inline-flex; align-items: center; min-height: 44px; }
+.landing-home .hub-card { min-height: 44px; }
+.flow-step-btn { min-height: 44px; }
+.site-footer .footer-contact a { display: inline-flex; align-items: center; min-height: 44px; }
+.calc-offset a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -958,8 +958,31 @@ app.addEventListener('focusout', (e) => {
   if (!invalidCustomRange(state, g.kind, prefix, todayISO())) clearDateBaseline(state, g.kind, prefix);
 });
 
+function syncPlanCompare(el) {
+  const root = el.closest('[data-compare-m]');
+  const desktop = root && root.closest('section') && root.closest('section').querySelector('table.matrix-table, table.compare');
+  if (!root || !desktop) return;
+  const sourceRows = [...desktop.querySelectorAll('tbody tr')];
+  const compactRows = [...root.querySelectorAll('tbody tr')];
+  root.querySelectorAll('[data-compare-select]').forEach((select) => {
+    const key = select.dataset.compareSelect;
+    const plan = select.value;
+    const head = root.querySelector(`[data-compare-head="${key}"]`);
+    if (head) head.textContent = plan;
+    compactRows.forEach((row, i) => {
+      const src = sourceRows[i] && sourceRows[i].querySelector(`td[data-plan="${plan}"]`);
+      const dst = row.querySelector(`[data-compare-cell="${key}"]`);
+      if (!src || !dst) return;
+      dst.innerHTML = src.innerHTML;
+      dst.className = src.className;
+      dst.setAttribute('data-compare-cell', key);
+    });
+  });
+}
+
 app.addEventListener('change', (e) => {
   const el = e.target;
+  if (el.matches && el.matches('[data-compare-select]')) { syncPlanCompare(el); return; }
   if (el.id === 'm-rate-split') {
     state.rateSplit = el.checked;
     render({ keepFocus: true });

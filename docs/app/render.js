@@ -122,6 +122,20 @@ export async function render(opts = {}) {
   if (seq !== renderSeq) return;
   app.innerHTML = storageBanner + html;
   keepUnits(app);
+  const trendScroll = app.querySelector('[data-trend-scroll]');
+  if (trendScroll) {
+    const focusTrend = () => {
+      const slots = [...trendScroll.querySelectorAll('.trend-slot')];
+      let target = -1;
+      slots.forEach((slot, i) => { if (slot.querySelector('.trend-bar')) target = i; });
+      if (target < 0) { trendScroll.scrollLeft = 0; return; }
+      const sr = trendScroll.getBoundingClientRect();
+      const tr = slots[target].getBoundingClientRect();
+      trendScroll.scrollLeft = Math.max(0, tr.left - sr.left + trendScroll.scrollLeft - Math.max(0, (trendScroll.clientWidth - tr.width) / 2));
+    };
+    focusTrend();
+    requestAnimationFrame(focusTrend);
+  }
   lastPaintPath = route.path;
   renderShell(nav);
   if (regionsNext) { regionsUi = regionsNext; regionsUi.mount(); }

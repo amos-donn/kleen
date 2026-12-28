@@ -280,7 +280,7 @@ function renderHead(t, label) {
       '<div>' +
         '<div class="lh-kicker mono">' + esc(label) + ' · ' + esc(plural(t.entries, 'entry', 'entries')) + ' · ' + esc(fmtInt(t.countedEntries)) + ' counted · ' + esc(plural(t.payments, 'payment', 'payments')) + '</div>' +
         '<h2 id="ledger-recon-title" class="recon-title">Reconciliation</h2>' +
-        '<div class="lh-big">' + esc(fmtKg1(t.paidOffKg)) + ' paid off</div>' +
+        '<div class="lh-big"><span class="ld-nowrap">' + esc(fmtKg1(t.paidOffKg)) + '</span> CO2 in demo test credits with no registry record yet</div>' +
         '<div class="lh-sub">Exact figures from the rows below. Sums use the kg figures to 4 decimals; t lines are exact kg divided by 1,000.</div>' +
       '</div>' +
     '<dl class="recon-grid">' +
@@ -370,7 +370,7 @@ function render() {
 
   const title = $('hero-title');
   if (title) {
-    title.textContent = fmtKg1(t.paidOffKg) + ' CO2 paid off.';
+    title.innerHTML = '<span class="ld-nowrap">' + esc(fmtKg1(t.paidOffKg)) + '</span> CO2 in demo test credits with no registry record yet.';
     title.dataset.paidKg = t.paidOffKg.toFixed(4);
   }
 

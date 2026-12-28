@@ -310,7 +310,7 @@ function initChat(rootEl) {
       return 'No. This is a scripted preview: replies come from fixed text, not a live AI model. The carbon line uses the real Kleen engine.';
     }
     if (/carbon|co2|footprint|energy|offset|water/i.test(text)) {
-      return 'Every reply carries a carbon line from Kleen\'s engine, with a range and a source.';
+      return 'Every reply carries a carbon line from Kleen\'s engine, with a range.';
     }
     if (/\?$/.test(text)) {
       return `This preview cannot answer that question. It uses scripted replies for ${project}; the carbon line uses the real Kleen engine.`;

@@ -270,10 +270,14 @@ export async function viewDashboard(state, account, engine) {
     <div class="panel-head"><h2 class="section-title">Trend by ${trendMode}</h2><span class="pill pill-estimated">Estimated</span></div>
     <div class="trend-chart" role="group" aria-label="Energy by ${trendMode} chart">
       <span class="trend-hint" aria-hidden="true">Hover or focus a bar for the date and value.</span>
-      <div class="trend-plot">
-        <div class="trend-grid" style="--trend-cols:${nSlots}">${chartBars}</div>
+      <div class="trend-scroll" data-trend-scroll>
+        <div class="trend-inner" style="--trend-cols:${nSlots}">
+          <div class="trend-plot">
+            <div class="trend-grid" style="--trend-cols:${nSlots}">${chartBars}</div>
+          </div>
+          <div class="trend-axis" style="--trend-cols:${nSlots}" aria-hidden="true">${chartTicks}</div>
+        </div>
       </div>
-      <div class="trend-axis" style="--trend-cols:${nSlots}" aria-hidden="true">${chartTicks}</div>
     </div>
     <div class="table-wrap stack-wrap mt12">
       <table class="table stack-table">

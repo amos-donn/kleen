@@ -194,6 +194,7 @@ html[data-theme="light"] .map-pin .pin-glyph { background: var(--surface); borde
 .site-footer .footer-base a { color: var(--text-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 @media (hover: hover) { .site-footer .footer-base a:hover { color: var(--text); } }
 .site-footer .footer-base a:active { color: var(--accent); }
+.site-footer .footer-contact a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 600px) {
   .site-footer { padding-top: 32px; }
   .site-footer .footer-in { gap: 28px; }
