@@ -4,13 +4,12 @@
 
 import { BASE_PATH, withBase, rememberFocusReturn, consumeFocusReturn } from '../src/base.js';
 import { initTouchPress } from '../src/touch-press.js';
+import { lockPage, unlockPage } from '../src/page-lock.js';
 
 initTouchPress();
 
 const $ = (id) => document.getElementById(id);
-const PLANS = ['Free', 'Trial', 'Personal', 'Business', 'Enterprise', 'Government', 'Chat Plus', 'Chat Pro', 'Chat Team'];
-const CHAT_PLANS = ['Chat Plus', 'Chat Pro', 'Chat Team'];
-const planDisplay = (plan) => (CHAT_PLANS.includes(plan) ? 'Chat' : plan);
+const PLANS = ['Free', 'Trial', 'Personal', 'Business', 'Enterprise', 'Government'];
 const isChatPage = () => /\/mockup\/chat\/?$/.test(location.pathname);
 const STORE_KEY = 'kleen.mock.account.v1';
 
@@ -269,6 +268,7 @@ function closeMobile(focusBtn = false) {
   mobilePanel.hidden = true;
   menuScrim.hidden = true;
   document.body.classList.remove('menu-open');
+  unlockPage('mobile-menu');
   unlockMobilePage();
   if (focusBtn) menuToggle.focus();
 }
@@ -282,6 +282,7 @@ if (menuToggle && mobilePanel) {
     mobilePanel.hidden = false;
     menuScrim.hidden = false;
     document.body.classList.add('menu-open');
+    lockPage('mobile-menu');
     lockMobilePage();
   });
   menuScrim.addEventListener('click', (e) => {
@@ -417,13 +418,7 @@ function renderAccountMenu() {
   $('acc-email').textContent = account.email;
   $('acc-avatar').textContent = initialFor(account);
   const planLabel = $('acc-plan-label');
-  if (planLabel) planLabel.textContent = `Plan · ${planDisplay(account.plan)}`;
-  const chatLink = $('acc-chat-link');
-  if (chatLink) {
-    const hasChat = CHAT_PLANS.includes(account.plan);
-    chatLink.hidden = !hasChat;
-    chatLink.href = hasChat && isChatPage() ? '#chat-live-sec' : withBase('/mockup/chat/');
-  }
+  if (planLabel) planLabel.textContent = `Plan · ${account.plan}`;
 }
 function renderMobileAccount() {
   const box = $('mobile-account');
@@ -436,7 +431,7 @@ function renderMobileAccount() {
     const nm = document.createElement('strong');
     nm.textContent = account.name;
     const pl = document.createElement('small');
-    pl.textContent = `Signed in · ${planDisplay(account.plan)}`;
+    pl.textContent = `Signed in · ${account.plan}`;
     who.append(nm, pl);
     const openBtn = document.createElement('button');
     openBtn.type = 'button';
@@ -444,15 +439,7 @@ function renderMobileAccount() {
     openBtn.textContent = 'Account';
     openBtn.addEventListener('click', () => { closeMobile(); openAccount(); });
     row.append(who, openBtn);
-    if (CHAT_PLANS.includes(account.plan)) {
-      const chat = document.createElement('a');
-      chat.className = 'btn btn-primary btn-block';
-      chat.href = isChatPage() ? '#chat-live-sec' : withBase('/mockup/chat/');
-      chat.textContent = 'Open Kleen Chat preview';
-      box.append(row, chat);
-    } else {
-      box.append(row);
-    }
+    box.append(row);
     const out = document.createElement('button');
     out.type = 'button';
     out.className = 'btn btn-quiet btn-block';
@@ -477,7 +464,7 @@ function applyAccount() {
   if (!start || !signinLink || !accountBtn) return;
   const chatNote = $('chat-account-note');
   if (chatNote) {
-    if (account && !CHAT_PLANS.includes(account.plan)) {
+    if (account) {
       const noteText = $('chat-account-note-text');
       if (noteText) noteText.textContent = `Signed in as ${account.name} on ${account.plan}.`;
       chatNote.hidden = false;
@@ -490,9 +477,9 @@ function applyAccount() {
     signinLink.hidden = true;
     accountBtn.hidden = false;
     $('account-label').textContent = account.name;
-    $('account-chip').textContent = planDisplay(account.plan);
+    $('account-chip').textContent = account.plan;
     // The name label is hidden on narrow phones; keep a spoken name on the avatar button.
-    accountBtn.setAttribute('aria-label', `Account menu: ${account.name}, ${planDisplay(account.plan)}`);
+    accountBtn.setAttribute('aria-label', `Account menu: ${account.name}, ${account.plan}`);
     $('account-avatar').textContent = initialFor(account);
     renderAccountMenu();
   } else {

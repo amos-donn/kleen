@@ -129,9 +129,9 @@
 .rgx-region.rgx-fill-k2 { --rgx-fill: #A6FAC2; --rgx-stroke: #A6FAC2; --rgx-stroke-w: 1.75px; }
 .rgx-region.rgx-fill-nodata { --rgx-fill: var(--surface-3); }
 .rgx-region.rgx-fill-nodata .rgx-marker { stroke: var(--text-3); stroke-width: 0.9px; }
-html[data-theme="light"] .rgx-region.rgx-fill-k1 { --rgx-fill: #0E7337; --rgx-stroke: #0E7337; }
-html[data-theme="light"] .rgx-region.rgx-fill-k2 { --rgx-fill: #1A9B50; --rgx-stroke: #1A9B50; }
-html[data-theme="light"] .rgx-region.rgx-fill-nodata { --rgx-fill: #7C857B; }
+html[data-theme="light"] .rgx-region.rgx-fill-k1 { --rgx-fill: var(--map-fill-k1); --rgx-stroke: var(--map-fill-k1); }
+html[data-theme="light"] .rgx-region.rgx-fill-k2 { --rgx-fill: var(--map-fill-k2); --rgx-stroke: var(--map-fill-k2); }
+html[data-theme="light"] .rgx-region.rgx-fill-nodata { --rgx-fill: var(--map-fill-nodata); }
 .rgx-region:hover path,
 .rgx-region:hover .rgx-marker,
 .rgx-region.is-hot path,
@@ -147,9 +147,9 @@ html[data-theme="light"] .rgx-region.rgx-fill-nodata { --rgx-fill: #7C857B; }
 .rgx-sw.rgx-fill-k1 { background: #3AE374; }
 .rgx-sw.rgx-fill-k2 { background: #A6FAC2; }
 .rgx-sw.rgx-fill-nodata { background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--line-strong); }
-html[data-theme="light"] .rgx-sw.rgx-fill-k1 { background: #0E7337; }
-html[data-theme="light"] .rgx-sw.rgx-fill-k2 { background: #1A9B50; }
-html[data-theme="light"] .rgx-sw.rgx-fill-nodata { background: #7C857B; }
+html[data-theme="light"] .rgx-sw.rgx-fill-k1 { background: var(--map-fill-k1); }
+html[data-theme="light"] .rgx-sw.rgx-fill-k2 { background: var(--map-fill-k2); }
+html[data-theme="light"] .rgx-sw.rgx-fill-nodata { background: var(--map-fill-nodata); }
 
 /* Keyboard focus ring for the map: drawn in map space, outside the tiny shape. */
 .rgx-focus-ring {

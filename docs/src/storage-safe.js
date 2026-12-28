@@ -7,7 +7,7 @@ export const STORAGE_MSG = {
   chat: 'This browser could not save chat history. Chats stay for this visit only.',
 };
 const PLAN_IDS = ['free', 'trial', 'personal', 'business', 'enterprise', 'government'];
-const ALL_PLANS = [...PLAN_IDS, 'Free', 'Trial', 'Personal', 'Business', 'Enterprise', 'Government', 'Chat Plus', 'Chat Pro', 'Chat Team'];
+const ALL_PLANS = [...PLAN_IDS, 'Free', 'Trial', 'Personal', 'Business', 'Enterprise', 'Government'];
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const isStr = (v, max = 100000) => typeof v === 'string' && v.length <= max;
 const isNumOrNull = (v) => v === null || v === undefined || (typeof v === 'number' && Number.isFinite(v));
@@ -69,7 +69,6 @@ function validAccount(v) {
   if (v.name !== undefined && !isStr(v.name, 200)) return false;
   if (v.workspaceName !== undefined && !isStr(v.workspaceName, 200)) return false;
   if (v.passHash !== undefined && !isStr(v.passHash, 256)) return false;
-  if (v.chatPlan !== undefined && !isStr(v.chatPlan, 40)) return false;
   if (v.mockSeen !== undefined && !isStr(v.mockSeen, 20000)) return false;
   if (v.canceled !== undefined && typeof v.canceled !== 'boolean') return false;
   for (const k of ['trialStart', 'trialEnd', 'renewalAt', 'accessEnds', 'exportGraceUntil', 'purchasedAt']) if (!isNumOrNull(v[k])) return false;

@@ -9,8 +9,7 @@ import { safeSet, safeRemove, STORAGE_MSG } from '../src/storage-safe.js';
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'kleen.mock.account.v1';
 const PLAN_NAMES = ['Free', 'Trial', 'Personal', 'Business', 'Enterprise', 'Government'];
-const CHAT_PLAN_NAMES = ['Chat Plus', 'Chat Pro', 'Chat Team'];
-const ALL_PLANS = [...PLAN_NAMES, ...CHAT_PLAN_NAMES];
+const ALL_PLANS = [...PLAN_NAMES];
 const PLAN_ID_NAME = { free: 'Free', trial: 'Trial', personal: 'Personal', business: 'Business', enterprise: 'Enterprise', government: 'Government' };
 const storedPlanName = (value) => {
   const s = String(value || '').trim().toLowerCase();
@@ -42,9 +41,6 @@ function readStoredAccount() {
 }
 
 const plan = canonicalPlan(params.get('plan'));
-const isChatPlan = CHAT_PLAN_NAMES.includes(plan);
-// Kleen Chat is a preview, not a plan. Old Chat plan links go straight to the preview.
-if (isChatPlan) location.replace(withBase('/mockup/chat/'));
 let mode = params.get('mode') === 'signup' ? 'signup' : 'signin';
 
 function safeReturn(value) {
@@ -66,7 +62,7 @@ function referrerPath() {
 }
 
 const safeReturnTo = safeReturn(params.get('return'));
-const defaultTarget = withBase(isChatPlan ? '/mockup/chat/' : '/');
+const defaultTarget = withBase('/');
 const returnTo = safeReturnTo || defaultTarget;
 const fromThisSite = !!referrerPath();
 
@@ -90,7 +86,7 @@ const submitBtn = $('signin-submit');
 const cancelBtn = $('signin-cancel');
 const modeBtns = [...document.querySelectorAll('[data-mode]')];
 
-if (planValue) planValue.textContent = isChatPlan ? 'Kleen Chat preview' : plan;
+if (planValue) planValue.textContent = plan;
 
 function clearError() {
   if (!errEl) return;
@@ -120,7 +116,7 @@ function submitLabel() {
 function syncMode() {
   const signup = mode === 'signup';
   for (const b of modeBtns) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
-  heading.textContent = signup ? 'Create your account' : (plan === 'Trial' ? 'Start your 14 day trial' : isChatPlan ? 'Sign in to Kleen Chat' : 'Sign in to Kleen');
+  heading.textContent = signup ? 'Create your account' : (plan === 'Trial' ? 'Start your 14 day trial' : 'Sign in to Kleen');
   submitBtn.textContent = submitLabel();
   if (emailInput) emailInput.setAttribute('autocomplete', signup ? 'email' : 'username');
   if (passInput) {
@@ -195,7 +191,7 @@ if (form) {
         }
         // Same email and password: restore the stored account and email.
         // A plan button that was clicked carries its chosen plan through sign-in.
-        const chosenPlan = plan === 'Trial' || isChatPlan ? plan : null;
+        const chosenPlan = plan === 'Trial' ? plan : null;
         payload = {
           name: stored.name || email.split('@')[0],
           email: stored.email,
@@ -206,7 +202,6 @@ if (form) {
       } else {
         let planName = 'Free';
         if (plan === 'Trial') planName = 'Trial';
-        else if (isChatPlan) planName = plan;
         payload = { name: email.split('@')[0], email, plan: planName, restore: false, passHash: hash };
       }
       if (plan === 'Personal' || plan === 'Business') {

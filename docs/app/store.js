@@ -24,7 +24,6 @@ export function onboardingPending() {
 function registerOnboardingSignIn(ev) {
   if (!ev || typeof ev !== 'object') return;
   if (ev.restored) return;
-  if (ev.chatPlan && ev.plan === 'free' && !ev.prevSignedIn) return;
   if (onboardingDone()) return;
   try { localStorage.setItem(ONBOARDING_PENDING_KEY, JSON.stringify({ at: Date.now() })); } catch (e) { /* storage blocked */ }
 }

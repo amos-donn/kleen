@@ -42,6 +42,10 @@ html[data-theme="light"] {
   --conf-high: #1D6FD8;
   --conf-medium: #5F6B76;
   --conf-low: #B45309;
+  --map-fill-land: #7C857B;
+  --map-fill-k1: #0E7337;
+  --map-fill-k2: #1A9B50;
+  --map-fill-nodata: #7C857B;
   --land: #C5CBC3;
   --danger: #C0261F;
   --danger-bg: #FDECEA;

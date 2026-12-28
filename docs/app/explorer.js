@@ -8,9 +8,11 @@
 
 import { isTabletWidth, buildRegionGeometry, hitLayerHtml, layoutHitLayer, hitRegionAt } from './region-hits.js';
 import { withBase } from '../src/base.js';
+import { VOL_MAX, PRIV_NOTE, DEFAULT_LINE, METRICS, VIEWS, NAME_FIX, LABEL, esc, sig, unitFor, fetchJsonTimeout, zero, add, scaleR, fmtPair, GRID_CARBON_UNIT, CONF_RANK, ownFig, gridCarbonNumber, fmtGridCarbon } from './explorer-format.js';
+import { mapLegendHtml, barHtml, rankedHtml } from './explorer-charts.js';
+import { pickOptions, tabbableOutsideListbox, scrollPick, focusPick } from './explorer-picker-dom.js';
 
 const LS_KEY = 'kleen.regions.v1';
-const VOL_MAX = 1000000000000;
 const PIN_FAR_KM = 1500;
 function sourcedRegions() {
   const regs = ctx && ctx.state && ctx.state.sourced && ctx.state.sourced.regions;
@@ -22,40 +24,9 @@ function totalRegions() {
 function regionsWithData() {
   return new Set(sourcedRegions().filter((r) => r && r.gridCarbon != null && Number.isFinite(Number(r.gridCarbon)) && r.gridYear && r.gridSource).map((r) => String(r.code).toUpperCase()));
 }
-const PRIV_NOTE = 'Location stays in this browser.';
-const DEFAULT_LINE = 'No region selected. Kleen uses the default provider routing split.';
-const METRICS = [['co2', 'CO2'], ['water', 'Water'], ['energy', 'Energy']];
-const VIEWS = [['map', 'Map'], ['bar', 'Bar'], ['ranked', 'Ranked']];
-const NAME_FIX = { HK: 'Hong Kong' };
-const LABEL = { metric: Object.fromEntries(METRICS), view: Object.fromEntries(VIEWS) };
-
 let ctx = null;
 let visibleResults, loadSaved, clampHistoryRange;
 
-function esc(s) {
-  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-function sig(v, n = 3) {
-  if (typeof v !== 'number' || !Number.isFinite(v)) return '—';
-  if (v === 0) return '0';
-  const p = Math.floor(Math.log10(Math.abs(v)));
-  const decimals = Math.max(0, Math.min(12, n - 1 - p));
-  return Number(v.toFixed(decimals)).toLocaleString('en-US', { maximumFractionDigits: decimals, minimumFractionDigits: 0 });
-}
-function unitFor(kind, mid) {
-  if (kind === 'energy') return mid < 1 ? { unit: 'Wh', factor: 1000 } : { unit: 'kWh', factor: 1 };
-  if (kind === 'water') return mid < 1 ? { unit: 'mL', factor: 1000 } : { unit: 'L', factor: 1 };
-  if (kind === 'co2') return mid < 1000 ? { unit: 'g', factor: 1 } : { unit: 'kg', factor: 0.001 };
-  return { unit: '', factor: 1 };
-}
-function fetchJsonTimeout(url, opts = {}, ms = 8000) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), ms);
-  return fetch(url, { ...opts, signal: ctrl.signal }).then((r) => {
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return r.json();
-  }).finally(() => clearTimeout(timer));
-}
 let st = loadState();
 let geo = null;
 let geoPromise = null;
@@ -170,27 +141,13 @@ function getHitGeometry() {
   return hitGeo;
 }
 
-const zero = () => ({ low: 0, mid: 0, high: 0 });
-const add = (a, b) => ({ low: a.low + b.low, mid: a.mid + b.mid, high: a.high + b.high });
-const scaleR = (r, k) => ({ low: r.low * k, mid: r.mid * k, high: r.high * k });
-
 function areaFor(id) {
   return (ctx.state.areas || []).find((a) => a.id === id) || null;
 }
 function regName(code, fallback) {
   return (geo && geo.regions && geo.regions[code] && geo.regions[code].n) || NAME_FIX[code] || fallback || code;
 }
-function fmtPair(lo, hi) {
-  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return ['—', '—'];
-  let a = sig(lo, 4), b = sig(hi, 4), n = 4;
-  while (a === b && lo !== hi && n < 10) { n++; a = sig(lo, n); b = sig(hi, n); }
-  return [a, b];
-}
-
 /* Region profile readout: reuse the same area row the engine picks for a region. */
-const GRID_CARBON_UNIT = 'g CO2e/kWh';
-const CONF_RANK = { low: 0, medium: 1, high: 2 };
-const ownFig = (f) => !!(f && typeof f === 'object' && !f.proxy);
 function pickRegionArea(code, preferredId) {
   const rows = ((ctx && ctx.state && Array.isArray(ctx.state.areas)) ? ctx.state.areas : [])
     .filter((a) => a && a.kind !== 'anchor' && String(a.countryCode || '').toUpperCase() === code);
@@ -211,13 +168,6 @@ function pickRegionArea(code, preferredId) {
     return String(a.id).localeCompare(String(b.id));
   })[0];
 }
-function gridCarbonNumber(row) {
-  if (!row) return null;
-  const g = row.gridCarbonIntensity;
-  const v = g && typeof g === 'object' ? g.value : g;
-  const n = Number(v);
-  return v !== null && v !== undefined && v !== '' && Number.isFinite(n) ? n : null;
-}
 function regionProfile(code) {
   const up = String(code || '').toUpperCase();
   const loc = (ctx && ctx.state && ctx.state.location) || {};
@@ -232,11 +182,6 @@ function regionProfile(code) {
     gridCarbonSourceUrl: g.sourceUrl || g.url || (src && src.gridSource) || null,
     waterStress: row && row.waterStress ? String(row.waterStress) : '',
   };
-}
-function fmtGridCarbon(v) {
-  const n = Number(v);
-  if (!Number.isFinite(n)) return 'No data';
-  return `${n.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${GRID_CARBON_UNIT}`;
 }
 function coveredRegionCodes() {
   const set = new Set();
@@ -565,51 +510,8 @@ function finishMapPaint() {
   } else if (!el.hidden) hideDetail();
 }
 
-function mapLegendHtml(data) {
-  const hint = embedded ? '' : `<span class="hint rg-legend-hint">${data.list.length} of ${data.totalRegions} regions in this estimate.</span>`;
-  return `<div class="rg-legend-row rg-legend-keys">
-    <span class="rg-leg-item"><span class="rg-sw rg-sw-land" aria-hidden="true"></span>Land</span>
-    <span class="rg-leg-item"><span class="rg-sw rg-sw-selected" aria-hidden="true"></span>Selected region</span>
-    ${hint}
-  </div>`;
-}
-
 function barNoteHtml() {
   return '';
-}
-
-function barHtml(data) {
-  if (!data.list.length) return `<p class="hint rg-empty">No region data for this estimate.</p>`;
-  const max = data.maxHigh > 0 ? data.maxHigh : 1;
-  const rows = data.list.map((r) => {
-    const pair = fmtPair(r.low, r.high);
-    const lo = Math.max(0, Math.min(100, (r.low / max) * 100));
-    const hi = Math.max(0, Math.min(100, (r.high / max) * 100));
-    const mid = Math.max(0, Math.min(100, (r.mid / max) * 100));
-    const w = Math.max(0, hi - lo);
-    const label = `${r.name}, ${pair[0]} to ${pair[1]} ${data.unit}`;
-    const on = estRegion === r.code;
-    return `<button type="button" class="rg-bar-row${on ? ' is-on' : ''}" data-rg-bar="${esc(r.code)}" aria-pressed="${on}" aria-label="${esc(label)}">
-      <span class="rg-bar-name">${esc(r.name)}</span>
-      <span class="rg-track" aria-hidden="true"><span class="rg-bar" style="width:${hi.toFixed(2)}%"></span><span class="rg-band" style="left:${lo.toFixed(2)}%;width:${w.toFixed(2)}%"></span><span class="rg-tick" style="left:${mid.toFixed(2)}%"></span></span>
-      <span class="rg-bar-val num" aria-hidden="true">${pair[0]} – ${pair[1]} ${esc(data.unit)}</span>
-    </button>`;
-  }).join('');
-  return `<div class="rg-bars" role="group" aria-label="${esc(LABEL.metric[data.metric])} by region, sorted high to low">${rows}</div>`;
-}
-
-function rankedHtml(data) {
-  if (!data.list.length) return `<p class="hint rg-empty">No region data for this estimate.</p>`;
-  const rows = data.list.map((r) => {
-    const pair = fmtPair(r.low, r.high);
-    const on = estRegion === r.code;
-    return `<tr class="${on ? 'is-on' : ''}" data-rg-rank-row="${esc(r.code)}"><th scope="row"><button type="button" class="rg-rank-btn" data-rg-rank="${esc(r.code)}" aria-pressed="${on}">${esc(r.name)}</button></th><td class="num r">${pair[0]}</td><td class="num r">${pair[1]}</td><td class="num r">${esc(data.unit)}</td></tr>`;
-  }).join('');
-  return `<div class="rg-table-wrap"><table class="rg-rank">
-    <caption class="sr-only">Regions sorted by high value, with low and high kept</caption>
-    <thead><tr><th scope="col">Region</th><th scope="col" class="r">Low</th><th scope="col" class="r">High</th><th scope="col" class="r">Unit</th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table></div>`;
 }
 
 function pickerRegions() {
@@ -644,66 +546,6 @@ function pickerHtml() {
     <div class="rg-pick-bar"><span class="rg-pick-count" id="rg-pick-count">${p.codes.size} of ${p.total} with data</span><div class="rg-pick-filter" role="group" aria-label="Filter regions"><button type="button" class="rg-pick-f${allOn ? ' is-on' : ''}" data-rg-pick-filter="all" aria-pressed="${allOn}">All ${p.total}</button><button type="button" class="rg-pick-f${allOn ? '' : ' is-on'}" data-rg-pick-filter="data" aria-pressed="${!allOn}">With data ${p.codes.size}</button></div></div>
   </div>
   <ul class="rg-pick-list" id="rg-pick-list" role="listbox" aria-label="Pick a region" aria-describedby="rg-pick-count">${rows}</ul>`;
-}
-function pickOptions() {
-  return [...document.querySelectorAll('#rg-pick [data-rg-pick]')].filter((el) => !el.hidden);
-}
-
-// One Tab from a listbox option leaves the listbox in one move. SVG options
-// otherwise blur to <body> first because the browser treats the focused <g>
-// as having no next tab stop. Find the next/previous tabbable control in DOM
-// order outside the listbox so focus lands on the real next control.
-function tabbableOutsideListbox(listbox, backwards) {
-  const sel = 'a[href], button, input, select, textarea, [tabindex]';
-  const all = [...document.querySelectorAll(sel)];
-  const usable = all.filter((el) => {
-    if (listbox.contains(el)) return false;
-    if (el.disabled || el.getAttribute('tabindex') === '-1') return false;
-    if (el.hidden || el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
-    if (el.tagName === 'INPUT' && el.type === 'hidden') return false;
-    const cs = window.getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
-    return el.getClientRects().length > 0;
-  });
-  if (!usable.length) return null;
-  if (backwards) {
-    return usable.filter((el) => listbox.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING).pop() || null;
-  }
-  return usable.find((el) => listbox.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) || null;
-}
-function scrollPick(el, center) {
-  const list = el.closest('.rg-pick-list');
-  if (!list || !list.clientHeight) return;
-  if (center) {
-    // Pass 30: at tablet the list shows six whole 34 px rows. Align the
-    // selected row to a whole row so no neighbour is half clipped.
-    const rowH = el.offsetHeight || 0;
-    const rows = rowH > 0 ? Math.round(list.clientHeight / rowH) : 0;
-    const wholeRows = rows >= 2 && Math.abs(rows * rowH - list.clientHeight) < 1 && window.matchMedia && window.matchMedia('(min-width: 521px) and (max-width: 899px)').matches;
-    if (wholeRows) {
-      const opts = pickOptions();
-      const idx = opts.indexOf(el);
-      if (idx >= 0) {
-        const maxTop = Math.max(0, opts.length - rows);
-        const topIdx = Math.max(0, Math.min(idx - Math.floor(rows / 2), maxTop));
-        list.scrollTop = topIdx * rowH;
-        return;
-      }
-    }
-    list.scrollTop = Math.max(0, el.offsetTop - (list.clientHeight - el.offsetHeight) / 2);
-    return;
-  }
-  const lr = list.getBoundingClientRect(), r = el.getBoundingClientRect();
-  if (r.top < lr.top) list.scrollTop -= lr.top - r.top;
-  else if (r.bottom > lr.bottom) list.scrollTop += r.bottom - lr.bottom;
-}
-function focusPick(code) {
-  const opts = pickOptions();
-  const el = opts.find((x) => x.dataset.rgPick === code);
-  if (!el) return;
-  opts.forEach((x) => x.setAttribute('tabindex', x === el ? '0' : '-1'));
-  try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) { /* ignore */ } }
-  scrollPick(el, false);
 }
 function syncPicker() {
   const host = document.getElementById('rg-pick');
@@ -870,8 +712,8 @@ function pageHtml() {
   const blocked = pinNoData || (model && model.result && model.result.unavailable ? model.result : null);
   const unavailable = !!blocked;
   const data = unavailable ? null : viewData(st.metric);
-  const legend = unavailable ? '' : (st.view === 'map' ? mapLegendHtml(data) : st.view === 'bar' ? barNoteHtml() : '');
-  const chart = unavailable ? unavailableHtml(blocked) : (st.view === 'map' ? mapHtml(data) : st.view === 'bar' ? barHtml(data) : rankedHtml(data));
+  const legend = unavailable ? '' : (st.view === 'map' ? mapLegendHtml(data, embedded) : st.view === 'bar' ? barNoteHtml() : '');
+  const chart = unavailable ? unavailableHtml(blocked) : (st.view === 'map' ? mapHtml(data) : st.view === 'bar' ? barHtml(data, estRegion) : rankedHtml(data, estRegion));
   return `<div class="stack rg-page">
     <div class="page-head">
       <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Analyze</p>
@@ -896,8 +738,8 @@ function panelHtml() {
   const blocked = pinNoData || (model && model.result && model.result.unavailable ? model.result : null);
   const unavailable = !!blocked;
   const data = unavailable ? null : viewData(st.metric);
-  const legend = unavailable ? '' : (st.view === 'map' ? mapLegendHtml(data) : st.view === 'bar' ? barNoteHtml() : '');
-  const chart = unavailable ? unavailableHtml(blocked) : (st.view === 'map' ? mapHtml(data) : st.view === 'bar' ? barHtml(data) : rankedHtml(data));
+  const legend = unavailable ? '' : (st.view === 'map' ? mapLegendHtml(data, embedded) : st.view === 'bar' ? barNoteHtml() : '');
+  const chart = unavailable ? unavailableHtml(blocked) : (st.view === 'map' ? mapHtml(data) : st.view === 'bar' ? barHtml(data, estRegion) : rankedHtml(data, estRegion));
   return `<div class="rg-explorer rg-embed" id="region-explorer" data-rg-metric="${st.metric}" data-rg-view="${st.view}" aria-labelledby="rg-heading">
     <p class="hint rg-embed-context" id="rg-context">${contextHtml()}</p>
     ${controlsHtml()}
@@ -1115,9 +957,9 @@ function renderChart() {
   const data = viewData(st.metric);
   ch.dataset.rgView = st.view;
   ch.dataset.rgMetric = st.metric;
-  ch.innerHTML = st.view === 'map' ? mapHtml(data) : st.view === 'bar' ? barHtml(data) : rankedHtml(data);
+  ch.innerHTML = st.view === 'map' ? mapHtml(data) : st.view === 'bar' ? barHtml(data, estRegion) : rankedHtml(data, estRegion);
   const legend = document.getElementById('rg-legend');
-  if (legend) legend.innerHTML = st.view === 'map' ? mapLegendHtml(data) : st.view === 'bar' ? barNoteHtml() : '';
+  if (legend) legend.innerHTML = st.view === 'map' ? mapLegendHtml(data, embedded) : st.view === 'bar' ? barNoteHtml() : '';
   lastHover = null;
   redrawCount++;
   ch.dataset.rgRedraw = String(redrawCount);

@@ -584,7 +584,7 @@ export function viewConnect() {
         <span class="combo-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
       </div>
       <div class="combo-list" id="m-model-listbox" role="listbox" aria-label="Models" hidden>${modelOptions}</div>
-      <p class="hint">${esc(MODEL_LIST_NOTE.replace('{j}', '.'))}</p>
+      <p class="hint">${esc(MODEL_LIST_NOTE)}</p>
     </div>
     <span class="hide-sm"></span>
     <div class="combo-route-summary span-3" id="m-model-routing" data-model-routing>${routingSummaryHtml(selModel ? routingView(selModel.id) : null)}</div>

@@ -5,6 +5,7 @@ import { providerName, modelDisplayName } from './models.js';
 import { planRules, visibleResults } from './plans.js';
 import { loadSaved, aggregate, yearResults, equivalents, EQ, nonOverlappingSaved } from './analytics.js';
 import { withBase } from '../src/base.js';
+import { unlockPage } from '../src/page-lock.js';
 
 const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MAP_ROWS = [
@@ -1336,6 +1337,7 @@ export function initWrapped(root) {
         else if (reduceQuery.removeListener) reduceQuery.removeListener(onMotionChange);
       }
       slides.forEach((s) => { if (s._wrLeaveTimer) clearTimeout(s._wrLeaveTimer); });
+      unlockPage('wrapped');
       document.body.classList.remove('wr-open');
     },
   };

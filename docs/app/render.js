@@ -2,6 +2,7 @@ import { startPulse, viewConnect } from './connect.js';
 import { esc } from './format.js';
 import { ensureOnboarding, loadRegions, loadPages, loadResults, loadWrapped, wrappedMod } from './loaders.js';
 import { activeRoute } from './router.js';
+import { lockPage, unlockPage } from '../src/page-lock.js';
 import { app, engine, mapMod, mapUi } from './runtime.js';
 import { announce, captureFocus, renderShell, restoreFocus, routeErrorView, syncTableScrollHints } from './shell.js';
 import { account, bumpRenderSeq, onboardingPending, renderSeq, state, syncInboxWithAccount } from './store.js';
@@ -43,6 +44,8 @@ export async function render(opts = {}) {
   const p = route.path;
   const isWrapped = p === 'wrapped' || p.startsWith('wrapped/');
   if (wrappedInstance) { wrappedInstance.destroy(); wrappedInstance = null; }
+  if (isWrapped) lockPage('wrapped');
+  else unlockPage('wrapped');
   document.body.classList.toggle('wr-open', isWrapped);
   if (p === '') {
     nav = 'connect';

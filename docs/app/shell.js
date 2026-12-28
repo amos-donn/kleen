@@ -4,6 +4,7 @@ import { esc, fmtRange } from './format.js';
 import { ICON } from './icons.js';
 import { inboxUnread, loadInbox } from './inbox.js';
 import { modelDisplayName } from './models.js';
+import { lockPage, unlockPage } from '../src/page-lock.js';
 import { SIGNIN_HREF, can, canChangePlan, planLabel, planRules, trialDaysLeft, trialEndISO, trialExpired, visibleResults, workspaceLabel } from './plans.js';
 import { CHECKOUT_SS, LS, account, saveLS, state } from './store.js';
 
@@ -203,6 +204,8 @@ export function setDrawer(open) {
   const wasInside = !!(sb && document.activeElement && sb.contains(document.activeElement));
   state.drawerOpen = !!open;
   document.body.classList.toggle('drawer-open', state.drawerOpen);
+  if (state.drawerOpen) lockPage('drawer');
+  else unlockPage('drawer');
   const bd = document.getElementById('drawer-backdrop');
   if (bd) {
     bd.hidden = !state.drawerOpen;
@@ -230,27 +233,16 @@ export function setDrawer(open) {
   }
 }
 
-function hasChatPlanAccount() {
-  if (account.signedIn && ['Chat Plus', 'Chat Pro', 'Chat Team'].includes(account.chatPlan)) return true;
-  try {
-    const mock = JSON.parse(localStorage.getItem('kleen.mock.account.v1') || 'null');
-    return !!(mock && typeof mock === 'object' && ['Chat Plus', 'Chat Pro', 'Chat Team'].includes(mock.plan));
-  } catch (e) { return false; }
-}
-
 function accountMenuHtml() {
   const rules = planRules(account);
   const who = account.signedIn ? (account.email || 'Account') : (account.email ? `${account.email} · signed out` : 'Browser only');
   const signIn = account.signedIn
     ? `<button type="button" class="linkbtn menu-signout" data-action="sign-out">Sign out</button>`
     : `<a href="${SIGNIN_HREF}" data-action="menu-close">Sign in</a>`;
-  const chatActive = hasChatPlanAccount();
-  const chatLink = chatActive ? `<a href="${withBase('/mockup/chat/')}" data-action="menu-close">Open Kleen Chat preview</a>` : '';
-  const badge = (chatActive && account.chatPlan) || planLabel(account);
+  const badge = planLabel(account);
   return `<div class="menu-head"><span class="menu-email">${esc(who)}</span><span class="pill pill-optional">${esc(badge)}</span></div>
     ${rules.workspace && account.signedIn ? `<p class="menu-note">${esc('Workspace: ' + workspaceLabel(account))}</p>` : ''}
     <div class="menu-links">
-      ${chatLink}
       <a href="${withBase('/mockup/')}" data-action="menu-close">What is Kleen?</a>
       <a href="#/billing" data-action="menu-close">Billing</a>
       <a href="#/settings" data-action="menu-close">Settings</a>

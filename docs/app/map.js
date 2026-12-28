@@ -9,60 +9,19 @@
 import { esc, fmtPct } from './format.js';
 import { fetchTextTimeout } from '../src/base.js';
 import { CONFIDENCE_LABEL } from '../src/constants.js';
+import {
+  MAP_DIMS, MAP_LEVELS, MAP_FILES, LAT_TOP, LAT_BOT, LAT_SPAN, LON_SPAN, ZOOM_MAX,
+  clamp, wrapLon, wrapLat, levelFor, ensureLevel, geometry, clampView, viewBox, toScreen,
+} from './map-geometry.js';
+import {
+  R, prefersReduced, resetRippleState, clearRipple, applyRippleCells, ensureRippleFrame,
+  setRippleAt, startLeaveRipple, initKeyCursor,
+} from './map-ripple.js';
 
-export const MAP_DIMS = { wide: { cols: 120, rows: 24 }, small: { cols: 64, rows: 16 } };
-export const MAP_LEVELS = [
-  { id: '110m', scale: 1 },
-  { id: '50m', scale: 3 },
-  { id: '10m', scale: 6 },
-];
-const LAT_TOP = 84;
-const LAT_BOT = -60;
-const LAT_SPAN = LAT_TOP - LAT_BOT;
-const LON_SPAN = 360;
-const ZOOM_MAX = 6;
+export { MAP_DIMS, MAP_LEVELS };
 const PIN_PREVIEW = 5;
 
 const SVG_PIN = '<svg class="pin-ico" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1.6C6.3 1.6 1.6 6.3 1.6 12c0 7.7 10.4 18.4 10.4 18.4S22.4 19.7 22.4 12C22.4 6.3 17.7 1.6 12 1.6Z"/><circle cx="12" cy="11.8" r="4.3"/></svg>';
-
-const MAP_FILES = {
-  'wide-110m': 'assets/map-wide-110m.txt',
-  'wide-50m': 'assets/map-wide-50m.txt',
-  'wide-10m': 'assets/map-wide-10m.txt',
-  'small-110m': 'assets/map-small-110m.txt',
-  'small-50m': 'assets/map-small-50m.txt',
-  'small-10m': 'assets/map-small-10m.txt',
-};
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const wrapLon = (lon) => ((((lon + 180) % 360) + 360) % 360) - 180;
-const wrapLat = (lat) => LAT_BOT + ((((lat - LAT_BOT) % LAT_SPAN) + LAT_SPAN) % LAT_SPAN);
-const wrapDelta = (d, period) => ((((d + period / 2) % period) + period) % period) - period / 2;
-
-// ------------------------------------------------------------------ levels + geometry
-function levelFor(k) {
-  if (k <= 1.02) return '110m';
-  if (k < 3) return '50m';
-  return '10m';
-}
-
-function ensureLevel(lv) {
-  if (!lv || lv.wrows) return lv;
-  if (!lv.lines) lv.lines = String(lv.text || '').replace(/\n$/, '').split('\n');
-  const { cols, rows, lines } = lv;
-  const w = new Array(rows);
-  for (let r = 0; r < rows; r++) {
-    const line = lines[r] || '';
-    const row = new Uint8Array(cols);
-    for (let c = 0; c < cols; c++) {
-      const ch = line.charCodeAt(c);
-      row[c] = ch === 35 ? 100 : ch === 46 ? 60 : ch === 58 ? 25 : 0; // # . :
-    }
-    w[r] = row;
-  }
-  lv.wrows = w;
-  lv.text = null;
-  return lv;
-}
 
 // Load one map level for one breakpoint, at most once. The base 110m level is
 // requested first; when it arrives the next likely level (50m) is preloaded.
@@ -97,52 +56,6 @@ export function loadMapLevel(state, bp, lvId, ui) {
     });
   state._mapLoading.set(key, p);
   return p;
-}
-
-function geometry(ui) {
-  const dims = ui.state.isWide ? MAP_DIMS.wide : MAP_DIMS.small;
-  const fs = ui.state.mapFs || 10;
-  const charW = fs * 0.6;
-  const lineH = fs * 1.18;
-  const gridW = dims.cols * charW;
-  const gridH = dims.rows * lineH;
-  const vp = document.getElementById('map-viewport');
-  const vw = vp ? vp.clientWidth : gridW;
-  const ox = Math.max(0, (vw - gridW) / 2);
-  return { dims, fs, charW, lineH, gridW, gridH, ox, oy: 0 };
-}
-
-function clampView(st, dims) {
-  const cur = st.mapView || {};
-  let k = clamp(Number(cur.k) || 1, 1, ZOOM_MAX);
-  if (k < 1.02) k = 1;
-  // The world repeats in both directions, so panning is free at every zoom.
-  const lon = wrapLon(Number.isFinite(cur.lon) ? cur.lon : 0);
-  const lat = wrapLat(Number.isFinite(cur.lat) ? cur.lat : 12);
-  st.mapView = { k, lon, lat };
-  return st.mapView;
-}
-
-// Screen view: g.k, g.leftLon, g.topLat, spans, plus pixel geometry.
-function viewBox(ui) {
-  const g = geometry(ui);
-  const v = clampView(ui.state, g.dims);
-  const k = v.k;
-  const lonSpan = LON_SPAN / k;
-  const latSpan = LAT_SPAN / k;
-  const leftLon = v.lon - lonSpan / 2;
-  const topLat = v.lat + latSpan / 2;
-  return { ...g, k, lonSpan, latSpan, leftLon, topLat, centerLon: v.lon, centerLat: v.lat };
-}
-
-function toScreen(g, lat, lon) {
-  // Project a coordinate to its repeat nearest the view centre.
-  const dLon = wrapDelta(lon - g.centerLon, LON_SPAN);
-  const dLat = wrapDelta(lat - g.centerLat, LAT_SPAN);
-  return {
-    x: g.ox + g.gridW / 2 + (dLon / g.lonSpan) * g.gridW,
-    y: g.gridH / 2 - (dLat / g.latSpan) * g.gridH,
-  };
 }
 
 // ------------------------------------------------------------------ grid DOM + painting
@@ -235,182 +148,6 @@ function paintGrid(ui, g) {
       }
     }
   }
-}
-
-// ------------------------------------------------------------------ ripple effect
-const RSEQ = ['@', '#', '%', '=', '+', ':', '.'];
-const RLEN = RSEQ.length;
-const R = { active: false, mode: null, x: 0, y: 0, cursor: null, raf: 0, leaveStart: 0, leaveDur: 280 };
-
-function prefersReduced() {
-  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-}
-
-function resetRippleState() {
-  if (R.raf) cancelAnimationFrame(R.raf);
-  R.raf = 0;
-  R.active = false;
-  R.mode = null;
-  R.cursor = null;
-  R.leaveStart = 0;
-}
-
-function clearRipple(ui) {
-  const vp = document.getElementById('map-viewport');
-  if (vp && vp._grid) {
-    const G = vp._grid;
-    for (const idx of G.rippled) {
-      const sp = G.spans[idx];
-      if (sp) {
-        sp.textContent = G.chars[idx];
-        sp.style.color = '';
-      }
-    }
-    G.rippled.clear();
-  }
-  resetRippleState();
-}
-
-function rippleColor(mix, alpha) {
-  const m = clamp(mix, 0, 1);
-  const r = Math.round(172 - 138 * m);
-  const g = Math.round(255 - 112 * m);
-  const b = Math.round(202 - 128 * m);
-  return `rgba(${r},${g},${b},${alpha.toFixed(2)})`;
-}
-
-function applyRippleCells(ui, now, reduce, strength, inner) {
-  // Pass 40: the map stays still. No character ripple or ambient motion.
-  return;
-  const vp = document.getElementById('map-viewport');
-  if (!vp || !vp._grid) return;
-  const G = vp._grid;
-  const dims = ui.state.isWide ? MAP_DIMS.wide : MAP_DIMS.small;
-  const fs = ui.state.mapFs || 10;
-  const charW = fs * 0.6;
-  const lineH = fs * 1.18;
-  const ox = Math.max(0, (vp.clientWidth - dims.cols * charW) / 2);
-  const Rpx = Math.max(32, charW * 8.5);
-  const cols = G.cols;
-  const rows = G.rows;
-  const c0 = Math.max(0, Math.floor((R.x - Rpx - ox) / charW));
-  const c1 = Math.min(cols - 1, Math.ceil((R.x + Rpx - ox) / charW));
-  const r0 = Math.max(0, Math.floor((R.y - Rpx) / lineH));
-  const r1 = Math.min(rows - 1, Math.ceil((R.y + Rpx) / lineH));
-  const t = now / 1000;
-  const next = new Set();
-  for (let r = r0; r <= r1; r++) {
-    const cy = (r + 0.5) * lineH;
-    for (let c = c0; c <= c1; c++) {
-      const idx = r * cols + c;
-      if (G.chars[idx] === ' ') continue;
-      const cx = ox + (c + 0.5) * charW;
-      const dx = cx - R.x;
-      const dy = cy - R.y;
-      const d = Math.hypot(dx, dy);
-      if (d > Rpx) continue;
-      const u = d / Rpx;
-      if (u <= inner) continue;
-      let ch;
-      let color;
-      if (reduce) {
-        const si = Math.min(RLEN - 1, Math.floor(u * RLEN));
-        ch = RSEQ[si];
-        color = rippleColor(u, 0.9 - 0.4 * u);
-      } else {
-        const wave = (((u - t * 0.55) % 1) + 1) % 1;
-        let si = Math.floor(u * 4.6 + wave * 2.4);
-        if (si > RLEN - 1) si = RLEN - 1;
-        ch = RSEQ[si];
-        const mix = si / (RLEN - 1) * 0.55 + u * 0.45;
-        const alpha = clamp((0.95 - 0.5 * u) * (0.35 + 0.65 * strength), 0, 1);
-        color = rippleColor(mix, alpha);
-      }
-      const sp = G.spans[idx];
-      if (!sp) continue;
-      if (sp.textContent !== ch) sp.textContent = ch;
-      sp.style.color = color;
-      next.add(idx);
-    }
-  }
-  for (const idx of G.rippled) {
-    if (!next.has(idx)) {
-      const sp = G.spans[idx];
-      if (sp) {
-        sp.textContent = G.chars[idx];
-        sp.style.color = '';
-      }
-    }
-  }
-  G.rippled = next;
-}
-
-function ensureRippleFrame(ui) {
-  if (R.raf) return;
-  R.raf = requestAnimationFrame(() => rippleFrame(ui));
-}
-
-function rippleFrame(ui) {
-  R.raf = 0;
-  return;
-  const vp = document.getElementById('map-viewport');
-  if (!vp || !vp._grid) {
-    resetRippleState();
-    return;
-  }
-  const now = performance.now();
-  const reduce = prefersReduced();
-  if (R.mode === 'leaving') {
-    const e = clamp((now - R.leaveStart) / R.leaveDur, 0, 1);
-    if (e >= 1) {
-      clearRipple(ui);
-      return;
-    }
-    applyRippleCells(ui, now, reduce, 1 - e, e);
-    R.raf = requestAnimationFrame(() => rippleFrame(ui));
-    return;
-  }
-  if (!R.active) return;
-  applyRippleCells(ui, now, reduce, 1, 0);
-  if (!reduce) R.raf = requestAnimationFrame(() => rippleFrame(ui));
-}
-
-function setRippleAt(ui, x, y, mode) {
-  R.active = true;
-  R.mode = mode;
-  R.x = x;
-  R.y = y;
-  R.leaveStart = 0;
-  if (prefersReduced()) {
-    applyRippleCells(ui, 0, true, 1, 0);
-  } else {
-    ensureRippleFrame(ui);
-  }
-}
-
-function startLeaveRipple(ui) {
-  if (!R.active || R.mode === 'leaving') return;
-  if (prefersReduced()) {
-    clearRipple(ui);
-    return;
-  }
-  R.mode = 'leaving';
-  R.cursor = null;
-  R.leaveStart = performance.now();
-  R.leaveDur = 280;
-  ensureRippleFrame(ui);
-}
-
-function initKeyCursor(ui) {
-  const g = viewBox(ui);
-  R.cursor = { col: Math.floor(g.dims.cols / 2), row: Math.floor(g.dims.rows / 2) };
-  R.active = true;
-  R.mode = 'key';
-  R.x = g.ox + (R.cursor.col + 0.5) * g.charW;
-  R.y = (R.cursor.row + 0.5) * g.lineH;
-  R.leaveStart = 0;
-  if (prefersReduced()) applyRippleCells(ui, 0, true, 1, 0);
-  else ensureRippleFrame(ui);
 }
 
 // ------------------------------------------------------------------ view apply

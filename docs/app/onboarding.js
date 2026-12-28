@@ -5,6 +5,7 @@ import { esc, fmtRange, fmtInt } from './format.js';
 import { MODEL_GROUPS, MODEL_CATALOG } from './models.js';
 import { featureShort } from './plans.js';
 import { fetchTextTimeout } from '../src/base.js';
+import { lockPage, unlockPage } from '../src/page-lock.js';
 
 export const ONBOARDING_DONE_KEY = 'kleen.onboarding.done.v1';
 const PENDING_KEY = 'kleen.onboarding.pending.v1';
@@ -1110,6 +1111,7 @@ export function openOnboarding(options = {}) {
   };
   open = true;
   buildOverlay();
+  lockPage('onboarding');
   document.body.classList.add('ob-open');
   ['topbar', 'shell'].forEach((id) => {
     const el = document.getElementById(id);
@@ -1131,6 +1133,7 @@ function closeOverlay() {
   }
   const root = document.getElementById('onboarding-root');
   if (root) root.remove();
+  unlockPage('onboarding');
   document.body.classList.remove('ob-open');
   ['topbar', 'shell'].forEach((id) => {
     const el = document.getElementById(id);

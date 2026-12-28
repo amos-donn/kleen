@@ -46,7 +46,7 @@ export function viewSettings(state, account) {
     : (exportsGrace ? `Last export available until ${fmtDay(account.exportGraceUntil)}.` : '');
   const clearAllowed = isOwner(account) && editor;
   const clearNote = clearAllowed ? '' : 'Only an owner can clear browser data.';
-  const hasAccount = !!(account.email || account.name || account.plan !== 'free' || account.chatPlan);
+  const hasAccount = !!(account.email || account.name || account.plan !== 'free');
   const deleteAllowed = hasAccount && isOwner(account) && editor;
   const note = (key) => (state.settingsNote && state.noteAt === key ? `<p class="hint mt8" role="status">${esc(state.settingsNote)}</p>` : '');
 
