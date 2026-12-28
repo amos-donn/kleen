@@ -848,6 +848,31 @@ async function viewResults(seq) {
     ? ` Provider: ${providerIds.map((p) => providerName(p)).join(', ')}${result.meta && result.meta.providerMode === 'auto' ? ' (auto)' : ''}.`
     : '';
   const leadText = `${savedRec ? `Saved result from ${savedRec.day}. ` : ''}${range.from} to ${range.to} · ${rowCount} usage ${rowCount === 1 ? 'row' : 'rows'}.${providerText}`;
+  const sourceHref = (id) => withBase('/mockup/carbon/sources/#src-' + encodeURIComponent(id));
+  const sourceLink = (id) => `<a class="inline-link" href="${esc(sourceHref(id))}">${esc(id)}</a>`;
+  const sr = result.sourceRoles && typeof result.sourceRoles === 'object' ? result.sourceRoles : null;
+  const roleValue = (ids) => (Array.isArray(ids) && ids.length ? ids.map(sourceLink).join(', ') : '<span class="dim">Not listed</span>');
+  const fbTags = Array.isArray(result.fallbacks) ? result.fallbacks : [];
+  const fallbackValue = fbTags.length
+    ? fbTags.map((f) => `${esc(f.field || 'Factor')}${f.kind ? ` (${esc(f.kind)})` : ''}${f.source ? `: ${sourceLink(f.source)}` : ''}`).join('; ')
+    : '<span class="dim">None used</span>';
+  const sourceRows = sr ? [
+    kvRow('Model energy', roleValue(sr.modelEnergy)),
+    kvRow('PUE', roleValue(sr.pue)),
+    kvRow('WUE', roleValue(sr.wue)),
+    kvRow('Grid carbon', roleValue(sr.gridCarbon)),
+    kvRow('Grid water', roleValue(sr.gridWater)),
+    kvRow('Fallbacks in use', fallbackValue),
+  ] : [
+    kvRow('All source ids', roleValue(result.sources)),
+    kvRow('Fallbacks in use', fallbackValue),
+  ];
+  const resultSourcesHtml = `<section class="panel result-sources" aria-label="Result sources" data-result-sources>
+    <div class="panel-head"><h2 class="section-title">Sources for this result</h2></div>
+    <p class="hint mt8">Routing uses a region profile, not a provider routing report.</p>
+    <div class="mt8">${sourceRows.join('')}</div>
+    <p class="hint mt8"><a class="inline-link" href="${withBase('/mockup/carbon/sources/')}">View all source rows</a></p>
+  </section>`;
   const resultNotesHtml = `<div class="result-notes mt12">
     <p class="hint"><a class="inline-link" href="${withBase('/mockup/method/')}">Method</a></p>
   </div>`;
@@ -882,6 +907,7 @@ async function viewResults(seq) {
     ${regionPanel}
     ${routePanel}
     ${totalsHtml}
+    ${resultSourcesHtml}
     ${resultNotesHtml}
     ${regionCallout}
     ${mveHtml}

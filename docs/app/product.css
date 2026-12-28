@@ -313,6 +313,12 @@ body.kleen-app .kv { padding: 6px 0; }
 body.kleen-app .pk { padding: 5px 0; }
 body.kleen-app .path-row { padding: 5px 0; }
 body.kleen-app .src-list { gap: 4px; }
+.result-sources .kv { align-items: flex-start; }
+.result-sources .kv .v { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .result-sources .kv { flex-direction: column; gap: 3px; }
+  .result-sources .kv .v { text-align: left; }
+}
 body.kleen-app .table { font-size: 12.5px; line-height: 18px; }
 body.kleen-app .table th { padding: 6px 8px; font-size: 10.5px; line-height: 14px; font-weight: 600; letter-spacing: .06em; }
 body.kleen-app .table td { padding: 6px 8px; vertical-align: middle; }

@@ -258,7 +258,7 @@ function computeTotals(entryRows, payRows) {
 }
 
 /* ---------- reconciliation block ---------- */
-function renderHead(t, label) {
+function renderHead(t, label, bucketShownKg) {
   const head = $('ledger-head');
   if (!head) return;
   head.dataset.co2EnteredDg = dg(t.co2EnteredKg);
@@ -287,7 +287,7 @@ function renderHead(t, label) {
   const dPaid = r1(t.paidOffKg);
   const dPending = r1(t.pendingKg);
   const dUnretired = r1(dCo2 - dPaid - dPending);
-  const bucketShown = alloc1(t.buckets.map((b) => b.kg), dCo2);
+  const bucketShown = Array.isArray(bucketShownKg) ? bucketShownKg : t.buckets.map((b) => r1(b.kg));
   const fig = (key, labelText, rule, kg) => (
     '<div class="recon-fig recon-' + key + '" data-fig="' + key + '">' +
       '<dt>' + esc(labelText) + '</dt>' +
@@ -388,10 +388,27 @@ function renderListState() {
   }
 }
 
+function shownEntryCo2(logRows, t) {
+  const dCo2 = r1(t.co2EnteredKg);
+  const dPaid = r1(t.paidOffKg);
+  const dPending = r1(t.pendingKg);
+  const dUnretired = r1(dCo2 - dPaid - dPending);
+  const paidAlloc = alloc1(logRows.map((e) => e.paidKg), dPaid);
+  const pendingAlloc = alloc1(logRows.map((e) => e.pendingKg), dPending);
+  const unretAlloc = alloc1(logRows.map((e) => e.unretiredKg), dUnretired);
+  const co2 = logRows.map((e, idx) => r1(paidAlloc[idx] + pendingAlloc[idx] + unretAlloc[idx]));
+  return { dCo2, dPaid, dPending, dUnretired, paidAlloc, pendingAlloc, unretAlloc, co2 };
+}
+
 function render() {
   const periodEntries = entries.filter((e) => inPeriod(entryPeriodTs(e)));
   const periodPays = payments.filter((p) => inPeriod(p.ts));
   const t = computeTotals(periodEntries, periodPays);
+  const logRows = periodEntries
+    .slice()
+    .sort((a, b) => String(b.ts).localeCompare(String(a.ts)) || String(a.id).localeCompare(String(b.id)));
+  const entryShown = shownEntryCo2(logRows, t);
+  const bucketShownKg = BUCKETS.map(([key]) => r1(logRows.reduce((sum, e, idx) => (e.status === key ? sum + entryShown.co2[idx] : sum), 0)));
 
   const title = $('hero-title');
   if (title) {
@@ -406,20 +423,14 @@ function render() {
     checkOut.classList.remove('is-pass', 'is-fail');
   }
 
-  renderHead(t, periodLabel());
+  renderHead(t, periodLabel(), bucketShownKg);
 
   /* entries table */
-  const logRows = periodEntries
-    .slice()
-    .sort((a, b) => String(b.ts).localeCompare(String(a.ts)) || String(a.id).localeCompare(String(b.id)));
   const countEl = $('ledger-count');
   if (countEl) countEl.textContent = plural(logRows.length, 'entry', 'entries');
   const logEl = $('ledger-log');
   if (logEl) {
-    const dCo2 = r1(t.co2EnteredKg);
-    const dPaid = r1(t.paidOffKg);
-    const dPending = r1(t.pendingKg);
-    const dUnretired = r1(dCo2 - dPaid - dPending);
+    const { dCo2, dPaid, dPending, dUnretired, paidAlloc, pendingAlloc, unretAlloc } = entryShown;
     logEl.dataset.totalCo2Kg = dCo2.toFixed(1);
     logEl.dataset.totalPaidKg = dPaid.toFixed(1);
     logEl.dataset.totalPendingKg = dPending.toFixed(1);
@@ -427,15 +438,12 @@ function render() {
     if (!logRows.length) {
       logEl.innerHTML = '<p class="ld-empty">No entries.</p>';
     } else {
-      const paidAlloc = alloc1(logRows.map((e) => e.paidKg), dPaid);
-      const pendingAlloc = alloc1(logRows.map((e) => e.pendingKg), dPending);
-      const unretAlloc = alloc1(logRows.map((e) => e.unretiredKg), dUnretired);
       const body = logRows.map((e, idx) => {
         const statusText = ENTRY_STATUS[e.status] || e.status;
         const paidD = paidAlloc[idx];
         const pendingD = pendingAlloc[idx];
         const unretD = unretAlloc[idx];
-        const co2D = r1(paidD + pendingD + unretD);
+        const co2D = entryShown.co2[idx];
         const refs = e.paymentIds.length
           ? e.paymentIds.map((id) => '<a class="ref-link" href="#pay-' + esc(id) + '" data-goto-pay="' + esc(id) + '" aria-label="Show payment ' + esc(id) + ' for entry ' + esc(e.id) + ', ' + esc(fmtKg1(e.co2Kg)) + ' kg">' + esc(id) + '</a>').join(' ')
           : '<span class="muted">No payment linked</span>';
@@ -714,6 +722,7 @@ function runCheck() {
 
   /* buckets from entry rows */
   let bucketSum = 0;
+  let shownBucketSum = 0;
   for (const [key, label] of BUCKETS) {
     const rows = entryTrs.filter((t) => t.dataset.status === key);
     const kg = sumRows(rows, 'co2-kg');
@@ -722,10 +731,18 @@ function runCheck() {
     if (rows.length !== headNum(countKey)) errors.push(label + ' bucket count: rows give ' + rows.length + ', block shows ' + headNum(countKey) + '.');
     const shownBucket = head ? head.querySelector('[data-bucket-kg="' + key + '"]') : null;
     const shownBucketNum = shownBucket ? Number(String(shownBucket.textContent).replace(/,/g, '').replace(/[^0-9.-]/g, '')) : NaN;
-    if (Number.isFinite(shownBucketNum) && Math.abs(shownBucketNum - headNum(kgKey)) > 0.11) errors.push(label + ' bucket display does not match the bucket total.');
+    if (!Number.isFinite(shownBucketNum)) {
+      errors.push(label + ' bucket line is missing a number.');
+    } else {
+      if (Math.abs(shownBucketNum - kg) > 0.001) errors.push(label + ' bucket line ' + fmtKg1(shownBucketNum) + ' does not match the displayed rows (' + fmtKg1(kg) + ').');
+      if (Math.abs(shownBucketNum - headNum(kgKey)) > 0.11) errors.push(label + ' bucket display does not match the bucket total.');
+      shownBucketSum = r4(shownBucketSum + shownBucketNum);
+    }
     bucketSum = r4(bucketSum + kg);
   }
   cmp('Status buckets total CO2', bucketSum, block.co2);
+  if (Math.abs(shownBucketSum - sums.co2) > 0.001) errors.push('Status bucket lines add to ' + fmtKg1(shownBucketSum) + ', displayed entry rows add to ' + fmtKg1(sums.co2) + '.');
+  cmp('Status bucket lines total CO2', shownBucketSum, block.co2);
 
   /* displayed block figures and equations */
   const blockFigure = (key, datasetKey) => {

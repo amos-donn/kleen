@@ -435,6 +435,20 @@ export async function estimate({ rows, period, context = {} }) {
   });
   // Real source ids the engine used for these rows, in engine order.
   const sourceIds = [...new Set(res.entries.flatMap((e) => (Array.isArray(e.sources) ? e.sources : [])))];
+  const sourceRoles = { modelEnergy: [], pue: [], wue: [], gridCarbon: [], gridWater: [] };
+  const fallbacks = [];
+  for (const e of res.entries) {
+    if (e.sourceRoles) {
+      for (const role of Object.keys(sourceRoles)) {
+        for (const id of (Array.isArray(e.sourceRoles[role]) ? e.sourceRoles[role] : [])) {
+          if (id && !sourceRoles[role].includes(id)) sourceRoles[role].push(id);
+        }
+      }
+    }
+    for (const f of (Array.isArray(e.fallbacks) ? e.fallbacks : [])) {
+      if (!fallbacks.some((x) => x.field === f.field && x.source === f.source && x.kind === f.kind)) fallbacks.push(f);
+    }
+  }
 
   // training share: optional separate line
   const trainSum = entries.reduce((s, x) => s + (isNum(x.e.trainingWh) ? x.e.trainingWh : 0), 0);
@@ -688,6 +702,8 @@ export async function estimate({ rows, period, context = {} }) {
     routing: routingResult,
     notes: (res.notes || []).filter((n) => !String(n).startsWith('Route forced for validation:')),
     sources: sourceIds,
+    sourceRoles,
+    fallbacks,
     meta: {
       profileVersion: engine.meta && engine.meta.profile ? engine.meta.profile.version : null,
       providerMode: list.some((r) => !r.provider || String(r.provider).toLowerCase() === 'auto') ? 'auto' : 'selected',

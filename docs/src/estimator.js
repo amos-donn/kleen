@@ -173,7 +173,7 @@ export function createEngine(input) {
     figureNotes(area, 'wue', area.wue, notes);
     figureNotes(area, 'gridCarbonIntensity', area.gridCarbonIntensity, notes);
     figureNotes(area, 'gridWaterIntensity', area.gridWaterIntensity, notes);
-    let pue, pueLow, pueHigh, pueSrc;
+    let pue, pueLow, pueHigh, pueSrc, pueFallback = null;
     const op = (fb.operator && fb.operator[area.operator]) || {};
     if (area.pue) {
       pue = area.pue.value;
@@ -185,13 +185,15 @@ export function createEngine(input) {
       pueLow = pue * unc.pue.low;
       pueHigh = pue * unc.pue.high;
       pueSrc = op.pue.source;
+      pueFallback = 'operator fleet fallback';
       notes.push(`${area.id}: no site PUE; used operator fleet PUE ${pue} (${pueSrc}).`);
     } else {
       pue = fb.pue.value; pueLow = fb.pue.low; pueHigh = fb.pue.high; pueSrc = fb.pue.source;
+      pueFallback = 'industry fallback';
       notes.push(`${area.id}: no published PUE; used industry fallback ${pue} (${pueSrc}).`);
     }
 
-    let wue, wueLow, wueHigh, wueSrc;
+    let wue, wueLow, wueHigh, wueSrc, wueFallback = null;
     if (area.wue) {
       wue = area.wue.value;
       wueLow = wue * unc.wue.low;
@@ -202,13 +204,15 @@ export function createEngine(input) {
       wueLow = wue * unc.wue.low;
       wueHigh = wue * unc.wue.high;
       wueSrc = op.wue.source;
+      wueFallback = 'operator fleet fallback';
       notes.push(`${area.id}: no site WUE; used operator fleet WUE ${wue} L/kWh (${wueSrc}).`);
     } else {
       wue = fb.wue.value; wueLow = fb.wue.low; wueHigh = fb.wue.high; wueSrc = fb.wue.source;
+      wueFallback = 'industry fallback';
       notes.push(`${area.id}: no published WUE; used industry fallback ${wue} L/kWh (${wueSrc}).`);
     }
 
-    let ci, ciLow, ciHigh, ciSrc;
+    let ci, ciLow, ciHigh, ciSrc, ciFallback = null;
     if (area.gridCarbonIntensity) {
       ci = area.gridCarbonIntensity.value;
       ciLow = ci * unc.gridCarbonIntensity.low;
@@ -217,10 +221,11 @@ export function createEngine(input) {
     } else {
       ci = fb.gridCarbonIntensity.value; ciLow = fb.gridCarbonIntensity.low; ciHigh = fb.gridCarbonIntensity.high;
       ciSrc = fb.gridCarbonIntensity.source;
+      ciFallback = 'global fallback';
       notes.push(`${area.id}: no grid carbon value; used global fallback ${ci} g/kWh (${ciSrc}).`);
     }
 
-    let gw, gwLow, gwHigh, gwSrc;
+    let gw, gwLow, gwHigh, gwSrc, gwFallback = null;
     if (area.gridWaterIntensity) {
       gw = area.gridWaterIntensity.value;
       gwLow = gw * unc.gridWaterIntensity.low;
@@ -229,14 +234,15 @@ export function createEngine(input) {
     } else {
       gw = fb.gridWaterIntensity.value; gwLow = fb.gridWaterIntensity.low; gwHigh = fb.gridWaterIntensity.high;
       gwSrc = fb.gridWaterIntensity.source;
+      gwFallback = 'global fallback';
       notes.push(`${area.id}: no grid water value; used global fallback ${gw} L/kWh (${gwSrc}).`);
     }
 
     return {
-      pue: rng(pueLow, pue, pueHigh), pueSrc,
-      wue: rng(wueLow, wue, wueHigh), wueSrc,
-      ci: rng(ciLow, ci, ciHigh), ciSrc,
-      gw: rng(gwLow, gw, gwHigh), gwSrc,
+      pue: rng(pueLow, pue, pueHigh), pueSrc, pueFallback,
+      wue: rng(wueLow, wue, wueHigh), wueSrc, wueFallback,
+      ci: rng(ciLow, ci, ciHigh), ciSrc, ciFallback,
+      gw: rng(gwLow, gw, gwHigh), gwSrc, gwFallback,
     };
   }
 
@@ -271,10 +277,28 @@ export function createEngine(input) {
 
     const perArea = [];
     const factorSources = new Set();
+    const sourceRoles = {
+      modelEnergy: [...(modelEntry.sources || [])],
+      pue: [], wue: [], gridCarbon: [], gridWater: [],
+    };
+    const fallbacks = [];
+    const addRole = (role, sid) => {
+      if (sid && !sourceRoles[role].includes(sid)) sourceRoles[role].push(sid);
+    };
+    const addFallback = (field, source, kind) => {
+      if (!fallbacks.some((x) => x.field === field && x.source === source && x.kind === kind)) fallbacks.push({ field, source, kind });
+    };
+    if (modelEntry.id === 'generic') addFallback('Model energy', (modelEntry.sources && modelEntry.sources[0]) || '', 'generic fallback row');
+    if (hasCustom) addFallback('Model energy', '', 'custom energy rate');
     for (const r of route.entries) {
       const area = areas.get(r.areaId);
       const f = areaFactors(area, notes);
       factorSources.add(f.pueSrc); factorSources.add(f.wueSrc); factorSources.add(f.ciSrc); factorSources.add(f.gwSrc);
+      addRole('pue', f.pueSrc); addRole('wue', f.wueSrc); addRole('gridCarbon', f.ciSrc); addRole('gridWater', f.gwSrc);
+      if (f.pueFallback) addFallback('PUE', f.pueSrc, f.pueFallback);
+      if (f.wueFallback) addFallback('WUE', f.wueSrc, f.wueFallback);
+      if (f.ciFallback) addFallback('Grid carbon', f.ciSrc, f.ciFallback);
+      if (f.gwFallback) addFallback('Grid water', f.gwSrc, f.gwFallback);
       let it, total;
       if (basis === 'facility') {
         total = { ...baseR };
@@ -384,6 +408,8 @@ export function createEngine(input) {
       trainingWh,
       regions,
       sources: [...sourceIds],
+      sourceRoles,
+      fallbacks,
       notes,
     };
   }

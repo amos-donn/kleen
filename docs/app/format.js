@@ -19,7 +19,7 @@ export function sig(v, n = 3) {
 export function unitFor(kind, mid) {
   if (kind === 'energy') return mid < 1 ? { unit: 'Wh', factor: 1000 } : { unit: 'kWh', factor: 1 };
   if (kind === 'water') return { unit: 'L', factor: 1 };
-  if (kind === 'co2') return mid < 1000 ? { unit: 'g', factor: 1 } : { unit: 'kg', factor: 0.001 };
+  if (kind === 'co2') return { unit: 'g', factor: 1 };
   return { unit: '', factor: 1 };
 }
 
@@ -35,7 +35,8 @@ export function fmtRange(range, kind) {
   const wide = low > 0 && high / low > 3;
   const midDigits = wide ? 2 : 3;
   const midNum = sig(mid, midDigits);
-  const rangeNum = `${sig(low, 2)} – ${sig(high, 2)}`;
+  const bound = (v) => (Math.abs(v) >= 10 ? sig(v, 3) : sig(v, 2));
+  const rangeNum = `${bound(low)} – ${bound(high)}`;
   return {
     mid: `${midNum} ${u.unit}`,
     midNum,

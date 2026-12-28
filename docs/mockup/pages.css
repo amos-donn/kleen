@@ -299,6 +299,7 @@
 }
 
 /* ============================================================ homepage: live demo offset line */
+.calc-routing-note { margin: 8px 4px 0; }
 .calc-offset { padding: 0 4px; font-size: 12.5px; line-height: 1.55; color: var(--text-3); }
 .calc-offset a { color: var(--text-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 @media (hover: hover) { .calc-offset a:hover { color: var(--accent); text-decoration-color: currentColor; } }

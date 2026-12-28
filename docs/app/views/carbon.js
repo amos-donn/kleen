@@ -19,7 +19,7 @@ export async function viewCarbon(state, account) {
   const head = `<div class="page-head">
     <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Carbon</p>
     <h1>Carbon test batches</h1>
-    <p class="lead">${t.count > 0 ? 'Test orders from saved results.' : 'No saved result linked - test order only.'} Public ledger batches are demo test batches with no registry record.</p>
+    <p class="lead">${t.count > 0 ? 'Saved results estimate CO2. Test orders are whole-tonne test batches, separate from saved results.' : 'No saved result linked - test order only.'} Public ledger batches are demo test batches with no registry record.</p>
   </div>`;
   const co2 = fmtRange(t.co2, 'co2');
   const tonnesMid = t.co2.mid / 1e6;
@@ -47,8 +47,8 @@ export async function viewCarbon(state, account) {
             <div class="stat-range">Range ${co2.range}</div>
           </div>
           <div class="stat">
-            <div class="stat-head"><span class="stat-name">Test tonnes (tCO2e)</span><span class="pill pill-optional">1 tCO2e test batch = 1,000 kg CO2</span></div>
-            <div class="stat-big">${fmtCredits(tonnesMid)} tCO2e test batch</div>
+            <div class="stat-head"><span class="stat-name">Saved CO2 in tonnes (tCO2e)</span><span class="pill pill-optional">1 tCO2e test batch = 1,000 kg CO2</span></div>
+            <div class="stat-big">${fmtCredits(tonnesMid)} tCO2e</div>
             <div class="stat-range">Range ${creditsRange(tonnesLow, tonnesHigh)} tCO2e</div>
           </div>
         </div>
@@ -90,11 +90,12 @@ export async function viewCarbon(state, account) {
     <div class="dash-cols">
       <section class="panel" aria-label="Test order">
         <div class="panel-head"><h2 class="section-title">Test order</h2><span class="pill pill-optional">1 tCO2e test batch = 1,000 kg CO2</span></div>
+        <p class="hint mt8" data-test-batch-note><strong>Whole-tonne test batch.</strong> This test order buys a separate test batch (default 1 tCO2e = 1,000 kg CO2)${t.count > 0 ? `; it is not the saved result amount (${esc(co2.mid)})` : ''}. Change the tonnes below to order a different test batch size.</p>
         <div class="int-form">
           <label><span class="field-label">Portfolio</span><select class="input" id="cr-portfolio" data-field="cr-portfolio">${CARBON_PORTFOLIOS.map(([id, name, price]) => `<option value="${id}"${port === id ? ' selected' : ''}>${name} · $${price} per tonne</option>`).join('')}</select></label>
-          <label><span class="field-label">Tonnes of CO2</span><input class="input mono" id="cr-tonnes" data-field="cr-tonnes" type="number" inputmode="decimal" enterkeyhint="done" autocomplete="off" min="0.01" step="0.01" value="${esc(tonnesDraft)}"></label>
+          <label><span class="field-label">Test batch size (tonnes)</span><input class="input mono" id="cr-tonnes" data-field="cr-tonnes" type="number" inputmode="decimal" enterkeyhint="done" autocomplete="off" min="0.01" step="0.01" value="${esc(tonnesDraft)}"></label>
         </div>
-        <p class="hint mt8">Test total: <strong class="mono" id="cr-total">${esc(fmtUSD(liveUsd))}</strong></p>
+        <p class="hint mt8">Test order total: <strong class="mono" id="cr-total">${esc(fmtUSD(liveUsd))}</strong></p>
         <p class="hint mt8">Batch weights are rounded to the nearest kg; portfolio prices are assumptions.</p>
         <p class="mt12 row-actions"><button type="button" class="btn btn-primary" data-action="credits-buy">Start test order</button></p>
         ${state.creditsNote ? `<p class="hint mt8" role="status">${esc(state.creditsNote)}</p>` : ''}
