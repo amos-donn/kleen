@@ -208,7 +208,7 @@ html[data-theme="light"] .map-pin .pin-glyph { background: var(--surface); borde
 
 /* Pass 17: signed-in account control collapses to the avatar on very narrow screens. */
 @media (max-width: 480px) {
-  .account-btn { padding: 0 5px; gap: 0; max-width: 36px; }
+  .account-btn { padding: 0; gap: 0; min-width: 44px; max-width: 44px; justify-content: center; }
   .account-btn .account-label,
   .account-btn .plan-chip { display: none; }
 }

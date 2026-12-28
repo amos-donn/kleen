@@ -417,20 +417,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
   .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .calc-grid { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 900px) {
-  .wrap { padding: 0 20px; }
-  .topbar-in { height: 60px; gap: 8px; padding: 0 12px 0 14px; }
-  .brand { font-size: 18px; margin-right: auto; }
-  .topnav, .top-signin { display: none; }
-  .nav-panel { display: none !important; }
-  .menu-toggle { display: inline-flex; }
-  .topbar-right { margin-left: 0; gap: 4px; }
-  .top-cta { margin-left: 0; }
-  .mobile-panel:not([hidden]) { display: block; }
-  .topbar.is-pill { padding-top: 8px; }
-  .topbar.is-pill .topbar-in { height: 52px; width: calc(100% - 24px); padding: 0 8px 0 14px; border-radius: 14px; }
-  .account-menu, .topbar.is-pill .account-menu { right: 12px; width: min(308px, calc(100% - 24px)); }
-}
+
 @media (max-width: 760px) {
   .steps { grid-template-columns: minmax(0, 1fr); }
   .step { padding: 20px 0; border-bottom: 1px solid var(--line); }

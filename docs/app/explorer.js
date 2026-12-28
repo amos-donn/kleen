@@ -80,12 +80,20 @@ function ensureCss() {
   if (cssPromise) return cssPromise;
   cssPromise = new Promise((resolve) => {
     if (document.querySelector('link[data-rg-css]')) { resolve(); return; }
+    let left = 2;
+    const done = () => { if (--left <= 0) resolve(); };
     const l = document.createElement('link');
     l.rel = 'stylesheet';
     l.href = new URL('../assets/explorer.css', import.meta.url).href;
     l.dataset.rgCss = '1';
-    l.onload = l.onerror = () => resolve();
+    l.onload = l.onerror = done;
     document.head.appendChild(l);
+    const t = document.createElement('link');
+    t.rel = 'stylesheet';
+    t.href = new URL('../tablet.css', import.meta.url).href;
+    t.dataset.tabletAfter = '1';
+    t.onload = t.onerror = done;
+    document.head.appendChild(t);
   });
   return cssPromise;
 }

@@ -37,12 +37,20 @@ export function createRegions(ctx) {
     if (ui.cssPromise) return ui.cssPromise;
     ui.cssPromise = new Promise((resolve) => {
       if (document.querySelector('link[data-rgx-css]')) { resolve(); return; }
+      let left = 2;
+      const done = () => { if (--left <= 0) resolve(); };
       const l = document.createElement('link');
       l.rel = 'stylesheet';
       l.href = new URL('../assets/regions.css', import.meta.url).href;
       l.dataset.rgxCss = '1';
-      l.onload = l.onerror = () => resolve();
+      l.onload = l.onerror = done;
       document.head.appendChild(l);
+      const t = document.createElement('link');
+      t.rel = 'stylesheet';
+      t.href = new URL('../tablet.css', import.meta.url).href;
+      t.dataset.tabletAfter = '1';
+      t.onload = t.onerror = done;
+      document.head.appendChild(t);
     });
     return ui.cssPromise;
   }

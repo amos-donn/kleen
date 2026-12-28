@@ -662,26 +662,7 @@ html[data-theme="light"] .rg-explorer {
 .rg-embed .rg-regionbar { scroll-margin-top: 88px; align-items: center; }
 .rg-embed-section + #features { padding-top: clamp(32px, 4vw, 48px); }
 .rg-embed #rg-legend { min-height: 18px; }
-@media (min-width: 900px) {
-  .rg-embed[data-rg-view="map"] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 344px;
-    grid-template-areas:
-      "chart context"
-      "chart controls"
-      "chart regionbar"
-      "chart legend"
-      "chart foot";
-    column-gap: 28px;
-    align-items: start;
-  }
-  .rg-embed[data-rg-view="map"] > #rg-chart { grid-area: chart; }
-  .rg-embed[data-rg-view="map"] > #rg-context { grid-area: context; margin: 0; }
-  .rg-embed[data-rg-view="map"] > .rg-bar-controls { grid-area: controls; margin: 12px 0 0; }
-  .rg-embed[data-rg-view="map"] > .rg-regionbar { grid-area: regionbar; margin: 10px 0 0; padding: 8px 0 0; }
-  .rg-embed[data-rg-view="map"] > #rg-legend { grid-area: legend; margin-top: 14px; }
-  .rg-embed[data-rg-view="map"] > .rg-foot { grid-area: foot; margin-top: 12px; }
-}
+
 @media (max-width: 899px) {
   .rg-embed .rg-bar-controls { margin-bottom: 4px; }
   .rg-embed .rg-regionbar { padding: 5px 0 3px; margin-bottom: 4px; }
@@ -910,12 +891,7 @@ html[data-theme="light"] .rg-embed { --rg-land: var(--map-fill-land); }
 }
 .rg-embed .rg-sw { width: 9px; height: 9px; }
 .rg-embed .rg-detail { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); }
-@media (min-width: 900px) {
-  .rg-embed[data-rg-view="map"] > #rg-chart::after {
-    content: ""; position: absolute; top: 0; bottom: 0; right: -14px; width: 1px;
-    background: var(--line); pointer-events: none;
-  }
-}
+
 .rg-embed .rg-pick-title {
   color: var(--text-2); font-size: 11px; line-height: 16px;
   letter-spacing: .08em; text-transform: uppercase;
@@ -925,7 +901,6 @@ html[data-theme="light"] .rg-embed { --rg-land: var(--map-fill-land); }
    Small Inter capitals with tracking split LAND into 'L AND' at 10px. Keep the
    legend words whole with zero tracking; no other visual token changes. */
 .rg-embed .rg-leg-item { letter-spacing: 0; }
-
 
 /* Pass 71: touch targets for the embedded Regions controls at 320 only (keep 390 unchanged). */
 @media (max-width: 389.98px) {
@@ -938,11 +913,3 @@ html[data-theme="light"] .rg-embed { --rg-land: var(--map-fill-land); }
 }
 
 /* Pass 74: tablet touch targets for the embedded Analyze explorer (640-900 px). */
-@media (min-width: 640px) and (max-width: 900px) {
-  .rg-embed .rg-opt,
-  .rg-embed .rg-embed-bar .rg-opt-line { min-height: 44px; min-width: 44px; }
-  .rg-embed .rg-pick-f { min-height: 44px; min-width: 44px; padding-left: 8px; padding-right: 8px; }
-  .rg-embed .rg-pick-opt { min-height: 44px; }
-  .rg-embed .rg-head a,
-  .rg-embed .rg-foot a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 2px; }
-}

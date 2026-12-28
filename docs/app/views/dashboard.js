@@ -162,10 +162,42 @@ export async function viewDashboard(state, account, engine) {
     let guard = 0;
     while (cur <= axisTo && guard < 4000) { slotKeys.push(cur); cur = addDays(cur, 1); guard++; }
   }
-  const chartSlots = slotKeys.map((key) => ({
+  const rawSlots = slotKeys.map((key) => ({
     key,
     bucket: bucketByKey.get(key) || { key, count: 0, energy: { low: 0, mid: 0, high: 0 } },
   }));
+  // Fit the chart to its column at every width: on phones, combine adjacent
+  // days into fewer bars so each bar slot stays a full-size control with no
+  // inner horizontal scroller. The table below still lists every day or week.
+  const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1440;
+  const maxChartSlots = viewportW <= 700 ? Math.max(4, Math.floor((viewportW - 100) / 44)) : rawSlots.length;
+  let displaySlots = rawSlots;
+  if (rawSlots.length > maxChartSlots) {
+    const groupSize = rawSlots.length / maxChartSlots;
+    displaySlots = [];
+    const sumRange = (part, kind) => part.reduce((acc, s) => {
+      const x = s.bucket[kind] || {};
+      return { low: acc.low + (x.low || 0), mid: acc.mid + (x.mid || 0), high: acc.high + (x.high || 0) };
+    }, { low: 0, mid: 0, high: 0 });
+    for (let g = 0; g < maxChartSlots; g++) {
+      const a = Math.floor(g * groupSize);
+      const b = Math.max(a + 1, Math.floor((g + 1) * groupSize));
+      const part = rawSlots.slice(a, b);
+      displaySlots.push({
+        key: part[0].key,
+        endKey: part[part.length - 1].key,
+        grouped: part.length > 1,
+        bucket: {
+          key: part[0].key,
+          count: part.reduce((n, s) => n + (s.bucket.count || 0), 0),
+          energy: sumRange(part, 'energy'),
+          water: sumRange(part, 'water'),
+          co2: sumRange(part, 'co2'),
+        },
+      });
+    }
+  }
+  const chartSlots = displaySlots;
   const isoDay = (key) => new Date(key + 'T00:00:00Z');
   const longDay = (key) => {
     const d = isoDay(key);
@@ -242,9 +274,10 @@ export async function viewDashboard(state, account, engine) {
     if (!b || !b.count) return '<div class="trend-slot" aria-hidden="true"></div>';
     const f = fmtRange(b.energy, 'energy');
     const h = maxMid > 0 ? Math.max(2, Math.round((b.energy.mid / maxMid) * 100)) : 2;
-    const dateText = trendMode === 'week' ? longWeek(s.key) : longDay(s.key);
-    const aria = `${dateText}: ${f.mid} energy, range ${f.range}${b.count > 1 ? `, ${b.count} saved results` : ''}`;
-    return `<div class="trend-slot"><button type="button" class="trend-bar" aria-label="${esc(aria)}"><span class="trend-tip"><span class="trend-tip-date">${esc(dateText)}</span><span class="trend-tip-value">${esc(f.mid)}</span></span><span class="trend-stack" style="height:${h}%">${singleData ? `<span class="trend-single-val">${esc(f.mid)}</span>` : ''}<span class="trend-fill"></span></span></button></div>`;
+    const tooltipDate = s.grouped ? `${shortDay(s.key)} to ${shortDay(s.endKey)}` : (trendMode === 'week' ? longWeek(s.key) : longDay(s.key));
+    const fullDate = s.grouped ? `${shortDay(s.key)} to ${shortDay(s.endKey)}` : tooltipDate;
+    const aria = `${fullDate}: ${f.mid} energy, range ${f.range}${b.count > 1 ? `, ${b.count} saved results` : ''}`;
+    return `<div class="trend-slot"><button type="button" class="trend-bar" aria-label="${esc(aria)}"><span class="trend-tip"><span class="trend-tip-date">${esc(tooltipDate)}</span><span class="trend-tip-value">${esc(f.mid)}</span></span><span class="trend-stack" style="height:${h}%">${singleData ? `<span class="trend-single-val">${esc(f.mid)}</span>` : ''}<span class="trend-fill"></span></span></button></div>`;
   }).join('');
   const chartTicks = chartSlots.map((s, i) => {
     const cls = ['trend-tick', i === 0 ? 'is-first' : '', i === nSlots - 1 ? 'is-last' : '', thinIndexes.has(i) ? 'is-thin' : ''].filter(Boolean).join(' ');

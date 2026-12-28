@@ -666,21 +666,7 @@ details > summary:focus-visible { outline: 2px solid var(--accent); outline-offs
 }
 .side-tip[hidden] { display: none; }
 html[data-theme="light"] .side-tip { background: var(--surface); box-shadow: 0 8px 22px rgba(11, 12, 13, 0.16); }
-@media (min-width: 900px) {
-  body.side-collapsed .shell { grid-template-columns: 60px minmax(0, 1fr); }
-  body.side-collapsed .sidebar { padding-left: 6px; padding-right: 6px; align-items: center; gap: 8px; }
-  body.side-collapsed .side-head { width: 100%; justify-content: center; }
-  body.side-collapsed .side-toggle { width: 40px; padding: 0; justify-content: center; gap: 0; }
-  body.side-collapsed .side-toggle .side-ico svg { transform: rotate(180deg); }
-  body.side-collapsed .side-toggle-text { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-  body.side-collapsed .side-nav { width: 100%; justify-items: center; }
-  body.side-collapsed .side-link { grid-template-columns: 16px; justify-content: center; justify-items: center; width: 40px; padding: 0; gap: 0; margin: 0 auto; position: relative; }
-  body.side-collapsed .side-link .side-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-  body.side-collapsed .side-link .side-tag { display: none; }
-  body.side-collapsed .side-unread { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; }
-  body.side-collapsed .side-divider { width: 28px; margin: 6px auto; }
-  body.side-collapsed .side-foot { display: none; }
-}
+
 .drawer-backdrop { position: fixed; inset: 0; z-index: 58; background: rgba(0, 0, 0, 0.72); }
 .drawer-backdrop[hidden] { display: none; }
 html[data-theme="light"] .drawer-backdrop { background: rgba(11, 12, 13, 0.48); }
@@ -690,13 +676,6 @@ html[data-theme="light"] .drawer-backdrop { background: rgba(11, 12, 13, 0.48); 
 .plan-strip .strip-link { color: var(--accent); font-weight: 600; text-decoration: none; }
 .plan-strip .strip-link:hover { color: var(--accent-hover); }
 
-@media (max-width: 899.98px) {
-  .menu-btn { display: inline-flex; }
-  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; height: 100dvh; z-index: 60; width: 260px; max-width: 84vw; background: var(--bg); transform: translateX(-102%); transition: transform 150ms cubic-bezier(0.2, 0.7, 0.2, 1); visibility: hidden; box-shadow: 0 0 0 1px var(--line); }
-  body.drawer-open .sidebar { transform: translateX(0); visibility: visible; }
-  body.drawer-open { overflow: hidden; }
-  .shell { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 719.98px) {
   .topbar-in { flex-wrap: wrap; height: auto; padding: 6px 10px 8px; row-gap: 6px; }
   .topbar-in .ws-name { display: none; }
@@ -1099,7 +1078,6 @@ a:active { color: var(--text-2); }
 .stack > .page-head + .panel { border-top: 0; padding-top: 2px; margin-top: 20px; }
 .stack > .page-head + .int-list { border-top: 0; margin-top: 18px; }
 
-
 /* Results: numeric column rhythm, larger serif totals. */
 .totals { gap: 0; }
 .total { padding: 12px 16px; }
@@ -1210,7 +1188,7 @@ a:active { color: var(--text-2); }
 .plan-card .plan-who { font-size: 12px; line-height: 1.4; }
 
 /* Sidebar: group labels, a clear current-page bar, a readable plan block. */
-@media (min-width: 900px) { .shell { grid-template-columns: 236px minmax(0, 1fr); } }
+
 .sidebar { padding: 16px 12px 14px; gap: 14px; }
 .side-head { padding: 0 2px 4px; }
 .side-nav { display: flex; flex-direction: column; gap: 18px; }
@@ -1260,14 +1238,6 @@ a:active { color: var(--text-2); }
   .total { padding: 12px 0; border-left: 0; }
   .total:nth-child(even) { border-left: 0; }
   .total:nth-child(2) { border-top: 1px solid var(--line); }
-}
-@media (min-width: 900px) {
-  body.side-collapsed .side-nav { display: flex; gap: 8px; align-items: center; }
-  body.side-collapsed .side-group { align-items: center; width: 100%; }
-  body.side-collapsed .side-group-label { display: none; }
-  body.side-collapsed .side-group-links { align-items: center; gap: 6px; }
-  body.side-collapsed .side-link[aria-current="page"] { box-shadow: inset 0 0 0 1px var(--accent); }
-  body.side-collapsed .side-foot { display: none; }
 }
 
 /* Route changes render at once; no panel slide or fade. */

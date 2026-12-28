@@ -249,16 +249,6 @@ html[data-theme="light"] body.kleen-app .btn-primary[aria-disabled="true"] { opa
 @media (max-width: 719.98px) {
   :where(body.kleen-app) .btn-sm { padding: 0 12px; }
 }
-@media (pointer: coarse), (max-width: 900px) {
-  .btn { min-height: 44px; }
-  .btn-sm { height: auto; min-height: 44px; }
-  .btn-icon { width: 44px; height: 44px; min-width: 44px; }
-  .btn-lg { height: auto; min-height: 48px; }
-  .linkbtn, a.linkbtn, button.linkbtn { display: inline-flex; align-items: center; min-height: 44px; }
-  .input-wrap .btn-icon { position: static; transform: none; flex: none; }
-  .input-wrap .btn-icon:active { transform: translateY(1px); }
-  .ledger-check { height: 44px !important; min-height: 44px; padding: 0 14px; }
-}
 
 /* ============================================================ ledger check */
 :where(body:not(.kleen-app)) .btn.btn-quiet.ledger-check {

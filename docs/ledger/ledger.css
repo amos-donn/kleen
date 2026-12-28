@@ -102,6 +102,7 @@
 .ld-entry-details summary::-webkit-details-marker { display: none; }
 .ld-entry-details summary::after { content: '+'; color: var(--text-3); font-size: 12px; line-height: 1; }
 .ld-entry-details[open] summary { color: var(--text); }
+.ld-entry-details summary:active { color: var(--accent); transform: translateY(1px); }
 .ld-entry-details[open] summary::after { content: '−'; }
 .ld-entry-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 @media (hover: hover) { .ld-entry-details summary:hover { color: var(--text); } }
@@ -178,166 +179,7 @@
 /* ============================================================ Pass 63: entries become stacked cards on small screens
    Same reading pattern as the Billing stacked rows: date and status first,
    then compact label/value pairs, hairlines only, no sideways table scroll. */
-@media (max-width: 900px) {
-  .ledger-panel #ledger-log, .ledger-panel #ledger-pay { overflow-x: clip; max-width: 100%; }
-  .ld-table.ld-stack { display: block; width: 100%; min-width: 0; table-layout: auto; }
-  .ld-table.ld-stack thead { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
-  .ld-table.ld-stack tbody { display: block; width: 100%; }
-  .ld-table.ld-stack tbody tr {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 12px;
-    row-gap: 2px;
-    padding: 8px 0;
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    background: transparent;
-    row-gap: 1px;
-  }
-  .ld-table.ld-stack tbody tr:last-child { border-bottom: 0; }
-  .ld-table.ld-stack tbody tr:hover { background: transparent; }
-  .ld-table.ld-stack tbody td {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    min-width: 0;
-    padding: 2px 0;
-    border: 0;
-    background: transparent;
-    text-align: right;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    font-size: 12px;
-    line-height: 17px;
-  }
-  .ld-table.ld-stack tbody td::before {
-    content: attr(data-label);
-    flex: none;
-    max-width: 58%;
-    text-align: left;
-    font-family: var(--sans);
-    font-size: 9.5px;
-    line-height: 15px;
-    font-weight: 500;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--text-3);
-    white-space: normal;
-  }
-  .ld-entries.ld-stack tbody td.entry-date,
-  .ld-payments.ld-stack tbody td.pay-date {
-    grid-column: 1;
-    grid-row: 1;
-    display: block;
-    padding: 0 0 4px;
-    text-align: left;
-    font-family: var(--sans);
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
-    color: var(--text);
-  }
-  .ld-entries.ld-stack tbody td.entry-date::before,
-  .ld-payments.ld-stack tbody td.pay-date::before { display: none; }
-  .ld-entries.ld-stack tbody td.entry-status,
-  .ld-payments.ld-stack tbody td.pay-status {
-    grid-column: 2;
-    grid-row: 1;
-    display: block;
-    padding: 0 0 4px;
-    text-align: right;
-  }
-  .ld-entries.ld-stack tbody td.entry-status::before,
-  .ld-payments.ld-stack tbody td.pay-status::before { display: none; }
-  .ld-payments.ld-stack tbody td.pay-status .pay-counts {
-    display: block; margin-top: 3px; font-family: var(--sans); font-size: 9.5px; line-height: 14px;
-    letter-spacing: .06em; text-transform: uppercase; color: var(--text-3);
-  }
-  .ld-payments.ld-stack tbody td.pay-status .pay-counts::before { content: attr(data-label) " · "; }
-  .ld-entries.ld-stack tbody td.entry-id,
-  .ld-entries.ld-stack tbody td.entry-account,
-  .ld-entries.ld-stack tbody td.entry-model,
-  .ld-entries.ld-stack tbody td.co2-kg,
-  .ld-payments.ld-stack tbody td.pay-id-cell,
-  .ld-payments.ld-stack tbody td.receipt-cell,
-  .ld-payments.ld-stack tbody td.refs-cell,
-  .ld-payments.ld-stack tbody td.pay-details-cell { grid-column: 1 / -1; }
-  .ld-payments.ld-stack tbody td.pay-id-cell { align-items: flex-start; }
-  .pay-id-wrap { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 8px; min-width: 0; text-align: right; }
-  .pay-id-cell .pay-id { display: inline; font-size: 12px; }
-  .pay-id-cell .pay-portfolio { display: inline; margin-top: 0; font-size: 12px; }
-  .ld-table.ld-stack tbody td.refs-cell { display: block; min-width: 0; max-width: none; text-align: left; }
-  .ld-table.ld-stack tbody td.refs-cell::before { display: block; max-width: none; margin-bottom: 1px; }
-  .ld-entries.ld-stack tbody td.entry-details-cell,
-  .ld-payments.ld-stack tbody td.pay-details-cell { grid-column: 1 / -1; display: block; width: auto; padding-top: 5px; text-align: left; }
-  .ld-entries.ld-stack tbody td.entry-details-cell::before { display: none; }
-  .ld-payments.ld-stack tbody td.pay-details-cell::before { display: block; max-width: none; margin-bottom: 2px; }
-  .ld-payments.ld-stack .pay-detail-list { gap: 4px; }
-  .ld-payments.ld-stack .pay-detail-list > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-  .ld-payments.ld-stack .pay-detail-list dt { flex: none; font-size: 9.5px; line-height: 15px; font-weight: 500; }
-  .ld-payments.ld-stack .pay-detail-list dd { margin: 0; text-align: right; font-family: var(--sans); font-size: 12px; line-height: 17px; }
-  .ld-entries.ld-stack .ld-entry-details { display: block; width: 100%; }
-  .ld-entries.ld-stack .ld-entry-details summary { display: flex; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 2px; font-size: 12px; }
-  .ld-entries.ld-stack .ld-entry-detail-list { min-width: 0; max-width: none; width: 100%; margin-top: 2px; padding-top: 8px; }
-  .ld-entries.ld-stack .ld-entry-detail-list > div { gap: 12px; }
-  .ld-entries.ld-stack .ld-entry-detail-list dd { font-size: 12px; }
-  .ld-table.ld-stack tbody td .ld-pill, .ld-table.ld-stack tbody td .ld-count { display: inline; }
-  .ld-table a.ref-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 6px; margin: 0 4px 0 0; }
-  .ld-entries.ld-stack tbody tr:nth-child(n+6),
-  .ld-payments.ld-stack tbody tr:nth-child(n+4) { display: none; }
-  .ld-entries.ld-stack.is-expanded tbody tr:nth-child(n+6),
-  .ld-payments.ld-stack.is-expanded tbody tr:nth-child(n+4) { display: grid; }
-  .ld-more-wrap { display: block; padding-top: 8px; }
-  .ld-more-wrap .ld-more { min-height: 44px; }
-  .ld-payments.ld-stack th, .ld-payments.ld-stack td { padding-top: 6px; padding-bottom: 6px; }
-  .ld-payments.ld-stack tbody td { padding-top: 2px; padding-bottom: 2px; }
-  .ld-payments.ld-stack tbody td.pay-date,
-  .ld-payments.ld-stack tbody td.pay-status { padding-top: 0; padding-bottom: 4px; }
-  .ld-payments.ld-stack tbody td.pay-details-cell { padding-top: 5px; }
-  .ledger-panel #ledger-log { padding-bottom: 0; }
-  .ld-table.ld-stack tfoot { display: block; width: 100%; }
-  .ld-table.ld-stack tfoot tr {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3px 12px;
-    padding: 10px 0 0;
-    border-top: 1px solid var(--line-strong);
-  }
-  .ld-table.ld-stack tfoot td {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 0;
-    border: 0;
-    text-align: right;
-    white-space: normal;
-    font-size: 11px;
-    line-height: 16px;
-  }
-  .ld-table.ld-stack tfoot td::before {
-    content: attr(data-label);
-    flex: none;
-    max-width: 58%;
-    text-align: left;
-    font-family: var(--sans);
-    font-size: 9.5px;
-    line-height: 15px;
-    font-weight: 500;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--text-3);
-  }
-  .ld-table.ld-stack tfoot td:first-child,
-  .ld-table.ld-stack tfoot td:last-child,
-  .ld-payments.ld-stack tfoot td.foot-status,
-  .ld-payments.ld-stack tfoot td.foot-failed { grid-column: 1 / -1; display: block; text-align: left; }
-  .ld-table.ld-stack tfoot td:first-child::before,
-  .ld-table.ld-stack tfoot td:last-child::before,
-  .ld-payments.ld-stack tfoot td.foot-status::before,
-  .ld-payments.ld-stack tfoot td.foot-failed::before { display: none; }
-}
+
 @media (max-width: 359.98px) {
   .ld-entries.ld-stack tbody td::before { max-width: 52%; }
   .ld-entries.ld-stack tbody td.num,
@@ -398,12 +240,77 @@
 .recon-kg, .recon-t { white-space: nowrap; overflow-wrap: normal; }
 .recon-eq strong, .recon-eq-buckets strong { white-space: nowrap; }
 .lh-big { overflow-wrap: normal; }
-@media (max-width: 900px) {
-  .ld-table.ld-stack tbody td.num { grid-column: 1 / -1; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
-  .ld-table.ld-stack tfoot td { grid-column: 1 / -1; }
-  .ld-table.ld-stack tfoot td.num { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
-  .ld-table.ld-stack tfoot td.num::before { flex: 0 1 auto; max-width: 58%; }
-  .ld-payments.ld-stack tbody td.pay-date { grid-column: 1; grid-row: 1; }
-  .ld-payments.ld-stack tbody td.pay-status { grid-column: 2; grid-row: 1; }
-  .ld-entry-detail-list dd.num, .ld-entry-detail-list dd.num { white-space: nowrap; overflow-wrap: normal; }
+
+/* Pass 76: stacked entry rows read as one compact grid, not full-width label rows. */
+
+@media (max-width: 599.98px) {
+  .ld-table.ld-entries.ld-stack tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "date status"
+      "entry account"
+      "co2 paid"
+      "pending unretired"
+      "details details";
+    column-gap: 12px;
+    row-gap: 7px;
+    padding: 12px 0;
+    align-items: start;
+  }
+  .ld-table.ld-entries.ld-stack tbody td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+    font-size: 12px;
+    line-height: 17px;
+  }
+  .ld-table.ld-entries.ld-stack tbody td.num { grid-column: auto; white-space: nowrap; }
+  .ld-table.ld-entries.ld-stack tbody td::before {
+    display: block;
+    max-width: none;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+  .ld-table.ld-entries.ld-stack tbody td.entry-date { grid-area: date; padding: 0; }
+  .ld-table.ld-entries.ld-stack tbody td.entry-date::before { display: none; }
+  .ld-table.ld-entries.ld-stack tbody td.entry-status { grid-area: status; padding: 0; text-align: right; }
+  .ld-table.ld-entries.ld-stack tbody td.entry-status::before { display: none; }
+  .ld-table.ld-entries.ld-stack tbody td.entry-status .ld-pill { white-space: nowrap; }
+  .ld-table.ld-entries.ld-stack tbody td.entry-id { grid-area: entry; white-space: nowrap; font-size: 11.5px; }
+  .ld-table.ld-entries.ld-stack tbody td.entry-account { grid-area: account; }
+  .ld-table.ld-entries.ld-stack tbody td.co2-kg { grid-area: co2; }
+  .ld-table.ld-entries.ld-stack tbody td.paid-off-kg { grid-area: paid; }
+  .ld-table.ld-entries.ld-stack tbody td.pending-kg { grid-area: pending; }
+  .ld-table.ld-entries.ld-stack tbody td.unretired-kg { grid-area: unretired; }
+  .ld-table.ld-entries.ld-stack tbody td.entry-details-cell {
+    grid-area: details;
+    display: flex;
+    justify-content: flex-start;
+    padding: 0;
+  }
+  .ld-table.ld-entries.ld-stack .ld-entry-details { display: block; width: auto; }
+  .ld-table.ld-entries.ld-stack .ld-entry-details summary {
+    display: inline-flex;
+    width: auto;
+    gap: 8px;
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 0 2px;
+    font-size: 12px;
+  }
+  .ld-table.ld-entries.ld-stack .ld-entry-detail-list { position: static; }
+}
+/* Pass 76: payment status chips stay on one line at phone widths. */
+@media (max-width: 599.98px) {
+  .ld-table.ld-payments.ld-stack tbody td.pay-status .ld-pill,
+  .ld-table.ld-payments.ld-stack tbody td.pay-status .pay-counts { white-space: nowrap; }
+  .ld-table.ld-payments.ld-stack tbody td.pay-status .pay-counts::before { content: none; }
+}
+@media (max-width: 389.98px) {
+  .ld-table.ld-entries.ld-stack tbody td.entry-status .ld-pill { font-size: 9px; letter-spacing: .03em; padding-left: 0; padding-right: 0; }
+  .ld-table.ld-entries.ld-stack tbody td::before { font-size: 9px; letter-spacing: .04em; }
+  .ld-table.ld-payments.ld-stack tbody td.pay-status .ld-pill,
+  .ld-table.ld-payments.ld-stack tbody td.pay-status .pay-counts { font-size: 9px; letter-spacing: .03em; padding-left: 0; padding-right: 0; }
 }
