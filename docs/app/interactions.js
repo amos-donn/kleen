@@ -567,7 +567,7 @@ document.addEventListener('click', async (e) => {
       const amount = Math.round(tonnes * price * 100) / 100;
       const receipt = addReceipt({
         kind: 'credit',
-        title: `${co.portfolioName || 'Carbon'} carbon credits test order`,
+        title: `${co.portfolioName || 'Carbon'} carbon test batch order`,
         detail: `Test order: ${sig(tonnes, 3)} ${Math.abs(tonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 · $${price} per tonne.`,
         amountUsd: amount,
         tonnes: Math.round(tonnes * 10000) / 10000,

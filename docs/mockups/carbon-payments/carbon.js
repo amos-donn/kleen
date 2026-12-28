@@ -38,7 +38,7 @@ const PORTFOLIOS = [
 
 const ENTRIES = [
   { id: 'carbon', label: 'Carbon page', chip: 'From the Carbon page', note: 'The Carbon page opens the ledger home. The Typical basis is preselected.' },
-  { id: 'nav', label: 'Nav menu', chip: 'From the Carbon menu', note: 'The Carbon credits card in the nav opens the same flow with the period estimate.' },
+  { id: 'nav', label: 'Nav menu', chip: 'From the Carbon menu', note: 'The Carbon test batches card in the nav opens the same flow with the period estimate.' },
   { id: 'hero', label: 'Hero', chip: 'From the landing hero', note: 'The hero line "See your impact. Then offset it with verified carbon credits." opens the flow.' },
   { id: 'result', label: 'Calculator result', chip: 'From Calculator result r2', note: 'Passes result r2: Claude Sonnet 4.5 via Anthropic. The custom amount starts at 7 kg, rounded up from the 6.4 kg mid estimate.' },
   { id: 'wrapped', label: 'Wrapped 2026', chip: 'From Wrapped 2026', note: 'Passes the 2026 total from your saved results. In this demo the same four sample results make up that total, and the ledger period stays the sample period, December 2026.' },

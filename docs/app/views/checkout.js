@@ -14,7 +14,7 @@ export function viewCheckout(state, account) {
     if (r) {
       const creditTonnes = Number(r.tonnes) || 0;
       const item = r.kind === 'credit'
-        ? `${sig(creditTonnes, 3)} ${Math.abs(creditTonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 test order (not retired)`
+        ? `${sig(creditTonnes, 3)} tCO2e test batch (not retired)`
         : `${PLAN_RULES[r.plan || 'personal'] ? PLAN_RULES[r.plan || 'personal'].name : 'Kleen'} plan test order`;
       return `<div class="stack">
         <div class="page-head"><p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Account</p><h1>Test receipt</h1><p class="lead">${esc(r.id)}</p></div>
@@ -41,10 +41,10 @@ export function viewCheckout(state, account) {
   const isCredit = co.kind === 'credit';
   const plan = isCredit ? null : (PLAN_RULES[co.plan] || PLAN_RULES.personal);
   const amount = isCredit ? Number(co.amountUsd) || 0 : PLAN_PRICES[co.plan] || 0;
-  const title = isCredit ? `${sig(Number(co.tonnes) || 0, 3)} t CO2 test order` : `${plan.name} test order`;
+  const title = isCredit ? `${sig(Number(co.tonnes) || 0, 3)} tCO2e test batch` : `${plan.name} test order`;
   const orderTonnes = Number(co.tonnes) || 0;
   const detail = isCredit
-    ? `${co.portfolioName || 'Carbon'} portfolio · ${sig(orderTonnes, 3)} ${Math.abs(orderTonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 at $${co.pricePerTonne} per tonne.`
+    ? `${co.portfolioName || 'Carbon'} portfolio · ${sig(orderTonnes, 3)} tCO2e test batch at $${co.pricePerTonne} per tonne. Not a registry credit.`
     : `$${amount} per month for the ${plan.name} plan.`;
   const f = state.fields || {};
   const err = state.checkoutError ? `<p class="key-status error mt8" role="alert">${esc(state.checkoutError)}${state.checkoutOffline ? ' <button type="button" class="btn btn-secondary btn-sm" data-action="checkout-confirm">Retry</button>' : ''}</p>` : '';

@@ -231,7 +231,7 @@ const SOURCES = {
   'model-data': { label: 'Model energy table', icon: 'table', kind: 'Kleen data', title: 'Model energy table', body: '<p>Wh per 1,000 input and output tokens for each model in Kleen\'s set, with a source and year per row.</p>', actions: [{ label: 'See data center sources', href: '/kleen/mockup/carbon/sources/' }] },
   'chat-water': { label: 'Data center water notes', icon: 'chat', kind: 'Kleen Chat thread', title: 'Data center water notes', body: '<p>A chat in Carbon report Q4 about direct and indirect water use by region.</p>', actions: [{ label: 'Open chat', chat: 'water-notes' }] },
   web: { label: 'Web results', icon: 'globe', kind: 'Web search', title: 'Web results', body: '<p>3 pages were checked for this reply. In production, each link appears here with its quote and date.</p>', actions: [{ label: 'How Kleen checks sources', href: '/kleen/mockup/method/' }] },
-  credits: { label: 'Carbon credits', icon: 'leaf', kind: 'Kleen page · Offsets', title: 'Kleen carbon credits', body: '<p>Verified carbon credits are planned and optional for AI use outside Kleen Chat. Pricing is not set yet, and nothing is charged today.</p>', actions: [{ label: 'Read about carbon credits', href: '/kleen/mockup/carbon/credits/' }] },
+  credits: { label: 'Carbon test batches', icon: 'leaf', kind: 'Kleen page · Test orders', title: 'Kleen carbon test batches', body: '<p>Carbon test batches are demo test orders for AI use outside Kleen Chat. They are not registry credits, and nothing is charged today.</p>', actions: [{ label: 'Read about carbon test batches', href: '/kleen/mockup/carbon/credits/' }] },
   pricing: { label: 'Chat plan', icon: 'wallet', kind: 'Kleen Chat billing', title: 'Kleen Chat plan', body: `<p>Kleen Chat is a monthly subscription with no free plan. ${CHAT_PLAN.name} is $${CHAT_PLAN.price} per month and includes every model, skills, connectors, projects and the carbon cost of each reply.</p>`, actions: [] },
   brand: { label: 'Kleen look', icon: 'book', kind: 'Kleen design', title: 'Kleen look and tokens', body: '<p>Flat black #08090A, bright green #3AE374, mint #A6FAC2, hairline dividers. Inter for text and JetBrains Mono for numbers.</p>', actions: [{ label: 'See the Kleen site', href: '/kleen/mockup/' }] },
 };
@@ -316,15 +316,15 @@ On paper, yes. Moving that 11% slice to us-west-2 would cut its water and carbon
 const OTHER_CHATS = {
   'offset-budget': {
     title: 'Offset budget options', pinned: true, project: null, model: 'claude-sonnet-5.5', effort: 'High', thought: 4, tokensIn: 1020, tokensOut: 262,
-    thoughtText: 'The question is about offsets for Q4 AI use. Kleen Chat is a paid subscription and each reply includes its carbon cost in the plan price. Verified carbon credits for other AI use are planned and have no price yet. I should separate what works now from what is still coming.',
+    thoughtText: 'The question is about offsets for Q4 AI use. Kleen Chat is a paid subscription and each reply includes its carbon cost in the plan price. Carbon test batches for other AI use are demo test orders, not registry credits. I should separate what works now from what is still coming.',
     user: 'Our team asked about buying offsets for Q4 AI use. What are the options?',
     text: `There are three paths, and only the first one works today.
 
 ### 1. Kleen Chat plan (live now)
 Kleen Chat is a monthly subscription with no free plan, and the carbon cost of each reply is part of the plan price. Every reply shows that its carbon cost is shown on every reply.
 
-### 2. Verified carbon credits for the rest of your AI use (coming)
-Verified carbon credits are planned and optional. Pricing is not set yet, and nothing is charged today.
+### 2. Carbon test batches for the rest of your AI use (demo)
+Carbon test batches are demo test orders, not registry credits. Nothing is charged today.
 
 ### 3. For a budget line
 Until carbon credit pricing is published, write: "Kleen Chat carbon is shown on every reply. Broader offsetting is planned." Do not put a number on it yet.`,
@@ -1715,7 +1715,7 @@ The carbon cost is **shown on every reply**. The table shows mid values for the 
     text = Q4_DRAFT; tools = [mk(toolProjectFiles())]; sources = ['file-grid', 'method'];
   } else if (/offset|credit/.test(p)) {
     thought = 4;
-    thoughtText = 'Answer with what works today and what is still planned. Kleen Chat is a paid plan and each reply includes its carbon cost. Verified carbon credits have no price yet, so keep budget advice careful.';
+    thoughtText = 'Answer with what works today and what is still planned. Kleen Chat is a paid plan and each reply includes its carbon cost. Carbon test batches are demo test orders with no registry credit, so keep budget advice careful.';
     text = OTHER_CHATS['offset-budget'].text; sources = ['credits', 'method'];
   } else if (/pricing|billing|\bplan\b|subscription|how.*pay|price/.test(p)) {
     thought = 4;

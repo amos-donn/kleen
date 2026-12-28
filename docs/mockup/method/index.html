@@ -178,15 +178,15 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <a class="menu-card" href="/kleen/ledger/">
 <span class="menu-text">
 <span class="menu-title">Ledger</span>
-<span class="menu-desc">Retired credits and payments.</span>
+<span class="menu-desc">Test batches and payments.</span>
 </span>
 <span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
 <span class="menu-go" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
 </a>
 <a class="menu-card" href="/kleen/mockup/carbon/credits/">
 <span class="menu-text">
-<span class="menu-title">Carbon credits</span>
-<span class="menu-desc">Estimate credits and test orders.</span>
+<span class="menu-title">Carbon test batches</span>
+<span class="menu-desc">Estimate tCO2e test batches and test orders.</span>
 </span>
 <span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c5 0 8 3.5 8 8s-3 8-8 8-8-3.5-8-8 3-8 8-8Z"/><path d="m8.5 12.2 2.3 2.3 4.7-5.2"/></svg></span>
 <span class="menu-go" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
@@ -205,7 +205,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <a class="menu-card" href="/kleen/mockup/carbon/sources/">
 <span class="menu-text">
 <span class="menu-title">Sources</span>
-<span class="menu-desc">78 public sources.</span>
+<span class="menu-desc">78 public sources: 32 numeric, 46 routing and context.</span>
 </span>
 <span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 12h6M9 16h6"/></svg></span>
 <span class="menu-go" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
@@ -276,7 +276,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 </div>
 </div>
 </section>
-<section class="method-walk" aria-label="How a measurement travels">
+<section class="method-walk" aria-label="How an estimate travels">
 <div class="wrap">
 <ol class="measure-steps">
 <li class="measure-step">
@@ -289,7 +289,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 </li>
 <li class="measure-step">
 <span class="measure-no" aria-hidden="true">3</span>
-<span class="measure-body"><span class="measure-k">Retired grams</span><span class="measure-v">CO2, with a range.</span></span>
+<span class="measure-body"><span class="measure-k">Estimated grams</span><span class="measure-v">CO2, with a range.</span></span>
 </li>
 </ol>
 </div>
@@ -303,8 +303,8 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <dl class="rows">
 <div class="row"><dt>IT energy</dt><dd><span class="mono">input tokens &times; input Wh/token + output tokens &times; output Wh/token</span> &middot; watt-hours on servers.</dd></div>
 <div class="row"><dt>Total energy</dt><dd><span class="mono">IT energy &times; PUE</span> &middot; adds cooling and losses.</dd></div>
-<div class="row"><dt>Direct water</dt><dd><span class="mono">IT energy (Wh) &times; WUE (L/kWh) &rarr; mL</span> &middot; water evaporated on site.</dd></div>
-<div class="row"><dt>Indirect water</dt><dd><span class="mono">total energy &times; grid water &rarr; mL</span> &middot; water used by the power plant.</dd></div>
+<div class="row"><dt>Direct water</dt><dd><span class="mono">IT energy (kWh) &times; WUE (L/kWh) &rarr; L</span> &middot; water evaporated on site.</dd></div>
+<div class="row"><dt>Indirect water</dt><dd><span class="mono">total energy (kWh) &times; grid water (L/kWh) &rarr; L</span> &middot; water used by the power plant.</dd></div>
 <div class="row"><dt>CO2</dt><dd><span class="mono">total energy (Wh) &times; grid carbon (g/kWh) &divide; 1000</span> &middot; CO2 from that electricity, in g.</dd></div>
 <div class="row"><dt>Range</dt><dd><span class="mono">low / mid / high</span> &middot; multipliers around the mid.</dd></div>
 </dl>
@@ -334,7 +334,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 </div>
 <dl class="rows">
 <div class="row"><dt>Label</dt><dd>Estimated. Factor-based estimate from public data and stated assumptions.</dd></div>
-<div class="row"><dt>What raises confidence</dt><dd>A measured provider figure instead of a factor-based estimate.</dd></div>
+<div class="row"><dt>What raises confidence</dt><dd>A provider-reported figure instead of a factor-based estimate.</dd></div>
 </dl>
 </div>
 </section>
@@ -346,7 +346,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 </div>
 <dl class="rows">
 <div class="row"><dt>Browser storage</dt><dd>Accounts, plans, saved results, team lists, provider keys, integration settings, receipts and Inbox items stay in this browser.</dd></div>
-<div class="row"><dt>Payments</dt><dd>Paid plans and carbon credits use a test checkout. No card is charged. Test credit orders do not retire credits or add rows to the public ledger.</dd></div>
+<div class="row"><dt>Payments</dt><dd>Paid plans and carbon test batches use a test checkout. No card is charged. Test orders do not retire anything or add rows to the public ledger.</dd></div>
 <div class="row"><dt>Kleen Chat</dt><dd>Replies are scripted. Connectors, files and web search are simulated. Carbon figures come from the Kleen engine.</dd></div>
 <div class="row"><dt>Model list</dt><dd>Model list from data/model-energy.json, updated 21 December 2026.</dd></div>
 <div class="row"><dt>API and SDK</dt><dd>No hosted endpoint or published SDK packages. Preview keys, examples and requests run in this browser.</dd></div>
@@ -359,7 +359,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <div class="row"><dt>Data centers</dt><dd>The list includes 2 anchor rows for published medians.</dd></div>
 <div class="row"><dt>Manual rows</dt><dd>Manual rows that partly overlap a period are scaled by days.</dd></div>
 <div class="row"><dt>Comparisons</dt><dd>Bulb: Philips 8 W LED, one hour = 8 Wh. Bottle: Zephyrhills 500 mL. Car: 2026 Honda Pilot FWD, EPA combined mpg and CO2 per gallon from fueleconomy.gov. Odyssey: Samuel Butler translation, Project Gutenberg eBook #1727; token count from OpenAI tokenizer guidance and the Finxter tokenizer test.</dd></div>
-<div class="row"><dt>Ledger terms</dt><dd>Paid off = retired credits. Pending = payment processing. Unretired = CO2 entered − paid off − pending. The ledger is a fixed data set; the newest entry date is shown on the ledger.</dd></div>
+<div class="row"><dt>Ledger terms</dt><dd>Paid off = demo test batches with no registry record; not retired. Pending = payment processing. Unretired = CO2 entered − paid off − pending. The ledger is a fixed data set; the newest entry date is shown on the ledger.</dd></div>
 <div class="row"><dt>Wrapped definitions</dt><dd>Busiest day, top model and top region mean highest estimated energy. Regions are likely, from the routing map. Spend counts only dollar amounts returned by a provider.</dd></div>
 <div class="row"><dt>Estimates</dt><dd>Kleen does not certify emissions, offsets or compliance. Proxies and fallbacks use less certain data.</dd></div>
 </dl>
@@ -401,13 +401,14 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <a href="/kleen/mockup/developers/">Overview</a>
 <a href="/kleen/mockup/developers/api/">API</a>
 <a href="/kleen/mockup/developers/sdk/">SDK</a>
+<a href="/kleen/docs/">Docs</a>
 <a href="/kleen/mockup/integrations/">Integrations</a>
 <a href="/kleen/mockup/method/">Method</a>
 </div>
 <div class="footer-col">
 <h3>Carbon</h3>
 <a href="/kleen/ledger/">Public ledger</a>
-<a href="/kleen/mockup/carbon/credits/">Carbon credits</a>
+<a href="/kleen/mockup/carbon/credits/">Carbon test batches</a>
 <a href="/kleen/mockup/carbon/data-centers/">Data centers</a>
 <a href="/kleen/mockup/carbon/sources/">Sources</a>
 <a href="/kleen/mockup/carbon/changelog/">Changelog</a>

@@ -18,7 +18,7 @@ export function sig(v, n = 3) {
 
 export function unitFor(kind, mid) {
   if (kind === 'energy') return mid < 1 ? { unit: 'Wh', factor: 1000 } : { unit: 'kWh', factor: 1 };
-  if (kind === 'water') return mid < 1 ? { unit: 'mL', factor: 1000 } : { unit: 'L', factor: 1 };
+  if (kind === 'water') return { unit: 'L', factor: 1 };
   if (kind === 'co2') return mid < 1000 ? { unit: 'g', factor: 1 } : { unit: 'kg', factor: 0.001 };
   return { unit: '', factor: 1 };
 }

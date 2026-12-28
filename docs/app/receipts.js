@@ -23,7 +23,7 @@ function normalize(raw) {
     id: String(raw.id),
     ts: typeof raw.ts === 'string' && !Number.isNaN(new Date(raw.ts).getTime()) ? raw.ts : new Date().toISOString(),
     kind,
-    title: String(raw.title || (kind === 'plan' ? 'Kleen plan' : 'Carbon credits')).slice(0, 160),
+    title: String(raw.title || (kind === 'plan' ? 'Kleen plan' : 'Carbon test batch')).slice(0, 160),
     detail: String(raw.detail || '').slice(0, 240),
     amountUsd: Number.isFinite(Number(raw.amountUsd)) ? Number(raw.amountUsd) : 0,
     cardLast4: typeof raw.cardLast4 === 'string' ? raw.cardLast4.slice(0, 4) : '',
@@ -53,8 +53,8 @@ export function loadReceipts() {
       id: o.id,
       ts: o.ts,
       kind: 'credit',
-      title: `${o.portfolioName || o.portfolio || 'Carbon'} carbon credits`,
-      detail: `${o.tonnes} ${Math.abs(Number(o.tonnes) - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2`,
+      title: `${o.portfolioName || o.portfolio || 'Carbon'} test batch`,
+      detail: `${o.tonnes} tCO2e test batch`,
       amountUsd: o.amountUsd,
       tonnes: o.tonnes,
       portfolio: o.portfolio,
@@ -132,7 +132,7 @@ export function receiptText(r) {
     lines.push(`Project: ${r.projectName || TEST_FIELD}`);
     lines.push(`Registry: ${r.registryName || TEST_FIELD}`);
     lines.push(`Retirement date: ${r.retirementDate || TEST_FIELD}`);
-    lines.push('Credits: Test order. Not retired; not in the public ledger.');
+    lines.push('Test batch: Test order. Not retired; not in the public ledger.');
   }
   return lines.join('\n') + '\n';
 }

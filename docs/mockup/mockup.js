@@ -520,7 +520,7 @@ function initDiagrams() {
     const nums = steps.map((s) => s.querySelector('[data-flow-num]'));
     const values = steps.map((s) => Number(s.dataset.value));
     const buttons = steps.map((s) => s.querySelector('[data-flow-btn]'));
-    const fmt = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+    const fmt = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const COUNT_MS = 720;
     let active = 0;
     let raf = 0;

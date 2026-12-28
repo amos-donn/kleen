@@ -44,7 +44,7 @@ export function fmtISODay(value) {
   if (Number.isNaN(d.getTime())) return raw.slice(0, 10);
   return d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
-export function displayField(value, fallback = 'Not published') {
+export function displayField(value, fallback = 'Not issued (test ledger)') {
   const raw = String(value == null ? '' : value).trim();
   return !raw || /^Missing:/i.test(raw) ? fallback : raw;
 }

@@ -143,7 +143,7 @@ export const FEATURE_INFO = {
   apiKeys: { label: 'Provider keys', unlock: 'personal', lock: 'Provider keys need Trial or above.', short: 'Trial and above' },
   exports: { label: 'Exports', unlock: 'personal', lock: 'Exports need Trial or above.', short: 'Trial and above' },
   apiSdk: { label: 'API and SDK', unlock: 'free', lock: 'API and SDK previews are open to every plan.', short: 'Preview' },
-  carbonCredits: { label: 'Carbon credits', unlock: 'free', lock: 'Test orders only.', short: 'Test' },
+  carbonCredits: { label: 'Carbon test batches', unlock: 'free', lock: 'Test orders only.', short: 'Test' },
   teamDashboard: { label: 'Team workspace', unlock: 'business', lock: 'Team workspace on Business and above.', short: 'Business and above' },
   integrations: { label: 'Integrations', unlock: 'free', lock: 'Integrations save in this browser.', short: 'Preview' },
   workspace: { label: 'Team workspace', unlock: 'business', lock: 'Team workspace on Business and above.', short: 'Business and above' },

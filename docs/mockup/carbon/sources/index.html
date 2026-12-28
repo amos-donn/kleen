@@ -6,13 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <script>try{if(localStorage.getItem('kleen.theme.v1')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
-<meta name="description" content="78 public sources behind the estimates, with title, publisher, date, factor, unit and range for each.">
+<meta name="description" content="78 public sources: 32 numeric factor rows, 46 routing and context, with title, publisher, date, factor, unit and range for each.">
 <title>Sources · Kleen</title>
 <link rel="canonical" href="https://amos-donn.github.io/kleen/mockup/carbon/sources/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kleen">
 <meta property="og:title" content="Sources · Kleen">
-<meta property="og:description" content="78 public sources behind the estimates, with title, publisher, date, factor, unit and range for each.">
+<meta property="og:description" content="78 public sources: 32 numeric factor rows, 46 routing and context, with title, publisher, date, factor, unit and range for each.">
 <meta property="og:url" content="https://amos-donn.github.io/kleen/mockup/carbon/sources/">
 <meta property="og:image" content="https://amos-donn.github.io/kleen/assets/share/site.png">
 <meta property="og:image:type" content="image/png">
@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="Kleen wordmark on a dark background with the line Carbon reporting for the API age.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sources · Kleen">
-<meta name="twitter:description" content="78 public sources behind the estimates, with title, publisher, date, factor, unit and range for each.">
+<meta name="twitter:description" content="78 public sources: 32 numeric factor rows, 46 routing and context, with title, publisher, date, factor, unit and range for each.">
 <meta name="twitter:image" content="https://amos-donn.github.io/kleen/assets/share/site.png">
 <meta name="twitter:image:alt" content="Kleen wordmark on a dark background with the line Carbon reporting for the API age.">
 <link rel="icon" href="/kleen/favicon.svg" type="image/svg+xml">
@@ -175,15 +175,15 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <a class="menu-card" href="/kleen/ledger/">
 <span class="menu-text">
 <span class="menu-title">Ledger</span>
-<span class="menu-desc">Retired credits and payments.</span>
+<span class="menu-desc">Test batches and payments.</span>
 </span>
 <span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
 <span class="menu-go" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
 </a>
 <a class="menu-card" href="/kleen/mockup/carbon/credits/">
 <span class="menu-text">
-<span class="menu-title">Carbon credits</span>
-<span class="menu-desc">Estimate credits and test orders.</span>
+<span class="menu-title">Carbon test batches</span>
+<span class="menu-desc">Estimate tCO2e test batches and test orders.</span>
 </span>
 <span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c5 0 8 3.5 8 8s-3 8-8 8-8-3.5-8-8 3-8 8-8Z"/><path d="m8.5 12.2 2.3 2.3 4.7-5.2"/></svg></span>
 <span class="menu-go" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
@@ -202,7 +202,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <a class="menu-card" href="/kleen/mockup/carbon/sources/">
 <span class="menu-text">
 <span class="menu-title">Sources</span>
-<span class="menu-desc">78 public sources.</span>
+<span class="menu-desc">78 public sources: 32 numeric, 46 routing and context.</span>
 </span>
 <span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 12h6M9 16h6"/></svg></span>
 <span class="menu-go" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
@@ -265,7 +265,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <section class="page-hero" id="hero" aria-labelledby="hero-title">
 <div class="wrap">
 <p class="eyebrow" data-reveal><span class="sq" aria-hidden="true"></span>Carbon &middot; Sources</p>
-<h1 id="hero-title" data-reveal>78 sources behind the estimates.</h1>
+<h1 id="hero-title" data-reveal>78 sources: 32 numeric, 46 routing and context.</h1>
 <p class="lede" data-reveal>Grid carbon, water, energy and routing. Read 21 December 2026.</p>
 <div class="actions" data-reveal>
 <a class="btn btn-primary btn-lg" href="/kleen/#/">Open Kleen Analyze</a>
@@ -277,7 +277,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <div class="wrap">
 <div class="sec-head" data-reveal>
 <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Source list</p>
-<h2 id="source-list">78 sources.</h2>
+<h2 id="source-list">78 sources: 32 numeric factor rows, 46 routing and context.</h2>
 </div>
 <dl class="rows source-rows">
 <div class="row source-row" id="src-alibaba-cloud" data-source-id="alibaba-cloud">
@@ -828,13 +828,14 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <a href="/kleen/mockup/developers/">Overview</a>
 <a href="/kleen/mockup/developers/api/">API</a>
 <a href="/kleen/mockup/developers/sdk/">SDK</a>
+<a href="/kleen/docs/">Docs</a>
 <a href="/kleen/mockup/integrations/">Integrations</a>
 <a href="/kleen/mockup/method/">Method</a>
 </div>
 <div class="footer-col">
 <h3>Carbon</h3>
 <a href="/kleen/ledger/">Public ledger</a>
-<a href="/kleen/mockup/carbon/credits/">Carbon credits</a>
+<a href="/kleen/mockup/carbon/credits/">Carbon test batches</a>
 <a href="/kleen/mockup/carbon/data-centers/">Data centers</a>
 <a href="/kleen/mockup/carbon/sources/">Sources</a>
 <a href="/kleen/mockup/carbon/changelog/">Changelog</a>

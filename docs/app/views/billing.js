@@ -134,7 +134,7 @@ export function viewBilling(state, account) {
     </div>`;
   const matrixHtml = `<section class="panel" aria-label="Plan matrix">
     <div class="panel-head"><h2 class="section-title">Compare plans</h2><span class="pill pill-optional">Prices</span></div>
-    <p class="hint mt8 matrix-note">Carbon credit purchases are demo test credits with no registry record yet.</p>
+    <p class="hint mt8 matrix-note">Carbon test batch orders are demo test orders with no registry record.</p>
     <div class="table-wrap matrix-wrap">
       <table class="table matrix-table">
         <caption class="sr-only">Compare plans</caption>
@@ -229,7 +229,7 @@ export function viewBilling(state, account) {
     <div class="page-head">
       <p class="page-kicker"><span class="pk-sq" aria-hidden="true"></span>Account</p>
       <h1>Billing</h1>
-      <p class="lead">Current plan, usage and limits. Carbon credits are demo test credits with no registry record yet.</p>
+      <p class="lead">Current plan, usage and limits. Carbon test batches are demo test orders with no registry record.</p>
     </div>
     ${trialNote}
     <section class="panel" aria-label="Current plan">

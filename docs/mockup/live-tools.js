@@ -338,7 +338,7 @@ if (intRoot) {
   render();
 }
 
-/* ============================================================ Carbon credits */
+/* ============================================================ Carbon test batches */
 const PORTFOLIOS = {
   value: { name: 'Value', pricePerTonne: 12 },
   impactLite: { name: 'Impact Lite', pricePerTonne: 16 },
@@ -353,7 +353,7 @@ function renderCreditAccount() {
   const balance = $('[data-cr-balance]', box);
   const count = $('[data-cr-count]', box);
   const list = $('[data-cr-receipts]', box);
-  if (balance) balance.textContent = `${fmtSig(total)} t`;
+  if (balance) balance.textContent = `${fmtSig(total)} tCO2e`;
   if (count) count.textContent = `${receipts.length} ${receipts.length === 1 ? 'test receipt' : 'test receipts'}`;
   if (!list) return;
   if (!receipts.length) {
@@ -361,8 +361,8 @@ function renderCreditAccount() {
     return;
   }
   list.innerHTML = receipts.map((r) => `<div class="receipt-row">
-      <div><strong>${esc(fmtSig(r.tonnes))} t</strong> <span class="receipt-port">${esc(r.portfolioName || r.portfolio)}</span> <span class="receipt-port">Test order</span></div>
-      <div class="receipt-meta mono">${esc(r.id)} · ${esc(fmtDate(r.ts))} · ${esc(fmtUsd(r.amountUsd))} · test order</div>
+      <div><strong>${esc(fmtSig(r.tonnes))} tCO2e</strong> <span class="receipt-port">${esc(r.portfolioName || r.portfolio)}</span> <span class="receipt-port">Test batch</span></div>
+      <div class="receipt-meta mono">${esc(r.id)} · ${esc(fmtDate(r.ts))} · ${esc(fmtUsd(r.amountUsd))} · test batch</div>
     </div>`).join('');
 }
 const crCalc = $('[data-cr-calc]');
@@ -399,9 +399,9 @@ if (crCalc) {
       const low = (t.low * n) / 1e6;
       const high = (t.high * n) / 1e6;
       if (co2El) co2El.textContent = `${fmtSig(mid)} t`;
-      if (co2RangeEl) co2RangeEl.textContent = `Range ${fmtSig(low)} – ${fmtSig(high)} t CO2`;
-      if (creditsEl) creditsEl.textContent = `${fmtCredits(mid)} ${Math.abs(mid - 1) < 0.0005 ? 'credit' : 'credits'}`;
-      if (creditsRangeEl) creditsRangeEl.textContent = `Range ${fmtCreditRange(low, high)} credits`;
+      if (co2RangeEl) co2RangeEl.textContent = `Range ${fmtSig(low)} – ${fmtSig(high)} tCO2e`;
+      if (creditsEl) creditsEl.textContent = `${fmtCredits(mid)} tCO2e test batch - not a registry credit`;
+      if (creditsRangeEl) creditsRangeEl.textContent = `Range ${fmtCreditRange(low, high)} tCO2e`;
       if (metaEl) metaEl.textContent = `${n.toLocaleString('en-US')} ${n === 1 ? 'request' : 'requests'} · 1,000 in / 2,000 out tokens each.`;
     } catch (err) {
       if (my !== seq) return;
@@ -507,7 +507,7 @@ if (crBuy) {
     if (resultEl) resultEl.textContent = '';
     if (receiptEl) receiptEl.hidden = true;
     clearCardErr();
-    if (orderEl) orderEl.textContent = `${fmtSig(pending.tonnes)} t CO2 · ${p.name} portfolio · ${fmtUsd(amountUsd)}`;
+    if (orderEl) orderEl.textContent = `${fmtSig(pending.tonnes)} tCO2e test batch · ${p.name} portfolio · ${fmtUsd(amountUsd)}`;
     if (checkoutEl) checkoutEl.hidden = false;
     const first = cardFields.name;
     if (first) first.focus();
@@ -541,8 +541,8 @@ if (crBuy) {
     clearCardErr();
     const receipt = addReceipt({
       kind: 'credit',
-      title: `${pending.portfolioName} carbon credits test order`,
-      detail: `Test order: ${fmtSig(pending.tonnes)} ${Math.abs(pending.tonnes - 1) < 0.0005 ? 'tonne' : 'tonnes'} of CO2 · $${pending.pricePerTonne} per tonne.`,
+      title: `${pending.portfolioName} tCO2e test batch`,
+      detail: `Test order: ${fmtSig(pending.tonnes)} tCO2e test batch · $${pending.pricePerTonne} per tonne. Not a registry credit.`,
       amountUsd: pending.amountUsd,
       tonnes: pending.tonnes,
       portfolio: pending.portfolio,
@@ -558,7 +558,7 @@ if (crBuy) {
     if (receiptLineEl) receiptLineEl.textContent = `Test receipt ${receipt.id} · ${fmtReceiptUsd(receipt.amountUsd)} · ${receiptDateText(receipt)}.`;
     if (resultEl) resultEl.textContent = `Test receipt ${receipt.id} saved to Inbox and Billing.`;
     const store = loadInbox();
-    inboxAdd(store, { kind: 'receipt', title: 'Credit test receipt saved', text: `Test order ${receipt.id}: ${fmtSig(receipt.tonnes)} t CO2 for ${fmtReceiptUsd(receipt.amountUsd)}. Receipt saved.`, action: { label: 'Open Billing', href: withBase('/#/billing') } });
+    inboxAdd(store, { kind: 'receipt', title: 'Test batch receipt saved', text: `Test order ${receipt.id}: ${fmtSig(receipt.tonnes)} tCO2e test batch for ${fmtReceiptUsd(receipt.amountUsd)}. Receipt saved.`, action: { label: 'Open Billing', href: withBase('/#/billing') } });
     saveInbox(store);
     renderCreditAccount();
   });

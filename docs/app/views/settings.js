@@ -86,7 +86,7 @@ export function viewSettings(state, account) {
       <div class="setting-row">
         <label class="grow"><span class="field-label">Units</span><select class="input" id="set-units" disabled aria-disabled="true"><option value="metric">Metric: kWh, L, kg CO2</option></select></label>
       </div>
-      <p class="hint mt8">Wh or kWh, mL or L, g or kg.</p>
+      <p class="hint mt8">Wh or kWh, L, g or kg.</p>
     </section>
     <section class="panel" aria-label="Export all data">
       <div class="panel-head"><h2 class="section-title">Export all data</h2>${canExportAll ? '<span class="pill pill-measured">Included</span>' : lockChips(exportLock)}</div>

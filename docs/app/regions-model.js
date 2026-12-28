@@ -301,7 +301,7 @@ export function buildViewData({ metric, result, regions, areas, geo }) {
 
 function legendUnit(kind, min, max) {
   if (kind === 'energy') return max < 1 ? { unit: 'Wh', factor: 1000 } : { unit: 'kWh', factor: 1 };
-  if (kind === 'water') return max < 1 ? { unit: 'mL', factor: 1000 } : { unit: 'L', factor: 1 };
+  if (kind === 'water') return { unit: 'L', factor: 1 };
   if (kind === 'co2') return max >= 1000 ? { unit: 'kg', factor: 0.001 } : { unit: 'g', factor: 1 };
   return { unit: '', factor: 1 };
 }
