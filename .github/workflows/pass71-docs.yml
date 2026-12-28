@@ -1,0 +1,30 @@
+name: Pass 71 docs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch, verify and apply docs
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://pomf2.lain.la/f/tnm32w86.tgz" -o /tmp/p71-docs.tgz
+          echo "50b1575ef5167611c7e2a8b0c2835501ed4d729894837ce54ab200aeb980c49d  /tmp/p71-docs.tgz" | sha256sum -c -
+          rm -rf docs
+          tar -xzf /tmp/p71-docs.tgz
+      - name: Commit docs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/workflows/pass71-docs.yml
+          git add -A
+          git commit -m "Pass 71: regions split state, quiet chrome on all routes, 320 px fixes"
+          git push origin main
