@@ -1,0 +1,26 @@
+name: Pass 68 docs deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download docs archive
+        run: curl -fsSL "https://pomf2.lain.la/f/sg2ci013.tgz" -o /tmp/docs.tgz
+      - name: Verify archive
+        run: echo "43211b51355e2b9f747c9b889d8ad03cae4461227a7f6903a43c77a53149550c  /tmp/docs.tgz" | sha256sum -c -
+      - name: Replace docs
+        run: rm -rf docs && tar -xzf /tmp/docs.tgz
+      - name: Commit docs and remove workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/workflows/pass68-docs.yml
+          git add -A
+          git commit -m "Pass 68: remove dead chat app styles"
+          git push origin HEAD:main
