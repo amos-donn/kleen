@@ -619,6 +619,7 @@ function initSignature() {
           const on = i === next;
           t.classList.toggle('is-active', on);
           t.setAttribute('aria-selected', String(on));
+          t.setAttribute('aria-pressed', String(on));
           t.tabIndex = on ? 0 : -1;
         });
         if (prevPanel && prevPanel !== nextPanel) {
