@@ -1,0 +1,25 @@
+name: p82-publish
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Replace tree and commit
+        run: |
+          set -e
+          curl -fsSL -o /tmp/p82-repo.tgz "https://tmpfiles.org/dl/1798531579.74bb5b852dd51886/w1AKEi9667dI/p82-repo.tgz"
+          echo "afc3259f9bbc894659caa41a38b685561a6dc5cc08137f1a78f559c810724c92  /tmp/p82-repo.tgz" | sha256sum -c -
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          tar -xzf /tmp/p82-repo.tgz -C .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Pass 82: publish build sources, route regression, carbon index, shared formatter, desktop pricing"
+          git push origin HEAD:main
