@@ -1,0 +1,4 @@
+node_modules/
+perf/shots*/
+perf/*.png
+*.log

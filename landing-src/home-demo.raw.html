@@ -1,0 +1,80 @@
+s">
+    <div class="wrap">
+      <p class="reveal-text" id="reveal-text">Every AI request takes energy, water and carbon. Kleen shows how much.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo" aria-labelledby="demo-title">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+          <p class="eyebrow">Live demo</p>
+          <h2 id="demo-title">Try one request.</h2>
+          <p class="sec-lede">The real engine, in your browser.</p>
+        </div>
+      <div class="demo-grid">
+        <form class="panel demo-form" id="demo-form" novalidate>
+          <div class="field">
+            <label class="field-label" for="d-model">Model</label>
+            <select class="input select" id="d-model" name="model">
+              <option value="gpt-6.3-astra">GPT-6.3 Astra (OpenAI)</option>
+              <option value="gpt-6.2-sol">GPT-6.2 Sol (OpenAI)</option>
+              <option value="gpt-6.1-terra">GPT-6.1 Terra (OpenAI)</option>
+              <option value="gpt-6-luna">GPT-6 Luna (OpenAI)</option>
+              <option value="gpt-5">GPT-5 (OpenAI)</option>
+              <option value="gpt-5-mini">GPT-5 mini (OpenAI)</option>
+              <option value="gpt-oss-120b">GPT-OSS 120B (OpenAI)</option>
+              <option value="claude-opus-5.5">Claude Opus 5.5 (Anthropic)</option>
+              <option value="claude-sonnet-5.5">Claude Sonnet 5.5 (Anthropic)</option>
+              <option value="claude-haiku-5.5">Claude Haiku 5.5 (Anthropic)</option>
+              <option value="claude-fable-5">Claude Fable 5 (Anthropic)</option>
+              <option value="gemini-4-neon">Gemini 4 Neon (Google)</option>
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash (Google)</option>
+              <option value="grok-4">Grok 4 (xAI)</option>
+              <option value="llama-4-maverick">Llama 4 Maverick (Meta)</option>
+              <option value="llama-4-scout">Llama 4 Scout (Meta)</option>
+              <option value="mistral-large-4">Mistral Large 4 (Mistral)</option>
+              <option value="mistral-small-4">Mistral Small 4 (Mistral)</option>
+              <option value="deepseek-v4-pro">DeepSeek V4 Pro (DeepSeek)</option>
+              <option value="qwen3.5-max">Qwen 3.5 Max (Alibaba / Qwen)</option>
+              <option value="qwen3-coder">Qwen3 Coder (Alibaba / Qwen)</option>
+              <option value="kimi-k2">Kimi K2 (Other)</option>
+              <option value="glm-5">GLM-5 (Other)</option>
+              <option value="minimax-m2">MiniMax M2 (Other)</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="d-in">Input tokens</label>
+              <input class="input mono" id="d-in" name="inputTokens" type="number" inputmode="numeric" enterkeyhint="next" min="0" step="1" value="1000" autocomplete="off">
+            </div>
+            <div class="field">
+              <label class="field-label" for="d-out">Output tokens</label>
+              <input class="input mono" id="d-out" name="outputTokens" type="number" inputmode="numeric" enterkeyhint="done" min="0" step="1" value="2000" autocomplete="off">
+            </div>
+          </div>
+        </form>
+
+        <div class="demo-out">
+          <div class="totals panel" id="demo-totals" aria-live="polite">
+            <div class="total">
+              <span class="total-label">Energy</span>
+              <span class="total-val mono" data-total="energy">…</span>
+              <span class="total-sub" data-mid="energy">mid …</span>
+            </div>
+            <div class="total">
+              <span class="total-label">Water</span>
+              <span class="total-val mono" data-total="water">…</span>
+              <span class="total-sub" data-mid="water">mid …</span>
+            </div>
+            <div class="total">
+              <span class="total-label">CO2</span>
+              <span class="total-val mono" data-total="co2">…</span>
+              <span class="total-sub" data-mid="co2">mid …</span>
+            </div>
+          </div>
+          <p class="demo-meta" id="demo-meta">Loading the engine…</p>
+          <p class="demo-offset">Offsetting is not for sale. Optional, and separate from your footprint. <a href="/mockup/carbon/credits/">How credits work</a></p>
+        </div>
+      </div>
+    </div>
+  

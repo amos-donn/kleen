@@ -1,0 +1,47 @@
+<main class="signin-layout" id="main">
+  <section class="signin-form-panel" aria-labelledby="signin-heading">
+    <div class="signin-inner">
+      <div class="signin-form-wrap">
+        <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Your account</p>
+        <h1 id="signin-heading">Sign in to Kleen</h1>
+
+        <p class="signin-plan" id="signin-plan-row">
+          <span class="signin-plan-label">Chosen plan</span>
+          <strong class="signin-plan-value" id="signin-plan-value">Free</strong>
+        </p>
+
+        <div class="seg seg-block signin-mode" role="group" aria-label="Sign in or create account">
+          <button type="button" data-mode="signin" aria-pressed="true">Sign in</button>
+          <button type="button" data-mode="signup" aria-pressed="false">Create account</button>
+        </div>
+
+        <form class="signin-form" id="signin-form" method="post" action="/signin" novalidate>
+          <div class="field">
+            <label class="field-label" for="si-email">Email</label>
+            <input class="input" id="si-email" name="email" type="email" autocomplete="username" inputmode="email" enterkeyhint="next" placeholder="name@company.com">
+          </div>
+          <div class="field">
+            <label class="field-label" for="si-pass">Password</label>
+            <input class="input" id="si-pass" name="password" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="Your password">
+            <p class="field-hint" id="si-pass-hint" hidden>Use at least 8 characters.</p>
+          </div>
+          <p class="field-err" id="signin-err" role="alert" hidden></p>
+          <button class="btn btn-primary btn-block" type="submit" id="signin-submit">Sign in</button>
+          <button class="btn btn-quiet btn-block signin-cancel" type="button" id="signin-cancel">Cancel</button>
+        </form>
+
+        <p class="signin-note">Your account lives in this browser only.</p>
+        <nav class="signin-legal" aria-label="Legal">
+          <a href="/terms/">Terms</a>
+          <a href="/privacy/">Privacy</a>
+          <a href="/cookies/">Cookies</a>
+          <a href="/dpa/">DPA</a>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <section class="signin-map-panel" aria-hidden="true">
+    <canvas class="pixel-canvas signin-canvas" id="signin-map" width="360" height="72" aria-hidden="true"></canvas>
+  </section>
+</main>

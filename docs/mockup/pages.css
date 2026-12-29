@@ -1511,6 +1511,9 @@ main > #features.analyze-features .index-item > p:not(.index-label) { font-size:
 
 /* ============================================================ Pass 71: 320 px controls and focus */
 .compare-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.compare-toggle { margin-bottom: 10px; }
+.compare-toggle[aria-pressed="true"] { background: var(--accent-tint); color: var(--accent); }
+.compare-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 389.98px) {
   .calc-offset a { display: inline-flex; align-items: center; min-height: 44px; }
   .analyze-plans-row .arrow-link { min-height: 44px; align-items: center; }

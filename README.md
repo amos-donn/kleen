@@ -1,6 +1,19 @@
-# Kleen engine (backend only)
+# Kleen
 
-This repository holds the data and estimate engine for Kleen. It has no web page and no server. The UI chat can load these files directly.
+This repository holds the Kleen site, data and estimate engine. The site is built from source in this repository and served from `docs/` at https://amos-donn.github.io/kleen/.
+
+## Site build
+
+`build-pages.mjs` and `build/` write `site/` and `docs/` from the raw sources in `site/`, `landing-src/`, `data/`, `src/` and the text inputs in `perf/`. `optimize-docs.mjs` bundles and optimizes the Pages output in `docs/`.
+
+```sh
+npm install
+npm run browser   # once, to install Chromium for the route checks
+npm test
+npm run regression
+```
+
+`npm run regression` builds the site, compares every rendered HTML page with `tests/pages-baseline.json`, checks internal links and status codes, and loads each route in Chromium at 390 px. After an intended page change, update the baseline with `node check-regression.mjs --update`.
 
 ## Files
 
@@ -14,7 +27,10 @@ This repository holds the data and estimate engine for Kleen. It has no web page
 | `tests/anchors.test.mjs` | Checks the engine against the published anchors (OpenAI, Google, Mistral). |
 | `tests/engine.test.mjs` | Checks the data files (sources, years, ids, shares) and engine behaviour. |
 | `tests/location.test.mjs` | Checks `resolveLocation` and `resolveProviderLocation` for Tahoe, New York, London, Tokyo and Sydney, plus OpenRouter hosts and country-only providers. |
-| `package.json` | Sets `"type": "module"` and the test script. No dependencies. |
+| `package.json` | Sets `"type": "module"`, the test script and the regression script. Development dependencies: esbuild and Playwright. |
+| `build-pages.mjs` | Builds the public pages into `site/` and `docs/`. |
+| `check-regression.mjs` | Regression net: baseline page hashes, link crawl and route checks in Chromium. |
+| `tests/pages-baseline.json` | SHA-256 baseline for every rendered HTML page. |
 
 ## Run the tests
 

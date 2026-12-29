@@ -1,0 +1,323 @@
+<main id="main" tabindex="-1">
+  <!-- Hero: short copy + chat UI visual -->
+  <section class="page-hero chat-hero-sec" id="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid chat-hero-grid">
+      <div class="hero-copy" data-reveal>
+        <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Kleen Chat</p>
+        <h1 id="hero-title">Carbon on every reply.</h1>
+        <p class="lede">24 models. Carbon, energy and water on every reply.</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-lg" href="#chat-live-sec" data-chat-try>Try the composer</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="chat-demo-sec" aria-labelledby="chat-demo-title">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+          <p class="eyebrow">Composer</p>
+          <h2 id="chat-demo-title">Try the composer.</h2>
+        </div>
+      <div class="chat-demo app-mock" data-chat-demo>
+        <div class="mock-bar">
+          <span class="mock-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Kleen Chat · <span data-chat-project-label>Launch plan</span></span>
+        </div>
+        <div class="chat-app">
+          <div class="chat-side" role="group" aria-label="Chat demo sidebar">
+            <div class="chat-side-head"><span class="mark" aria-hidden="true"></span>Kleen Chat</div>
+            <button type="button" class="chat-new" data-chat-new>+ New chat</button>
+            <div class="chat-side-group">
+              <div class="chat-side-label">Projects</div>
+              <button type="button" class="chat-side-item is-on" data-chat-project="Launch plan" aria-pressed="true">Launch plan</button>
+              <button type="button" class="chat-side-item" data-chat-project="Weekly report" aria-pressed="false">Weekly report</button>
+            </div>
+            <div class="chat-side-group">
+              <div class="chat-side-label">Skills</div>
+              <span class="chat-side-item">Summarize</span>
+              <span class="chat-side-item">Rewrite</span>
+            </div>
+            <div class="chat-side-group">
+              <div class="chat-side-label">Integrations</div>
+              <span class="chat-side-item">Slack</span>
+              <span class="chat-side-item">Drive</span>
+            </div>
+            <div class="chat-side-foot">Kleen Chat</div>
+          </div>
+          <div class="chat-main">
+            <div class="chat-top">
+              <span class="chat-crumb" data-chat-project-label>Launch plan</span>
+              <span class="chat-included">Real engine carbon</span>
+            </div>
+            <div class="chat-thread" data-chat-thread role="log" aria-label="Chat messages">
+              <div class="chat-msg is-user"><div class="chat-bubble">{{CHAT_SAMPLE_TEXT}}</div></div>
+              <div class="chat-msg is-bot">
+                <div class="chat-bubble">Here is a short launch note. It leads with the result, then three next steps.</div>
+                <div class="chat-carbon"><span class="chat-carbon-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5C4.5 11 10 5 20 4.5c.5 9.5-4.5 15-13 15Z"/><path d="M4.5 19.5 14 10"/></svg></span><span class="chat-carbon-main"><span class="chat-carbon-fig">CO2 0.73 – 3.9 g</span><span class="chat-carbon-sep" aria-hidden="true">·</span><span class="chat-carbon-fig">2.7 – 10 Wh</span><span class="chat-carbon-sep" aria-hidden="true">·</span><span class="chat-carbon-fig">0.0037 – 0.053 L</span></span><span class="chat-included">Engine estimate</span></div>
+              </div>
+            </div>
+            <form class="chat-composer" data-chat-form novalidate>
+              <div class="chat-ctx" data-chat-ctx hidden></div>
+              <div class="chat-menu chat-plus-menu" id="chat-plus-menu" data-chat-plus-menu hidden>
+                <div class="chat-menu-label">Add to this message</div>
+                <button type="button" class="chat-menu-item" data-add-ctx="file:brief.md" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h7L18 8v12.5H6.5V3.5Z"/><path d="M13.5 3.5V8H18"/><path d="M9.5 12h5"/><path d="M9.5 15h5"/></svg>Add file <small>brief.md</small></button>
+                <button type="button" class="chat-menu-item" data-add-ctx="web" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Web search</button>
+                <button type="button" class="chat-menu-item" data-add-ctx="skill:summarize" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="m5.6 5.6 2.8 2.8"/><path d="m15.6 15.6 2.8 2.8"/><path d="m18.4 5.6-2.8 2.8"/><path d="m8.4 15.6-2.8 2.8"/></svg>Skill <small>Summarize</small></button>
+                <button type="button" class="chat-menu-item" data-add-ctx="connector:slack" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.3 1.3"/><path d="M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg>Connector <small>Slack</small></button>
+              </div>
+              <div class="chat-menu chat-at-menu" id="chat-at-menu" data-chat-at-menu hidden>
+                <div class="chat-menu-label" role="presentation">Projects</div>
+                <button type="button" class="chat-menu-item" role="option" data-mention="@Launch plan" aria-selected="false">@Launch plan</button>
+                <button type="button" class="chat-menu-item" role="option" data-mention="@Weekly report" aria-selected="false">@Weekly report</button>
+                <div class="chat-menu-label" role="presentation">Skills</div>
+                <button type="button" class="chat-menu-item" role="option" data-mention="@Summarize" aria-selected="false">@Summarize</button>
+                <button type="button" class="chat-menu-item" role="option" data-mention="@Rewrite" aria-selected="false">@Rewrite</button>
+                <div class="chat-menu-label" role="presentation">Connectors</div>
+                <button type="button" class="chat-menu-item" role="option" data-mention="@Slack" aria-selected="false">@Slack</button>
+                <button type="button" class="chat-menu-item" role="option" data-mention="@Drive" aria-selected="false">@Drive</button>
+              </div>
+              <label class="sr-only" for="chat-input">Message Kleen Chat</label>
+              <input class="chat-input" id="chat-input" data-chat-input type="text" inputmode="text" enterkeyhint="send" placeholder="Message Kleen Chat" autocomplete="off" spellcheck="false">
+              <div class="chat-bar">
+                <button type="button" class="chat-ic chat-ic-plus" id="chat-plus-btn" data-chat-plus-btn aria-haspopup="true" aria-expanded="false" aria-controls="chat-plus-menu" aria-label="Add files, web search, skills or connectors">+</button>
+                <button type="button" class="chat-ic chat-ic-at" id="chat-at-btn" data-chat-at-btn aria-haspopup="listbox" aria-expanded="false" aria-controls="chat-at-menu" aria-label="Mention a project, skill or connector">@</button>
+                <span class="chat-pop">
+                  <button type="button" class="chat-model" id="chat-model-btn" data-chat-model-btn data-model="gpt-6.3-astra" aria-haspopup="listbox" aria-expanded="false" aria-controls="chat-model-menu"><span data-model-label>GPT-6.3 Astra</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                  <div class="chat-menu chat-model-menu" id="chat-model-menu" data-chat-model-menu role="listbox" aria-label="Model" hidden>
+                  <div class="chat-model-scroll">
+                  <div class="chat-menu-label" role="presentation">OpenAI</div>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="gpt-6.3-astra" data-model-name="GPT-6.3 Astra" aria-selected="true">GPT-6.3 Astra</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="gpt-6.2-sol" data-model-name="GPT-6.2 Sol" aria-selected="false">GPT-6.2 Sol</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="gpt-6.1-terra" data-model-name="GPT-6.1 Terra" aria-selected="false">GPT-6.1 Terra</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="gpt-6-luna" data-model-name="GPT-6 Luna" aria-selected="false">GPT-6 Luna</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="gpt-5" data-model-name="GPT-5" aria-selected="false">GPT-5</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="gpt-5-mini" data-model-name="GPT-5 mini" aria-selected="false">GPT-5 mini</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="gpt-oss-120b" data-model-name="GPT-OSS 120B" aria-selected="false">GPT-OSS 120B</button>
+                  <div class="chat-menu-label" role="presentation">Anthropic</div>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="claude-opus-5.5" data-model-name="Claude Opus 5.5" aria-selected="false">Claude Opus 5.5</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="claude-sonnet-5.5" data-model-name="Claude Sonnet 5.5" aria-selected="false">Claude Sonnet 5.5</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="claude-haiku-5.5" data-model-name="Claude Haiku 5.5" aria-selected="false">Claude Haiku 5.5</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="claude-fable-5" data-model-name="Claude Fable 5" aria-selected="false">Claude Fable 5</button>
+                  <div class="chat-menu-label" role="presentation">Google</div>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="gemini-4-neon" data-model-name="Gemini 4 Neon" aria-selected="false">Gemini 4 Neon</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="gemini-3.8-flash" data-model-name="Gemini 3.8 Flash" aria-selected="false">Gemini 3.8 Flash</button>
+                  <div class="chat-menu-label" role="presentation">xAI</div>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="grok-4" data-model-name="Grok 4" aria-selected="false">Grok 4</button>
+                  <div class="chat-menu-label" role="presentation">Meta</div>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="llama-4-maverick" data-model-name="Llama 4 Maverick" aria-selected="false">Llama 4 Maverick</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="llama-4-scout" data-model-name="Llama 4 Scout" aria-selected="false">Llama 4 Scout</button>
+                  <div class="chat-menu-label" role="presentation">Mistral</div>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="mistral-large-4" data-model-name="Mistral Large 4" aria-selected="false">Mistral Large 4</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="mistral-small-4" data-model-name="Mistral Small 4" aria-selected="false">Mistral Small 4</button>
+                  <div class="chat-menu-label" role="presentation">DeepSeek</div>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="deepseek-v4-pro" data-model-name="DeepSeek V4 Pro" aria-selected="false">DeepSeek V4 Pro</button>
+                  <div class="chat-menu-label" role="presentation">Alibaba / Qwen</div>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="qwen3.5-max" data-model-name="Qwen 3.5 Max" aria-selected="false">Qwen 3.5 Max</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="qwen3-coder" data-model-name="Qwen3 Coder" aria-selected="false">Qwen3 Coder</button>
+                  <div class="chat-menu-label" role="presentation">Other</div>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="kimi-k2" data-model-name="Kimi K2" aria-selected="false">Kimi K2</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="glm-5" data-model-name="GLM-5" aria-selected="false">GLM-5</button>
+                  <button type="button" class="chat-menu-item" role="option" data-model-option="minimax-m2" data-model-name="MiniMax M2" aria-selected="false">MiniMax M2</button>
+                  </div>
+                  <div class="chat-menu-source" role="presentation">Model list from data/model-energy.json, updated 21 December 2026.</div>
+                  </div>
+                </span>
+                <span class="chat-effort" role="group" aria-label="Reasoning effort">
+                  <button type="button" class="chat-effort-opt" data-effort="low" aria-pressed="false">Low</button>
+                  <button type="button" class="chat-effort-opt" data-effort="medium" aria-pressed="true">Medium</button>
+                  <button type="button" class="chat-effort-opt" data-effort="high" aria-pressed="false">High</button>
+                </span>
+                <button type="submit" class="chat-send" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg></button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <p class="note-line mt-16">Replies are scripted. No sign-in needed.</p>
+      <p class="sr-only" id="chat-demo-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- Features -->
+    <section class="section" aria-labelledby="features-title">
+    <div class="wrap">
+<div class="sec-head" data-reveal>
+          <p class="eyebrow">Features</p>
+          <h2 id="features-title">In the composer.</h2>
+        </div>
+      <div class="index-grid">
+        <article class="index-item"><h3>24 model choices</h3><p>Pick any of 24 models.</p></article>
+        <article class="index-item"><h3>Reasoning effort</h3><p>Low, medium or high.</p></article>
+        <article class="index-item"><h3>Real engine carbon</h3><p>CO2, energy and water under every reply.</p></article>
+        <article class="index-item"><h3>Projects</h3><p>Folders, files and instructions.</p></article>
+        <article class="index-item"><h3>Connectors</h3><p>Slack and Drive.</p></article>
+        <article class="index-item"><h3>Skills and files</h3><p>Files, web search and skills.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="chat-tour-title">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+          <p class="eyebrow">Walkthrough</p>
+          <h2 id="chat-tour-title">From blank chat to a carbon line.</h2>
+          <p class="sec-lede">Four steps in the Kleen Chat layout.</p>
+        </div>
+      <div class="stepper" data-stepper>
+        <div class="stepper-pin">
+          <ol class="tour-steps" aria-label="From blank chat to a carbon line. steps">
+            <li><button class="tour-step" type="button" data-step="0" aria-current="step">
+              <span class="step-num mono">01</span>
+              <span class="tour-step-body">
+                <span class="tour-step-title">Open a project</span>
+                <span class="tour-step-text">Chats, files and context in one place.</span>
+              </span>
+            </button></li>
+            <li><button class="tour-step" type="button" data-step="1">
+              <span class="step-num mono">02</span>
+              <span class="tour-step-body">
+                <span class="tour-step-title">Pick model and effort</span>
+                <span class="tour-step-text">24 models, three reasoning levels.</span>
+              </span>
+            </button></li>
+            <li><button class="tour-step" type="button" data-step="2">
+              <span class="step-num mono">03</span>
+              <span class="tour-step-body">
+                <span class="tour-step-title">Add context</span>
+                <span class="tour-step-text">Files, web search, skills, connectors.</span>
+              </span>
+            </button></li>
+            <li><button class="tour-step" type="button" data-step="3">
+              <span class="step-num mono">04</span>
+              <span class="tour-step-body">
+                <span class="tour-step-title">Send and read</span>
+                <span class="tour-step-text">Every reply shows CO2, energy and water.</span>
+              </span>
+            </button></li>
+          </ol>
+          <div class="app-mock" aria-label="Preview of the Kleen Chat walkthrough">
+            <div class="mock-bar">
+              <span class="mock-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>Kleen Chat · Walkthrough</span>
+              <span class="badge">Preview</span>
+            </div>
+            <div class="mock-body">
+              <div class="mock-screen is-active" data-screen="0">
+                <span class="mock-kicker">Step 01 · Project</span>
+                <p class="mock-title">Start in a project.</p>
+                <div class="ui-panel">
+                  <div class="chat-side-label">Projects</div>
+                  <div class="ui-row"><span>Launch plan</span><small>Open</small></div>
+                  <div class="ui-row"><span>Weekly report</span><small>2 chats</small></div>
+                  <div class="chat-side-label">Skills</div>
+                  <div class="ui-row"><span>Summarize</span><small>Skill</small></div>
+                  <div class="chat-side-label">Integrations</div>
+                  <div class="ui-row"><span>Slack</span><small>Connector</small></div>
+                </div>
+              </div>
+              <div class="mock-screen" data-screen="1" aria-hidden="true">
+                <span class="mock-kicker">Step 02 · Model and effort</span>
+                <p class="mock-title">Model and effort.</p>
+                <div class="mock-field">
+                  <span class="mock-field-label">Model</span>
+                  <div class="mock-select"><strong>GPT-6.3 Astra</strong><small>OpenAI</small><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+                </div>
+                <ul class="ui-menu">
+                  <li class="is-on">GPT-6.3 Astra <small>OpenAI</small></li>
+                  <li>Claude Opus 5.5 <small>Anthropic</small></li>
+                  <li>Gemini 4 Neon <small>Google</small></li>
+                  <li>Grok 4 <small>xAI</small></li>
+                  <li class="ui-more">24 models in the catalog</li>
+                </ul>
+                <div class="mock-field">
+                  <span class="mock-field-label">Reasoning effort</span>
+                  <div class="chat-effort"><span class="chat-effort-opt">Low</span><span class="chat-effort-opt is-on">Medium</span><span class="chat-effort-opt">High</span></div>
+                </div>
+              </div>
+              <div class="mock-screen" data-screen="2" aria-hidden="true">
+                <span class="mock-kicker">Step 03 · Context</span>
+                <p class="mock-title">Bring context in with + or @.</p>
+                <div class="ui-panel">
+                  <div class="ui-row"><span>+ Add files</span><small>brief.md</small></div>
+                  <div class="ui-row"><span>+ Web search</span><small>Toggle</small></div>
+                  <div class="ui-row"><span>@ Summarize</span><small>Skill</small></div>
+                  <div class="ui-row"><span>@ Slack</span><small>Connector</small></div>
+                </div>
+              </div>
+              <div class="mock-screen" data-screen="3" aria-hidden="true">
+                <span class="mock-kicker">Step 04 · Reply</span>
+                <p class="mock-title">Send. Read the carbon line.</p>
+                <div class="chat-thread chat-thread-mini">
+                  <div class="chat-msg is-user"><div class="chat-bubble">{{CHAT_SAMPLE_TEXT}}</div></div>
+                  <div class="chat-msg is-bot">
+                    <div class="chat-bubble">Here is a short launch note. It leads with the result, then three next steps.</div>
+                    <div class="chat-carbon"><span class="chat-carbon-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5C4.5 11 10 5 20 4.5c.5 9.5-4.5 15-13 15Z"/><path d="M4.5 19.5 14 10"/></svg></span><span class="chat-carbon-main"><span class="chat-carbon-fig">CO2 0.73 – 3.9 g</span><span class="chat-carbon-sep" aria-hidden="true">·</span><span class="chat-carbon-fig">2.7 – 10 Wh</span><span class="chat-carbon-sep" aria-hidden="true">·</span><span class="chat-carbon-fig">0.0037 – 0.053 L</span></span><span class="chat-included">Engine estimate</span></div>
+                  </div>
+                </div>
+                <p class="mock-note">Example: 180 input and 420 output tokens.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Carbon included -->
+    <section class="section" aria-labelledby="carbon-title">
+    <div class="wrap">
+<div class="sec-head" data-reveal>
+          <p class="eyebrow">Carbon line</p>
+          <h2 id="carbon-title">Every reply shows its footprint.</h2>
+        </div>
+<div class="index-grid">
+        <article data-reveal class="index-item">
+<h3>Real engine carbon</h3><p>CO2, energy and water, with a range.</p>
+        </article>
+        <article data-reveal class="index-item">
+<h3>No account needed</h3><p>The scripted composer works in this browser.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chat preview access -->
+    <section class="section" id="chat-plans" aria-labelledby="chat-plans-title">
+    <div class="wrap">
+<div class="sec-head" data-reveal>
+          <p class="eyebrow">Access</p>
+          <h2 id="chat-plans-title">Kleen Chat preview.</h2>
+        </div>
+      <div class="chat-preview-panel" data-reveal>
+        <div class="chat-preview-copy">
+          <p class="index-label">Preview</p>
+          <h3>Kleen Chat preview</h3>
+          <p>24 models. Carbon on every reply.</p>
+          <ul class="chat-preview-list">
+            <li>24 model choices in the composer</li>
+            <li>Real engine carbon with a range</li>
+          </ul>
+        </div>
+        <div class="chat-preview-cta">
+          <a class="btn btn-primary" href="#chat-live-sec">Open Kleen Chat preview</a>
+          <p class="hint">No sign-in needed. Replies are scripted.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing band -->
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="wrap closing-in">
+      <div data-reveal>
+        <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Start now</p>
+        <h2 id="closing-title">See carbon on every reply.</h2>
+      </div>
+      <div class="actions" data-reveal>
+        <a class="btn btn-primary btn-lg" href="#chat-live-sec">Open Kleen Chat preview</a>
+        <a class="btn btn-secondary btn-lg" href="/#/">Open Kleen Analyze</a>
+      </div>
+    </div>
+  </section>
+</main>

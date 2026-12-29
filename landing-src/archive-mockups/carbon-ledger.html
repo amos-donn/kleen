@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Kleen global carbon ledger: every API entry across all accounts, how much CO2 is paid off and how much is outstanding. A public mockup with demo data.">
+<title>Global carbon ledger · Kleen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2308090A'/%3E%3Crect x='5' y='5' width='6' height='6' rx='1' fill='%233AE374'/%3E%3C/svg%3E">
+<link rel="preload" href="../../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ledger.css">
+<script src="demo-data.js" defer></script>
+<script src="ledger.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<p class="sr-only" id="live-status" role="status" aria-live="polite"></p>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/mockup/" aria-label="Kleen home"><span class="mark" aria-hidden="true"></span>Kleen</a>
+    <nav class="topnav" aria-label="Main">
+      <a class="navlink is-active" aria-current="page" href="./">Global ledger</a>
+      <a class="navlink" href="/mockup/method/">Method</a>
+      <a class="navlink" href="/mockup/carbon/credits/">Carbon credits</a>
+      <a class="navlink" href="/mockup/developers/api/">API</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="btn btn-quiet btn-sm top-calc" href="/#/">Open calculator</a>
+      <a class="btn btn-primary btn-sm" href="/signin?plan=Free">Start free</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <div class="wrap">
+
+    <!-- ============================================================ hero -->
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Public ledger<span class="eyebrow-sep" aria-hidden="true">/</span>Sitewide<span class="eyebrow-sep" aria-hidden="true">/</span>No login needed</p>
+      <h1 id="page-title">Global carbon ledger</h1>
+      <p class="lede">Every entry that came in through the Kleen API, across all accounts. One public page. No login is needed to view it. The headline number is how much CO2 is paid off and how much is still outstanding.</p>
+
+      <div class="demo-banner" role="note" aria-label="Demo data notice">
+        <span class="pill pill-demo"><span class="dot" aria-hidden="true"></span>Demo data</span>
+        <p>This page is a mockup. Entries and payments are samples, footprint figures come from the Kleen engine, and no live payments are taken.</p>
+      </div>
+
+      <div class="hero-controls">
+        <div class="ctl">
+          <label class="ctl-k" for="period-top">Period</label>
+          <span class="sel-wrap sel-wrap-lg">
+            <svg class="sel-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg>
+            <select id="period-top" class="sel sel-period" aria-describedby="period-help"></select>
+            <svg class="sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+          <span class="sr-only" id="period-help">Choose all time, a year or a month. Totals, log and payments follow this period.</span>
+        </div>
+        <div class="ctl">
+          <span class="ctl-k" id="scenario-label">Demo state</span>
+          <div class="seg" role="group" aria-labelledby="scenario-label">
+            <button type="button" class="seg-btn" data-scenario="partial" aria-pressed="true">Partial offset</button>
+            <button type="button" class="seg-btn" data-scenario="empty" aria-pressed="false">Empty ledger</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <noscript><p class="noscript">This mockup needs JavaScript to show the demo ledger. The method page works without it: <a href="/mockup/method/">Method</a>.</p></noscript>
+
+    <!-- ============================================================ summary -->
+    <section class="summary" aria-label="CO2 offset summary">
+      <div id="summary-body"></div>
+    </section>
+
+    <section class="stats-wrap" aria-label="Totals for this period">
+      <div id="stats" class="stats"></div>
+    </section>
+
+    <!-- ============================================================ how counted -->
+    <section class="how" id="how" aria-labelledby="how-title">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Plain rules</p>
+          <h2 id="how-title">How this is counted</h2>
+          <p class="sec-sub">The short version. Formulas, multipliers and sources are on the method page.</p>
+        </div>
+        <div class="sec-actions">
+          <a class="btn btn-secondary btn-sm" href="/mockup/method/">Read the method<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+          <a class="btn btn-quiet btn-sm" href="/mockup/carbon/credits/">Carbon credits</a>
+        </div>
+      </div>
+      <ol class="how-grid">
+        <li class="how-i">
+          <span class="how-n num">01</span>
+          <h3>Every API entry, added up</h3>
+          <p>Each call to <span class="mono">POST /v1/estimate</span> is one line in the log. A batch call counts once as a call, and its rows count as requests. Accounts appear as an anonymized key or app code. No names, emails or keys are shown.</p>
+        </li>
+        <li class="how-i">
+          <span class="how-n num">02</span>
+          <h3>A range from the engine</h3>
+          <p>Energy, water and CO2 come from the Kleen engine for each entry's model and token counts. Every figure is a low, mid and high value. The mid is the base. The range comes from uncertainty multipliers, not from a meter reading.</p>
+        </li>
+        <li class="how-i">
+          <span class="how-n num">03</span>
+          <h3>Paid off means settled credits</h3>
+          <p>Paid off is the kilograms in payments with status Paid. Credits are matched to entries oldest first, so older calls are paid off before newer ones. Planned provider: CNaught, 1 kg minimum, no platform fee, at $12 (Value), $16 (Impact Lite) or $20 (Impact) per tonne. Backup: Carbonmark.</p>
+        </li>
+        <li class="how-i">
+          <span class="how-n num">04</span>
+          <h3>Outstanding is the rest</h3>
+          <p>Outstanding is CO2 entered (mid estimate) minus paid off. It includes Pending entries (partly covered, or covered by a payment still processing) and Unpaid entries. Failed payments do not count.</p>
+        </li>
+      </ol>
+      <p class="how-fine">CO2 (g) = energy (Wh) × grid carbon (g/kWh) ÷ 1000. Water (mL) = on-site cooling water + water used to make the electricity. Cost uses a demo rate card ($0.25 per 1M input tokens, $1.00 per 1M output tokens) because Kleen publishes no cost rate. Equivalents: 8 W LED bulb; 500 mL bottle; 2026 Honda Pilot Sport 2WD, 22 mpg combined and 8,887 g CO2 per gallon (EPA); The Odyssey, Samuel Butler translation (Project Gutenberg #1727), 1.33 tokens per word. Every figure on this page is demo data.</p>
+    </section>
+
+    <!-- ============================================================ API log -->
+    <section class="log" id="log" aria-labelledby="log-title">
+      <div class="sec-head">
+        <div>
+          <div class="h-row">
+            <h2 id="log-title" tabindex="-1">API log</h2>
+            <span class="pill pill-demo"><span class="dot" aria-hidden="true"></span>Demo entries</span>
+          </div>
+          <p class="sec-sub" id="log-meta">From every account. Key labels and app names are anonymized. Click a row for the range and source of each figure.</p>
+        </div>
+        <div class="sec-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="add-call">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span id="add-call-label">Add demo API call</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filter and sort the API log">
+        <label class="fld">
+          <span class="fld-k">Status</span>
+          <span class="sel-wrap">
+            <select id="f-status" class="sel sel-f">
+              <option value="all">All statuses</option>
+              <option value="offset">Paid off</option>
+              <option value="pending">Pending</option>
+              <option value="unpaid">Unpaid</option>
+            </select>
+            <svg class="sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </label>
+        <label class="fld">
+          <span class="fld-k">Model</span>
+          <span class="sel-wrap">
+            <select id="f-model" class="sel sel-f">
+              <option value="all">All models</option>
+            </select>
+            <svg class="sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </label>
+        <label class="fld">
+          <span class="fld-k">Endpoint</span>
+          <span class="sel-wrap">
+            <select id="f-endpoint" class="sel sel-f">
+              <option value="all">All endpoints</option>
+              <option value="single">POST /v1/estimate</option>
+              <option value="batch">POST /v1/estimate (batch)</option>
+            </select>
+            <svg class="sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </label>
+        <label class="fld">
+          <span class="fld-k">Period</span>
+          <span class="sel-wrap">
+            <select id="f-period" class="sel sel-f sel-period"></select>
+            <svg class="sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </label>
+        <label class="fld">
+          <span class="fld-k">Sort</span>
+          <span class="sel-wrap">
+            <select id="f-sort" class="sel sel-f">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="co2">Largest CO2</option>
+              <option value="cost">Largest cost</option>
+              <option value="tokens">Largest tokens</option>
+            </select>
+            <svg class="sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </label>
+      </div>
+
+      <div class="toolbar">
+        <p class="toolbar-count" id="log-summary" aria-live="polite">Showing 0 entries</p>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-quiet btn-sm" id="clear-filters" hidden>Reset filters</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="export-csv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div id="log-body"></div>
+    </section>
+
+    <!-- ============================================================ payments -->
+    <section class="payments" id="payments" aria-labelledby="pay-title">
+      <div class="sec-head">
+        <div>
+          <div class="h-row">
+            <h2 id="pay-title">Payments</h2>
+            <span class="pill pill-demo"><span class="dot" aria-hidden="true"></span>Demo records</span>
+          </div>
+          <p class="sec-sub">Carbon credit purchases across the site. Planned provider: CNaught (backup: Carbonmark), 1 kg minimum, no platform fee. No live payments: every payment and receipt here is a demo record.</p>
+        </div>
+        <div class="sec-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="export-payments">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+            Export payments CSV
+          </button>
+        </div>
+      </div>
+      <div id="pay-summary" class="paytot-strip" aria-label="Payment totals for this period"></div>
+      <div id="pay-list" class="pay-list"></div>
+      <div id="pay-empty" class="empty" hidden></div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div class="footer-brand">
+      <a class="brand" href="/mockup/" aria-label="Kleen home"><span class="mark" aria-hidden="true"></span>Kleen</a>
+      <p class="footer-line">Kleen shows the energy, water and CO2 behind AI use. This ledger is a mockup with demo data.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <div class="footer-col">
+        <h3>Ledger</h3>
+        <a href="./">Global carbon ledger</a>
+        <a href="/mockup/method/">Method</a>
+        <a href="/mockup/carbon/credits/">Carbon credits</a>
+        <a href="/mockup/developers/api/">API preview</a>
+      </div>
+      <div class="footer-col">
+        <h3>Kleen</h3>
+        <a href="/mockup/">Landing page</a>
+        <a href="/mockup/pricing/">Pricing</a>
+        <a href="/#/">Open calculator</a>
+        <a href="/signin?plan=Free">Sign in (demo)</a>
+      </div>
+    </nav>
+  </div>
+  <div class="wrap footer-base">
+    <span>Public ledger mockup. No login needed to view.</span>
+    <span class="mono">Demo data · December 2026</span>
+  </div>
+</footer>
+
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden></aside>
+
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"edd0c47c6a254954a191049eb4eb9b16","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

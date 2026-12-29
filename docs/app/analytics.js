@@ -4,7 +4,7 @@ import { addDays, todayISO } from './format.js';
 import { planRules, historyStartISO } from './plans.js';
 import { safeSet } from '../src/storage-safe.js';
 
-export const RESULTS_KEY = 'kleen.results.v1';
+const RESULTS_KEY = 'kleen.results.v1';
 
 export function loadSaved() {
   try {

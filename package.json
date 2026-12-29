@@ -5,6 +5,12 @@
   "type": "module",
   "description": "Data and estimate engine for Kleen: energy, water and CO2 of AI use.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "regression": "node check-regression.mjs",
+    "browser": "playwright install chromium"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.60.0"
   }
 }

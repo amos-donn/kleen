@@ -1,0 +1,228 @@
+/* Kleen theme layer: light theme tokens + overrides, the theme toggle, and shared table/code layout.
+   Loaded last on every page (app, landing, chat, ledger, contact, legal, sign-in). Flat only, no gradients. */
+
+/* ============================================================ theme toggle (same control everywhere) */
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 36px; height: 36px; padding: 0; margin: 0; border: 0; border-radius: 9px;
+  background: transparent; color: var(--text-2); cursor: pointer;
+  transition: background-color 120ms linear, color 120ms linear, transform 70ms var(--ease, ease);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) { .theme-toggle:hover { background: var(--surface-2); color: var(--text); } }
+.theme-toggle:active, .theme-toggle.is-pressed { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-toggle svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .ico-sun { display: none; }
+html[data-theme="light"] .theme-toggle .ico-sun { display: block; }
+html[data-theme="light"] .theme-toggle .ico-moon { display: none; }
+.topbar .theme-toggle { margin: 0 2px; }
+@media (hover: hover) { }
+
+/* ============================================================ light theme tokens */
+html[data-theme="light"] {
+  --bg: #F5F5F1;
+  --surface: #FFFFFF;
+  --surface-2: #EDEDE7;
+  --surface-3: #E2E2DB;
+  --surface-4: #D4D4CC;
+  --field: #FFFFFF;
+  --line: #E1E1D9;
+  --line-strong: #C6C6BC;
+  --edge: #80847E;
+  --text: #0B0C0D;
+  --text-2: #474C51;
+  --text-3: #53585D;
+  --accent: #0E7337;
+  --accent-hover: #0C6A33;
+  --accent-pressed: #0A5528;
+  --accent-ink: #FFFFFF;
+  --accent-tint: #E3F6EA;
+  --accent-low: #B45309;
+  --conf-high: #1D6FD8;
+  --conf-medium: #5F6B76;
+  --conf-low: #B45309;
+  --map-fill-land: #7C857B;
+  --map-fill-k1: #0E7337;
+  --map-fill-k2: #1A9B50;
+  --map-fill-nodata: #7C857B;
+  --land: #C5CBC3;
+  --danger: #C0261F;
+  --danger-bg: #FDECEA;
+  --danger-hover: #FAD9D6;
+  --danger-pressed: #F6C2BE;
+  color-scheme: light;
+}
+
+html[data-theme="light"] ::selection { background: #CDEFD9; color: #0B0C0D; }
+/* Pass 17: panels and cards stay flat in light theme; hairlines come from the base layer. */
+
+/* Bright green stays for fills and marks; text and focus use the darker green token. */
+html[data-theme="light"] .skip { background: #3AE374; color: #04140A; }
+html[data-theme="light"] .mark,
+html[data-theme="light"] .sq { background: #3AE374; }
+html[data-theme="light"] .ledger-bar .paid,
+html[data-theme="light"] .ledger-legend i { background: #3AE374; }
+
+/* light surfaces and hairlines where dark rules were hardcoded */
+html[data-theme="light"] .app-mock,
+html[data-theme="light"] .chat-hero,
+html[data-theme="light"] .chat-app { background: transparent; }
+html[data-theme="light"] .app-mock,
+html[data-theme="light"] .chat-hero { border-color: var(--line); box-shadow: none; }
+html[data-theme="light"] .chat-msg.is-bot .chat-bubble,
+html[data-theme="light"] .chat-msg.is-user .chat-bubble { background: transparent; }
+html[data-theme="light"] .input:hover { border-color: #666A63; }
+html[data-theme="light"] .panel:focus-within { border-color: var(--line); }
+html[data-theme="light"] .reveal-text .rw { color: var(--text-3); }
+html[data-theme="light"] .code { color: #1F2328; }
+html[data-theme="light"] .compare .col-pop,
+html[data-theme="light"] .compare thead th.col-pop { background: transparent; }
+html[data-theme="light"] .compare .cmp-mark,
+html[data-theme="light"] .matrix-table .cmp-mark { color: #12813F; }
+html[data-theme="light"] .compare .cmp-mark.is-no,
+html[data-theme="light"] .matrix-table .cmp-mark.is-no { color: #C0261F; }
+html[data-theme="light"] .ld-pill.is-failed { background: transparent; color: var(--text-2); }
+html[data-theme="light"] .ld-table tbody tr:first-child td { color: var(--text); }
+html[data-theme="light"] .ledger-bar { background: var(--surface-2); }
+html[data-theme="light"] .ledger-bar .pending,
+html[data-theme="light"] .ledger-legend i.is-mid { background: var(--surface-4); }
+html[data-theme="light"] .ledger-legend i.is-off { background: var(--line-strong); }
+
+/* app header + controls in light */
+html[data-theme="light"] .search-input { background: var(--surface); border: 1px solid var(--edge); }
+html[data-theme="light"] .account-menu,
+html[data-theme="light"] .search-panel,
+html[data-theme="light"] .combo-list { box-shadow: 0 12px 28px rgba(11, 12, 13, .12); }
+html[data-theme="light"] .avatar-btn { background: var(--surface-2); }
+@media (hover: hover) { html[data-theme="light"] .avatar-btn:hover { background: var(--surface-3); } }
+html[data-theme="light"] .avatar-btn:active, html[data-theme="light"] .avatar-btn.is-pressed { background: var(--accent); color: var(--accent-ink); }
+html[data-theme="light"] .pin-ico path { fill: var(--text-2); }
+html[data-theme="light"] .pin-ico circle { fill: var(--surface); }
+
+/* app map (ASCII land mask + SVG pins) in light */
+html[data-theme="light"] .map-viewport { background: var(--field); border: 1px solid var(--line); }
+html[data-theme="light"] .map-grid .m-i { color: #A9AFA7; }
+html[data-theme="light"] .map-grid .m-c { color: #D9DCD6; }
+html[data-theme="light"] .map-pin .pin-glyph { background: var(--surface); border: 1px solid var(--line); }
+
+/* ============================================================ layout: plan compare tables */
+/* Billing matrix fits the frame. Compare overflow is owned by the Compare rules in mockup/pages.css. */
+.matrix-wrap { position: relative; overflow: visible; max-height: none; }
+.compare-wrap .compare { border-collapse: collapse; }
+.compare-wrap .compare thead th { background: transparent; box-shadow: inset 0 -1px 0 var(--line-strong); }
+.compare-wrap .compare thead th.col-pop { background: transparent; }
+@media (min-width: 901px) {
+  .compare-wrap .compare thead th { position: sticky; top: 0; z-index: 2; }
+  .compare-wrap .compare tbody th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--bg); box-shadow: 1px 0 0 var(--line); min-width: 0; }
+  .compare-wrap .compare thead th:first-child { left: 0; z-index: 3; box-shadow: inset 0 -1px 0 var(--line-strong), 1px 0 0 var(--line); }
+  .compare-wrap .compare tbody tr:last-child th[scope="row"] { box-shadow: 1px 0 0 var(--line); }
+}
+/* app billing matrix */
+.matrix-wrap { border-radius: 8px; background: transparent; border: 0; }
+.matrix-wrap table.matrix-table { border-collapse: collapse; }
+.matrix-wrap table.matrix-table thead th { background: transparent; box-shadow: inset 0 -1px 0 var(--line-strong); }
+.matrix-wrap table.matrix-table thead th.is-current { background: transparent; }
+.matrix-wrap table.matrix-table tbody th[scope="row"] { box-shadow: 1px 0 0 var(--line); }
+@media (max-width: 1099.98px) {
+  .matrix-wrap table.matrix-table thead th,
+  .matrix-wrap table.matrix-table thead th:first-child,
+  .matrix-wrap table.matrix-table tbody th[scope="row"] { box-shadow: none; }
+}
+
+/* ============================================================ layout: code blocks and long strings */
+.code, .tool-pre, pre { max-width: 100%; }
+.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.tool-pre { white-space: pre; overflow-x: auto; overflow-wrap: normal; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.api-out, .tool-panel, .endpoint, .split > *, .grid-2 > *, .grid-3 > * { min-width: 0; }
+.tool-key { overflow-wrap: anywhere; }
+.tool-pre code, .code code { white-space: inherit; }
+
+/* keep the code blocks from clipping on the narrowest screens */
+@media (max-width: 480px) {
+  .code { padding: 12px 12px 14px; font-size: 11.5px; }
+  .tool-pre { padding: 12px; font-size: 11.5px; }
+}
+
+/* checkout step on public tool pages */
+.checkout-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.checkout-panel[hidden] { display: none; }
+.checkout-panel .field { display: grid; gap: 6px; }
+
+/* ============================================================ small screen safety */
+@media (max-width: 359.98px) {
+  #topbar .topbar-in { padding-left: 8px; padding-right: 8px; gap: 5px; }
+  #topbar .wordmark { gap: 6px; }
+  #topbar .top-new { padding: 0 8px; }
+  #topbar .theme-toggle { width: 34px; height: 34px; margin: 0; }
+}
+@media (max-width: 380px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .topbar-in { padding-left: 12px; padding-right: 12px; }
+  .plans-six { gap: 0; }
+}
+
+/* ============================================================ shared site footer (every page) */
+.site-footer { margin: 0; padding: 40px 0 26px; border-top: 1px solid var(--line); }
+.site-footer .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
+.site-footer .footer-in { display: flex; justify-content: space-between; gap: 36px; flex-wrap: wrap; }
+.site-footer .footer-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.site-footer .footer-line { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-2); }
+.site-footer .footer-nav { display: flex; gap: clamp(28px, 5vw, 64px); flex-wrap: wrap; }
+.site-footer .footer-col { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 118px; }
+.site-footer .footer-col h3 { margin: 0 0 8px; font-family: var(--sans); font-size: 10.5px; line-height: 1.4; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+.site-footer .footer-col a, .site-footer .footer-col .linkbtn {
+  appearance: none; border: 0; background: none; padding: 5px 0; border-radius: 4px;
+  color: var(--text-2); font-family: var(--sans); font-size: 14px; line-height: 1.4; text-align: left;
+  text-decoration: none; cursor: pointer; width: fit-content;
+  transition: color 120ms linear, transform 70ms var(--ease, ease);
+}
+@media (hover: hover) { .site-footer .footer-col a:hover, .site-footer .footer-col .linkbtn:hover { color: var(--text); } }
+.site-footer .footer-col a:active, .site-footer .footer-col .linkbtn:active { color: var(--accent); transform: translateY(1px); }
+.site-footer .brand {
+  display: inline-flex; align-items: center; gap: 9px; flex: none; color: var(--text); text-decoration: none;
+  font-size: 19px; line-height: 1; font-weight: 640; letter-spacing: -0.025em; padding: 6px 4px; border-radius: 8px;
+}
+.site-footer .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.site-footer .brand .mark { width: 9px; height: 9px; border-radius: 2.5px; background: var(--accent); display: inline-block; flex: none; }
+@media (hover: hover) { .site-footer .brand:hover { color: var(--text); } .site-footer .brand:hover .mark { background: var(--accent-hover); } }
+.site-footer .footer-base {
+  display: flex; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; align-items: baseline;
+  margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line);
+  font-size: 12.5px; line-height: 1.5; color: var(--text-3);
+}
+.site-footer .footer-base a { color: var(--text-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+@media (hover: hover) { .site-footer .footer-base a:hover { color: var(--text); } }
+.site-footer .footer-base a:active { color: var(--accent); }
+.site-footer .footer-contact a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 600px) {
+  .site-footer { padding-top: 32px; }
+  .site-footer .footer-in { gap: 28px; }
+  .site-footer .footer-nav { gap: 20px 28px; }
+  .site-footer .footer-col { min-width: 104px; }
+  .site-footer .footer-base { flex-direction: column; gap: 6px; }
+}
+@media (max-width: 380px) {
+  .site-footer .wrap { padding-left: 16px; padding-right: 16px; }
+}
+
+/* Pass 17: signed-in account control collapses to the avatar on very narrow screens. */
+@media (max-width: 480px) {
+  .account-btn { padding: 0; gap: 0; min-width: 44px; max-width: 44px; justify-content: center; }
+  .account-btn .account-label,
+  .account-btn .plan-chip { display: none; }
+}
+
+/* ============================================================ Pass 32: Instrument Serif + Inter label sweep
+   Instrument Serif (SIL OFL, one 400 weight) carries display titles and big numbers.
+   Inter carries all body, controls and small labels. No synthetic bold on the single display weight. */
+html { font-synthesis: none; }
+h1, h2 { font-weight: 400; letter-spacing: -0.014em; }
+h1 { line-height: 1.0; }
+h2 { line-height: 1.05; }
+.eyebrow, .page-kicker, .badge, .badge-accent, .plan-chip, .menu-label, .menu-sec-title, .footer-col h3, .site-footer .footer-col h3, .index-label, .total-label, .stat-cap, .hero-proof-label, .mock-total .lbl, .flow-step-k, .hub-card-k, .hub-engine-name, .proof-term > span, .mock-bar, .pill, .pill-measured, .pill-connected, .pill-medium, .pill-estimated, .pill-off, .pill-rejected, .pill-optional {
+  font-family: var(--sans);
+  letter-spacing: .085em;
+}
+/* Keep the legend LAND mark exactly as fixed in Pass 30. */
+.rg-embed .rg-leg-item { letter-spacing: 0; }

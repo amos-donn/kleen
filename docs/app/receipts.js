@@ -115,7 +115,7 @@ export function fmtReceiptUsd(n) {
   return '$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-export function receiptText(r) {
+function receiptText(r) {
   const lines = [
     'KLEEN RECEIPT',
     '',

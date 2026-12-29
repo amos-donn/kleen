@@ -139,7 +139,7 @@ export const PLAN_RULES = {
 };
 
 // One plain line per locked feature: why it is locked and what plan unlocks it.
-export const FEATURE_INFO = {
+const FEATURE_INFO = {
   apiKeys: { label: 'Provider keys', unlock: 'personal', lock: 'Provider keys need Trial or above.', short: 'Trial and above' },
   exports: { label: 'Exports', unlock: 'personal', lock: 'Exports need Trial or above.', short: 'Trial and above' },
   apiSdk: { label: 'API and SDK', unlock: 'free', lock: 'API and SDK previews are open to every plan.', short: 'Preview' },

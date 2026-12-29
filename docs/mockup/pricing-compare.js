@@ -18,7 +18,21 @@ function syncCompactCompare(root) {
     });
   });
 }
+function initCompareToggle() {
+  document.querySelectorAll('[data-compare-toggle]').forEach((btn) => {
+    const id = btn.getAttribute('aria-controls');
+    const wrap = id ? document.getElementById(id) : null;
+    if (!wrap) return;
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(open));
+      btn.textContent = open ? 'Hide full table' : 'Show full table';
+      wrap.hidden = !open;
+    });
+  });
+}
 function initCompare() {
+  initCompareToggle();
   document.querySelectorAll('[data-compare-m]').forEach((root) => {
     syncCompactCompare(root);
     root.addEventListener('change', (e) => {

@@ -1,0 +1,123 @@
+/* Kleen sign-in page at /signin and /signin/. Split page, one hairline divider, flat dark style. */
+
+body.signin-body { min-height: 100dvh; overflow-x: clip; background: var(--bg); }
+
+.signin-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: calc(100dvh - var(--bar-h, 68px));
+  background: var(--bg);
+}
+
+.signin-form-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 28px clamp(24px, 5vw, 64px) 40px;
+  border-right: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.signin-inner {
+  width: 100%;
+  max-width: 400px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.signin-form-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: auto 0;
+  padding: clamp(20px, 4vh, 48px) 0;
+}
+
+.signin-form-wrap .eyebrow { margin: 0; }
+.signin-form-wrap h1 {
+  margin: 0;
+  font-size: clamp(2rem, 1.45rem + 1.5vw, 2.65rem);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  font-weight: 400;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.signin-plan {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 0;
+  border-radius: 0;
+  background: transparent;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.signin-plan-label {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.signin-plan-value { color: var(--text); font-weight: 650; }
+
+.signin-mode { margin-top: 2px; }
+
+.signin-form { display: flex; flex-direction: column; gap: 14px; }
+.signin-form .field { gap: 6px; }
+.signin-form .field-hint { margin: 0; font-size: 12px; line-height: 1.4; color: var(--text-2); }
+.signin-form .field-hint[hidden] { display: none; }
+.signin-form .field-err { margin: 0; font-size: 12.5px; line-height: 1.45; font-weight: 560; color: var(--danger); }
+
+/* Button rules live in site/buttons.css. The sign-in mode control is a segmented switch. */
+.signin-mode button { border: 0; outline: 0; }
+.signin-mode button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.signin-mode button:active { background: var(--surface-3); color: var(--text); transform: translateY(1px); }
+
+.signin-cancel { margin-top: -2px; }
+.signin-note { margin: 0; max-width: 44ch; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
+.signin-legal { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; }
+.signin-legal a { color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .signin-legal a:hover { color: var(--text); } }
+.signin-legal a:active { color: var(--accent); transform: translateY(1px); }
+
+.signin-map-panel {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg);
+  touch-action: none;
+}
+
+/* Display and pixelated rendering come from the shared .pixel-canvas rule in mockup.css. */
+.signin-map-panel .signin-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+@media (max-width: 820px) {
+  .signin-layout { grid-template-columns: minmax(0, 1fr); }
+  .signin-form-panel { border-right: 0; padding: 20px 20px 32px; }
+  .signin-inner { max-width: none; }
+  .signin-form-wrap { max-width: 420px; margin: 0; padding: 20px 0 0; }
+  .signin-map-panel { display: none; }
+}
+
+@media (max-width: 380px) {
+  .signin-form-panel { padding: 16px 16px 28px; }
+  .signin-form-wrap { gap: 16px; padding-top: 16px; }
+}

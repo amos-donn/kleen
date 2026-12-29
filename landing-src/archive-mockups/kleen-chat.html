@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Kleen Chat is the AI chat inside Kleen. This is a clickable mockup. No live models run.">
+<title>Kleen Chat · Kleen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2308090A'/%3E%3Crect x='5' y='5' width='6' height='6' rx='1' fill='%233AE374'/%3E%3C/svg%3E">
+<link rel="preload" href="../../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kleen-chat.css">
+<script src="kleen-chat.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to chat</a>
+<p class="sr-only" id="live" role="status" aria-live="polite"></p>
+
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="Kleen Chat sidebar"></aside>
+  <button class="nav-backdrop" id="nav-backdrop" type="button" tabindex="-1" data-act="nav-backdrop" aria-label="Close sidebar" hidden></button>
+
+  <div class="main" id="main-wrap">
+    <header class="topbar" id="topbar">
+      <button type="button" class="icon-btn top-menu" id="nav-open" data-act="nav-open" aria-label="Open sidebar" aria-controls="sidebar" aria-expanded="false"><span class="ico" data-ico="menu"></span></button>
+      <a class="top-brand" href="./" aria-label="Kleen Chat home"><span class="mark" aria-hidden="true"></span><span class="top-brand-word">Kleen</span><span class="brand-chip">Chat</span></a>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="top-right">
+        <button type="button" class="icon-btn top-new" data-act="new-chat" aria-label="New chat"><span class="ico" data-ico="edit"></span></button>
+        <span class="mock-pill" title="Mockup only. No live models run."><span class="mock-long">Mockup · no live models</span><span class="mock-short">Mockup</span></span>
+        <a class="top-app" href="/#/" aria-label="Open the Kleen app"><span class="top-app-label">Kleen app</span><span class="ico" data-ico="external"></span></a>
+      </div>
+    </header>
+
+    <main class="content" id="main" tabindex="-1">
+      <section class="chat-view is-new" id="chat-view" aria-label="Chat">
+        <div class="chat-scroll" id="chat-scroll">
+          <div class="chat-center" id="chat-center">
+            <div class="greeting" id="greeting"></div>
+            <div class="thread" id="thread" hidden></div>
+          </div>
+        </div>
+
+        <div class="composer-dock" id="composer-dock">
+          <div class="composer-wrap">
+            <div class="composer" id="composer">
+              <div class="chips" id="chips" hidden></div>
+              <label class="sr-only" for="input">Message Kleen Chat</label>
+              <textarea id="input" class="composer-input" rows="1" placeholder="Ask anything, or type @ for context" autocomplete="off" spellcheck="false" enterkeyhint="send" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="mention-pop"></textarea>
+              <div class="listen-bar" id="listen-bar" hidden>
+                <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="listen-txt">Listening…</span>
+                <span class="listen-sub">Tap the mic to stop</span>
+              </div>
+              <div class="composer-bar">
+                <button type="button" class="icon-btn plus-btn" id="plus-btn" data-act="plus-toggle" aria-label="Add files, skills, connectors, projects or web search" aria-haspopup="dialog" aria-expanded="false" aria-controls="plus-pop"><span class="ico" data-ico="plus"></span></button>
+                <span class="composer-hint" aria-hidden="true"><kbd>@</kbd> context <kbd>/</kbd> skills</span>
+                <button type="button" class="ctrl-btn model-btn" id="model-btn" data-act="model-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="model-pop" aria-label="Model: Claude Sonnet 5.5"><span class="model-name" id="model-name">Claude Sonnet 5.5</span><span class="ico chev" data-ico="chevron-down"></span></button>
+                <div class="seg effort-seg" id="effort-seg" role="group" aria-label="Reasoning effort">
+                  <button type="button" data-act="effort" data-effort="Low" aria-pressed="false">Low</button>
+                  <button type="button" data-act="effort" data-effort="Medium" aria-pressed="false">Medium</button>
+                  <button type="button" data-act="effort" data-effort="High" aria-pressed="true">High</button>
+                  <button type="button" data-act="effort" data-effort="Extra" aria-pressed="false">Extra</button>
+                </div>
+                <button type="button" class="ctrl-btn effort-btn" id="effort-btn" data-act="effort-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="effort-pop" aria-label="Reasoning effort: High"><span class="ico" data-ico="sliders"></span><span class="effort-btn-label" id="effort-btn-label">High</span><span class="ico chev" data-ico="chevron-down"></span></button>
+                <button type="button" class="icon-btn mic-btn" id="mic-btn" data-act="mic" aria-label="Voice input (mockup)" aria-pressed="false"><span class="ico" data-ico="mic"></span></button>
+                <button type="button" class="send-btn" id="send-btn" data-act="send" aria-label="Send message" disabled><span class="ico" data-ico="arrow-up"></span></button>
+              </div>
+            </div>
+            <p class="composer-note"><span class="ico note-leaf" data-ico="leaf" aria-hidden="true"></span><span>Carbon cost is shown on every reply. Kleen Chat is a paid subscription with no free plan.</span></p>
+          </div>
+          <div class="starters" id="starters" aria-label="Starter prompts"></div>
+        </div>
+      </section>
+
+      <section class="panel-view" id="panel-view" tabindex="-1" aria-label="Workspace panel" hidden></section>
+    </main>
+  </div>
+</div>
+
+<input type="file" id="file-input" multiple hidden>
+
+<div id="pop-layer">
+  <div class="pop pop-plus" id="plus-pop" role="dialog" aria-label="Add to message" hidden></div>
+  <div class="pop pop-mention" id="mention-pop" role="listbox" aria-label="Mentions and commands" hidden></div>
+  <div class="pop pop-model" id="model-pop" role="dialog" aria-label="Choose a model" hidden></div>
+  <div class="pop pop-effort" id="effort-pop" role="dialog" aria-label="Reasoning effort" hidden></div>
+  <div class="pop pop-search" id="search-pop" role="dialog" aria-label="Search results" hidden></div>
+  <div class="pop pop-account" id="account-pop" role="dialog" aria-label="Account and plan" hidden></div>
+  <div class="pop pop-carbon" id="carbon-pop" role="dialog" aria-label="Carbon cost details" hidden></div>
+  <div class="pop pop-source" id="source-pop" role="dialog" aria-label="Source details" hidden></div>
+</div>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"edd0c47c6a254954a191049eb4eb9b16","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
