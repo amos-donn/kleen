@@ -29,7 +29,7 @@ export function viewInbox(state) {
           title: 'No notifications yet.',
           lede: 'Inbox shows saved results, plan notes and trial reminders. Start with one request.',
           steps: [
-            ['Enter use', 'Type input and output tokens, or add a provider key.'],
+            ['Enter use', 'Enter tokens by hand. Provider keys open on Trial and Personal.'],
             ['Choose region', 'Keep default routing, or pick a country.'],
             ['Compare', 'Read the range, then save the result for Inbox.'],
           ],

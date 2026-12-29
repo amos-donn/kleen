@@ -61,13 +61,19 @@ export function viewBilling(state, account) {
     ? (roleNote(account) || 'Only an owner can change the plan.')
     : '';
 
-  function usageRow(label, value, pct = null, locked = false) {
+  function usageRow(label, value, pct = null, locked = false, segments = 0, used = 0) {
     const hasMeter = typeof pct === 'number';
+    let meter = '';
+    if (segments > 1) {
+      meter = `<span class="usage-meter is-seg" role="img" aria-label="${used} of ${segments} used">${Array.from({ length: segments }, (_, i) => `<i${i < used ? ' class="is-on"' : ''}></i>`).join('')}</span>`;
+    } else if (hasMeter) {
+      meter = `<span class="usage-meter" aria-hidden="true"><span style="width:${pct}%"></span></span>`;
+    }
     return `<div class="usage-row${hasMeter ? ' has-meter' : ''}">
       <div class="usage-top">
         <span class="usage-name">${esc(label)}</span>
         ${locked ? '<span class="pill pill-optional">Locked</span>' : ''}
-        ${hasMeter ? `<span class="usage-meter" aria-hidden="true"><span style="width:${pct}%"></span></span>` : ''}
+        ${meter}
         <span class="usage-val num">${esc(value)}</span>
       </div>
     </div>`;
@@ -90,9 +96,9 @@ export function viewBilling(state, account) {
   const usageHtml = `<section class="panel" aria-label="Usage against plan limits">
     <div class="panel-head"><h2 class="section-title">Usage against plan limits</h2></div>
     <div class="usage-list">
-      ${usageRow('Saved results', savedValue, savedPct)}
+      ${usageRow('Saved results', savedValue, savedPct, false, savedLimitNum && savedLimit > 0 ? savedLimit : 0, savedUsed)}
       ${usageRow('History kept', historyValue)}
-      ${usageRow('Seats in team list', seatsValue, seatPct, seatsLocked)}
+      ${usageRow('Seats in team list', seatsValue, seatPct, seatsLocked, rules.teamDashboard && seatLimitNum && rules.seats > 1 ? rules.seats : 0, usedSeats)}
       ${usageRow('Provider keys', keysValue, null, keysLocked)}
       ${usageRow('Exports', exportsValue, null, exportsLocked)}
     </div>
@@ -112,7 +118,7 @@ export function viewBilling(state, account) {
     ['Exports (JSON and CSV)', (p, feature) => yes(p, feature, p.exports)],
     ['API and SDK', () => 'Preview'],
     ['Integrations', () => 'Preview'],
-    ['Carbon credit purchase', () => 'Test'],
+    ['Carbon test batch', () => 'Test'],
     ['Seats in team list', (p) => esc(!p.teamDashboard ? 'No team list' : (typeof p.seats === 'number' ? (p.id === 'business' ? `${p.seats} seats included` : String(p.seats)) : 'Custom seats'))],
     ['Team workspace and dashboard', (p, feature) => yes(p, feature, p.teamDashboard)],
   ];
@@ -194,7 +200,7 @@ export function viewBilling(state, account) {
     <div class="panel-head"><h2 class="section-title">Receipts</h2><span class="pill pill-measured">${receipts.length}</span></div>
     ${receipts.length === 0
       ? '<p class="hint mt8">No receipts yet.</p>'
-      : `<div class="table-wrap stack-wrap mt12"><table class="table stack-table"><caption class="sr-only">Plan and credit receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">Amount</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
+      : `<div class="table-wrap stack-wrap mt12"><table class="table stack-table"><caption class="sr-only">Plan and carbon test batch receipts</caption><thead><tr><th scope="col">Date</th><th scope="col">Order</th><th scope="col" class="r">Amount</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${receiptRows}</tbody></table></div>`}
   </section>`;
   const lastExp = loadLastExport();
   const lastExportHtml = grace ? `<section class="panel" aria-label="Last export">

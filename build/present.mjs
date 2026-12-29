@@ -91,6 +91,18 @@ const numericSources = Object.keys(area.sources).filter((id) => {
 }).length;
 const COUNT = { ...DATA_COUNT, numericSources, otherSources: DATA_COUNT.sources - numericSources };
 
+// One owner for coverage wording. Every page reads these fields, so each number
+// states what it counts and the totals stay consistent across the site.
+const COVERAGE = {
+  sites: `${COUNT.sites} sites and cloud regions`,
+  sitesNote: `${COUNT.anchors} anchor rows in the area file are excluded.`,
+  regions: `${COUNT.regionsWithData} covered regions with grid carbon`,
+  routingProviders: `${COUNT.providers} provider routing keys`,
+  reviewed: `${COUNT.sourcedProviders} providers reviewed for PUE and WUE`,
+  pue: `${COUNT.providersWithPueWue} publish PUE and WUE; ${COUNT.sourcedProviders - COUNT.providersWithPueWue} publish neither; ${COUNT.providers - COUNT.sourcedProviders} of the ${COUNT.providers} routing keys have no PUE or WUE row`,
+  routingModels: `${COUNT.routedModels} models: ${COUNT.hostKnown} with known hosting, ${COUNT.hostUnknown} on vendor-average`,
+};
+
 const xMulHtml = (n) => `&times;${Number(n).toFixed(2)}`;
 
 /* ---------- helpers ---------- */
@@ -142,6 +154,7 @@ const HOME_DEMO = (() => {
   const co2 = fmtRange(t.co2G, 'co2');
   const energy = fmtRange(kwh(t.energyWh), 'energy');
   const water = fmtRange(kwh(t.totalWaterMl), 'water');
+  const entry0 = res.entries && res.entries[0];
   const fbCi = modelEnergy.fallbacks && modelEnergy.fallbacks.gridCarbonIntensity ? modelEnergy.fallbacks.gridCarbonIntensity.value : 0;
   const gridCarbon = res.entries[0].regions.reduce((s, x) => {
     const row = engine.getArea(x.areaId);
@@ -157,6 +170,8 @@ const HOME_DEMO = (() => {
     waterMid: water.mid, waterRange: dash(water.rangeNum),
     gridCarbon: `${sig(gridCarbon, 3)} g/kWh`,
     hubRange: `${co2.rangeNum.replace(' – ', ' to ')} ${co2.unit} CO2`,
+    sourceRoles: (entry0 && entry0.sourceRoles) || {},
+    routingRegions: entry0 && Array.isArray(entry0.regions) ? entry0.regions.length : 0,
   };
 })();
 
@@ -175,4 +190,4 @@ const HOME_WORKLOADS = [
   return { ...w, tokens: w.inputTokens + w.outputTokens, co2: co2.midNum, co2Range: co2.rangeNum.replace(' – ', '–'), energy: energy.mid, water: water.mid };
 });
 
-export { siteUrl, SHARE_IMAGES, FAVICON_LINKS, sourceUse, defaultSourceUse, COUNT, xMulHtml, esc, planLink, chatLink, fmtInt, ledgerNewestEntryLabel, fmtKg, fmtKg4, fmtKg1, LEDGER, HOME_DEMO, HOME_WORKLOADS, fmtRange, sig };
+export { siteUrl, SHARE_IMAGES, FAVICON_LINKS, sourceUse, defaultSourceUse, COUNT, COVERAGE, xMulHtml, esc, planLink, chatLink, fmtInt, ledgerNewestEntryLabel, fmtKg, fmtKg4, fmtKg1, LEDGER, HOME_DEMO, HOME_WORKLOADS, fmtRange, sig };

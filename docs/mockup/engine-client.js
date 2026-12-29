@@ -70,6 +70,7 @@ export function summarize(res) {
     co2: rangeOf(t.co2G, 'co2'),
     regions: res.regions ? res.regions.length : 0,
     sources: entry && Array.isArray(entry.sources) ? entry.sources : [],
+    sourceRoles: entry && entry.sourceRoles ? entry.sourceRoles : {},
     confidence: CONFIDENCE_LABEL,
   };
 }

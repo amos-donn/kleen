@@ -1,6 +1,9 @@
 // Shared example estimate for first-run empty states.
 // Every number comes from engine.estimate() for the default example model and region.
 import { esc, fmtInt, fmtRange, todayISO } from './format.js';
+import { bindInspectorAll, factorInspectorItems, inspectorHtml } from './inspector.js';
+
+bindInspectorAll();
 
 export const EXAMPLE_ESTIMATE = Object.freeze({
   modelId: 'gpt-5',
@@ -65,5 +68,6 @@ export async function exampleEstimateHtml(engine, opts = {}) {
       ${statHtml('Water', 'water', t.water.total)}
       ${statHtml('CO2', 'co2', t.co2)}
     </div>
+    ${inspectorHtml(factorInspectorItems(result.sourceRoles || {}, result.sources || []), { id: 'example-inspector', label: 'Estimate inspector: example factors' })}
   </section>`;
 }

@@ -1,7 +1,7 @@
 // Plan pages: pricing, Free, Trial, Personal, Business, Enterprise and Government.
 import { PLAN_RULES } from '../site/app/plans.js';
 import { engine } from './data.mjs';
-import { COUNT, planLink } from './present.mjs';
+import { COUNT, COVERAGE, planLink } from './present.mjs';
 import { plansHtml, compareTableHtml, compareCompactHtml, estimateSection, closing, hero, sectionHead, cards, rows, stats } from './ui.mjs';
 
 const mains = {};
@@ -18,9 +18,7 @@ mains.pricing = `${hero({
   <section class="section" id="plans" aria-labelledby="plans-title">
     <div class="wrap">
 ${sectionHead('Plans', 'Six plans. Test checkout, browser-only accounts, no retirement.')}
-      <p class="note-line plans-demo-line">Demo price · test checkout · accounts stay in this browser · no carbon retirement.</p>
       ${plansHtml()}
-      <p class="note-line mt-16">Prices in US dollars.</p>
     </div>
   </section>
   <section class="section" id="compare" aria-labelledby="compare-title">
@@ -85,7 +83,7 @@ mains.trial = `${hero({
     <div class="wrap">
 ${sectionHead('What you get', 'Personal, for 14 days.')}
 ${cards([
-  ['Everything in Personal', 'Provider keys, exports and full history.'],
+  ['14 days of Personal', 'Provider keys, exports, full history and unlimited saved results, for 14 days.'],
   ['Provider keys', 'OpenAI, Anthropic and OpenRouter.'],
   ['API and SDK', 'Preview keys and code examples.', ['Read the API preview', '/mockup/developers/api/']],
   ['JSON and CSV exports', 'Download saved results and usage.'],
@@ -218,7 +216,8 @@ mains.government = `${hero({
   <section class="section" aria-labelledby="coverage-title">
     <div class="wrap">
 ${sectionHead('Coverage', 'What the map holds today.')}
-${stats([[COUNT.sites, 'sites and cloud regions'], [COUNT.countries, 'countries'], [COUNT.providers, 'providers'], [COUNT.models, 'models in the calculator']])}
+${stats([[COUNT.sites, 'sites and cloud regions'], [COUNT.countries, 'covered regions with grid carbon'], [COUNT.providers, 'provider routing keys'], [COUNT.models, 'models in the calculator']])}
+      <p class="note-line mt-16">${COUNT.anchors} anchor rows are excluded from sites. Data centers: ${COVERAGE.reviewed}; ${COVERAGE.pue}.</p>
       <p class="note-line mt-16"><a class="inline-link" href="/mockup/carbon/data-centers/">Coverage details</a></p>
     </div>
   </section>

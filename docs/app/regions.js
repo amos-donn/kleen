@@ -187,7 +187,7 @@ export function createRegions(ctx) {
         title: msg,
         lede: 'Regions shows where a request runs, with ranges from the estimate.',
         steps: [
-          ['Enter use', 'Add input and output tokens, or connect a provider key.'],
+          ['Enter use', 'Enter tokens by hand. Provider keys open on Trial and Personal.'],
           ['Choose region', 'Pick a country, or keep default routing.'],
           ['Compare', 'Read the range by region, then switch metric or view.'],
         ],

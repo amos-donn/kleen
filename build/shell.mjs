@@ -38,7 +38,7 @@ const NAV_SECTIONS = [
         { href: '/mockup/carbon/credits/', title: 'Carbon test batches', desc: 'Estimate tCO2e test batches and test orders.', ico: 'credits' },
       ] },
       { title: 'DATA', items: [
-        { href: '/mockup/carbon/data-centers/', title: 'Data centers', desc: `${COUNT.sites} sites · ${COUNT.countries} covered regions · ${COUNT.providers} providers.`, ico: 'centers' },
+        { href: '/mockup/carbon/data-centers/', title: 'Data centers', desc: `${COUNT.sites} sites · ${COUNT.countries} covered regions · ${COUNT.providers} routing providers.`, ico: 'centers' },
         { href: '/mockup/carbon/sources/', title: 'Sources', desc: `${COUNT.sources} public sources: ${COUNT.numericSources} numeric, ${COUNT.otherSources} routing and context.`, ico: 'sources' },
         { href: '/mockup/carbon/changelog/', title: 'Changelog', desc: 'Site and data updates.', ico: 'changelog' },
       ] },

@@ -4,7 +4,8 @@ import path from 'node:path';
 import { PLAN_PRICES } from '../site/app/prices.js';
 import { CHAT_DEFAULT_EFFORT, CHAT_SAMPLE_MODEL, CHAT_SAMPLE_TEXT, chatInputTokens, chatOutputTokens } from '../site/src/chat-sample.js';
 import { PROJECT_ROOT, routing, sourcedProviders, engine, providerForModel } from './data.mjs';
-import { COUNT, LEDGER, HOME_DEMO, HOME_WORKLOADS, esc, planLink, fmtRange, sig } from './present.mjs';
+import { COUNT, COVERAGE, LEDGER, HOME_DEMO, HOME_WORKLOADS, esc, planLink, fmtRange, sig } from './present.mjs';
+import { inspectorHtml, factorInspectorItems } from '../site/app/inspector.js';
 import { ARROW_NE, chatPreviewPanel, estimateSection, closing, hero, sectionHead, cards, rows, stats } from './ui.mjs';
 
 /* ---------- chat page: honest preview markup over the interactive composer ---------- */
@@ -78,9 +79,9 @@ ${sigWalk('estimate', 'Estimate a workload', [{ id: 'model', no: '01', label: 'M
             <div class="sig-panel-foot"><span class="sig-foot-note" data-sig-part="tokens">${HOME_DEMO.inputTokens.toLocaleString('en-US')} in &middot; ${HOME_DEMO.outputTokens.toLocaleString('en-US')} out tokens</span><a class="btn btn-secondary btn-sm" href="/mockup/analyze/?model=gpt-5#estimate">Open the Analyze page ${ARROW_NE}</a></div>
           </section>
           <section class="sig-panel" id="sig-panel-fleet" role="tabpanel" aria-labelledby="sig-tab-fleet" data-sig-panel="fleet" tabindex="0" hidden>
-            <div class="sig-panel-head"><span class="index-label">One fleet</span><span class="sig-panel-tag">${COUNT.models} models &middot; ${COUNT.sourcedProviders} providers</span></div>
+            <div class="sig-panel-head"><span class="index-label">One fleet</span><span class="sig-panel-tag">${COUNT.models} models &middot; ${COUNT.providers} routing providers</span></div>
             <p class="sig-big" data-sig-part="regions">${COUNT.regionsWithData}</p>
-            <p class="sig-sub" data-sig-part="regions">regions with data</p>
+            <p class="sig-sub" data-sig-part="regions">covered regions with grid carbon</p>
             <div class="sig-region-grid" data-sig-part="regions" aria-hidden="true">${regionTiles}</div>
             <div class="sig-metrics">
               <div class="sig-metric" data-sig-part="models"><span>Models</span><strong>${COUNT.models}</strong></div>
@@ -122,14 +123,20 @@ function homeDiagramsHtml() {
   const pixels = hubPattern.join('').split('').map((c) => `<i${c === '1' ? ' class="on"' : c === '2' ? ' class="mint"' : ''}></i>`).join('');
   const hubLines = ['M12.5 0 C12.5 58 43 58 49.3 100', 'M37.5 0 C37.5 58 47 62 49.8 100', 'M62.5 0 C62.5 58 53 62 50.2 100', 'M87.5 0 C87.5 58 57 58 50.7 100'];
   const hubHref = '/mockup/analyze/?model=gpt-5#estimate';
-  const hubLink = (what) => `<a class="hub-card-link" href="${hubHref}" data-hub-link aria-label="Open the Analyze page: GPT-5, default routing (${esc(what)})">Open the Analyze page ${ARROW_NE}</a>`;
   const hubCells = hubCards.map((c, i) => `          <div class="hub-card-cell${i === 0 ? ' is-active' : ''}">
             <button type="button" class="hub-card${i === 0 ? ' is-active' : ''}" data-hub-card data-index="${i}" data-title="${esc(c.title)}" data-detail="${esc(c.detail)}" aria-pressed="${i === 0 ? 'true' : 'false'}" aria-label="${esc(c.title)}">
               <span class="hub-card-k">${esc(c.label)}</span>
               <span class="hub-card-v">${esc(c.value)}</span>
             </button>
-            ${hubLink(c.label)}
           </div>`).join('\n');
+  const factorItems = factorInspectorItems(HOME_DEMO.sourceRoles);
+  const sourcesText = (ids) => (ids && ids.length ? ids.join(', ') : 'Not listed');
+  const hubItems = [
+    { id: '0', label: 'Model', factor: 'Model energy', unit: 'Wh/token', range: factorItems[0].range, source: sourcesText(HOME_DEMO.sourceRoles.modelEnergy), used: factorItems[0].used },
+    { id: '1', label: 'Routing', factor: 'Routing share', unit: 'share of tokens', range: 'Assumed 0 to 100%', source: 'Kleen routing map', used: `Provider and region split for default routing: ${HOME_DEMO.routingRegions} routing regions.` },
+    { id: '2', label: 'Sources', factor: 'Public sources', unit: `${COUNT.sources} source rows`, range: `${COUNT.numericSources} numeric, ${COUNT.otherSources} routing and context`, source: 'Public source list with publisher, date and link', used: 'Every factor row links to its source and date.' },
+    { id: '3', label: 'Range', factor: 'Low to high range', unit: 'around each mid value', range: `${factorItems[0].range} for model energy; ${factorItems[1].range} for PUE; ${factorItems[2].range} for WUE; ${factorItems[3].range} for grid carbon`, source: 'Method: ranges', used: `Range shown on this estimate: ${HOME_DEMO.hubRange}.` },
+  ];
   const flowSteps = [
     { label: 'Entered', display: LEDGER.co2, kg: LEDGER.co2Kg },
     { label: 'Paid off', display: LEDGER.paid, kg: LEDGER.paidKg },
@@ -165,16 +172,17 @@ ${hubLines.map((d, i) => `              <mask id="hub-mask-${i}" maskUnits="user
 ${hubLines.map((d, i) => `            <path class="hub-line${i === 0 ? ' is-on' : ''}" data-hub-line="${i}" d="${d}" mask="url(#hub-mask-${i})" />`).join('\n')}
           </svg>
           <div class="hub-engine-wrap">
-            <a class="hub-engine-link" href="${hubHref}" data-hub-link aria-label="Open the Analyze page: GPT-5, default routing">
+            <div class="hub-engine-link" data-hub-engine>
               <span class="hub-engine" aria-hidden="true">
                 <span class="hub-pixels">${pixels}</span>
                 <span class="hub-engine-name"><span class="sq"></span>Kleen engine</span>
               </span>
-              <span class="hub-engine-go" aria-hidden="true">Open the Analyze page ${ARROW_NE}</span>
-            </a>
+            </div>
             <p class="hub-readout" aria-hidden="true"><strong data-hub-readout-title>${esc(hubCards[0].title)}</strong><span data-hub-readout-detail>${esc(hubCards[0].detail)}</span></p>
           </div>
         </div>
+        ${inspectorHtml(hubItems, { id: 'hub-inspector', label: 'Estimate inspector: request inputs' })}
+        <div class="hub-foot"><a class="btn btn-secondary btn-sm" href="${hubHref}">Open the Analyze page ${ARROW_NE}</a></div>
         <p class="diagram-alt sr-only">${esc(hubAlt)}</p>
       </article>
       <article class="diagram diagram-flow" data-diagram="flow" aria-labelledby="flow-diagram-title">
@@ -200,7 +208,7 @@ function homeTickerHtml() {
     [`${LEDGER.pending}`, 'pending', false],
     [`${LEDGER.unretired}`, 'unretired', false],
     [`${COUNT.sources}`, `public sources · ${COUNT.numericSources} numeric, ${COUNT.otherSources} context`, false],
-    [`${COUNT.countries}`, 'covered regions', false],
+    [`${COUNT.countries}`, 'covered regions with grid carbon', false],
   ];
   return `<div class="ticker-band" data-reveal aria-label="Public ledger figures">
       <ul class="ticker-group" role="list">
@@ -217,7 +225,7 @@ function homeStatsHtml() {
   const items = [
     [LEDGER.paid.replace(' kg', ''), 'kg CO2 paid off · demo test batches'],
     [LEDGER.pending.replace(' kg', ''), 'kg CO2 pending'],
-    [String(COUNT.countries), 'covered regions'],
+    [String(COUNT.countries), 'covered regions with grid carbon'],
     [String(COUNT.sources), `public sources: ${COUNT.numericSources} numeric, ${COUNT.otherSources} routing and context`],
   ];
   return `<section class="home-stats" id="home-stats" aria-labelledby="home-stats-title">
@@ -275,7 +283,7 @@ mains.home = `  <section class="hero hero-lg hero-craft" id="hero" aria-labelled
             <span class="hero-proof-label">Demo test batches · no registry record</span>
             <span class="hero-proof-num"><strong>${LEDGER.paid}</strong> CO2</span>
             <span class="hero-proof-sep" aria-hidden="true">·</span>
-            <span class="hero-proof-regions"><strong>${COUNT.countries}</strong> covered regions</span>
+            <span class="hero-proof-regions"><strong>${COUNT.countries}</strong> covered regions with grid carbon</span>
             <a class="hero-proof-go" href="/ledger/">View the public ledger <span aria-hidden="true">&rarr;</span></a>
             <a class="hero-method-link" href="/mockup/method/">Read the method</a>
           </div>

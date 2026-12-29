@@ -16,7 +16,7 @@ mains.developers = `${hero({
 })}
   <section class="section" aria-label="Developer numbers">
     <div class="wrap">
-${stats([[COUNT.models, 'models'], [COUNT.sites, 'sites and regions'], [COUNT.countries, 'covered regions'], [COUNT.sources, 'public sources']])}
+${stats([[COUNT.models, 'models'], [COUNT.sites, 'sites and cloud regions'], [COUNT.countries, 'covered regions with grid carbon'], [COUNT.sources, 'public sources']])}
     </div>
   </section>
   <section class="section" aria-labelledby="dev-build">

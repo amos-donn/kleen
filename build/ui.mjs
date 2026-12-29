@@ -30,7 +30,7 @@ const PLAN_COPY = {
     cta: 'Start free', cls: 'btn-primary',
   },
   trial: {
-    list: ['Everything in Personal', 'Provider keys', 'JSON and CSV exports'],
+    list: ['14 days of Personal', 'Provider keys', 'Exports and full history'],
     cta: 'Start 14 day trial', cls: 'btn-secondary',
   },
   personal: {
@@ -204,6 +204,7 @@ ${opts.region ? `          <div class="field" id="d-region-field">
             </div>
           </div>
           <p class="calc-meta" id="calc-meta">Enter tokens to see a range.</p>
+          <div class="calc-inspector" id="calc-inspector" data-calc-inspector data-covered-regions="${COUNT.regionsWithData}"></div>
 ${opts.region ? '' : '          <p class="hint calc-routing-note" id="calc-routing-note">Uses default routing. To choose a region, open <a class="inline-link" href="/mockup/analyze/">Analyze</a>.</p>\n'}          <p class="calc-offset"><a href="/mockup/carbon/credits/">Estimate a tCO2e test batch for this footprint</a></p>
         </div>
       </div>

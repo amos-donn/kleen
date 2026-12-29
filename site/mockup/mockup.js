@@ -10,8 +10,10 @@ import { withBase } from '../src/base.js';
 import { createExplorer } from '../app/explorer.js';
 import { loadAreaProfile, primeAreaData } from '../app/areas.js';
 import * as regionEngine from '../app/engine.js';
+import { bindInspectorAll, setInspectorActive, inspectorHtml, factorInspectorItems } from '../app/inspector.js';
 
 const $ = (id) => document.getElementById(id);
+bindInspectorAll();
 
 /* ============================================================ hero pixel map: same engine, colors and loop as /signin */
 function initHeroMap() {
@@ -238,6 +240,8 @@ function setTotal(kind, value, mid) {
 function clearTotals() {
   for (const kind of ['energy', 'water', 'co2']) setTotal(kind, '', '');
   setTotalsEmpty(true);
+  const insp = $('calc-inspector');
+  if (insp) insp.innerHTML = '';
 }
 function setMeta(text, withLink = false) {
   if (!dMeta) return;
@@ -316,8 +320,11 @@ async function updateCalc(opts = {}) {
     setTotal('water', s.water.range, s.water.mid);
     setTotal('co2', s.co2.range, s.co2.mid);
     setTotalsEmpty(false);
+    const insp = $('calc-inspector');
+    if (insp) insp.innerHTML = inspectorHtml(factorInspectorItems(s.sourceRoles || {}, s.sources || []), { id: 'calc-inspector-ei', label: 'Estimate inspector: factors' });
     const rounded = pair.notes.length ? pair.notes.join(' ') + ' ' : '';
-    const tail = regionCode ? rounded : `${rounded}${s.regions} provider routing regions.`;
+    const covered = (insp && insp.dataset.coveredRegions) || '';
+    const tail = regionCode ? rounded : `${rounded}Default routing uses ${s.regions} provider routing regions. The map covers ${covered} covered regions with grid carbon.`;
     setMeta(regionNote + tail);
     if (!opts.skipPanel) refreshRegionPanel();
     alignRegionsLanding(true);
@@ -416,6 +423,8 @@ function initDiagrams() {
     function select(i) {
       active = Math.max(0, Math.min(cards.length - 1, i));
       paint();
+      const insp = root.querySelector('[data-ei]');
+      if (insp) setInspectorActive(insp, String(active));
     }
     function finishConnectors() {
       connectorsStarted = true;
@@ -478,13 +487,10 @@ function initDiagrams() {
         cell.addEventListener('focusin', () => select(i));
       }
     });
-    root.querySelectorAll('[data-hub-link]').forEach((link) => {
-      link.addEventListener('keydown', (e) => {
-        if (e.key === ' ' || e.key === 'Spacebar') {
-          e.preventDefault();
-          link.click();
-        }
-      });
+    document.addEventListener('kleen:inspector', (e) => {
+      if (!e.detail || e.detail.root !== root) return;
+      const idx = cards.findIndex((_, i) => String(i) === e.detail.id);
+      if (idx >= 0) select(idx);
     });
     root.addEventListener('keydown', (e) => {
       const t = e.target && e.target.closest ? e.target.closest('[data-hub-card]') : null;

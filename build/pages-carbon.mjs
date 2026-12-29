@@ -1,6 +1,6 @@
 // Carbon docs pages: data centers, sources and changelog.
 import { area, routing, sourcedRegions, sourcedProviders, sourcedRouting, engine } from './data.mjs';
-import { COUNT, sourceUse, defaultSourceUse, esc, planLink } from './present.mjs';
+import { COUNT, COVERAGE, sourceUse, defaultSourceUse, esc, planLink } from './present.mjs';
 import { closing, dcDate, hero, sectionHead, rows, stats } from './ui.mjs';
 
 const mains = {};
@@ -82,7 +82,7 @@ ${sectionHead('Carbon pages', 'Four pages.')}
 ${rows([
   ['<a class="inline-link" href="/mockup/carbon/credits/">Carbon test batches</a>', 'Estimate test batches from AI use and try a test order.'],
   ['<a class="inline-link" href="/mockup/carbon/sources/">Sources</a>', `${COUNT.sources} public sources: ${COUNT.numericSources} numeric, ${COUNT.otherSources} routing and context.`],
-  ['<a class="inline-link" href="/mockup/carbon/data-centers/">Data centers</a>', `${COUNT.regionsWithData} regions with grid carbon, ${COUNT.sourcedProviders} providers and ${COUNT.routedModels} models.`],
+  ['<a class="inline-link" href="/mockup/carbon/data-centers/">Data centers</a>', `${COVERAGE.regions}, ${COVERAGE.reviewed} and ${COVERAGE.routingModels}.`],
   ['<a class="inline-link" href="/mockup/carbon/changelog/">Changelog</a>', 'Dated changes to the engine, data and site.'],
 ])}
     </div>
@@ -92,8 +92,8 @@ ${rows([
 ${sectionHead('Grid carbon', 'The grid carbon figure in the data.')}
 ${rows([
   ['Grid carbon', `${COUNT.regionsWithData} of ${COUNT.regions} covered regions with grid carbon, each with a year and source.`],
-  ['Providers', `${COUNT.sourcedProviders} providers reviewed, ${COUNT.providersWithPueWue} with PUE and WUE.`],
-  ['Model routing', `${COUNT.routedModels} models: ${COUNT.hostKnown} with known hosting, ${COUNT.hostUnknown} on vendor-average.`],
+  ['Providers', `${COVERAGE.reviewed}. ${COVERAGE.pue}.`],
+  ['Model routing', `${COVERAGE.routingModels}.`],
 ])}
       <p class="note-line mt-16"><a class="inline-link" href="/mockup/carbon/data-centers/">Grid carbon details</a></p>
     </div>
@@ -108,7 +108,7 @@ ${closing({
 
 mains['carbon/data-centers'] = `${hero({
   eyebrow: 'Carbon &middot; Data centers',
-  title: `${COUNT.regionsWithData} regions. ${COUNT.sourcedProviders} providers.`,
+  title: `${COUNT.regionsWithData} regions with grid carbon. ${COUNT.sourcedProviders} providers reviewed.`,
   lede: 'Grid carbon, PUE, WUE and model routing, each with its year and source.',
   actions: [
     { cls: 'btn-primary', href: '/#/', label: 'Open Kleen Analyze' },
@@ -117,13 +117,14 @@ mains['carbon/data-centers'] = `${hero({
 })}
   <section class="section" aria-labelledby="map-counts">
     <div class="wrap">
-${sectionHead('Coverage', `${COUNT.regionsWithData} regions with data.`)}
-${stats([[COUNT.regionsWithData, 'regions with data'], [COUNT.sourcedProviders, 'providers reviewed'], [COUNT.providersWithPueWue, 'providers with PUE and WUE'], [COUNT.hostKnown, 'models with known hosting'], [COUNT.hostUnknown, 'models on vendor-average']])}
+${sectionHead('Coverage', 'What the data covers.')}
+${stats([[COUNT.regionsWithData, 'covered regions with grid carbon'], [COUNT.sourcedProviders, 'providers reviewed for PUE and WUE'], [COUNT.providersWithPueWue, 'publish PUE and WUE'], [COUNT.routedModels, 'models: 19 known hosting, 5 vendor-average']])}
+      <p class="note-line mt-16">${COUNT.providers} provider routing keys: ${COUNT.sourcedProviders} reviewed for PUE and WUE, ${COUNT.providersWithPueWue} publish both, ${COUNT.sourcedProviders - COUNT.providersWithPueWue} publish neither; ${COUNT.providers - COUNT.sourcedProviders} have no PUE or WUE row. ${COUNT.sites} sites and cloud regions, with ${COUNT.anchors} anchor rows excluded.</p>
     </div>
   </section>
   <section class="section" aria-labelledby="dc-regions-title">
     <div class="wrap">
-${sectionHead('Regions', `${COUNT.regionsWithData} of ${COUNT.regions} regions with data.`)}
+${sectionHead('Regions', `${COUNT.regionsWithData} of ${COUNT.regions} covered regions with grid carbon.`)}
       <details class="show-all">
         <summary><span class="show-all-open">Show all</span><span class="show-all-close">Show less</span></summary>
         <div class="table-wrap">
@@ -173,7 +174,7 @@ ${dcRoutingRows}
     <div class="wrap">
 ${sectionHead('Details', 'What is in the file.')}
 ${rows([
-  ['Providers', `${COUNT.sourcedProviders} reviewed, ${COUNT.providersWithPueWue} with both PUE and WUE.`],
+  ['Providers', `${COVERAGE.reviewed}; ${COUNT.providersWithPueWue} with both PUE and WUE; ${COUNT.providers - COUNT.sourcedProviders} of ${COUNT.providers} routing keys have no PUE or WUE row.`],
   ['Models', `${COUNT.hostKnown} with known hosting, ${COUNT.hostUnknown} on vendor-average.`],
   ['Grid years', '2024 and 2025.'],
   ['Provider years', '2024 to FY25 (1 Jul 2024 to 30 Jun 2025).'],
@@ -246,11 +247,11 @@ ${closing({
 })}`;
 
 const changelogEntries = [
-  ['26 December 2026', 'Data', `Sourced data in the engine: ${COUNT.regionsWithData} regions with grid carbon, ${COUNT.sourcedProviders} providers with PUE and WUE where published, ${COUNT.routedModels} models with routing, and no silent region fallback.`],
+  ['26 December 2026', 'Data', `Sourced data in the engine: ${COUNT.regionsWithData} of ${COUNT.regions} covered regions with grid carbon, ${COUNT.sourcedProviders} providers reviewed for PUE and WUE (${COUNT.providersWithPueWue} publish both; ${COUNT.providers - COUNT.sourcedProviders} of ${COUNT.providers} routing keys have no PUE or WUE row), ${COUNT.routedModels} models with routing, and no silent region fallback.`],
   ['25 December 2026', 'Site', 'Clearer landing proof, a plan compare table and tighter wording.'],
   ['24 December 2026', 'Plans', 'Six Analyze plans. Kleen Chat opens as one preview.'],
   ['23 December 2026', 'Site', 'Landing pages rebuilt with an estimate calculator, a local API preview and a test checkout.'],
-  ['21 December 2026', 'Data', `Area profile v1.1 read: ${COUNT.sites} sites and regions, ${COUNT.countries} covered regions, ${COUNT.sources} sources, ${COUNT.providers} providers, ${COUNT.models} models.`],
+  ['21 December 2026', 'Data', `Area profile v1.1 read: ${COUNT.sites} sites and cloud regions (${COUNT.anchors} anchor rows excluded), ${COUNT.countries} covered regions with grid carbon, ${COUNT.sources} sources, ${COUNT.providers} provider routing keys, ${COUNT.models} models.`],
 ];
 mains['carbon/changelog'] = `${hero({
   eyebrow: 'Carbon &middot; Changelog',

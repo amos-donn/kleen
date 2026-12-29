@@ -34,13 +34,13 @@
 :root{--bg: #08090A;--surface: #0F1113;--surface-2: #17191C;--surface-3: #202428;--surface-4: #2A2F34;--field: #0B0D0F;--line: #1C2024;--line-strong: #2B3036;--edge:#646A71;--text: #E8EAED;--text-2: #9BA1A8;--text-3: #9198A1;--accent: #3AE374;--accent-hover: #5AF08F;--accent-pressed: #2CC963;--accent-ink: #04140A;--accent-tint: #0E2417;--danger: #FF6B6B;--danger-bg: #2A1416;--sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;--mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;--wrap: 1160px;--ease: cubic-bezier(.2, .7, .2, 1);--bar-h: 68px;color-scheme:dark}*,:before,:after{box-sizing:border-box}[hidden]{display:none!important}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15.5px;line-height:1.5;font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:clip}h1,h2,h3,p,ul,ol,figure{margin:0}button,input,select{font:inherit;color:inherit}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0px,0px,0px,0px);white-space:nowrap}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.skip{position:absolute;left:-999px;top:8px;z-index:100;background:var(--accent);color:var(--accent-ink);padding:8px 12px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none}.skip:focus{left:8px}.wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 24px}.eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 16px;font-family:var(--mono);font-size:11.5px;line-height:1.4;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text-2)}.sq{width:7px;height:7px;border-radius:2px;background:var(--accent);flex:0 0 auto}.btn{appearance:none;border:0px;outline:0px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:9px;font-family:var(--sans);font-size:14px;line-height:1;font-weight:560;cursor:pointer;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;user-select:none;transition:background-color .12s linear,color .12s linear,transform 70ms var(--ease)}.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.btn svg{width:18px;height:18px;flex:0 0 auto;stroke:currentcolor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.btn-lg{height:48px;padding:0 22px;font-size:15px;border-radius:11px}.btn-sm{height:34px;padding:0 13px;font-size:13.5px;border-radius:8px}.btn-icon{width:38px;height:38px;padding:0}.btn[hidden]{display:none}.btn-primary{background:var(--accent);color:var(--accent-ink);font-weight:640}.btn-secondary{background:var(--surface-2);color:var(--text);font-weight:560}.btn-quiet{background:transparent;color:var(--text-2);font-weight:520;padding:0 12px}.btn-quiet.btn-icon{padding:0}.topbar{position:sticky;top:0;z-index:60;padding-top:0;transition:padding-top .24s var(--ease)}.topbar-in{position:relative;display:flex;align-items:center;gap:18px;width:100%;max-width:100%;height:var(--bar-h);margin:0 auto;padding:0 28px;background:var(--bg);border-top:1px solid transparent;border-left:1px solid transparent;border-right:1px solid transparent;border-bottom:1px solid var(--line);transition:height .24s var(--ease),width .24s var(--ease),max-width .24s var(--ease),padding .24s var(--ease),border-radius .24s var(--ease),background-color .24s linear,border-color .24s linear,box-shadow .24s linear}.brand{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto;color:var(--text);text-decoration:none;font-size:19px;line-height:1;font-weight:640;letter-spacing:-.025em;padding:6px 4px;border-radius:8px}.brand:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.mark{width:9px;height:9px;border-radius:2.5px;background:var(--accent);display:inline-block;flex:0 0 auto}.topnav{display:flex;align-items:center;gap:2px;margin-left:6px}.navlink{appearance:none;border:0px;background:transparent;text-decoration:none;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border-radius:9px;font-family:var(--sans);font-size:14px;line-height:1;font-weight:520;color:var(--text-2);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background-color .12s linear,color .12s linear,transform 70ms var(--ease)}.navlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.chev{width:14px;height:14px;flex:0 0 auto;stroke:currentcolor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .16s var(--ease)}.topbar-right{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}.top-cta{margin-left:4px}.account-btn[hidden],.menu-toggle,.nav-panel[hidden]{display:none}.menu-card:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.menu-card:focus-visible .menu-title{font-weight:700}.menu-card:focus-visible .menu-ico{color:var(--accent)}.menu-card:focus-visible .menu-go{color:var(--accent);transform:translate(2px,-2px)}.menu[hidden]{display:none}.plan-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.mobile-panel[hidden]{display:none}.hero{padding:clamp(48px,6.5vw,92px) 0px clamp(56px,7.5vw,100px)}.hero-grid{display:grid;grid-template-columns:minmax(0px,1.02fr) minmax(0px,.98fr);gap:clamp(32px,4vw,56px);align-items:center}h1{font-size:clamp(2.15rem,1.5rem + 3.3vw,4.15rem);line-height:1.03;letter-spacing:-.038em;font-weight:640;color:var(--text);text-wrap:balance}.lede{margin-top:22px;max-width:33em;color:var(--text-2);font-size:clamp(1.05rem,.98rem + .35vw,1.25rem);line-height:1.55;text-wrap:pretty}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}.hero-art{min-width:0px;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;background:transparent;border:0px;border-radius:0}.pixel-canvas{display:block;image-rendering:pixelated}.section{padding:clamp(60px,8vw,104px) 0px;border-top:1px solid var(--line)}.input:focus-visible,.input:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}@media(max-width:980px){.hero-grid{grid-template-columns:minmax(0px,1fr);gap:36px}}@media(max-width:900px){.wrap{padding:0 20px}.topbar-in{height:60px;gap:8px;padding:0 12px 0 14px}.brand{font-size:18px;margin-right:auto}.menu-toggle{display:inline-flex}.topbar-right{margin-left:0;gap:4px}.top-cta{margin-left:0}.mobile-panel:not([hidden]){display:block}}@media(max-width:560px){.door .actions,.actions{gap:8px}}@media(max-width:480px){.wrap{padding:0 16px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,:before,:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}.acc-chat-link[hidden]{display:none!important}.acc-chat-link:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.navlink{position:relative}.table-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.qa summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.code:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:10px}.hero-lg{padding:clamp(20px,4.2vh,44px) 0px clamp(24px,4.6vh,52px)}.hero-lg .wrap{max-width:1320px}.hero-lg .hero-grid{display:grid;grid-template-columns:minmax(0px,.9fr) minmax(0px,1.1fr);gap:clamp(28px,3.4vw,48px);align-items:center}.hero-lg .hero-copy{min-width:0px;max-width:none}.hero-lg h1{max-width:12.5em;font-size:clamp(2.15rem,1.3rem + 3.45vw,4.05rem)}.hero-lg .lede{max-width:36em;margin-top:18px}.hero-lg .actions{margin-top:26px}.hero-art-lg{margin-top:0;padding:0;gap:0px;background:transparent;border:0px;border-radius:0}.map-stage{position:relative;width:100%;min-width:0px;aspect-ratio:5 / 2;overflow:hidden;background:transparent;touch-action:pan-y}.hero-canvas{position:absolute;left:0;top:0}@media(max-width:899px){.hero-lg{padding:28px 0 40px}.hero-lg .hero-grid{grid-template-columns:minmax(0px,1fr);gap:28px;align-items:start}.hero-lg h1{max-width:14em;font-size:clamp(2.2rem,1.45rem + 4.2vw,3.4rem)}}.reveal-section{padding:clamp(56px,7.5vw,108px) 0px;border-top:1px solid var(--line)}.reveal-text{margin:0;max-width:23em;font-size:clamp(1.42rem,.92rem + 2.35vw,2.75rem);line-height:1.25;letter-spacing:-.028em;font-weight:600;text-wrap:pretty}.reveal-text .rw{color:var(--text-3);transition:color .2s linear}.tour-step:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.arrow-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.toc-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.js [data-reveal]{opacity:0;transform:translateY(14px);transition:opacity .52s var(--ease) var(--rd, 0ms),transform .52s var(--ease) var(--rd, 0ms)}.js [data-reveal].is-in{opacity:1;transform:none}@media(prefers-reduced-motion:reduce){.js [data-reveal]{opacity:1!important;transform:none!important;transition:none!important}}button.chat-new:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}button.chat-side-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.chat-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.chat-input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button.chat-ic:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button.chat-model:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button.chat-effort-opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}button.chat-send:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button.chat-menu-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.compare-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.chat-account-note[hidden]{display:none!important}.theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:36px;height:36px;padding:0;margin:0;border:0px;border-radius:9px;background:transparent;color:var(--text-2);cursor:pointer;transition:background-color .12s linear,color .12s linear,transform 70ms var(--ease, ease);-webkit-tap-highlight-color:transparent}.theme-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.theme-toggle svg{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentcolor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}html[data-theme=light] .theme-toggle .ico-moon{display:none}.topbar .theme-toggle{margin:0 2px}html[data-theme=light]{--bg: #F5F5F1;--surface: #FFFFFF;--surface-2: #EDEDE7;--surface-3: #E2E2DB;--surface-4: #D4D4CC;--field: #FFFFFF;--line: #E1E1D9;--line-strong: #C6C6BC;--edge:#80847E;--text: #0B0C0D;--text-2: #474C51;--text-3: #53585D;--accent: #0E7337;--accent-hover: #0C6A33;--accent-pressed: #0A5528;--accent-ink: #FFFFFF;--accent-tint: #E3F6EA;--accent-low: #B45309;--conf-high: #1D6FD8;--conf-medium: #5F6B76;--conf-low: #B45309;--land: #C5CBC3;--danger: #C0261F;--danger-bg: #FDECEA;--danger-hover: #FAD9D6;--danger-pressed: #F6C2BE;color-scheme:light}html[data-theme=light] .btn-primary,html[data-theme=light] .skip{background:#3ae374;color:#04140a}html[data-theme=light] .mark,html[data-theme=light] .sq{background:#3ae374}html[data-theme=light] .reveal-text .rw{color:var(--text-3)}html[data-theme=light] body.wr-open{background:var(--bg)}.compare-wrap:focus-visible,.matrix-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.checkout-panel[hidden]{display:none}@media(max-width:380px){.wrap{padding-left:16px;padding-right:16px}.topbar-in{padding-left:12px;padding-right:12px}}
 h1,h2{font-family:"Instrument Serif",Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.014em}h1{line-height:1;letter-spacing:-.02em}h2{line-height:1.05}.eyebrow,.page-kicker,.badge{font-family:var(--sans);letter-spacing:.085em}
 </style>
-<link rel="preload" href="/kleen/assets/page.883d3fee.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="/kleen/assets/page.883d3fee.css"></noscript>
+<link rel="preload" href="/kleen/assets/page.c3bd59f6.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="/kleen/assets/page.c3bd59f6.css"></noscript>
 
 
 <script>document.documentElement.classList.add('js')</script>
 <script type="module" src="/kleen/assets/site.da5c3ee4.js"></script>
-<script type="module" src="/kleen/assets/mockup.7449a34d.js"></script>
+<script type="module" src="/kleen/assets/mockup.4cf31a1d.js"></script>
 
 
 
@@ -195,7 +195,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <a class="menu-card" href="/kleen/mockup/carbon/data-centers/">
 <span class="menu-text">
 <span class="menu-title">Data centers</span>
-<span class="menu-desc">274 sites · 40 covered regions · 26 providers.</span>
+<span class="menu-desc">274 sites · 40 covered regions · 26 routing providers.</span>
 </span>
 <span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 20.5V16h4v4.5"/></svg></span>
 <span class="menu-go" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
@@ -278,7 +278,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <span class="hero-proof-label">Demo test batches · no registry record</span>
 <span class="hero-proof-num"><strong>1,150.0 kg</strong> CO2</span>
 <span class="hero-proof-sep" aria-hidden="true">·</span>
-<span class="hero-proof-regions"><strong>40</strong> covered regions</span>
+<span class="hero-proof-regions"><strong>40</strong> covered regions with grid carbon</span>
 <a class="hero-proof-go" href="/kleen/ledger/">View the public ledger <span aria-hidden="true">&rarr;</span></a>
 <a class="hero-method-link" href="/kleen/mockup/method/">Read the method</a>
 </div>
@@ -379,9 +379,9 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <div class="sig-panel-foot"><span class="sig-foot-note" data-sig-part="tokens">1,000,000 in &middot; 3,000,000 out tokens</span><a class="btn btn-secondary btn-sm" href="/kleen/mockup/analyze/?model=gpt-5#estimate">Open the Analyze page <svg class="mark-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
 </section>
 <section class="sig-panel" id="sig-panel-fleet" role="tabpanel" aria-labelledby="sig-tab-fleet" data-sig-panel="fleet" tabindex="0" hidden>
-<div class="sig-panel-head"><span class="index-label">One fleet</span><span class="sig-panel-tag">24 models &middot; 15 providers</span></div>
+<div class="sig-panel-head"><span class="index-label">One fleet</span><span class="sig-panel-tag">24 models &middot; 26 routing providers</span></div>
 <p class="sig-big" data-sig-part="regions">40</p>
-<p class="sig-sub" data-sig-part="regions">regions with data</p>
+<p class="sig-sub" data-sig-part="regions">covered regions with grid carbon</p>
 <div class="sig-region-grid" data-sig-part="regions" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></div>
 <div class="sig-metrics">
 <div class="sig-metric" data-sig-part="models"><span>Models</span><strong>24</strong></div>
@@ -444,28 +444,24 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <span class="hub-card-k">Model</span>
 <span class="hub-card-v">GPT-5</span>
 </button>
-<a class="hub-card-link" href="/kleen/mockup/analyze/?model=gpt-5#estimate" data-hub-link aria-label="Open the Analyze page: GPT-5, default routing (Model)">Open the Analyze page <svg class="mark-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
 </div>
 <div class="hub-card-cell">
 <button type="button" class="hub-card" data-hub-card data-index="1" data-title="Routing: default routing" data-detail="Default provider routing split." aria-pressed="false" aria-label="Routing: default routing">
 <span class="hub-card-k">Routing</span>
 <span class="hub-card-v">Default routing</span>
 </button>
-<a class="hub-card-link" href="/kleen/mockup/analyze/?model=gpt-5#estimate" data-hub-link aria-label="Open the Analyze page: GPT-5, default routing (Routing)">Open the Analyze page <svg class="mark-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
 </div>
 <div class="hub-card-cell">
 <button type="button" class="hub-card" data-hub-card data-index="2" data-title="78 public sources: 32 numeric, 46 routing and context" data-detail="32 numeric factor rows; 46 routing or context." aria-pressed="false" aria-label="78 public sources: 32 numeric, 46 routing and context">
 <span class="hub-card-k">Sources</span>
 <span class="hub-card-v">32 numeric, 46 routing</span>
 </button>
-<a class="hub-card-link" href="/kleen/mockup/analyze/?model=gpt-5#estimate" data-hub-link aria-label="Open the Analyze page: GPT-5, default routing (Sources)">Open the Analyze page <svg class="mark-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
 </div>
 <div class="hub-card-cell">
 <button type="button" class="hub-card" data-hub-card data-index="3" data-title="Range: 411 to 2,637 g CO2" data-detail="Low to high estimate." aria-pressed="false" aria-label="Range: 411 to 2,637 g CO2">
 <span class="hub-card-k">Range</span>
 <span class="hub-card-v">411 to 2,637 g CO2</span>
 </button>
-<a class="hub-card-link" href="/kleen/mockup/analyze/?model=gpt-5#estimate" data-hub-link aria-label="Open the Analyze page: GPT-5, default routing (Range)">Open the Analyze page <svg class="mark-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
 </div>
 </div>
 <svg class="hub-connectors" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -481,16 +477,25 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <path class="hub-line" data-hub-line="3" d="M87.5 0 C87.5 58 57 58 50.7 100" mask="url(#hub-mask-3)" />
 </svg>
 <div class="hub-engine-wrap">
-<a class="hub-engine-link" href="/kleen/mockup/analyze/?model=gpt-5#estimate" data-hub-link aria-label="Open the Analyze page: GPT-5, default routing">
+<div class="hub-engine-link" data-hub-engine>
 <span class="hub-engine" aria-hidden="true">
 <span class="hub-pixels"><i class="on"></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="mint"></i><i></i><i></i><i class="on"></i><i class="mint"></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="mint"></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="mint"></i><i></i></span>
 <span class="hub-engine-name"><span class="sq"></span>Kleen engine</span>
 </span>
-<span class="hub-engine-go" aria-hidden="true">Open the Analyze page <svg class="mark-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></span>
-</a>
+</div>
 <p class="hub-readout" aria-hidden="true"><strong data-hub-readout-title>Model: GPT-5</strong><span data-hub-readout-detail>Energy per token.</span></p>
 </div>
 </div>
+<div class="ei" data-ei id="hub-inspector">
+<div class="ei-row" style="--ei-cols:4" role="group" aria-label="Estimate inspector: request inputs">
+<button type="button" class="ei-item is-active" data-ei-item="0" data-ei-label="Model" data-ei-factor="Model energy" data-ei-unit="Wh/token" data-ei-range="×0.50 to ×2.00 around mid" data-ei-source="openai-inference, tokwatt, joule-2026, greenpixie-ai" data-ei-used="Energy for input and output tokens." aria-expanded="false" aria-controls="hub-inspector-panel">Model<span class="ei-item-go" aria-hidden="true">+</span></button>
+<button type="button" class="ei-item" data-ei-item="1" data-ei-label="Routing" data-ei-factor="Routing share" data-ei-unit="share of tokens" data-ei-range="Assumed 0 to 100%" data-ei-source="Kleen routing map" data-ei-used="Provider and region split for default routing: 19 routing regions." aria-expanded="false" aria-controls="hub-inspector-panel">Routing<span class="ei-item-go" aria-hidden="true">+</span></button>
+<button type="button" class="ei-item" data-ei-item="2" data-ei-label="Sources" data-ei-factor="Public sources" data-ei-unit="78 source rows" data-ei-range="32 numeric, 46 routing and context" data-ei-source="Public source list with publisher, date and link" data-ei-used="Every factor row links to its source and date." aria-expanded="false" aria-controls="hub-inspector-panel">Sources<span class="ei-item-go" aria-hidden="true">+</span></button>
+<button type="button" class="ei-item" data-ei-item="3" data-ei-label="Range" data-ei-factor="Low to high range" data-ei-unit="around each mid value" data-ei-range="×0.50 to ×2.00 around mid for model energy; ×0.97 to ×1.05 around the site value for PUE; ×0.60 to ×1.70 around the site value for WUE; ×0.85 to ×1.20 around the grid intensity for grid carbon" data-ei-source="Method: ranges" data-ei-used="Range shown on this estimate: 411 to 2,637 g CO2." aria-expanded="false" aria-controls="hub-inspector-panel">Range<span class="ei-item-go" aria-hidden="true">+</span></button>
+</div>
+<div class="ei-panel" id="hub-inspector-panel" data-ei-panel role="region" aria-live="polite" hidden></div>
+</div>
+<div class="hub-foot"><a class="btn btn-secondary btn-sm" href="/kleen/mockup/analyze/?model=gpt-5#estimate">Open the Analyze page <svg class="mark-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
 <p class="diagram-alt sr-only">How a request is counted. Four inputs connect by dotted lines into the Kleen engine in the center: Model: GPT-5; Routing: default routing; 78 public sources: 32 numeric, 46 routing and context; Range: 411 to 2,637 g CO2. The active card is highlighted, its connector is green, and the line below the hub describes the active card.</p>
 </article>
 <article class="diagram diagram-flow" data-diagram="flow" aria-labelledby="flow-diagram-title">
@@ -535,7 +540,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <li class="ticker-item"><strong>250.0 kg</strong><span>pending</span></li>
 <li class="ticker-item"><strong>1,102.7 kg</strong><span>unretired</span></li>
 <li class="ticker-item"><strong>78</strong><span>public sources · 32 numeric, 46 context</span></li>
-<li class="ticker-item"><strong>40</strong><span>covered regions</span></li>
+<li class="ticker-item"><strong>40</strong><span>covered regions with grid carbon</span></li>
 </ul>
 </div>
 </div>
@@ -609,6 +614,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 </div>
 </div>
 <p class="calc-meta" id="calc-meta">Enter tokens to see a range.</p>
+<div class="calc-inspector" id="calc-inspector" data-calc-inspector data-covered-regions="40"></div>
 <p class="hint calc-routing-note" id="calc-routing-note">Uses default routing. To choose a region, open <a class="inline-link" href="/kleen/mockup/analyze/">Analyze</a>.</p>
 <p class="calc-offset"><a href="/kleen/mockup/carbon/credits/">Estimate a tCO2e test batch for this footprint</a></p>
 </div>
@@ -662,7 +668,7 @@ Carbon<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6
 <div class="stats-grid">
 <div class="stat-item"><span class="stat-big-num">1,150.0</span><span class="stat-cap">kg CO2 paid off · demo test batches</span></div>
 <div class="stat-item"><span class="stat-big-num">250.0</span><span class="stat-cap">kg CO2 pending</span></div>
-<div class="stat-item"><span class="stat-big-num">40</span><span class="stat-cap">covered regions</span></div>
+<div class="stat-item"><span class="stat-big-num">40</span><span class="stat-cap">covered regions with grid carbon</span></div>
 <div class="stat-item"><span class="stat-big-num">78</span><span class="stat-cap">public sources: 32 numeric, 46 routing and context</span></div>
 </div>
 </div>
