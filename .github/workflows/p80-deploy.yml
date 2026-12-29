@@ -1,0 +1,22 @@
+name: p80-deploy
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish Pass 80 docs
+        run: |
+          curl -fsSL -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798505570.7deb2e1d3c67bcf3/wZATEiou39KW/p80-docs.tgz" -o /tmp/p80-docs.tgz
+          echo "e8a2b228f81ba981baa3dbb9f7b326062fcc5ade05c432817e40cb77d861d519  /tmp/p80-docs.tgz" | sha256sum -c -
+          rm -rf docs
+          tar -xzf /tmp/p80-docs.tgz docs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          git commit -m "Pass 80: landing design pass, live hero workload, flat rows and walkthroughs"
+          git rm .github/workflows/p80-deploy.yml
+          git commit -m "Remove temporary Pass 80 deploy workflow"
+          git push
