@@ -13,7 +13,7 @@ jobs:
       - name: Replace tree with Pass 83 archive
         run: |
           set -e
-          curl -fL --retry 3 -o /tmp/p83.tgz https://tmpfiles.org/dl/wAAlEQQYBeBD/p83-repo.tgz
+          curl -fL --retry 3 -o /tmp/p83.tgz 'https://tmpfiles.org/dl/1798533939.9516c678a6bc952e/wAAlEQQYBeBD/p83-repo.tgz'
           ls -l /tmp/p83.tgz
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           tar -xzf /tmp/p83.tgz -C .
