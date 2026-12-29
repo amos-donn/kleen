@@ -13,7 +13,7 @@ jobs:
       - name: Fetch docs
         run: |
           set -euo pipefail
-          curl -fsSL -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798503079.592947eefbb9ebc8/wrAjESdd7lje/p78-docs.tgz" -o /tmp/p78-docs.tgz
+          curl -fsSL -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798503545.51cdd66f4b84a1e7/wcAoEId89K7H/p78-docs.tgz" -o /tmp/p78-docs.tgz
           echo "8549b2ae8a69f51e288b98619b16af38baabc91f4462193c78a09e1f29501b82  /tmp/p78-docs.tgz" | sha256sum -c -
           rm -rf docs
           tar -xzf /tmp/p78-docs.tgz docs
