@@ -602,6 +602,54 @@ function initDiagrams() {
   }
 }
 
+/* ============================================================ Pass 80: hero workload figure */
+function initHeroWorkload() {
+  const root = document.querySelector('[data-hero-work-root]');
+  if (!root) return;
+  const btns = [...root.querySelectorAll('[data-hero-work]')];
+  const fig = root.querySelector('[data-hero-figure]');
+  const co2 = root.querySelector('[data-hero-co2]');
+  const range = root.querySelector('[data-hero-range]');
+  const energy = root.querySelector('[data-hero-energy]');
+  const water = root.querySelector('[data-hero-water]');
+  if (!btns.length) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let timer = 0;
+  function paint(idx, animate = true) {
+    const next = Math.max(0, Math.min(btns.length - 1, idx));
+    const b = btns[next];
+    btns.forEach((btn, i) => {
+      const on = i === next;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    if (co2) co2.textContent = b.dataset.co2 || '';
+    if (range) range.textContent = b.dataset.co2Range || '';
+    if (energy) energy.textContent = b.dataset.energy || '';
+    if (water) water.textContent = b.dataset.water || '';
+    if (!animate || !fig || reduce.matches) return;
+    fig.classList.remove('is-tick');
+    void fig.offsetWidth;
+    fig.classList.add('is-tick');
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => { fig.classList.remove('is-tick'); timer = 0; }, 160);
+  }
+  btns.forEach((btn, i) => {
+    btn.addEventListener('click', () => paint(i));
+    btn.addEventListener('keydown', (e) => {
+      let next = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % btns.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + btns.length) % btns.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = btns.length - 1;
+      if (next < 0) return;
+      e.preventDefault();
+      paint(next);
+      btns[next].focus();
+    });
+  });
+}
+
 /* ============================================================ Pass 36: signature rows */
 function initSignature() {
   for (const root of document.querySelectorAll('[data-sig]')) {
@@ -673,10 +721,46 @@ function initSignature() {
         select(next, true);
       });
     });
+
+    // Each product panel has its own numbered walkthrough. One step is lit at a time;
+    // arrows, Home and End move between steps, and Tab leaves the group normally.
+    panels.forEach((panelEl) => {
+      const steps = [...panelEl.querySelectorAll('[data-sig-step]')];
+      const parts = [...panelEl.querySelectorAll('[data-sig-part]')];
+      if (!steps.length) return;
+      function paintStep(idx) {
+        const next = Math.max(0, Math.min(steps.length - 1, idx));
+        const id = steps[next].dataset.sigStep;
+        steps.forEach((btn, i) => {
+          const on = i === next;
+          if (on) btn.setAttribute('aria-current', 'step');
+          else btn.removeAttribute('aria-current');
+          btn.tabIndex = on ? 0 : -1;
+        });
+        parts.forEach((part) => part.classList.toggle('is-lit', part.dataset.sigPart === id));
+      }
+      steps.forEach((btn, i) => {
+        btn.addEventListener('click', () => paintStep(i));
+        btn.addEventListener('focus', () => paintStep(i));
+        btn.addEventListener('keydown', (e) => {
+          let next = -1;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % steps.length;
+          else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + steps.length) % steps.length;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = steps.length - 1;
+          if (next < 0) return;
+          e.preventDefault();
+          paintStep(next);
+          steps[next].focus();
+        });
+      });
+      paintStep(0);
+    });
   }
 }
 
 initReveal();
+initHeroWorkload();
 initHeroMap();
 initDiagrams();
 initSignature();

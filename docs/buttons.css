@@ -89,24 +89,23 @@ html[data-theme="light"] body.landing-home { --btn-key-green: #0E7337; --btn-key
 :where(body:not(.kleen-app)) .btn-lg,
 :where(body:not(.kleen-app)) .btn-sm { border-radius: 2px; }
 
-/* Landing: primary keeps the green 3D key. */
+/* Landing: flat primary, pressed by fill, weight and a 1px sink. */
 body.landing-home a.btn-primary {
-  --btn-key-edge: var(--btn-key-green);
   border: 0;
-  box-shadow: 0 4px 0 0 var(--btn-key-edge);
+  box-shadow: none;
   transform: translateY(0);
-  transition: transform 140ms var(--ease), box-shadow 140ms var(--ease), background-color 120ms linear, color 120ms linear;
+  transition: transform 70ms var(--ease), background-color 120ms linear, color 120ms linear;
 }
 @media (hover: hover) {
   body.landing-home a.btn-primary:hover {
-    transform: translateY(2px);
-    box-shadow: 0 0 0 0 var(--btn-key-edge);
+    transform: translateY(-1px);
+    box-shadow: none;
   }
 }
 body.landing-home a.btn-primary:active,
 body.landing-home a.btn-primary.is-pressed {
-  transform: translateY(4px);
-  box-shadow: 0 0 0 0 var(--btn-key-edge);
+  transform: translateY(1px);
+  box-shadow: none;
   transition-duration: 70ms;
 }
 
@@ -272,6 +271,8 @@ html[data-theme="light"] body.kleen-app .btn-primary[aria-disabled="true"] { opa
   :where(body.kleen-app) .btn:active { transform: none !important; }
   body.landing-home a.btn-primary,
   body.landing-home a.btn-secondary { transition: none; }
+  body.landing-home a.btn-primary:hover,
+  body.landing-home a.btn-primary:active,
   body.landing-home a.btn-secondary:hover,
   body.landing-home a.btn-secondary:active,
   body.landing-home .sig-panel-foot a.btn-secondary:hover,
