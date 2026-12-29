@@ -1,12 +1,122 @@
 {
-  "note": "SHA-256 of every rendered HTML page in docs/. Regenerate with node check-regression.mjs --update after an intended page change.",
+  "note": "SHA-256 of every rendered HTML page in docs/, plus the browser route list. Regenerate with node check-regression.mjs --update after an intended page change.",
+  "routes": [
+    {
+      "name": "landing",
+      "path": "/"
+    },
+    {
+      "name": "mockup",
+      "path": "/mockup/"
+    },
+    {
+      "name": "pricing",
+      "path": "/mockup/pricing/"
+    },
+    {
+      "name": "chat",
+      "path": "/mockup/chat/"
+    },
+    {
+      "name": "about",
+      "path": "/mockup/about/"
+    },
+    {
+      "name": "method",
+      "path": "/mockup/method/"
+    },
+    {
+      "name": "carbon",
+      "path": "/mockup/carbon/"
+    },
+    {
+      "name": "carbon sources",
+      "path": "/mockup/carbon/sources/"
+    },
+    {
+      "name": "carbon credits",
+      "path": "/mockup/carbon/credits/"
+    },
+    {
+      "name": "carbon data-centers",
+      "path": "/mockup/carbon/data-centers/"
+    },
+    {
+      "name": "carbon changelog",
+      "path": "/mockup/carbon/changelog/"
+    },
+    {
+      "name": "developers",
+      "path": "/mockup/developers/"
+    },
+    {
+      "name": "docs",
+      "path": "/docs/"
+    },
+    {
+      "name": "ledger",
+      "path": "/ledger/"
+    },
+    {
+      "name": "app home",
+      "path": "/#/"
+    },
+    {
+      "name": "app results",
+      "path": "/#/results"
+    },
+    {
+      "name": "app regions",
+      "path": "/#/regions"
+    },
+    {
+      "name": "app dashboard",
+      "path": "/#/dashboard"
+    },
+    {
+      "name": "app integrations",
+      "path": "/#/integrations"
+    },
+    {
+      "name": "app carbon",
+      "path": "/#/carbon"
+    },
+    {
+      "name": "app team",
+      "path": "/#/team"
+    },
+    {
+      "name": "app billing",
+      "path": "/#/billing"
+    },
+    {
+      "name": "app checkout",
+      "path": "/#/checkout"
+    },
+    {
+      "name": "app settings",
+      "path": "/#/settings"
+    },
+    {
+      "name": "app inbox",
+      "path": "/#/inbox"
+    },
+    {
+      "name": "app wrapped",
+      "path": "/#/wrapped/2026"
+    },
+    {
+      "name": "app wrapped default",
+      "path": "/#/wrapped"
+    }
+  ],
   "pages": {
     "404.html": "7284908f464e69f180a0e353cb46c2e4bb3de80e642629c406cbbacda0f8e14f",
     "contact/index.html": "6bf4ee1932bb61df96b094061fe286f186b8f7b1cd5b764b389108fa3bb362a5",
     "cookies/index.html": "3f7c709e0e5a11860081632e0340109dbcb323a7a4bbac13a7140a2e2495b9fe",
     "docs/index.html": "09ff2b85e3f8423bdedfc8fceb47c24f6d14e351c3d32392a9e0e2f22668bdc4",
     "dpa/index.html": "a1a917a625e005a50189e663afe352cc4a75c2c22be820624a5107c092b6ef7e",
-    "index.html": "a78dc2d0d3ac8b80c2a3c7746fb707533a9ba96f3832a6b22c493956a3f6e354",
+    "index.html": "7e201ecb62a72838d208b199314e23bf5a38351f7bcdb649cb2f0ae060cb2aa9",
     "ledger/index.html": "06c65a78b2debc9a894d5e618cf362656403b09f9a8098fa100b4f8ead1c8277",
     "mockup/about/index.html": "6d794047a8b5602754fe22864a765fc369ca2fb8dbfea5bfb5f1bdf958eeb847",
     "mockup/analyze/index.html": "3c9a8a09b243de9c64c06244dcb864525530b2a8f2cd9a59882d523b4705e153",

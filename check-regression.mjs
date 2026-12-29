@@ -42,20 +42,60 @@ const htmlFiles = walk(DOCS)
 const current = {};
 for (const rel of htmlFiles) current[rel] = sha(fs.readFileSync(path.join(DOCS, rel)));
 
+/* ---------- route-level browser checks (Playwright, Chromium) ---------- */
+const ROUTES = [
+  ['landing', '/'],
+  ['mockup', '/mockup/'],
+  ['pricing', '/mockup/pricing/'],
+  ['chat', '/mockup/chat/'],
+  ['about', '/mockup/about/'],
+  ['method', '/mockup/method/'],
+  ['carbon', '/mockup/carbon/'],
+  ['carbon sources', '/mockup/carbon/sources/'],
+  ['carbon credits', '/mockup/carbon/credits/'],
+  ['carbon data-centers', '/mockup/carbon/data-centers/'],
+  ['carbon changelog', '/mockup/carbon/changelog/'],
+  ['developers', '/mockup/developers/'],
+  ['docs', '/docs/'],
+  ['ledger', '/ledger/'],
+  ['app home', '/#/'],
+  ['app results', '/#/results'],
+  ['app regions', '/#/regions'],
+  ['app dashboard', '/#/dashboard'],
+  ['app integrations', '/#/integrations'],
+  ['app carbon', '/#/carbon'],
+  ['app team', '/#/team'],
+  ['app billing', '/#/billing'],
+  ['app checkout', '/#/checkout'],
+  ['app settings', '/#/settings'],
+  ['app inbox', '/#/inbox'],
+  ['app wrapped', '/#/wrapped/2026'],
+  ['app wrapped default', '/#/wrapped'],
+];
+
 let failed = false;
 if (update) {
   fs.mkdirSync(path.dirname(BASELINE), { recursive: true });
   fs.writeFileSync(BASELINE, JSON.stringify({
-    note: 'SHA-256 of every rendered HTML page in docs/. Regenerate with node check-regression.mjs --update after an intended page change.',
+    note: 'SHA-256 of every rendered HTML page in docs/, plus the browser route list. Regenerate with node check-regression.mjs --update after an intended page change.',
+    routes: ROUTES.map(([name, path]) => ({ name, path })),
     pages: current,
   }, null, 2) + '\n');
-  console.log(`regression: baseline updated with ${htmlFiles.length} rendered pages`);
+  console.log(`regression: baseline updated with ${htmlFiles.length} rendered pages and ${ROUTES.length} routes`);
 } else {
   if (!fs.existsSync(BASELINE)) {
     console.error('regression: missing tests/pages-baseline.json; run node check-regression.mjs --update');
     process.exit(1);
   }
-  const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8')).pages || {};
+  const savedBaseline = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
+  const base = savedBaseline.pages || {};
+  const savedRoutes = Array.isArray(savedBaseline.routes) ? savedBaseline.routes : [];
+  const missingRoutes = ROUTES.filter(([name, path]) => !savedRoutes.some((r) => r && r.name === name && r.path === path));
+  if (missingRoutes.length) {
+    failed = true;
+    console.error('regression: baseline is missing routes:');
+    for (const [name, path] of missingRoutes) console.error(`  ${name}: ${path}`);
+  }
   const changed = [];
   const added = [];
   const removed = [];
@@ -227,35 +267,6 @@ const missing = await fetch(`${BASE}/regression-missing-${Date.now()}`, { redire
 if (missing.status !== 404) issues.push(`unknown path returned HTTP ${missing.status}, want 404`);
 if (missing.body) await missing.arrayBuffer();
 
-/* ---------- route-level browser checks (Playwright, Chromium) ---------- */
-const ROUTES = [
-  ['landing', '/'],
-  ['mockup', '/mockup/'],
-  ['pricing', '/mockup/pricing/'],
-  ['chat', '/mockup/chat/'],
-  ['about', '/mockup/about/'],
-  ['method', '/mockup/method/'],
-  ['carbon', '/mockup/carbon/'],
-  ['carbon sources', '/mockup/carbon/sources/'],
-  ['carbon credits', '/mockup/carbon/credits/'],
-  ['carbon data-centers', '/mockup/carbon/data-centers/'],
-  ['carbon changelog', '/mockup/carbon/changelog/'],
-  ['developers', '/mockup/developers/'],
-  ['docs', '/docs/'],
-  ['ledger', '/ledger/'],
-  ['app home', '/#/'],
-  ['app results', '/#/results'],
-  ['app regions', '/#/regions'],
-  ['app dashboard', '/#/dashboard'],
-  ['app integrations', '/#/integrations'],
-  ['app carbon', '/#/carbon'],
-  ['app team', '/#/team'],
-  ['app billing', '/#/billing'],
-  ['app checkout', '/#/checkout'],
-  ['app settings', '/#/settings'],
-  ['app inbox', '/#/inbox'],
-  ['app wrapped', '/#/wrapped/2026'],
-];
 
 let browser = null;
 try {
@@ -280,9 +291,11 @@ if (browser) {
         localStorage.setItem('kleen.theme.v1', 'dark');
       } catch (e) { /* storage blocked */ }
     });
+    const routeFailures = [];
     for (const [name, route] of ROUTES) {
       const page = await context.newPage();
       const errors = [];
+      const issueStart = issues.length;
       page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
       page.on('pageerror', (err) => errors.push(err.message));
       const isApp = route === '/' || route.includes('#');
@@ -308,8 +321,10 @@ if (browser) {
       } catch (e) {
         issues.push(`route ${name}: check failed on ${route}: ${String(e.message || e).split('\n')[0]}`);
       }
+      if (issues.length > issueStart) routeFailures.push(`${name} (${route})`);
       await page.close();
     }
+    if (routeFailures.length) console.error(`regression: failed route(s): ${routeFailures.join(', ')}`);
     await context.close();
   } finally {
     await browser.close();
