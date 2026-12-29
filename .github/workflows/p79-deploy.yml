@@ -1,0 +1,22 @@
+name: p79-deploy
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish Pass 79 docs
+        run: |
+          curl -fsSL -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798504321.09dd67f371813401/woAjEbdlNH9l/p79-docs.tgz" -o /tmp/p79-docs.tgz
+          echo "9d898117b78791e01008a7ad624ca98b5428b6382a402a99223db0f09cb1d784  /tmp/p79-docs.tgz" | sha256sum -c -
+          rm -rf docs
+          tar -xzf /tmp/p79-docs.tgz docs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          git commit -m "Pass 79: shared Chat sample rule, module split, changelog fix"
+          git rm .github/workflows/p79-deploy.yml
+          git commit -m "Remove temporary Pass 79 deploy workflow"
+          git push
