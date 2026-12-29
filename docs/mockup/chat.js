@@ -1,9 +1,9 @@
 // Kleen Chat page: interactive composer demo. The reply is scripted; the carbon line uses the real Kleen engine.
 import { loadEngine, READ_DATE, summarize, providerForModel } from './engine-client.js';
+import { CHAT_DEFAULT_EFFORT, CHAT_SAMPLE_MODEL, chatInputTokens, chatOutputTokens } from '../src/chat-sample.js';
 
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5C4.5 11 10 5 20 4.5c.5 9.5-4.5 15-13 15Z"/><path d="M4.5 19.5 14 10"/></svg>';
-const EFFORT_TURNS = { low: 280, medium: 420, high: 700 };
 const EFFORT_LABEL = { low: 'Low', medium: 'Medium', high: 'High' };
 const CTX_ITEMS = {
   'file:brief.md': 'brief.md',
@@ -42,8 +42,8 @@ function initChat(rootEl) {
       announce('Composer focused.');
     });
   }
-  let modelId = modelBtn.dataset.model || 'gpt-6.3-astra';
-  let effort = 'medium';
+  let modelId = modelBtn.dataset.model || CHAT_SAMPLE_MODEL;
+  let effort = CHAT_DEFAULT_EFFORT;
   let project = 'Launch plan';
   let busy = false;
   let seq = 0;
@@ -319,9 +319,8 @@ function initChat(rootEl) {
   }
   async function finishReply(row, userText) {
     const seqNow = seq;
-    const words = userText.split(/\s+/).filter(Boolean).length;
-    const inputTokens = Math.min(4000, Math.max(1, Math.round(words * 1.33) + ctx.size * 40));
-    const outputTokens = EFFORT_TURNS[effort] || 420;
+    const inputTokens = chatInputTokens(userText, ctx.size);
+    const outputTokens = chatOutputTokens(effort);
     let s = null;
     try {
       const engine = await loadEngine();
